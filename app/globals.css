@@ -3119,3 +3119,129 @@ body {
     justify-self: start;
   }
 }
+
+/* Keep the selected initials lesson in the original light visual language. */
+.custom-main-card .initial-detail-card {
+  border: 2px solid #d8e4f2;
+  background: #ffffff;
+  box-shadow: 0 24px 54px rgba(66, 92, 129, 0.16);
+}
+
+.custom-main-card .initial-letter-panel,
+.custom-main-card .pronunciation-panel {
+  background: #fafdff;
+  box-shadow: inset 0 0 0 1px rgba(216, 228, 242, 0.78);
+}
+
+.custom-main-card .initial-letter-panel {
+  background: #eaf8ff;
+}
+
+.custom-main-card .initial-letter-panel h3 {
+  color: #16aeee;
+}
+
+.custom-main-card .detail-actions .icon-action {
+  border: 3px solid rgba(126, 93, 72, 0.28);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 0 rgba(204, 221, 238, 0.95), 0 12px 24px rgba(76, 113, 157, 0.12);
+}
+
+.custom-main-card .detail-actions .learned-action {
+  border-color: rgba(247, 194, 33, 0.52);
+}
+
+.custom-main-card .reference-switcher button {
+  border: 2px solid #d8e4f2;
+  background: #fff;
+  color: #1f86d8;
+  box-shadow: 0 7px 0 #dbe7f5;
+}
+
+.custom-main-card .reference-switcher button.active {
+  border-color: #1f86d8;
+  background: #1f86d8;
+  color: #fff;
+  box-shadow: 0 7px 0 #166bb0;
+}
+
+.custom-main-card .reference-result {
+  border: 2px solid #d8e4f2;
+  border-left: 7px solid #58cc02;
+  background: #fff;
+  box-shadow: 0 8px 0 #e7eef8;
+  color: #263444;
+}
+
+.custom-main-card .reference-result.empty {
+  border-left-color: #d8e4f2;
+}
+
+.custom-main-card .example-image-card {
+  cursor: pointer;
+  border: 3px solid #d5e2f3;
+  background: #fbfdff;
+  box-shadow: 0 10px 22px rgba(76, 113, 157, 0.1);
+}
+
+.custom-main-card .example-image-card:hover {
+  background: #f4fbff;
+  transform: translateY(-1px);
+}
+
+.custom-main-card .example-image-card input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.custom-main-card .uploaded-initial-image {
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  object-fit: cover;
+}
+
+.custom-main-card .picture-placeholder {
+  background:
+    radial-gradient(circle at 84% 18%, rgba(117, 200, 255, 0.32) 0 13px, transparent 14px),
+    radial-gradient(circle at 14% 82%, rgba(255, 211, 99, 0.36) 0 18px, transparent 19px),
+    linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
+}
+
+.custom-main-card .picture-placeholder .art-bubble {
+  background: #fff3cf;
+  color: #16aeee;
+  box-shadow: inset 0 -7px 0 rgba(247, 194, 33, 0.22), 0 12px 24px rgba(72, 119, 237, 0.12);
+}
+
+.custom-main-card .picture-placeholder span {
+  color: #273445;
+}
+
+.custom-main-card .sound-cue {
+  background: rgba(31, 134, 216, 0.92);
+  color: #fff;
+}
+
+.custom-main-card .example-image-card:hover .sound-cue,
+.custom-main-card .example-image-card.show-cue .sound-cue,
+.custom-main-card .example-image-card:focus-within .sound-cue {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.custom-main-card .example-pinyin,
+.custom-main-card .example-word {
+  color: #263444;
+}
+
+.custom-main-card .example-pinyin span {
+  color: #16aeee;
+}
+
+.custom-main-card .hanzi-word-card small {
+  color: #6f7c8d;
+}

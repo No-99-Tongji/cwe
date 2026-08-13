@@ -183,6 +183,8 @@ const initialPronunciation: Record<string, { en?: string; ko?: string; note?: st
   z: { en: 'as in "friends"', ko: "쯔" },
   c: { en: 'as in "bits"', ko: "츠" },
   s: { en: 'almost the same as English "s"', ko: "쓰" },
+  y: { en: 'as in "yes"', ko: "이" },
+  w: { en: 'as in "we"', ko: "우" },
 };
 
 const initialExamples: Record<string, { pinyin: string; word: string; gloss: string }> = {
@@ -442,6 +444,7 @@ export default function Home() {
   const [selectedCard, setSelectedCard] = useState("b");
   const [pronunciationMode, setPronunciationMode] = useState<PronunciationMode>(null);
   const [showImageCue, setShowImageCue] = useState(false);
+  const [initialImages, setInitialImages] = useState<Record<string, string>>({});
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
@@ -481,16 +484,19 @@ export default function Home() {
     const savedLearned = window.localStorage.getItem("pinyin-learned");
     const savedHistory = window.localStorage.getItem("pinyin-history");
     const savedAccount = window.localStorage.getItem("pinyin-account");
+    const savedImages = window.localStorage.getItem("pinyin-initial-images");
     if (savedLang) setLanguage(savedLang);
     if (savedLearned) setLearned(JSON.parse(savedLearned));
     if (savedHistory) setHistory(JSON.parse(savedHistory));
     if (savedAccount) setAccount(savedAccount);
+    if (savedImages) setInitialImages(JSON.parse(savedImages));
     resetGrid(3);
   }, []);
 
   useEffect(() => window.localStorage.setItem("pinyin-lang", language), [language]);
   useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learned)), [learned]);
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
+  useEffect(() => window.localStorage.setItem("pinyin-initial-images", JSON.stringify(initialImages)), [initialImages]);
 
   useEffect(() => {
     if (!startedAt) return;
@@ -504,6 +510,18 @@ export default function Home() {
 
   function markLearned(id: string) {
     setLearned((prev) => (prev.includes(id) ? prev : [...prev, id]));
+  }
+
+  function uploadInitialImage(file: File | undefined) {
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setInitialImages((prev) => ({ ...prev, [selectedCard]: reader.result as string }));
+        setShowImageCue(true);
+      }
+    };
+    reader.readAsDataURL(file);
   }
 
   function resetGrid(size = gridSize) {
@@ -603,6 +621,7 @@ export default function Home() {
       const example = initialExamples[selectedCard] ?? initialExamples.b;
       const pinyinRest = example.pinyin.startsWith(selectedCard) ? example.pinyin.slice(selectedCard.length) : example.pinyin;
       const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? "需要补充" : "";
+      const selectedImage = initialImages[selectedCard];
       return (
         <>
           <div className="section-heading"><h2>{t.initials}</h2><span>23</span></div>
@@ -651,13 +670,18 @@ export default function Home() {
                 <button className={pronunciationMode === "en" ? "active" : ""} onClick={() => setPronunciationMode(pronunciationMode === "en" ? null : "en")}>ENG</button>
               </div>
               <div className="initial-card-bottom">
-                <button className={showImageCue ? "example-image-card show-cue" : "example-image-card"} onClick={() => { setShowImageCue(true); speak(example.pinyin); }} aria-label="发音">
-                  <div className="picture-placeholder">
-                    <div className="art-bubble">{example.word.slice(0, 1)}</div>
-                    <span>{example.word}</span>
-                  </div>
-                  <span className="sound-cue">发音</span>
-                </button>
+                <label className={showImageCue ? "example-image-card show-cue" : "example-image-card"} aria-label="上传补充图片">
+                  <input type="file" accept="image/*" onChange={(event) => uploadInitialImage(event.target.files?.[0])} />
+                  {selectedImage ? (
+                    <img className="uploaded-initial-image" src={selectedImage} alt={`${selectedCard} 补充图片`} />
+                  ) : (
+                    <div className="picture-placeholder">
+                      <div className="art-bubble">{example.word.slice(0, 1)}</div>
+                      <span>{example.word}</span>
+                    </div>
+                  )}
+                  <span className="sound-cue">{selectedImage ? "更换图片" : "点击上传"}</span>
+                </label>
                 <div className="hanzi-word-card">
                   <p className="example-pinyin"><span>{selectedCard}</span>{pinyinRest}</p>
                   <p className="example-word">{example.word}</p>
