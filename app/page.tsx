@@ -230,12 +230,15 @@ const compoundFinals = "ai ei ui ao ou iu ie üe".split(" ");
 const specialFinals = ["er"];
 const nasalFinals = "an en in un ün ang eng ing ong".split(" ");
 const overallSyllables = "zhi chi shi ri zi ci si yi wu yu ye yue yuan yin yun ying".split(" ");
-const overallRows = [
-  "zhi chi shi ri".split(" "),
-  "zi ci si".split(" "),
-  "yi wu yu".split(" "),
-  "ye yue yuan".split(" "),
-  "yin yun ying".split(" "),
+const overallGroups = [
+  {
+    key: "tongue",
+    rows: ["zhi chi shi ri".split(" "), "zi ci si".split(" ")],
+  },
+  {
+    key: "yiwu",
+    rows: ["yi wu yu".split(" "), "ye yue yuan".split(" "), "yin yun ying".split(" ")],
+  },
 ];
 
 const finalCategoryData: Record<FinalCategoryKey, string[]> = {
@@ -270,6 +273,22 @@ const toneForms: Record<string, string[]> = {
   eng: ["ēng", "éng", "ěng", "èng"],
   ing: ["īng", "íng", "ǐng", "ìng"],
   ong: ["ōng", "óng", "ǒng", "òng"],
+  zhi: ["zhī", "zhí", "zhǐ", "zhì"],
+  chi: ["chī", "chí", "chǐ", "chì"],
+  shi: ["shī", "shí", "shǐ", "shì"],
+  ri: ["rī", "rí", "rǐ", "rì"],
+  zi: ["zī", "zí", "zǐ", "zì"],
+  ci: ["cī", "cí", "cǐ", "cì"],
+  si: ["sī", "sí", "sǐ", "sì"],
+  yi: ["yī", "yí", "yǐ", "yì"],
+  wu: ["wū", "wú", "wǔ", "wù"],
+  yu: ["yū", "yú", "yǔ", "yù"],
+  ye: ["yē", "yé", "yě", "yè"],
+  yue: ["yuē", "yué", "yuě", "yuè"],
+  yuan: ["yuān", "yuán", "yuǎn", "yuàn"],
+  yin: ["yīn", "yín", "yǐn", "yìn"],
+  yun: ["yūn", "yún", "yǔn", "yùn"],
+  ying: ["yīng", "yíng", "yǐng", "yìng"],
 };
 
 const ruleCopy = {
@@ -801,16 +820,20 @@ export default function Home() {
         <>
           <div className="section-heading"><h2>{t.overall}</h2><span>16</span></div>
           <div className="overall-picker">
-            {overallRows.map((row, rowIndex) => (
-              <div key={row.join("-")} className={`overall-row overall-row-${rowIndex + 1}`}>
-                {row.map((item) => (
-                  <button
-                    key={item}
-                    className={selectedOverall === item ? "overall-chip selected" : "overall-chip"}
-                    onClick={() => { setSelectedOverall(item); speak(item); }}
-                  >
-                    {item}
-                  </button>
+            {overallGroups.map((group) => (
+              <div key={group.key} className={`overall-group overall-group-${group.key}`}>
+                {group.rows.map((row) => (
+                  <div key={row.join("-")} className="overall-row">
+                    {row.map((item) => (
+                      <button
+                        key={item}
+                        className={selectedOverall === item ? "overall-chip selected" : "overall-chip"}
+                        onClick={() => { setSelectedOverall(item); speak(item); }}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
                 ))}
               </div>
             ))}
@@ -827,10 +850,13 @@ export default function Home() {
                 </button>
               </div>
             </div>
-            <div className="overall-note-card">
-              <span className="overall-note-count">16</span>
-              <strong>{selectedOverall}</strong>
-              <small>{t.overall}</small>
+            <div className="tone-layout tone-drill overall-tone-grid">
+              {toneCards(selectedOverall).map((tone, index) => (
+                <button key={tone} className="tone-card overall-tone-card" onClick={() => speak(tone)}>
+                  <strong>{tone}</strong>
+                  <span>{["1", "2", "3", "4"][index]}</span>
+                </button>
+              ))}
             </div>
           </article>
         </>

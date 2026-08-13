@@ -3681,10 +3681,30 @@ body {
    system, with rows grouped by common teaching order. */
 .custom-main-card .overall-picker {
   display: grid;
-  gap: 10px;
-  justify-items: center;
-  max-width: 760px;
+  grid-template-columns: minmax(340px, 1fr) minmax(320px, 0.86fr);
+  gap: 22px;
+  align-items: center;
+  max-width: 840px;
   margin: 0 auto;
+}
+
+.custom-main-card .overall-group {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 18px 20px;
+  border: 2px solid #e5eef8;
+  border-radius: 24px;
+  background: #fbfdff;
+  box-shadow: inset 0 -7px 0 rgba(216, 228, 242, 0.52), 0 10px 24px rgba(76, 113, 157, 0.08);
+}
+
+.custom-main-card .overall-group-tongue {
+  min-height: 154px;
+}
+
+.custom-main-card .overall-group-yiwu {
+  min-height: 188px;
 }
 
 .custom-main-card .overall-row {
@@ -3693,14 +3713,12 @@ body {
   justify-content: center;
 }
 
-.custom-main-card .overall-row-1 {
-  grid-template-columns: repeat(4, 76px);
+.custom-main-card .overall-group-tongue .overall-row:first-child {
+  grid-template-columns: repeat(4, 78px);
 }
 
-.custom-main-card .overall-row-2,
-.custom-main-card .overall-row-3,
-.custom-main-card .overall-row-4,
-.custom-main-card .overall-row-5 {
+.custom-main-card .overall-group-tongue .overall-row:last-child,
+.custom-main-card .overall-group-yiwu .overall-row {
   grid-template-columns: repeat(3, 82px);
 }
 
@@ -3715,24 +3733,24 @@ body {
   box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.1), 0 8px 18px rgba(35, 105, 180, 0.12);
 }
 
-.custom-main-card .overall-row-1 .overall-chip {
+.custom-main-card .overall-group-tongue .overall-row:first-child .overall-chip {
   background: #16aeee;
 }
 
-.custom-main-card .overall-row-2 .overall-chip {
+.custom-main-card .overall-group-tongue .overall-row:last-child .overall-chip {
   background: #4877ed;
 }
 
-.custom-main-card .overall-row-3 .overall-chip {
+.custom-main-card .overall-group-yiwu .overall-row:nth-child(1) .overall-chip {
   background: #7364ea;
 }
 
-.custom-main-card .overall-row-4 .overall-chip {
+.custom-main-card .overall-group-yiwu .overall-row:nth-child(2) .overall-chip {
   background: #f3b43f;
   color: #293545;
 }
 
-.custom-main-card .overall-row-5 .overall-chip {
+.custom-main-card .overall-group-yiwu .overall-row:nth-child(3) .overall-chip {
   background: #58cc02;
 }
 
@@ -3744,9 +3762,9 @@ body {
 
 .custom-main-card .overall-study-card {
   display: grid;
-  grid-template-columns: minmax(300px, 0.92fr) minmax(260px, 0.78fr);
+  grid-template-columns: minmax(270px, 0.7fr) minmax(420px, 1.3fr);
   gap: 24px;
-  max-width: 900px;
+  max-width: 930px;
   margin: 34px auto 0;
   padding: 22px;
   border: 2px solid #d8e4f2;
@@ -3787,51 +3805,37 @@ body {
   font-size: clamp(62px, 6.2vw, 104px);
 }
 
-.custom-main-card .overall-note-card {
-  position: relative;
-  display: grid;
-  min-height: 260px;
-  place-items: center;
-  align-content: center;
-  gap: 14px;
-  overflow: hidden;
+.custom-main-card .overall-tone-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.custom-main-card .overall-tone-card {
+  min-height: 122px;
   border: 2px solid #d8e4f2;
-  border-radius: 24px;
-  background:
-    radial-gradient(circle at 82% 18%, rgba(88, 204, 2, 0.18) 0 48px, transparent 49px),
-    radial-gradient(circle at 10% 88%, rgba(255, 200, 0, 0.2) 0 54px, transparent 55px),
-    linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border-radius: 22px;
+  background: #fbfdff;
+  box-shadow: 0 9px 0 #e7eef8;
 }
 
-.custom-main-card .overall-note-count {
-  position: absolute;
-  top: 18px;
-  right: 18px;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 16px;
-  background: #fff8df;
-  color: #b98400;
-  font-size: 18px;
-  font-weight: 950;
-  box-shadow: inset 0 -5px 0 rgba(216, 164, 0, 0.12);
-}
-
-.custom-main-card .overall-note-card strong {
+.custom-main-card .overall-tone-card strong {
   color: #263444;
   font-family: var(--font-hand);
-  font-size: clamp(54px, 6vw, 86px);
+  font-size: clamp(36px, 4.2vw, 58px);
   font-weight: 400;
   line-height: 1;
 }
 
-.custom-main-card .overall-note-card small {
-  color: #6f7c8d;
-  font-size: 15px;
-  font-weight: 900;
-  text-align: center;
+.custom-main-card .overall-tone-card span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 999px;
+  background: #eaf8ff;
+  color: #178dc7;
+  font-size: 14px;
+  font-weight: 950;
 }
 
 @media (max-width: 900px) {
@@ -3839,23 +3843,28 @@ body {
     grid-template-columns: 1fr;
   }
 
-  .custom-main-card .overall-letter-panel,
-  .custom-main-card .overall-note-card {
+  .custom-main-card .overall-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-main-card .overall-letter-panel {
     min-height: 230px;
   }
 }
 
 @media (max-width: 560px) {
-  .custom-main-card .overall-row-1,
-  .custom-main-card .overall-row-2,
-  .custom-main-card .overall-row-3,
-  .custom-main-card .overall-row-4,
-  .custom-main-card .overall-row-5 {
+  .custom-main-card .overall-group-tongue .overall-row:first-child,
+  .custom-main-card .overall-group-tongue .overall-row:last-child,
+  .custom-main-card .overall-group-yiwu .overall-row {
     grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
     width: 100%;
   }
 
   .custom-main-card .overall-chip {
     font-size: 22px;
+  }
+
+  .custom-main-card .overall-tone-grid {
+    grid-template-columns: 1fr;
   }
 }
