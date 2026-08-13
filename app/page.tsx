@@ -230,6 +230,13 @@ const compoundFinals = "ai ei ui ao ou iu ie üe".split(" ");
 const specialFinals = ["er"];
 const nasalFinals = "an en in un ün ang eng ing ong".split(" ");
 const overallSyllables = "zhi chi shi ri zi ci si yi wu yu ye yue yuan yin yun ying".split(" ");
+const overallRows = [
+  "zhi chi shi ri".split(" "),
+  "zi ci si".split(" "),
+  "yi wu yu".split(" "),
+  "ye yue yuan".split(" "),
+  "yin yun ying".split(" "),
+];
 
 const finalCategoryData: Record<FinalCategoryKey, string[]> = {
   simple: simpleFinals,
@@ -473,6 +480,7 @@ export default function Home() {
   const [initialImages, setInitialImages] = useState<Record<string, string>>({});
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [selectedFinalCategory, setSelectedFinalCategory] = useState<FinalCategoryKey | null>(null);
+  const [selectedOverall, setSelectedOverall] = useState("zhi");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
     sound: true,
@@ -662,6 +670,7 @@ export default function Home() {
     if (nextLesson === "finals") setSelectedFinalCategory(null);
     if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
     if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
+    if (nextLesson === "overall") setSelectedOverall(overallSyllables[0]);
   }
 
   function renderFinalStudy(category: FinalCategoryKey) {
@@ -791,13 +800,39 @@ export default function Home() {
       return (
         <>
           <div className="section-heading"><h2>{t.overall}</h2><span>16</span></div>
-          <div className="card-grid overall-grid">
-            {overallSyllables.map((item) => (
-              <button key={item} className="pinyin-card" onClick={() => { speak(item); markLearned(`overall-${item}`); }}>
-                <strong>{item}</strong>
-              </button>
+          <div className="overall-picker">
+            {overallRows.map((row, rowIndex) => (
+              <div key={row.join("-")} className={`overall-row overall-row-${rowIndex + 1}`}>
+                {row.map((item) => (
+                  <button
+                    key={item}
+                    className={selectedOverall === item ? "overall-chip selected" : "overall-chip"}
+                    onClick={() => { setSelectedOverall(item); speak(item); }}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
+          <article className="overall-study-card">
+            <div className="overall-letter-panel">
+              <h3 className={selectedOverall.length >= 4 ? "overall-letter long" : selectedOverall.length === 3 ? "overall-letter medium" : "overall-letter"}>{selectedOverall}</h3>
+              <div className="detail-actions">
+                <button className="icon-action listen-action" onClick={() => speak(selectedOverall)} aria-label={t.speak}>
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+                <button className="icon-action learned-action" onClick={() => markLearned(`overall-${selectedOverall}`)} aria-label={learned.includes(`overall-${selectedOverall}`) ? t.completed : t.learned}>
+                  <img src="/icons/check.png" alt="" />
+                </button>
+              </div>
+            </div>
+            <div className="overall-note-card">
+              <span className="overall-note-count">16</span>
+              <strong>{selectedOverall}</strong>
+              <small>{t.overall}</small>
+            </div>
+          </article>
         </>
       );
     }

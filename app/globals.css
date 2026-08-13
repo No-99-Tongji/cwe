@@ -3676,3 +3676,186 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Overall recognition syllables follow the same handwriting-focused card
+   system, with rows grouped by common teaching order. */
+.custom-main-card .overall-picker {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.custom-main-card .overall-row {
+  display: grid;
+  gap: 10px;
+  justify-content: center;
+}
+
+.custom-main-card .overall-row-1 {
+  grid-template-columns: repeat(4, 76px);
+}
+
+.custom-main-card .overall-row-2,
+.custom-main-card .overall-row-3,
+.custom-main-card .overall-row-4,
+.custom-main-card .overall-row-5 {
+  grid-template-columns: repeat(3, 82px);
+}
+
+.custom-main-card .overall-chip {
+  min-height: 46px;
+  border: 0;
+  border-radius: 16px;
+  color: #fff;
+  font-family: var(--font-hand);
+  font-size: 24px;
+  font-weight: 400;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.1), 0 8px 18px rgba(35, 105, 180, 0.12);
+}
+
+.custom-main-card .overall-row-1 .overall-chip {
+  background: #16aeee;
+}
+
+.custom-main-card .overall-row-2 .overall-chip {
+  background: #4877ed;
+}
+
+.custom-main-card .overall-row-3 .overall-chip {
+  background: #7364ea;
+}
+
+.custom-main-card .overall-row-4 .overall-chip {
+  background: #f3b43f;
+  color: #293545;
+}
+
+.custom-main-card .overall-row-5 .overall-chip {
+  background: #58cc02;
+}
+
+.custom-main-card .overall-chip.selected {
+  background: var(--sun);
+  color: #293545;
+  box-shadow: inset 0 -5px 0 rgba(171, 125, 0, 0.22), 0 10px 20px rgba(255, 200, 0, 0.28);
+}
+
+.custom-main-card .overall-study-card {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(260px, 0.78fr);
+  gap: 24px;
+  max-width: 900px;
+  margin: 34px auto 0;
+  padding: 22px;
+  border: 2px solid #d8e4f2;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 24px 54px rgba(66, 92, 129, 0.16);
+}
+
+.custom-main-card .overall-letter-panel {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 260px;
+  padding: 24px 30px 22px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #eaf8ff;
+  box-shadow: inset 0 0 0 1px rgba(216, 228, 242, 0.78);
+}
+
+.custom-main-card .overall-letter-panel h3 {
+  align-self: center;
+  justify-self: center;
+  max-width: 100%;
+  margin: 0;
+  color: #16aeee;
+  font-family: var(--font-hand);
+  font-size: clamp(88px, 8.6vw, 150px);
+  font-weight: 400;
+  line-height: 0.86;
+  white-space: nowrap;
+}
+
+.custom-main-card .overall-letter-panel h3.medium {
+  font-size: clamp(78px, 7.8vw, 130px);
+}
+
+.custom-main-card .overall-letter-panel h3.long {
+  font-size: clamp(62px, 6.2vw, 104px);
+}
+
+.custom-main-card .overall-note-card {
+  position: relative;
+  display: grid;
+  min-height: 260px;
+  place-items: center;
+  align-content: center;
+  gap: 14px;
+  overflow: hidden;
+  border: 2px solid #d8e4f2;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 82% 18%, rgba(88, 204, 2, 0.18) 0 48px, transparent 49px),
+    radial-gradient(circle at 10% 88%, rgba(255, 200, 0, 0.2) 0 54px, transparent 55px),
+    linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+}
+
+.custom-main-card .overall-note-count {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 16px;
+  background: #fff8df;
+  color: #b98400;
+  font-size: 18px;
+  font-weight: 950;
+  box-shadow: inset 0 -5px 0 rgba(216, 164, 0, 0.12);
+}
+
+.custom-main-card .overall-note-card strong {
+  color: #263444;
+  font-family: var(--font-hand);
+  font-size: clamp(54px, 6vw, 86px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.custom-main-card .overall-note-card small {
+  color: #6f7c8d;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .custom-main-card .overall-study-card {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-main-card .overall-letter-panel,
+  .custom-main-card .overall-note-card {
+    min-height: 230px;
+  }
+}
+
+@media (max-width: 560px) {
+  .custom-main-card .overall-row-1,
+  .custom-main-card .overall-row-2,
+  .custom-main-card .overall-row-3,
+  .custom-main-card .overall-row-4,
+  .custom-main-card .overall-row-5 {
+    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+    width: 100%;
+  }
+
+  .custom-main-card .overall-chip {
+    font-size: 22px;
+  }
+}
