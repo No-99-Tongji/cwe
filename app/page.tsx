@@ -18,6 +18,7 @@ type InitialExample = {
   pinyin: string;
   word: string;
   meaning: Record<Language, string>;
+  image?: string;
 };
 
 const SUPABASE_URL = "https://afqefjnmkhscmenuqvqb.supabase.co";
@@ -198,7 +199,7 @@ const initialExamples: Record<string, InitialExample> = {
   m: { pinyin: "mā ma", word: "妈妈", meaning: { zh: "妈妈", ko: "엄마", en: "mom" } },
   f: { pinyin: "mǐ fàn", word: "米饭", meaning: { zh: "米饭", ko: "밥", en: "rice" } },
   d: { pinyin: "dì di", word: "弟弟", meaning: { zh: "弟弟", ko: "남동생", en: "younger brother" } },
-  t: { pinyin: "tā", word: "他 / 她 / 它", meaning: { zh: "他 / 她 / 它", ko: "그 / 그녀 / 그것", en: "he / she / it" } },
+  t: { pinyin: "tā", word: "她 / 他", meaning: { zh: "她 / 他", ko: "그녀 / 그", en: "she / he" }, image: "/examples/ta.png" },
   n: { pinyin: "nǐ hǎo", word: "你好", meaning: { zh: "你好", ko: "안녕하세요", en: "hello" } },
   l: { pinyin: "lèi", word: "累", meaning: { zh: "累", ko: "피곤하다", en: "tired" } },
   g: { pinyin: "gē ge", word: "哥哥", meaning: { zh: "哥哥", ko: "오빠 / 형", en: "older brother" } },
@@ -209,7 +210,7 @@ const initialExamples: Record<string, InitialExample> = {
   x: { pinyin: "xiè xie", word: "谢谢", meaning: { zh: "谢谢", ko: "고마워요", en: "thanks" } },
   zh: { pinyin: "zhōng guó", word: "中国", meaning: { zh: "中国", ko: "중국", en: "China" } },
   ch: { pinyin: "chī", word: "吃", meaning: { zh: "吃", ko: "먹다", en: "eat" } },
-  sh: { pinyin: "shū", word: "书", meaning: { zh: "书", ko: "책", en: "book" } },
+  sh: { pinyin: "shí", word: "十", meaning: { zh: "十", ko: "십", en: "ten" } },
   r: { pinyin: "rè", word: "热", meaning: { zh: "热", ko: "덥다", en: "hot" } },
   z: { pinyin: "zì", word: "字", meaning: { zh: "字", ko: "글자", en: "character" } },
   c: { pinyin: "cài", word: "菜", meaning: { zh: "菜", ko: "요리 / 채소", en: "dish / vegetable" } },
@@ -636,7 +637,9 @@ export default function Home() {
       const example = initialExamples[selectedCard] ?? initialExamples.b;
       const pinyinParts = splitPinyinForInitial(example.pinyin, selectedCard);
       const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? (pronunciationMode === "en" ? "No exact sound" : "같은 발음 없음") : "";
-      const selectedImage = initialImages[selectedCard];
+      const selectedImage = initialImages[selectedCard] ?? example.image;
+      const pinyinClassName = example.pinyin.length > 7 ? "example-pinyin long" : "example-pinyin";
+      const wordClassName = example.word.length > 3 ? "example-word long" : "example-word";
       return (
         <>
           <div className="section-heading"><h2>{t.initials}</h2><span>23</span></div>
@@ -698,8 +701,8 @@ export default function Home() {
                   <span className="sound-cue">{selectedImage ? "更换图片" : "点击上传"}</span>
                 </label>
                 <div className="hanzi-word-card">
-                  <p className="example-pinyin">{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
-                  <p className="example-word">{example.word}</p>
+                  <p className={pinyinClassName}>{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
+                  <p className={wordClassName}>{example.word}</p>
                   <small>{example.meaning[language]}</small>
                 </div>
               </div>
