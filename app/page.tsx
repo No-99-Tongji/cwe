@@ -210,6 +210,34 @@ const twisters = [
   ["8", "牛郎恋刘娘，刘娘念牛郎。", "l / n"],
 ];
 
+const learnMenu = [
+  { label: "声母和韵母", kind: "group" },
+  { label: "声母", kind: "item", lesson: "initials" },
+  { label: "韵母", kind: "item", lesson: "finals" },
+  { label: "拼读全表", kind: "group" },
+  { label: "单韵母", kind: "item", lesson: "finals" },
+  { label: "复韵母", kind: "item", lesson: "finals" },
+  { label: "整体认读", kind: "item", lesson: "tones" },
+  { label: "拼音规则", kind: "group" },
+  { label: "i        →y", kind: "item", lesson: "rules" },
+  { label: "u       →w", kind: "item", lesson: "rules" },
+  { label: "ü", kind: "item", lesson: "rules" },
+  { label: "声调标记规则", kind: "item", lesson: "rules" },
+  { label: "三声连读", kind: "item", lesson: "rules" },
+  { label: "“一”的变调", kind: "item", lesson: "rules" },
+  { label: "“不”的变调", kind: "item", lesson: "rules" },
+] as const;
+
+const practiceMenu = [
+  { label: "词", kind: "group" },
+  { label: "音译名挑战", kind: "item" },
+  { label: "数字挑战", kind: "item" },
+  { label: "句 - 绕口令", kind: "group" },
+  { label: "对话", kind: "group" },
+  { label: "日常用语", kind: "item" },
+  { label: "自我介绍", kind: "item" },
+] as const;
+
 function shuffle<T>(items: T[]) {
   return [...items].sort(() => Math.random() - 0.5);
 }
@@ -402,35 +430,14 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="hero-band">
-        <div className="hero-copy">
-          <p className="eyebrow">GB/T 16159-2012 · Putonghua · Pinyin</p>
-          <h1>{t.heroTitle}</h1>
-          <p>{t.heroText}</p>
-          <div className="hero-actions">
-            <button onClick={() => setSection("learn")}>{t.startLesson}</button>
-            <button className="secondary" onClick={() => setSection("practice")}>{t.startGame}</button>
-          </div>
-        </div>
-        <div className="sound-board" aria-label="Pinyin preview">
-          {["bā", "pá", "mǎ", "fà", "zhī", "chí", "shì", "rì", "yǔ"].map((item) => (
-            <button key={item} onClick={() => speak(item)}>{item}</button>
-          ))}
-        </div>
-      </section>
-
-      {section === "learn" && (
-        <section className="workspace">
-          <aside className="side-panel">
-            {(["initials", "finals", "tones", "rules"] as LessonKind[]).map((item) => (
-              <button key={item} className={lesson === item ? "active" : ""} onClick={() => setLesson(item)}>
-                {t[item]}
-              </button>
-            ))}
-            <p>{t.aiVoiceHint}</p>
-          </aside>
-
-          <div className="lesson-area">
+      <section className="ppt-stage">
+        <div className="ppt-main">
+          {section === "learn" && (
+            <div className="lesson-area">
+              <div className="home-placeholder">
+                <p>{t.heroTitle}</p>
+                <span>{t.heroText}</span>
+              </div>
             {lesson !== "rules" && lesson !== "tones" && (
               <>
                 <div className="section-heading">
@@ -492,12 +499,11 @@ export default function Home() {
                 ))}
               </div>
             )}
-          </div>
-        </section>
-      )}
+            </div>
+          )}
 
-      {section === "practice" && (
-        <section className="practice-grid">
+          {section === "practice" && (
+            <section className="practice-grid">
           <article className="practice-card tone-challenge">
             <div className="section-heading">
               <h2>{t.toneChallenge}</h2>
@@ -578,11 +584,11 @@ export default function Home() {
               </button>
             ))}
           </article>
-        </section>
-      )}
+            </section>
+          )}
 
-      {section === "progress" && (
-        <section className="progress-layout">
+          {section === "progress" && (
+            <section className="progress-layout">
           <article className="progress-card">
             <h2>{t.overallProgress}</h2>
             <div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}>
@@ -628,8 +634,42 @@ export default function Home() {
               ))}
             </div>
           </article>
-        </section>
-      )}
+            </section>
+          )}
+        </div>
+
+        <aside className="ppt-menu">
+          {section === "learn" && learnMenu.map((item, index) => (
+            <button
+              key={`${item.label}-${index}`}
+              className={`${item.kind === "group" ? "menu-group" : "menu-item"} ${"lesson" in item && item.lesson === lesson ? "active" : ""}`}
+              onClick={() => {
+                if ("lesson" in item) setLesson(item.lesson);
+              }}
+            >
+              {item.kind === "group" ? "▼ " : ""}
+              {item.label}
+            </button>
+          ))}
+          {section === "practice" && practiceMenu.map((item, index) => (
+            <button key={`${item.label}-${index}`} className={item.kind === "group" ? "menu-group" : "menu-item"}>
+              {item.kind === "group" ? "▼ " : ""}
+              {item.label}
+            </button>
+          ))}
+          {section === "progress" && (
+            <>
+              <button className="menu-group">▼ {t.progress}</button>
+              <button className="menu-item">{t.overallProgress}</button>
+              <button className="menu-item">{t.loginTitle}</button>
+              <button className="menu-item">{t.localBoard}</button>
+            </>
+          )}
+          <div className="ppt-menu-note">
+            {section === "learn" ? t.aiVoiceHint : t.databaseReady}
+          </div>
+        </aside>
+      </section>
     </main>
   );
 }

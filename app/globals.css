@@ -747,3 +747,411 @@ input {
     grid-template-columns: 1fr;
   }
 }
+
+/* PPT template fidelity pass */
+:root {
+  --ppt-blue: #9fb9e7;
+  --ppt-blue-dark: #6e90ca;
+  --ppt-outline: #dbe6f7;
+  --ppt-text: #111827;
+}
+
+body {
+  background: #f8fbff;
+}
+
+button:hover {
+  transform: none;
+}
+
+.app-shell {
+  width: min(100vw, 1365px);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 10px 14px 18px;
+  background: #fbfdff;
+}
+
+.topbar {
+  position: static;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  max-width: 1280px;
+  min-height: 42px;
+  margin: 0 auto 8px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ppt-blue);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.brand-lockup {
+  gap: 8px;
+}
+
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  font-size: 14px;
+  background: #e7fbff;
+  color: #5f8bd3;
+  box-shadow: inset 0 0 0 3px rgba(107, 197, 199, 0.55);
+}
+
+.brand-lockup strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.brand-lockup span {
+  font-size: 10px;
+}
+
+.main-tabs {
+  gap: 18px;
+}
+
+.main-tabs button,
+.ghost-button,
+.top-actions select {
+  min-height: 30px;
+  border: 1px solid #7c9bd0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1b2a42;
+  padding: 0 22px;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(45, 75, 122, 0.15);
+}
+
+.main-tabs button.active {
+  background: #789bd7;
+  color: #0d1b32;
+  box-shadow: inset 0 0 0 1px rgba(41, 74, 126, 0.16);
+}
+
+.top-actions {
+  gap: 8px;
+}
+
+.top-actions select {
+  min-width: 86px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.ppt-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 196px;
+  gap: 14px;
+  max-width: 1280px;
+  min-height: 680px;
+  margin: 0 auto;
+}
+
+.ppt-main,
+.ppt-menu {
+  border: 2px solid var(--ppt-outline);
+  background: #fff;
+}
+
+.ppt-main {
+  min-width: 0;
+  border-radius: 0 24px 24px 0;
+  padding: 36px 42px;
+}
+
+.ppt-menu {
+  align-self: stretch;
+  overflow: hidden;
+  border-radius: 16px;
+  padding: 18px 14px;
+}
+
+.ppt-menu button {
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #111827;
+  padding: 2px 0;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.ppt-menu .menu-group {
+  margin-top: 7px;
+  font-weight: 800;
+}
+
+.ppt-menu .menu-item {
+  padding-left: 24px;
+  font-size: 14px;
+}
+
+.ppt-menu .active {
+  color: #386ec1;
+  font-weight: 900;
+}
+
+.ppt-menu-note {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ppt-outline);
+  color: #6b7280;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.home-placeholder {
+  display: grid;
+  min-height: 128px;
+  place-items: center;
+  margin-bottom: 26px;
+  border: 2px solid #f06b6b;
+  background: #fff;
+  color: #e43f3f;
+  text-align: center;
+}
+
+.home-placeholder p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.home-placeholder span {
+  max-width: 720px;
+  color: #e43f3f;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.lesson-area,
+.practice-card,
+.progress-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.lesson-area {
+  min-width: 0;
+}
+
+.section-heading {
+  margin-bottom: 12px;
+}
+
+.section-heading h2,
+.practice-card h2,
+.progress-card h2 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  max-width: 650px;
+}
+
+.pinyin-card {
+  min-height: 40px;
+  border: 1px solid #9fb8df;
+  border-radius: 4px;
+  background: #86a9e2;
+  color: #fff;
+  box-shadow: none;
+}
+
+.pinyin-card strong {
+  font-size: 17px;
+}
+
+.pinyin-card span {
+  display: none;
+}
+
+.pinyin-card.selected {
+  background: #4e7fd2;
+}
+
+.detail-card {
+  max-width: 720px;
+  margin-top: 20px;
+  border-radius: 0;
+  border: 2px solid #f06b6b;
+  background: #fff;
+  padding: 18px;
+  color: #e43f3f;
+}
+
+.detail-card h3 {
+  color: #315fba;
+}
+
+.detail-card p {
+  color: #e43f3f;
+}
+
+.detail-actions button,
+.rule-list button,
+.practice-card > button,
+.target-row button,
+.game-toolbar button,
+.account-card button {
+  min-height: 34px;
+  border-radius: 0;
+  background: #5d8dd8;
+  color: #fff;
+  box-shadow: none;
+}
+
+.secondary {
+  background: #eef4ff !important;
+  color: #244f98 !important;
+  border: 1px solid #aac0e5 !important;
+}
+
+.tone-layout {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.tone-card {
+  min-height: 132px;
+  border-radius: 0;
+  background: #fff;
+}
+
+.tone-card strong {
+  color: #356bc4;
+}
+
+.rule-list article {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--ppt-outline);
+  background: transparent;
+  padding: 12px 0;
+}
+
+.practice-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(420px, 1.18fr);
+  gap: 18px;
+  margin: 0;
+}
+
+.practice-card {
+  padding-bottom: 18px;
+}
+
+.plain-pinyin {
+  min-height: 82px;
+  border: 2px solid #f06b6b;
+  border-radius: 0;
+  background: #fff;
+  color: #e43f3f;
+}
+
+.tone-buttons button {
+  min-height: 34px;
+  border-radius: 0;
+}
+
+.answer-strip {
+  border-radius: 0;
+}
+
+.number-grid {
+  width: min(100%, 500px);
+  gap: 4px;
+}
+
+.number-grid button {
+  border-radius: 0;
+  background: #f8fbff;
+  font-size: clamp(15px, 2.1vw, 24px);
+}
+
+.twister-card button,
+.score-list div {
+  border-radius: 0;
+  background: #f8fbff;
+}
+
+.progress-layout {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin: 0;
+}
+
+.progress-card {
+  border-left: 1px solid var(--ppt-outline);
+  padding-left: 18px;
+}
+
+@media (max-width: 900px) {
+  .ppt-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .ppt-main {
+    border-radius: 0 18px 18px 0;
+    padding: 24px;
+  }
+
+  .ppt-menu {
+    order: -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 12px;
+  }
+
+  .ppt-menu-note {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-shell {
+    padding: 8px;
+    padding-bottom: 78px;
+  }
+
+  .topbar {
+    grid-template-columns: 1fr;
+  }
+
+  .ppt-main {
+    padding: 16px;
+  }
+
+  .ppt-menu {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .home-placeholder {
+    min-height: 96px;
+  }
+
+  .card-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .practice-grid,
+  .progress-layout,
+  .tone-layout {
+    grid-template-columns: 1fr;
+  }
+}
