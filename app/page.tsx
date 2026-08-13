@@ -12,7 +12,17 @@ type LessonKind =
   | "spellingCompound"
   | "rules";
 type GridMode = "pinyin" | "number" | "mixed";
-type GroupKey = "sound" | "spelling" | "rules" | "practiceWords" | "practiceSentence" | "dialogue";
+type GroupKey =
+  | "know"
+  | "read"
+  | "readSound"
+  | "spell"
+  | "speak"
+  | "rules"
+  | "syllableTable"
+  | "practiceWords"
+  | "practiceSentence"
+  | "dialogue";
 type PronunciationMode = "ko" | "en" | null;
 type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
 type InitialExample = {
@@ -344,33 +354,48 @@ const twisters = [
 
 const learnMenu = [
   {
-    key: "sound",
-    label: "声母和韵母",
+    key: "know",
+    label: "识",
+    items: [],
+  },
+  {
+    key: "read",
+    label: "读",
     items: [
-      { label: "声母", lesson: "initials" },
-      { label: "韵母", lesson: "finals" },
-      { label: "整体认读", lesson: "overall" },
+      {
+        key: "readSound",
+        label: "声母和韵母",
+        children: [
+          { label: "声母", lesson: "initials" },
+          { label: "韵母", lesson: "finals" },
+          { label: "整体认读", lesson: "overall" },
+        ],
+      },
     ],
   },
   {
-    key: "spelling",
-    label: "拼读全表",
-    items: [
-      { label: "单韵母", lesson: "spellingSingle" },
-      { label: "复韵母", lesson: "spellingCompound" },
-    ],
+    key: "spell",
+    label: "拼",
+    items: [],
+  },
+  {
+    key: "speak",
+    label: "说",
+    items: [],
   },
   {
     key: "rules",
-    label: "拼音规则",
+    label: "规则",
     items: [
-      { label: "i  →  y", lesson: "rules" },
-      { label: "u  →  w", lesson: "rules" },
-      { label: "ü", lesson: "rules" },
-      { label: "声调标记规则", lesson: "rules" },
-      { label: "三声连读", lesson: "rules" },
-      { label: "“一”的变调", lesson: "rules" },
-      { label: "“不”的变调", lesson: "rules" },
+      { label: "拼音规则", lesson: "rules" },
+    ],
+  },
+  {
+    key: "syllableTable",
+    label: "音节表",
+    items: [
+      { label: "单韵母", lesson: "spellingSingle" },
+      { label: "复韵母", lesson: "spellingCompound" },
     ],
   },
 ] as const;
@@ -385,9 +410,13 @@ const navText = {
   zh: {
     learn: "学习",
     practice: "练习",
-    sound: "声母和韵母",
-    spelling: "拼读全表",
-    rules: "拼音规则",
+    know: "识",
+    read: "读",
+    readSound: "声母和韵母",
+    spell: "拼",
+    speak: "说",
+    rules: "规则",
+    syllableTable: "音节表",
     initials: "声母",
     finals: "韵母",
     overall: "整体认读",
@@ -411,9 +440,13 @@ const navText = {
   ko: {
     learn: "학습",
     practice: "연습",
-    sound: "성모와 운모",
-    spelling: "병음 결합표",
-    rules: "병음 규칙",
+    know: "알기",
+    read: "읽기",
+    readSound: "성모와 운모",
+    spell: "조합",
+    speak: "말하기",
+    rules: "규칙",
+    syllableTable: "음절표",
     initials: "성모",
     finals: "운모",
     overall: "전체 인식",
@@ -437,9 +470,13 @@ const navText = {
   en: {
     learn: "Learn",
     practice: "Practice",
-    sound: "Initials & Finals",
-    spelling: "Pinyin Tables",
-    rules: "Pinyin Rules",
+    know: "To Know",
+    read: "Read",
+    readSound: "Initials & Finals",
+    spell: "Spell",
+    speak: "Speak",
+    rules: "Rules",
+    syllableTable: "Syllable Table",
     initials: "Initials",
     finals: "Finals",
     overall: "Recognition Syllables",
@@ -502,9 +539,13 @@ export default function Home() {
   const [selectedOverall, setSelectedOverall] = useState("zhi");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
-    sound: true,
-    spelling: true,
+    know: true,
+    read: true,
+    readSound: true,
+    spell: true,
+    speak: true,
     rules: true,
+    syllableTable: true,
     practiceWords: true,
     practiceSentence: true,
     dialogue: true,
@@ -967,10 +1008,25 @@ export default function Home() {
                   <span>{expanded[group.key] ? "▼" : "›"} {navText[language][group.key]}</span>
                 </button>
                 {expanded[group.key] && group.items.map((item, index) => (
-                  <button key={`${item.label}-${index}`} className={`menu-item ${lesson === item.lesson ? "active" : ""}`} onClick={() => chooseLesson(item.lesson)}>
-                    <img src="/icons/heart.png" alt="" />
-                    <span>{lessonMenuText(item.lesson, item.label)}</span>
-                  </button>
+                  "children" in item ? (
+                    <div key={item.key} className="menu-nested">
+                      <button className="menu-item menu-subgroup" onClick={() => toggleGroup(item.key)}>
+                        <img src="/icons/heart.png" alt="" />
+                        <span>{expanded[item.key] ? "▼" : "›"} {navText[language][item.key]}</span>
+                      </button>
+                      {expanded[item.key] && item.children.map((child) => (
+                        <button key={child.lesson} className={`menu-item menu-leaf ${lesson === child.lesson ? "active" : ""}`} onClick={() => chooseLesson(child.lesson)}>
+                          <img src="/icons/heart.png" alt="" />
+                          <span>{lessonMenuText(child.lesson, child.label)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <button key={`${item.label}-${index}`} className={`menu-item ${lesson === item.lesson ? "active" : ""}`} onClick={() => chooseLesson(item.lesson)}>
+                      <img src="/icons/heart.png" alt="" />
+                      <span>{lessonMenuText(item.lesson, item.label)}</span>
+                    </button>
+                  )
                 ))}
               </div>
             ))}

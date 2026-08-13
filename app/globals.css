@@ -2356,6 +2356,25 @@ body {
   font-weight: 850;
 }
 
+.custom-sidebar .side-curriculum .menu-nested {
+  margin-top: 2px;
+}
+
+.custom-sidebar .side-curriculum .menu-subgroup {
+  padding-left: 16px;
+  color: #426175;
+  font-size: 12px;
+}
+
+.custom-sidebar .side-curriculum .menu-leaf {
+  padding-left: 34px;
+}
+
+.custom-sidebar .side-curriculum .menu-leaf img {
+  width: 12px;
+  height: 12px;
+}
+
 .custom-sidebar .side-curriculum .menu-item img {
   width: 14px;
   height: 14px;
