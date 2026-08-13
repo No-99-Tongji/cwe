@@ -10,6 +10,7 @@ type LessonKind =
   | "overall"
   | "spellingSingle"
   | "spellingCompound"
+  | "spellLab"
   | "syllableChart"
   | "rules";
 type GridMode = "pinyin" | "number" | "mixed";
@@ -55,6 +56,12 @@ const copy = {
     spellingSingle: "单韵母",
     spellingCompound: "复韵母",
     rules: "拼音规则",
+    spellLab: "拼读实验台",
+    spellHint: "选择一个声母和一个韵母，合成音节，再练习四个声调。",
+    chooseInitial: "选声母",
+    chooseFinal: "选韵母",
+    validSyllable: "可以拼读",
+    invalidSyllable: "这个组合不成普通话音节",
     syllableTable: "拼音音节表",
     syllableAxis: "韵母 / 声母",
     finalCategories: "韵母",
@@ -103,6 +110,12 @@ const copy = {
     spellingSingle: "단운모",
     spellingCompound: "복운모",
     rules: "병음 규칙",
+    spellLab: "병음 조합 연습",
+    spellHint: "성모와 운모를 선택해 음절을 만들고 네 성조를 연습합니다.",
+    chooseInitial: "성모 선택",
+    chooseFinal: "운모 선택",
+    validSyllable: "읽을 수 있는 음절",
+    invalidSyllable: "표준 중국어 음절 조합이 아닙니다",
     syllableTable: "병음 음절표",
     syllableAxis: "운모 / 성모",
     finalCategories: "운모",
@@ -151,6 +164,12 @@ const copy = {
     spellingSingle: "Simple Finals",
     spellingCompound: "Compound Finals",
     rules: "Pinyin Rules",
+    spellLab: "Pinyin Builder",
+    spellHint: "Choose an initial and a final, build a syllable, then practice the four tones.",
+    chooseInitial: "Choose Initial",
+    chooseFinal: "Choose Final",
+    validSyllable: "Valid syllable",
+    invalidSyllable: "Not a Mandarin syllable",
     syllableTable: "Pinyin Syllable Table",
     syllableAxis: "Final / Initial",
     finalCategories: "Finals",
@@ -365,6 +384,8 @@ const syllableRows: SyllableRow[] = [
   syllableRow("triple", "ü-an", ["j:juan", "q:quan", "x:xuan", "y:yuan"]),
 ];
 
+const spellFinals = syllableRows.map((row) => ({ final: row.final, group: row.group }));
+
 const syllableGroupLabels: Record<Language, Record<SyllableGroupKey, string>> = {
   zh: {
     single: "单韵母",
@@ -458,6 +479,7 @@ const learnMenu = [
   {
     key: "spell",
     label: "拼",
+    lesson: "spellLab",
     items: [],
   },
   {
@@ -596,6 +618,46 @@ function toneCards(finalName: string) {
   return toneForms[finalName] ?? [`${finalName}1`, `${finalName}2`, `${finalName}3`, `${finalName}4`];
 }
 
+const toneMarks: Record<string, string[]> = {
+  a: ["ā", "á", "ǎ", "à"],
+  e: ["ē", "é", "ě", "è"],
+  i: ["ī", "í", "ǐ", "ì"],
+  o: ["ō", "ó", "ǒ", "ò"],
+  u: ["ū", "ú", "ǔ", "ù"],
+  ü: ["ǖ", "ǘ", "ǚ", "ǜ"],
+};
+
+function syllableToneCards(syllable: string) {
+  if (!syllable) return [];
+  return [1, 2, 3, 4].map((tone) => applyToneMark(syllable, tone));
+}
+
+function applyToneMark(syllable: string, tone: number) {
+  const target = chooseToneTarget(syllable);
+  if (target === -1) return `${syllable}${tone}`;
+  const vowel = syllable[target];
+  return `${syllable.slice(0, target)}${toneMarks[vowel]?.[tone - 1] ?? vowel}${syllable.slice(target + 1)}`;
+}
+
+function chooseToneTarget(syllable: string) {
+  const normalized = syllable.replace(/v/g, "ü");
+  const priority = ["a", "e"];
+  for (const vowel of priority) {
+    const index = normalized.indexOf(vowel);
+    if (index !== -1) return index;
+  }
+  const ouIndex = normalized.indexOf("ou");
+  if (ouIndex !== -1) return ouIndex;
+  for (let index = normalized.length - 1; index >= 0; index -= 1) {
+    if ("io uü".replace(/\s/g, "").includes(normalized[index])) return index;
+  }
+  return -1;
+}
+
+function spellFinalLabel(finalName: string) {
+  return finalName.replace(/-/g, "");
+}
+
 function splitPinyinForInitial(pinyin: string, initial: string) {
   const start = pinyin.toLowerCase().indexOf(initial.toLowerCase());
   if (start === -1) return { before: "", focus: "", after: pinyin };
@@ -617,6 +679,8 @@ export default function Home() {
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [selectedFinalCategory, setSelectedFinalCategory] = useState<FinalCategoryKey | null>(null);
   const [selectedOverall, setSelectedOverall] = useState("zhi");
+  const [selectedSpellInitial, setSelectedSpellInitial] = useState("b");
+  const [selectedSpellFinal, setSelectedSpellFinal] = useState("a");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
     know: true,
@@ -812,6 +876,10 @@ export default function Home() {
     if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
     if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
     if (nextLesson === "overall") setSelectedOverall(overallSyllables[0]);
+    if (nextLesson === "spellLab") {
+      setSelectedSpellInitial("b");
+      setSelectedSpellFinal("a");
+    }
   }
 
   function renderFinalStudy(category: FinalCategoryKey) {
@@ -1002,6 +1070,84 @@ export default function Home() {
               <button key={tone} className="tone-card" onClick={() => speak(tone)}>
                 <strong>{tone}</strong>
                 <span>{["一声", "二声", "三声", "四声"][index]}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      );
+    }
+
+    if (lesson === "spellLab") {
+      const activeRow = syllableRows.find((row) => row.final === selectedSpellFinal);
+      const combinedSyllable = activeRow?.cells[selectedSpellInitial] ?? "";
+      const tones = syllableToneCards(combinedSyllable);
+      return (
+        <>
+          <div className="section-heading">
+            <h2>{t.spellLab}</h2>
+            <span>{t.spellHint}</span>
+          </div>
+          <article className="spell-lab">
+            <section className="spell-bank spell-initial-bank">
+              <h3>{t.chooseInitial}</h3>
+              <div className="spell-chip-grid spell-initial-grid">
+                {initials.map((item) => (
+                  <button
+                    key={item}
+                    className={selectedSpellInitial === item ? "active" : ""}
+                    onClick={() => setSelectedSpellInitial(item)}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </section>
+            <section className={combinedSyllable ? "spell-result valid" : "spell-result invalid"}>
+              <div className="spell-formula">
+                <span>{selectedSpellInitial}</span>
+                <b>+</b>
+                <span>{spellFinalLabel(selectedSpellFinal)}</span>
+              </div>
+              <div className="spell-syllable">{combinedSyllable || "—"}</div>
+              <p>{combinedSyllable ? t.validSyllable : t.invalidSyllable}</p>
+              {combinedSyllable && (
+                <button className="spell-main-listen" onClick={() => speak(combinedSyllable)}>
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+              )}
+            </section>
+            <section className="spell-bank spell-final-bank">
+              <h3>{t.chooseFinal}</h3>
+              <div className="spell-final-groups">
+                {(Object.keys(syllableGroupLabels[language]) as SyllableGroupKey[]).map((groupKey) => (
+                  <div key={groupKey} className={`spell-final-group spell-final-group-${groupKey}`}>
+                    <span>{syllableGroupLabels[language][groupKey]}</span>
+                    <div className="spell-chip-grid">
+                      {spellFinals.filter((item) => item.group === groupKey).map((item) => (
+                        <button
+                          key={item.final}
+                          className={selectedSpellFinal === item.final ? "active" : ""}
+                          onClick={() => setSelectedSpellFinal(item.final)}
+                        >
+                          {spellFinalLabel(item.final)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </article>
+          <div className="spell-tone-grid">
+            {combinedSyllable ? tones.map((tone, index) => (
+              <button key={tone} className="spell-tone-card" onClick={() => speak(tone)}>
+                <strong>{tone}</strong>
+                <span>{["1", "2", "3", "4"][index]}</span>
+              </button>
+            )) : [1, 2, 3, 4].map((tone) => (
+              <button key={tone} className="spell-tone-card disabled" disabled>
+                <strong>—</strong>
+                <span>{tone}</span>
               </button>
             ))}
           </div>
