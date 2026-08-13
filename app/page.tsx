@@ -14,6 +14,11 @@ type LessonKind =
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey = "sound" | "spelling" | "rules" | "practiceWords" | "practiceSentence" | "dialogue";
 type PronunciationMode = "ko" | "en" | null;
+type InitialExample = {
+  pinyin: string;
+  word: string;
+  meaning: Record<Language, string>;
+};
 
 const SUPABASE_URL = "https://afqefjnmkhscmenuqvqb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZGSigYCZdMwpD0wqTm70kQ_5U7hP9sW";
@@ -187,30 +192,30 @@ const initialPronunciation: Record<string, { en?: string; ko?: string; note?: st
   w: { en: 'as in "we"', ko: "우" },
 };
 
-const initialExamples: Record<string, { pinyin: string; word: string; gloss: string }> = {
-  b: { pinyin: "bà ba", word: "爸爸", gloss: "dad" },
-  p: { pinyin: "pó po", word: "婆婆", gloss: "grandma" },
-  m: { pinyin: "mā ma", word: "妈妈", gloss: "mom" },
-  f: { pinyin: "fēi jī", word: "飞机", gloss: "airplane" },
-  d: { pinyin: "dì di", word: "弟弟", gloss: "younger brother" },
-  t: { pinyin: "tā", word: "他", gloss: "he" },
-  n: { pinyin: "nǐ hǎo", word: "你好", gloss: "hello" },
-  l: { pinyin: "lǎo shī", word: "老师", gloss: "teacher" },
-  g: { pinyin: "gē ge", word: "哥哥", gloss: "older brother" },
-  k: { pinyin: "kǒu", word: "口", gloss: "mouth" },
-  h: { pinyin: "hǎo", word: "好", gloss: "good" },
-  j: { pinyin: "jiě jie", word: "姐姐", gloss: "older sister" },
-  q: { pinyin: "qī", word: "七", gloss: "seven" },
-  x: { pinyin: "xiè xie", word: "谢谢", gloss: "thanks" },
-  zh: { pinyin: "zhōng guó", word: "中国", gloss: "China" },
-  ch: { pinyin: "chī", word: "吃", gloss: "eat" },
-  sh: { pinyin: "shū", word: "书", gloss: "book" },
-  r: { pinyin: "rén", word: "人", gloss: "person" },
-  z: { pinyin: "zì", word: "字", gloss: "character" },
-  c: { pinyin: "cǎo", word: "草", gloss: "grass" },
-  s: { pinyin: "sān", word: "三", gloss: "three" },
-  y: { pinyin: "yī", word: "一", gloss: "one" },
-  w: { pinyin: "wǔ", word: "五", gloss: "five" },
+const initialExamples: Record<string, InitialExample> = {
+  b: { pinyin: "bà ba", word: "爸爸", meaning: { zh: "爸爸", ko: "아빠", en: "dad" } },
+  p: { pinyin: "pǎo bù", word: "跑步", meaning: { zh: "跑步", ko: "달리기", en: "run" } },
+  m: { pinyin: "mā ma", word: "妈妈", meaning: { zh: "妈妈", ko: "엄마", en: "mom" } },
+  f: { pinyin: "mǐ fàn", word: "米饭", meaning: { zh: "米饭", ko: "밥", en: "rice" } },
+  d: { pinyin: "dì di", word: "弟弟", meaning: { zh: "弟弟", ko: "남동생", en: "younger brother" } },
+  t: { pinyin: "tā", word: "他 / 她 / 它", meaning: { zh: "他 / 她 / 它", ko: "그 / 그녀 / 그것", en: "he / she / it" } },
+  n: { pinyin: "nǐ hǎo", word: "你好", meaning: { zh: "你好", ko: "안녕하세요", en: "hello" } },
+  l: { pinyin: "lèi", word: "累", meaning: { zh: "累", ko: "피곤하다", en: "tired" } },
+  g: { pinyin: "gē ge", word: "哥哥", meaning: { zh: "哥哥", ko: "오빠 / 형", en: "older brother" } },
+  k: { pinyin: "kě", word: "渴", meaning: { zh: "渴", ko: "목마르다", en: "thirsty" } },
+  h: { pinyin: "hǎo", word: "好", meaning: { zh: "好", ko: "좋다", en: "good" } },
+  j: { pinyin: "jī", word: "鸡", meaning: { zh: "鸡", ko: "닭", en: "chicken" } },
+  q: { pinyin: "qī", word: "七", meaning: { zh: "七", ko: "칠", en: "seven" } },
+  x: { pinyin: "xiè xie", word: "谢谢", meaning: { zh: "谢谢", ko: "고마워요", en: "thanks" } },
+  zh: { pinyin: "zhōng guó", word: "中国", meaning: { zh: "中国", ko: "중국", en: "China" } },
+  ch: { pinyin: "chī", word: "吃", meaning: { zh: "吃", ko: "먹다", en: "eat" } },
+  sh: { pinyin: "shū", word: "书", meaning: { zh: "书", ko: "책", en: "book" } },
+  r: { pinyin: "rè", word: "热", meaning: { zh: "热", ko: "덥다", en: "hot" } },
+  z: { pinyin: "zì", word: "字", meaning: { zh: "字", ko: "글자", en: "character" } },
+  c: { pinyin: "cài", word: "菜", meaning: { zh: "菜", ko: "요리 / 채소", en: "dish / vegetable" } },
+  s: { pinyin: "sì", word: "四", meaning: { zh: "四", ko: "사", en: "four" } },
+  y: { pinyin: "yī", word: "一", meaning: { zh: "一", ko: "일", en: "one" } },
+  w: { pinyin: "wǔ", word: "五", meaning: { zh: "五", ko: "오", en: "five" } },
 };
 const simpleFinals = "a o e i u ü".split(" ");
 const compoundFinals = "ai ei ui ao ou iu ie üe".split(" ");
@@ -437,6 +442,16 @@ function toneCards(finalName: string) {
   return toneForms[finalName] ?? [`${finalName}1`, `${finalName}2`, `${finalName}3`, `${finalName}4`];
 }
 
+function splitPinyinForInitial(pinyin: string, initial: string) {
+  const start = pinyin.toLowerCase().indexOf(initial.toLowerCase());
+  if (start === -1) return { before: "", focus: "", after: pinyin };
+  return {
+    before: pinyin.slice(0, start),
+    focus: pinyin.slice(start, start + initial.length),
+    after: pinyin.slice(start + initial.length),
+  };
+}
+
 export default function Home() {
   const [language, setLanguage] = useState<Language>("zh");
   const [section, setSection] = useState<Section>("learn");
@@ -619,8 +634,8 @@ export default function Home() {
     if (lesson === "initials") {
       const pronunciation = initialPronunciation[selectedCard] ?? {};
       const example = initialExamples[selectedCard] ?? initialExamples.b;
-      const pinyinRest = example.pinyin.startsWith(selectedCard) ? example.pinyin.slice(selectedCard.length) : example.pinyin;
-      const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? "需要补充" : "";
+      const pinyinParts = splitPinyinForInitial(example.pinyin, selectedCard);
+      const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? "" : "";
       const selectedImage = initialImages[selectedCard];
       return (
         <>
@@ -653,7 +668,7 @@ export default function Home() {
             <div className="initial-letter-panel">
               <h3 className={`initial-letter initial-letter-${selectedCard}`}>{selectedCard}</h3>
               <div className="detail-actions">
-                <button className="icon-action listen-action" onClick={() => speak(selectedCard)} aria-label={t.speak}>
+                <button className="icon-action listen-action" onClick={() => speak(example.word)} aria-label={t.speak}>
                   <img src="/icons/listen.png" alt="" />
                 </button>
                 <button className="icon-action learned-action" onClick={() => markLearned(`initial-${selectedCard}`)} aria-label={learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}>
@@ -683,9 +698,9 @@ export default function Home() {
                   <span className="sound-cue">{selectedImage ? "更换图片" : "点击上传"}</span>
                 </label>
                 <div className="hanzi-word-card">
-                  <p className="example-pinyin"><span>{selectedCard}</span>{pinyinRest}</p>
+                  <p className="example-pinyin">{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
                   <p className="example-word">{example.word}</p>
-                  <small>{example.gloss}</small>
+                  <small>{example.meaning[language]}</small>
                 </div>
               </div>
             </div>
