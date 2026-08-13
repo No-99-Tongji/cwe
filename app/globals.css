@@ -3260,3 +3260,26 @@ body {
 .custom-main-card .hanzi-word-card small {
   color: #6f7c8d;
 }
+
+.custom-main-card .initial-letter-panel .initial-letter-y {
+  font-size: clamp(142px, 14vw, 204px);
+  transform: translateY(-16px);
+}
+
+.custom-main-card .initial-row .pinyin-card.selected,
+.custom-main-card .initial-side-row .pinyin-card.selected {
+  background: var(--sun);
+  box-shadow: inset 0 -5px 0 rgba(171, 125, 0, 0.22), 0 10px 20px rgba(255, 200, 0, 0.28);
+}
+
+.custom-main-card .initial-row .pinyin-card.selected strong,
+.custom-main-card .initial-side-row .pinyin-card.selected strong {
+  color: #293545;
+}
+
+.custom-main-card .reference-switcher button.active {
+  border-color: #e4b000;
+  background: var(--sun);
+  color: #293545;
+  box-shadow: 0 7px 0 #d5a100;
+}
