@@ -1831,3 +1831,360 @@ body {
     font-size: 156px;
   }
 }
+
+/* Duolingo-inspired three-column app shell */
+.app-dashboard {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 310px;
+  gap: 24px;
+  width: min(100vw, 1600px);
+  min-height: 100vh;
+  padding: 0 24px;
+}
+
+.duo-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 22px;
+  min-height: 100vh;
+  padding: 34px 20px;
+  border-right: 2px solid var(--card-line);
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.duo-sidebar .brand-lockup {
+  align-items: center;
+}
+
+.duo-sidebar .brand-lockup strong {
+  color: var(--duo-green);
+  font-size: 22px;
+}
+
+.duo-sidebar .brand-lockup span {
+  color: #777f8c;
+}
+
+.side-main-tabs {
+  display: grid;
+  gap: 12px;
+}
+
+.side-main-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  min-height: 58px;
+  padding: 0 18px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: #4b5563;
+  box-shadow: none;
+  text-transform: uppercase;
+}
+
+.side-main-tabs button img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.side-main-tabs button span {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+}
+
+.side-main-tabs button.active {
+  border-color: #84d8ff;
+  background: #ddf4ff;
+  color: #0f77b0;
+  box-shadow: inset 0 0 0 1px rgba(28, 176, 246, 0.08);
+}
+
+.side-curriculum {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.side-curriculum .menu-block {
+  margin-bottom: 18px;
+}
+
+.side-curriculum .menu-group,
+.side-curriculum .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+.side-curriculum .menu-group {
+  min-height: 36px;
+  padding: 0 8px;
+  color: #263140;
+  font-size: 16px;
+}
+
+.side-curriculum .menu-group img {
+  width: 27px;
+  height: 27px;
+}
+
+.side-curriculum .menu-item {
+  min-height: 32px;
+  margin-top: 5px;
+  padding: 0 8px 0 22px;
+  color: #2774bd;
+}
+
+.side-curriculum .menu-item img {
+  width: 17px;
+  height: 17px;
+}
+
+.side-curriculum .menu-item span,
+.side-curriculum .menu-group span {
+  min-width: 0;
+}
+
+.side-curriculum .menu-item.active {
+  background: #f0f9ff;
+  color: #0f77b0;
+  border-radius: 14px;
+}
+
+.main-workspace {
+  min-width: 0;
+  padding: 28px 0 44px;
+}
+
+.workspace-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  margin-bottom: 20px;
+}
+
+.workspace-topbar strong,
+.workspace-topbar span {
+  display: block;
+}
+
+.workspace-topbar strong {
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.workspace-topbar span {
+  color: #7c8491;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.workspace-topbar .top-actions select,
+.workspace-topbar .ghost-button {
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--card-line);
+}
+
+.main-workspace .ppt-stage {
+  display: block;
+  max-width: none;
+  min-height: auto;
+}
+
+.main-workspace .ppt-main {
+  min-height: calc(100vh - 130px);
+}
+
+.quest-rail {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: grid;
+  gap: 18px;
+  min-height: 100vh;
+  padding: 36px 0;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-around;
+  color: #4b5563;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.league-card,
+.quest-card {
+  border: 2px solid var(--card-line);
+  border-radius: 20px;
+  background: #fff;
+  padding: 20px;
+  box-shadow: 0 6px 0 #edf0f5;
+}
+
+.rail-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.rail-card-title h3 {
+  margin: 0;
+  color: #384252;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.rail-card-title button {
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--sky);
+  padding: 0;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+
+.league-body {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.shield-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 16px;
+  background: #eaf4fb;
+  color: var(--duo-green);
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: inset 0 -5px 0 rgba(45, 77, 102, 0.08);
+}
+
+.league-body strong,
+.quest-item strong {
+  color: #374151;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.league-body p {
+  margin: 8px 0 0;
+  color: #7b8390;
+  line-height: 1.4;
+}
+
+.quest-card {
+  display: grid;
+  gap: 18px;
+}
+
+.quest-item {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.quest-item img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.mini-progress {
+  height: 14px;
+  overflow: hidden;
+  margin: 9px 0 3px;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+
+.mini-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sun);
+}
+
+.quest-item small {
+  color: #8a94a3;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (max-width: 1180px) {
+  .app-dashboard {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .quest-rail {
+    grid-column: 2;
+    position: static;
+    min-height: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-top: 0;
+  }
+
+  .status-row {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 820px) {
+  .app-dashboard {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .duo-sidebar {
+    position: static;
+    min-height: auto;
+    padding: 16px;
+    border: 2px solid var(--card-line);
+    border-radius: 24px;
+  }
+
+  .side-main-tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .side-curriculum {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .main-workspace,
+  .quest-rail {
+    padding: 0;
+  }
+
+  .quest-rail {
+    grid-column: auto;
+    grid-template-columns: 1fr;
+  }
+}

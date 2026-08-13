@@ -310,6 +310,87 @@ const practiceMenu = [
   { key: "dialogue", label: "对话", items: ["日常用语", "自我介绍"] },
 ] as const;
 
+const navText = {
+  zh: {
+    learn: "学习",
+    practice: "练习",
+    sound: "声母和韵母",
+    spelling: "拼读全表",
+    rules: "拼音规则",
+    initials: "声母",
+    finals: "韵母",
+    overall: "整体认读",
+    spellingSingle: "单韵母",
+    spellingCompound: "复韵母",
+    practiceWords: "词",
+    practiceSentence: "句 - 绕口令",
+    dialogue: "对话",
+    loanword: "音译名挑战",
+    number: "数字挑战",
+    daily: "日常用语",
+    intro: "自我介绍",
+    league: "学习联盟",
+    quests: "每日任务",
+    viewAll: "查看全部",
+    rank: "你现在排名 #9",
+    moved: "你上升了 2 名",
+    studyTime: "学习时间",
+    minutes: "15 分钟",
+  },
+  ko: {
+    learn: "학습",
+    practice: "연습",
+    sound: "성모와 운모",
+    spelling: "병음 결합표",
+    rules: "병음 규칙",
+    initials: "성모",
+    finals: "운모",
+    overall: "전체 인식",
+    spellingSingle: "단운모",
+    spellingCompound: "복운모",
+    practiceWords: "단어",
+    practiceSentence: "문장 - 잰말놀이",
+    dialogue: "대화",
+    loanword: "음역어 챌린지",
+    number: "숫자 챌린지",
+    daily: "일상 표현",
+    intro: "자기소개",
+    league: "학습 리그",
+    quests: "오늘의 미션",
+    viewAll: "전체 보기",
+    rank: "현재 순위 #9",
+    moved: "2단계 상승",
+    studyTime: "학습 시간",
+    minutes: "15분",
+  },
+  en: {
+    learn: "Learn",
+    practice: "Practice",
+    sound: "Initials & Finals",
+    spelling: "Pinyin Tables",
+    rules: "Pinyin Rules",
+    initials: "Initials",
+    finals: "Finals",
+    overall: "Recognition Syllables",
+    spellingSingle: "Simple Finals",
+    spellingCompound: "Compound Finals",
+    practiceWords: "Words",
+    practiceSentence: "Sentences - Twisters",
+    dialogue: "Dialogues",
+    loanword: "Loanword Challenge",
+    number: "Number Challenge",
+    daily: "Daily Phrases",
+    intro: "Self Introduction",
+    league: "Learning League",
+    quests: "Daily Quests",
+    viewAll: "View all",
+    rank: "You're ranked #9",
+    moved: "You moved up 2 ranks",
+    studyTime: "Study time",
+    minutes: "15 minutes",
+  },
+};
+
 function shuffle<T>(items: T[]) {
   return [...items].sort(() => Math.random() - 0.5);
 }
@@ -358,6 +439,7 @@ export default function Home() {
   const [authMessage, setAuthMessage] = useState("");
 
   const t = copy[language];
+  const n = navText[language];
   const totalCards = initials.length + simpleFinals.length + compoundFinals.length + specialFinals.length + nasalFinals.length + overallSyllables.length;
   const progressPct = Math.round((learned.length / totalCards) * 100);
   const bestScores = useMemo(
@@ -462,6 +544,28 @@ export default function Home() {
     } catch (error) {
       setAuthMessage(error instanceof Error ? error.message : "Auth failed");
     }
+  }
+
+  function lessonMenuText(lessonName: string, fallback: string) {
+    const labels: Record<string, string> = {
+      initials: n.initials,
+      finals: n.finals,
+      overall: n.overall,
+      spellingSingle: n.spellingSingle,
+      spellingCompound: n.spellingCompound,
+      rules: fallback,
+    };
+    return labels[lessonName] ?? fallback;
+  }
+
+  function practiceItemText(item: string) {
+    const labels: Record<string, string> = {
+      音译名挑战: n.loanword,
+      数字挑战: n.number,
+      日常用语: n.daily,
+      自我介绍: n.intro,
+    };
+    return labels[item] ?? item;
   }
 
   function renderLearningPanel() {
@@ -591,8 +695,8 @@ export default function Home() {
   }
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
+    <main className="app-shell app-dashboard">
+      <aside className="duo-sidebar">
         <div className="brand-lockup">
           <img className="logo-image" src="/cwe-logo.jpeg" alt="CWE logo" />
           <div>
@@ -600,32 +704,80 @@ export default function Home() {
             <span>{t.brand}</span>
           </div>
         </div>
-        <nav className="main-tabs" aria-label="Primary">
-          {(["learn", "practice"] as Section[]).map((item) => (
-            <button key={item} className={section === item ? "active" : ""} onClick={() => setSection(item)}>
-              {t[item]}
-            </button>
-          ))}
-        </nav>
-        <div className="top-actions">
-          <select value={language} onChange={(event) => setLanguage(event.target.value as Language)} aria-label="Language">
-            <option value="zh">中文</option>
-            <option value="ko">한국어</option>
-            <option value="en">English</option>
-          </select>
-          <button className="ghost-button" onClick={() => account ? (setAccount(""), window.localStorage.removeItem("pinyin-account")) : setSection("progress")}>
-            {account ? t.signOut : t.signIn}
+        <nav className="main-tabs side-main-tabs" aria-label="Primary">
+          <button className={section === "learn" ? "active" : ""} onClick={() => setSection("learn")}>
+            <img src="/icons/book.png" alt="" />
+            <span>{n.learn}</span>
           </button>
-        </div>
-      </header>
+          <button className={section === "practice" ? "active" : ""} onClick={() => setSection("practice")}>
+            <img src="/icons/trophy.png" alt="" />
+            <span>{n.practice}</span>
+          </button>
+        </nav>
 
-      <button className="progress-strip" onClick={() => setSection("progress")}>
-        <div className="progress-title">⌁ {t.progress}</div>
-        <div className="progress-meta"><span>{t.learnedLabel}</span><strong>{learned.length}/{totalCards}</strong></div>
-        <div className="progress-track"><span style={{ width: `${progressPct}%` }} /></div>
-      </button>
+        <nav className="ppt-menu side-curriculum" aria-label="Curriculum">
+          {section === "learn" && learnMenu.map((group) => (
+            <div key={group.key} className="menu-block">
+              <button className="menu-group" onClick={() => toggleGroup(group.key)}>
+                <img src="/icons/star.png" alt="" />
+                <span>{expanded[group.key] ? "▼" : "›"} {navText[language][group.key]}</span>
+              </button>
+              {expanded[group.key] && group.items.map((item, index) => (
+                <button key={`${item.label}-${index}`} className={`menu-item ${lesson === item.lesson ? "active" : ""}`} onClick={() => setLesson(item.lesson)}>
+                  <img src="/icons/heart.png" alt="" />
+                  <span>{lessonMenuText(item.lesson, item.label)}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+          {section === "practice" && practiceMenu.map((group) => (
+            <div key={group.key} className="menu-block">
+              <button className="menu-group" onClick={() => toggleGroup(group.key)}>
+                <img src="/icons/star.png" alt="" />
+                <span>{expanded[group.key] ? "▼" : "›"} {navText[language][group.key]}</span>
+              </button>
+              {expanded[group.key] && group.items.map((item) => (
+                <button key={item} className="menu-item">
+                  <img src="/icons/heart.png" alt="" />
+                  <span>{practiceItemText(item)}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+          {section === "progress" && (
+            <div className="menu-block">
+              <button className="menu-group">
+                <img src="/icons/star.png" alt="" />
+                <span>▼ {t.progress}</span>
+              </button>
+              <button className="menu-item active">
+                <img src="/icons/heart.png" alt="" />
+                <span>{t.progress}</span>
+              </button>
+            </div>
+          )}
+        </nav>
+      </aside>
 
-      <section className="ppt-stage">
+      <section className="main-workspace">
+        <header className="workspace-topbar">
+          <div>
+            <strong>{section === "learn" ? n.learn : section === "practice" ? n.practice : t.progress}</strong>
+            <span>{t.brand}</span>
+          </div>
+          <div className="top-actions">
+            <select value={language} onChange={(event) => setLanguage(event.target.value as Language)} aria-label="Language">
+              <option value="zh">中文</option>
+              <option value="ko">한국어</option>
+              <option value="en">English</option>
+            </select>
+            <button className="ghost-button" onClick={() => account ? (setAccount(""), window.localStorage.removeItem("pinyin-account")) : setSection("progress")}>
+              {account ? t.signOut : t.signIn}
+            </button>
+          </div>
+        </header>
+
+        <section className="ppt-stage">
         <div className="ppt-main">
           {section === "learn" && <div className="lesson-area">{renderLearningPanel()}</div>}
 
@@ -678,32 +830,51 @@ export default function Home() {
             </section>
           )}
         </div>
-
-        <aside className="ppt-menu">
-          {section === "learn" && learnMenu.map((group) => (
-            <div key={group.key} className="menu-block">
-              <button className="menu-group" onClick={() => toggleGroup(group.key)}>{expanded[group.key] ? "▼" : "›"} {group.label}</button>
-              {expanded[group.key] && group.items.map((item, index) => (
-                <button key={`${item.label}-${index}`} className={`menu-item ${lesson === item.lesson ? "active" : ""}`} onClick={() => setLesson(item.lesson)}>{item.label}</button>
-              ))}
-            </div>
-          ))}
-          {section === "practice" && practiceMenu.map((group) => (
-            <div key={group.key} className="menu-block">
-              <button className="menu-group" onClick={() => toggleGroup(group.key)}>{expanded[group.key] ? "▼" : "›"} {group.label}</button>
-              {expanded[group.key] && group.items.map((item) => <button key={item} className="menu-item">{item}</button>)}
-            </div>
-          ))}
-          {section === "progress" && (
-            <div className="menu-block">
-              <button className="menu-group">▼ {t.progress}</button>
-              <button className="menu-item active">{t.progress}</button>
-              <button className="menu-item">{t.account}</button>
-              <button className="menu-item">{t.localBoard}</button>
-            </div>
-          )}
-        </aside>
       </section>
+      </section>
+
+      <aside className="quest-rail">
+        <div className="status-row">
+          <span>🇰🇷 <strong>10</strong></span>
+          <span>🔥 <strong>7</strong></span>
+          <span>💎 <strong>64</strong></span>
+        </div>
+        <article className="league-card">
+          <div className="rail-card-title">
+            <h3>{n.league}</h3>
+            <button>{n.viewAll}</button>
+          </div>
+          <div className="league-body">
+            <div className="shield-icon">#9</div>
+            <div>
+              <strong>{n.rank}</strong>
+              <p>{n.moved}</p>
+            </div>
+          </div>
+        </article>
+        <article className="quest-card">
+          <div className="rail-card-title">
+            <h3>{n.quests}</h3>
+            <button>{n.viewAll}</button>
+          </div>
+          <div className="quest-item">
+            <img src="/icons/check-calendar.png" alt="" />
+            <div>
+              <strong>{t.progress}</strong>
+              <div className="mini-progress"><span style={{ width: `${progressPct}%` }} /></div>
+              <small>{learned.length} / {totalCards}</small>
+            </div>
+          </div>
+          <div className="quest-item">
+            <img src="/icons/clock.png" alt="" />
+            <div>
+              <strong>{n.studyTime}</strong>
+              <div className="mini-progress"><span style={{ width: "35%" }} /></div>
+              <small>5 / {n.minutes}</small>
+            </div>
+          </div>
+        </article>
+      </aside>
     </main>
   );
 }
