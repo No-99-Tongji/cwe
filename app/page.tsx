@@ -635,7 +635,7 @@ export default function Home() {
       const pronunciation = initialPronunciation[selectedCard] ?? {};
       const example = initialExamples[selectedCard] ?? initialExamples.b;
       const pinyinParts = splitPinyinForInitial(example.pinyin, selectedCard);
-      const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? "" : "";
+      const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? (pronunciationMode === "en" ? "No exact sound" : "같은 발음 없음") : "";
       const selectedImage = initialImages[selectedCard];
       return (
         <>
