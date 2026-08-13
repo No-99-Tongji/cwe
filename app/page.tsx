@@ -450,15 +450,9 @@ const learnMenu = [
     key: "read",
     label: "读",
     items: [
-      {
-        key: "readSound",
-        label: "声母和韵母",
-        children: [
-          { label: "声母", lesson: "initials" },
-          { label: "韵母", lesson: "finals" },
-          { label: "整体认读", lesson: "overall" },
-        ],
-      },
+      { label: "声母", lesson: "initials" },
+      { label: "韵母", lesson: "finals" },
+      { label: "整体认读", lesson: "overall" },
     ],
   },
   {
@@ -481,9 +475,8 @@ const learnMenu = [
   {
     key: "syllableTable",
     label: "音节表",
-    items: [
-      { label: "拼音音节表", lesson: "syllableChart" },
-    ],
+    lesson: "syllableChart",
+    items: [],
   },
 ] as const;
 
@@ -1142,9 +1135,15 @@ export default function Home() {
           <nav className="ppt-menu side-curriculum" aria-label="Curriculum">
             {section === "learn" && learnMenu.map((group) => (
               <div key={group.key} className="menu-block">
-                <button className="menu-group" onClick={() => toggleGroup(group.key)}>
+                <button
+                  className={`menu-group ${"lesson" in group && lesson === group.lesson ? "active" : ""}`}
+                  onClick={() => {
+                    if ("lesson" in group) chooseLesson(group.lesson);
+                    if (group.items.length) toggleGroup(group.key);
+                  }}
+                >
                   <img src="/icons/star.png" alt="" />
-                  <span>{expanded[group.key] ? "▼" : "›"} {navText[language][group.key]}</span>
+                  <span>{group.items.length ? (expanded[group.key] ? "▼" : "›") : ""} {navText[language][group.key]}</span>
                 </button>
                 {expanded[group.key] && group.items.map((item, index) => (
                   "children" in item ? (

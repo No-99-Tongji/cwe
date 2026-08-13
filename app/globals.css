@@ -2342,6 +2342,12 @@ body {
   font-weight: 900;
 }
 
+.custom-sidebar .side-curriculum .menu-group.active {
+  border-radius: 12px;
+  background: #fff2b8;
+  color: #0b87c7;
+}
+
 .custom-sidebar .side-curriculum .menu-group img {
   width: 24px;
   height: 24px;
