@@ -683,7 +683,7 @@ export default function Home() {
         </div>
         <article className={`final-study-card final-study-${category}`}>
           <div className={`final-letter-panel final-letter-panel-${category}`}>
-            <h3>{activeFinal}</h3>
+            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"}>{activeFinal}</h3>
             <div className="detail-actions">
               <button className="icon-action listen-action" onClick={() => speak(activeFinal)} aria-label={t.speak}>
                 <img src="/icons/listen.png" alt="" />
