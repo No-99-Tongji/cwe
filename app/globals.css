@@ -126,6 +126,14 @@ input {
   box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.55);
 }
 
+.logo-image {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+}
+
 .brand-lockup strong,
 .brand-lockup span {
   display: block;
@@ -787,6 +795,54 @@ button:hover {
   backdrop-filter: none;
 }
 
+.progress-strip {
+  display: grid;
+  width: min(100%, 1280px);
+  min-height: 102px;
+  margin: 0 auto 10px;
+  padding: 18px 28px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #111827;
+  box-shadow: 0 10px 32px rgba(51, 83, 130, 0.1);
+  text-align: left;
+}
+
+.progress-strip:hover {
+  background: #fff;
+}
+
+.progress-title {
+  color: #2b1aa8;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.progress-track {
+  height: 12px;
+  overflow: hidden;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: #e9edf3;
+}
+
+.progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #45c3ec, #4357ee);
+}
+
 .brand-lockup {
   gap: 8px;
 }
@@ -886,14 +942,20 @@ button:hover {
   box-shadow: none;
 }
 
+.menu-block {
+  margin-bottom: 12px;
+}
+
 .ppt-menu .menu-group {
   margin-top: 7px;
   font-weight: 800;
 }
 
 .ppt-menu .menu-item {
-  padding-left: 24px;
+  padding-left: 27px;
   font-size: 14px;
+  color: #1f5eb9;
+  font-weight: 800;
 }
 
 .ppt-menu .active {
@@ -963,6 +1025,15 @@ button:hover {
   grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
   gap: 6px;
   max-width: 650px;
+}
+
+.card-grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(45px, 45px));
+}
+
+.overall-grid {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  max-width: 760px;
 }
 
 .pinyin-card {
@@ -1043,6 +1114,76 @@ button:hover {
   border-bottom: 1px solid var(--ppt-outline);
   background: transparent;
   padding: 12px 0;
+}
+
+.final-category-list,
+.triple-list {
+  display: grid;
+  gap: 10px;
+}
+
+.final-category-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.final-category-list article,
+.triple-list article {
+  border: 1px solid var(--ppt-outline);
+  background: #fbfdff;
+  padding: 12px 14px;
+}
+
+.final-category-list h3,
+.triple-list h3,
+.subsection-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.final-category-list p,
+.triple-list p {
+  margin: 0;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.subsection-title {
+  margin-top: 22px;
+}
+
+.triple-list {
+  grid-template-columns: 1fr;
+  max-height: 300px;
+  overflow: auto;
+  padding-right: 6px;
+}
+
+.final-selector {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 18px;
+}
+
+.final-selector button {
+  min-width: 52px;
+  min-height: 38px;
+  border: 1px solid #9fb8df;
+  border-radius: 4px;
+  background: #86a9e2;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.final-selector button.active {
+  background: #4e7fd2;
+}
+
+.tone-drill {
+  max-width: 700px;
 }
 
 .practice-grid {
