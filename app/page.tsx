@@ -152,7 +152,37 @@ const copy = {
   },
 };
 
-const initials = "b p m f d t n l g k h j q x zh ch sh r z c s y w".split(" ");
+const initialRows = [
+  ["b", "p", "m", "f", "d", "t", "n", "l"],
+  ["g", "k", "h", "j", "q", "x"],
+  ["zh", "ch", "sh", "r", "z", "c", "s"],
+  ["y", "w"],
+];
+const initials = initialRows.flat();
+
+const initialPronunciation: Record<string, { en?: string; ko?: string; note?: string }> = {
+  b: { en: 'as in "buddy"', ko: "뽀어" },
+  p: { en: 'as in "pun" or "pop"', ko: "포어", note: "use a strong puff of breath" },
+  m: { en: 'as in "man"', ko: "모어" },
+  f: { en: 'as in "from"' },
+  d: { en: 'as in "dung"', ko: "뜨어", note: "no puff of breath" },
+  t: { en: 'as in "top"', ko: "트어", note: "use a strong puff of breath" },
+  n: { en: 'as in "no"', ko: "느어" },
+  l: { en: 'as in "letter"', ko: "르어" },
+  g: { en: 'as in "good"', ko: "끄어", note: "no puff of breath" },
+  k: { en: 'as in "cop"', ko: "크어", note: "use a strong puff of breath" },
+  h: { en: 'as in "hot"', ko: "흐어", note: "slightly more aspirated than in English" },
+  j: { ko: "지", note: "no puff of breath" },
+  q: { ko: "치" },
+  x: { ko: "시", note: "slightly more aspirated than in English" },
+  zh: { en: 'as in "judge"' },
+  ch: { en: 'as in "church"', note: "use a strong puff of breath" },
+  sh: { en: 'as in "shirt"' },
+  r: { en: 'as in "run"' },
+  z: { en: 'as in "friends"', ko: "쯔" },
+  c: { en: 'as in "bits"', ko: "츠" },
+  s: { en: 'almost the same as English "s"', ko: "쓰" },
+};
 const simpleFinals = "a o e i u ü".split(" ");
 const compoundFinals = "ai ei ui ao ou iu ie üe".split(" ");
 const specialFinals = ["er"];
@@ -436,21 +466,50 @@ export default function Home() {
 
   function renderLearningPanel() {
     if (lesson === "initials") {
+      const pronunciation = initialPronunciation[selectedCard] ?? {};
+      const primaryPronunciation = language === "ko" ? pronunciation.ko : pronunciation.en;
+      const secondaryPronunciation = language === "ko" ? pronunciation.en : pronunciation.ko;
+      const primaryLabel = language === "ko" ? "한국어 유사 발음" : "English approximation";
+      const secondaryLabel = language === "ko" ? "English reference" : "한국어 참고";
       return (
         <>
           <div className="section-heading"><h2>{t.initials}</h2><span>23</span></div>
-          <div className="card-grid compact">
-            {initials.map((item) => (
-              <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); speak(item); }}>
-                <strong>{item}</strong>
-              </button>
+          <div className="initial-row-grid">
+            {initialRows.map((row, rowIndex) => (
+              <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
+                {row.map((item) => (
+                  <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); speak(item); }}>
+                    <strong>{item}</strong>
+                  </button>
+                ))}
+              </div>
             ))}
           </div>
-          <article className="detail-card">
-            <div><span className="micro-label">{t.initials}</span><h3>{selectedCard}</h3><p>{selectedCard} · 声母发音卡 · Mandarin pinyin</p></div>
-            <div className="detail-actions">
-              <button onClick={() => speak(selectedCard)}>{t.speak}</button>
-              <button className="secondary" onClick={() => markLearned(`initial-${selectedCard}`)}>{learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}</button>
+          <article className="detail-card initial-detail-card">
+            <div className="initial-letter-panel">
+              <span className="micro-label">{t.initials}</span>
+              <h3>{selectedCard}</h3>
+              <div className="detail-actions">
+                <button onClick={() => speak(selectedCard)}>{t.speak}</button>
+                <button className="secondary" onClick={() => markLearned(`initial-${selectedCard}`)}>{learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}</button>
+              </div>
+            </div>
+            <div className="pronunciation-panel">
+              <div className="pronunciation-line primary">
+                <span>{primaryLabel}</span>
+                <strong>{primaryPronunciation ?? "需要补充"}</strong>
+              </div>
+              {secondaryPronunciation && (
+                <div className="pronunciation-line">
+                  <span>{secondaryLabel}</span>
+                  <strong>{secondaryPronunciation}</strong>
+                </div>
+              )}
+              {pronunciation.note && <p>{pronunciation.note}</p>}
+            </div>
+            <div className="image-slot">
+              <span>图片位置</span>
+              <small>后续可插入口型图、例词图卡或发音示意图</small>
             </div>
           </article>
         </>
