@@ -674,15 +674,15 @@ export default function Home() {
           <h2>{finalCategoryTitle(category)}</h2>
           <span>{finals.length}</span>
         </div>
-        <div className="final-selector final-study-selector">
+        <div className={`final-selector final-study-selector final-study-selector-${category}`}>
           {finals.map((item) => (
             <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => { setSelectedFinal(item); speak(item); }}>
               {item}
             </button>
           ))}
         </div>
-        <article className="final-study-card">
-          <div className="final-letter-panel">
+        <article className={`final-study-card final-study-${category}`}>
+          <div className={`final-letter-panel final-letter-panel-${category}`}>
             <h3>{activeFinal}</h3>
             <div className="detail-actions">
               <button className="icon-action listen-action" onClick={() => speak(activeFinal)} aria-label={t.speak}>
@@ -853,7 +853,6 @@ export default function Home() {
                   <button key={key} className={`final-category-card final-category-${key}`} onClick={() => openFinalCategory(key)}>
                     <span className="final-count">{items.length}</span>
                     <strong>{finalCategoryTitle(key)}</strong>
-                    <em>{items.slice(0, 4).join("  ")}</em>
                     <span className="final-items">{items.join("  ")}</span>
                   </button>
                 );

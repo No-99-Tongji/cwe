@@ -3429,24 +3429,29 @@ body {
   line-height: 1;
 }
 
-.custom-main-card .final-category-card em {
-  z-index: 1;
-  color: #16aeee;
-  font-family: var(--font-hand);
-  font-size: clamp(34px, 4vw, 50px);
-  font-style: normal;
-  line-height: 1;
-  white-space: nowrap;
-}
-
 .custom-main-card .final-category-card .final-items {
   z-index: 1;
-  max-width: 82%;
-  color: #68778a;
+  max-width: 86%;
   font-family: var(--font-hand);
-  font-size: 24px;
+  font-size: clamp(30px, 3.3vw, 42px);
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.22;
+}
+
+.custom-main-card .final-category-simple .final-items {
+  color: #16aeee;
+}
+
+.custom-main-card .final-category-compound .final-items {
+  color: #7364ea;
+}
+
+.custom-main-card .final-category-special .final-items {
+  color: #d8a400;
+}
+
+.custom-main-card .final-category-nasal .final-items {
+  color: #4aaa00;
 }
 
 .custom-main-card .final-detail-heading {
@@ -3491,6 +3496,23 @@ body {
   font-weight: 400;
 }
 
+.custom-main-card .final-study-selector-simple button {
+  background: #16aeee;
+}
+
+.custom-main-card .final-study-selector-compound button {
+  background: #7364ea;
+}
+
+.custom-main-card .final-study-selector-special button {
+  background: #f3b43f;
+  color: #293545;
+}
+
+.custom-main-card .final-study-selector-nasal button {
+  background: #58cc02;
+}
+
 .custom-main-card .final-study-selector button.active {
   background: var(--sun);
   box-shadow: inset 0 -5px 0 rgba(171, 125, 0, 0.22), 0 10px 20px rgba(255, 200, 0, 0.28);
@@ -3520,6 +3542,22 @@ body {
   box-shadow: inset 0 0 0 1px rgba(216, 228, 242, 0.78);
 }
 
+.custom-main-card .final-letter-panel-simple {
+  background: #eaf8ff;
+}
+
+.custom-main-card .final-letter-panel-compound {
+  background: #f1efff;
+}
+
+.custom-main-card .final-letter-panel-special {
+  background: #fff8df;
+}
+
+.custom-main-card .final-letter-panel-nasal {
+  background: #effbe8;
+}
+
 .custom-main-card .final-letter-panel h3 {
   align-self: center;
   justify-self: center;
@@ -3529,6 +3567,18 @@ body {
   font-size: clamp(104px, 10vw, 168px);
   font-weight: 400;
   line-height: 0.9;
+}
+
+.custom-main-card .final-letter-panel-compound h3 {
+  color: #7364ea;
+}
+
+.custom-main-card .final-letter-panel-special h3 {
+  color: #d8a400;
+}
+
+.custom-main-card .final-letter-panel-nasal h3 {
+  color: #4aaa00;
 }
 
 .custom-main-card .final-tone-grid {
@@ -3564,6 +3614,21 @@ body {
   font-weight: 950;
 }
 
+.custom-main-card .final-study-compound .final-tone-card span {
+  background: #f1efff;
+  color: #6250d9;
+}
+
+.custom-main-card .final-study-special .final-tone-card span {
+  background: #fff8df;
+  color: #b98400;
+}
+
+.custom-main-card .final-study-nasal .final-tone-card span {
+  background: #effbe8;
+  color: #3c9400;
+}
+
 @media (max-width: 900px) {
   .custom-main-card .final-category-cards,
   .custom-main-card .final-study-card {
@@ -3583,7 +3648,7 @@ body {
 
   .custom-main-card .final-category-card .final-items {
     max-width: 100%;
-    font-size: 21px;
+    font-size: 27px;
   }
 
   .custom-main-card .final-study-selector {
