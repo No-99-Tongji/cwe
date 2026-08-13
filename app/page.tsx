@@ -14,6 +14,7 @@ type LessonKind =
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey = "sound" | "spelling" | "rules" | "practiceWords" | "practiceSentence" | "dialogue";
 type PronunciationMode = "ko" | "en" | null;
+type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
 type InitialExample = {
   pinyin: string;
   word: string;
@@ -43,9 +44,11 @@ const copy = {
     spellingSingle: "单韵母",
     spellingCompound: "复韵母",
     rules: "拼音规则",
-    finalCategories: "韵母分类",
-    threePartFinals: "三拼音节韵母",
+    finalCategories: "韵母",
+    specialFinals: "特殊韵母",
+    nasalFinals: "鼻韵母",
     spellingHint: "点击一个韵母，出现四个声调的拼音图卡和对应音频。",
+    chooseFinalCategory: "请选择一个类别",
     account: "学习账号",
     email: "邮箱",
     password: "密码",
@@ -87,9 +90,11 @@ const copy = {
     spellingSingle: "단운모",
     spellingCompound: "복운모",
     rules: "병음 규칙",
-    finalCategories: "운모 분류",
-    threePartFinals: "삼중 결합 음절 운모",
+    finalCategories: "운모",
+    specialFinals: "특수 운모",
+    nasalFinals: "비운모",
     spellingHint: "운모를 클릭하면 네 성조의 병음 카드와 해당 음성이 표시됩니다.",
+    chooseFinalCategory: "분류를 선택하세요",
     account: "학습 계정",
     email: "이메일",
     password: "비밀번호",
@@ -131,9 +136,11 @@ const copy = {
     spellingSingle: "Simple Finals",
     spellingCompound: "Compound Finals",
     rules: "Pinyin Rules",
-    finalCategories: "Final Categories",
-    threePartFinals: "Three-Part Syllable Finals",
+    finalCategories: "Finals",
+    specialFinals: "Special Finals",
+    nasalFinals: "Nasal Finals",
     spellingHint: "Click a final to show four tone cards with matching audio.",
+    chooseFinalCategory: "Choose a category",
     account: "Learning Account",
     email: "Email",
     password: "Password",
@@ -224,18 +231,12 @@ const specialFinals = ["er"];
 const nasalFinals = "an en in un ün ang eng ing ong".split(" ");
 const overallSyllables = "zhi chi shi ri zi ci si yi wu yu ye yue yuan yin yun ying".split(" ");
 
-const threePartFinalGroups = [
-  { label: "ia", count: 5, items: "dia lia jia qia xia".split(" ") },
-  { label: "ua", count: 6, items: "gua kua hua zhua chua shua".split(" ") },
-  { label: "uo", count: 14, items: "duo tuo nuo luo guo kuo huo zhuo chuo shuo ruo zuo cuo suo".split(" ") },
-  { label: "uai", count: 6, items: "guai kuai huai zhuai chuai shuai".split(" ") },
-  { label: "uan", count: 18, items: "duan tuan nuan luan guan kuan huan juan quan xuan zhuan chuan shuan ruan zuan cuan suan yuan".split(" ") },
-  { label: "ian", count: 10, items: "bian pian mian dian tian nian lian jian qian xian".split(" ") },
-  { label: "iao", count: 10, items: "biao piao miao diao tiao niao liao jiao qiao xiao".split(" ") },
-  { label: "iang", count: 5, items: "niang liang jiang qiang xiang".split(" ") },
-  { label: "uang", count: 6, items: "guang kuang huang zhuang chuang shuang".split(" ") },
-  { label: "iong", count: 3, items: "jiong qiong xiong".split(" ") },
-];
+const finalCategoryData: Record<FinalCategoryKey, string[]> = {
+  simple: simpleFinals,
+  compound: compoundFinals,
+  special: specialFinals,
+  nasal: nasalFinals,
+};
 
 const toneForms: Record<string, string[]> = {
   a: ["ā", "á", "ǎ", "à"],
@@ -253,6 +254,15 @@ const toneForms: Record<string, string[]> = {
   ie: ["iē", "ié", "iě", "iè"],
   üe: ["üē", "üé", "üě", "üè"],
   er: ["ēr", "ér", "ěr", "èr"],
+  an: ["ān", "án", "ǎn", "àn"],
+  en: ["ēn", "én", "ěn", "èn"],
+  in: ["īn", "ín", "ǐn", "ìn"],
+  un: ["ūn", "ún", "ǔn", "ùn"],
+  ün: ["ǖn", "ǘn", "ǚn", "ǜn"],
+  ang: ["āng", "áng", "ǎng", "àng"],
+  eng: ["ēng", "éng", "ěng", "èng"],
+  ing: ["īng", "íng", "ǐng", "ìng"],
+  ong: ["ōng", "óng", "ǒng", "òng"],
 };
 
 const ruleCopy = {
@@ -462,6 +472,7 @@ export default function Home() {
   const [showImageCue, setShowImageCue] = useState(false);
   const [initialImages, setInitialImages] = useState<Record<string, string>>({});
   const [selectedFinal, setSelectedFinal] = useState("a");
+  const [selectedFinalCategory, setSelectedFinalCategory] = useState<FinalCategoryKey | null>(null);
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
     sound: true,
@@ -631,6 +642,70 @@ export default function Home() {
     return labels[item] ?? item;
   }
 
+  function finalCategoryTitle(key: FinalCategoryKey) {
+    const labels: Record<FinalCategoryKey, string> = {
+      simple: t.spellingSingle,
+      compound: t.spellingCompound,
+      special: t.specialFinals,
+      nasal: t.nasalFinals,
+    };
+    return labels[key];
+  }
+
+  function openFinalCategory(key: FinalCategoryKey) {
+    setSelectedFinalCategory(key);
+    setSelectedFinal(finalCategoryData[key][0]);
+  }
+
+  function chooseLesson(nextLesson: LessonKind) {
+    setLesson(nextLesson);
+    if (nextLesson === "finals") setSelectedFinalCategory(null);
+    if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
+    if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
+  }
+
+  function renderFinalStudy(category: FinalCategoryKey) {
+    const finals = finalCategoryData[category];
+    const activeFinal = finals.includes(selectedFinal) ? selectedFinal : finals[0];
+    return (
+      <>
+        <div className="section-heading final-detail-heading">
+          <button className="back-chip" onClick={() => setSelectedFinalCategory(null)}>‹</button>
+          <h2>{finalCategoryTitle(category)}</h2>
+          <span>{finals.length}</span>
+        </div>
+        <div className="final-selector final-study-selector">
+          {finals.map((item) => (
+            <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => { setSelectedFinal(item); speak(item); }}>
+              {item}
+            </button>
+          ))}
+        </div>
+        <article className="final-study-card">
+          <div className="final-letter-panel">
+            <h3>{activeFinal}</h3>
+            <div className="detail-actions">
+              <button className="icon-action listen-action" onClick={() => speak(activeFinal)} aria-label={t.speak}>
+                <img src="/icons/listen.png" alt="" />
+              </button>
+              <button className="icon-action learned-action" onClick={() => markLearned(`final-${activeFinal}`)} aria-label={learned.includes(`final-${activeFinal}`) ? t.completed : t.learned}>
+                <img src="/icons/check.png" alt="" />
+              </button>
+            </div>
+          </div>
+          <div className="tone-layout tone-drill final-tone-grid">
+            {toneCards(activeFinal).map((tone, index) => (
+              <button key={tone} className="tone-card final-tone-card" onClick={() => speak(tone)}>
+                <strong>{tone}</strong>
+                <span>{["1", "2", "3", "4"][index]}</span>
+              </button>
+            ))}
+          </div>
+        </article>
+      </>
+    );
+  }
+
   function renderLearningPanel() {
     if (lesson === "initials") {
       const pronunciation = initialPronunciation[selectedCard] ?? {};
@@ -728,7 +803,8 @@ export default function Home() {
     }
 
     if (lesson === "spellingSingle" || lesson === "spellingCompound") {
-      const finals = lesson === "spellingSingle" ? simpleFinals : compoundFinals;
+      const category = lesson === "spellingSingle" ? "simple" : "compound";
+      const finals = finalCategoryData[category];
       const activeFinal = finals.includes(selectedFinal) ? selectedFinal : finals[0];
       return (
         <>
@@ -766,22 +842,25 @@ export default function Home() {
 
     return (
       <>
-        <div className="section-heading"><h2>{t.finalCategories}</h2><span>24</span></div>
-        <div className="final-category-list">
-          <article><h3>单韵母共6个</h3><p>{simpleFinals.join("  ")}</p></article>
-          <article><h3>复韵母</h3><p>{compoundFinals.join("  ")}</p></article>
-          <article><h3>特殊韵母</h3><p>{specialFinals.join("  ")}</p></article>
-          <article><h3>鼻韵母共9个</h3><p>{nasalFinals.join("  ")}</p></article>
-        </div>
-        <h2 className="subsection-title">{t.threePartFinals}</h2>
-        <div className="triple-list">
-          {threePartFinalGroups.map((group) => (
-            <article key={group.label}>
-              <h3>{group.count}个{group.label}</h3>
-              <p>{group.items.join("、")}{group.label === "uan" ? "（yuan 为整体认读）" : ""}</p>
-            </article>
-          ))}
-        </div>
+        {selectedFinalCategory ? renderFinalStudy(selectedFinalCategory) : (
+          <>
+            <div className="section-heading"><h2>{t.finalCategories}</h2><span>24</span></div>
+            <p className="final-category-prompt">{t.chooseFinalCategory}</p>
+            <div className="final-category-list final-category-cards">
+              {(Object.keys(finalCategoryData) as FinalCategoryKey[]).map((key) => {
+                const items = finalCategoryData[key];
+                return (
+                  <button key={key} className={`final-category-card final-category-${key}`} onClick={() => openFinalCategory(key)}>
+                    <span className="final-count">{items.length}</span>
+                    <strong>{finalCategoryTitle(key)}</strong>
+                    <em>{items.slice(0, 4).join("  ")}</em>
+                    <span className="final-items">{items.join("  ")}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
       </>
     );
   }
@@ -828,7 +907,7 @@ export default function Home() {
                   <span>{expanded[group.key] ? "▼" : "›"} {navText[language][group.key]}</span>
                 </button>
                 {expanded[group.key] && group.items.map((item, index) => (
-                  <button key={`${item.label}-${index}`} className={`menu-item ${lesson === item.lesson ? "active" : ""}`} onClick={() => setLesson(item.lesson)}>
+                  <button key={`${item.label}-${index}`} className={`menu-item ${lesson === item.lesson ? "active" : ""}`} onClick={() => chooseLesson(item.lesson)}>
                     <img src="/icons/heart.png" alt="" />
                     <span>{lessonMenuText(item.lesson, item.label)}</span>
                   </button>
