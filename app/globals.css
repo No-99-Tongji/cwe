@@ -3141,6 +3141,21 @@ body {
   color: #16aeee;
 }
 
+.custom-main-card .initial-letter-panel .initial-letter-p,
+.custom-main-card .initial-letter-panel .initial-letter-g,
+.custom-main-card .initial-letter-panel .initial-letter-q {
+  font-size: clamp(142px, 14vw, 204px);
+  transform: translateY(-15px);
+}
+
+.custom-main-card .initial-letter-panel .initial-letter-g {
+  transform: translateY(-18px);
+}
+
+.custom-main-card .initial-letter-panel .initial-letter-q {
+  transform: translateY(-17px);
+}
+
 .custom-main-card .detail-actions .icon-action {
   border: 3px solid rgba(126, 93, 72, 0.28);
   background: rgba(255, 255, 255, 0.96);

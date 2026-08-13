@@ -651,7 +651,7 @@ export default function Home() {
           </div>
           <article className="detail-card initial-detail-card">
             <div className="initial-letter-panel">
-              <h3>{selectedCard}</h3>
+              <h3 className={`initial-letter initial-letter-${selectedCard}`}>{selectedCard}</h3>
               <div className="detail-actions">
                 <button className="icon-action listen-action" onClick={() => speak(selectedCard)} aria-label={t.speak}>
                   <img src="/icons/listen.png" alt="" />
