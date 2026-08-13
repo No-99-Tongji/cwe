@@ -10,6 +10,7 @@ type LessonKind =
   | "overall"
   | "spellingSingle"
   | "spellingCompound"
+  | "syllableChart"
   | "rules";
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey =
@@ -54,6 +55,8 @@ const copy = {
     spellingSingle: "单韵母",
     spellingCompound: "复韵母",
     rules: "拼音规则",
+    syllableTable: "拼音音节表",
+    syllableAxis: "韵母 / 声母",
     finalCategories: "韵母",
     specialFinals: "特殊韵母",
     nasalFinals: "鼻韵母",
@@ -100,6 +103,8 @@ const copy = {
     spellingSingle: "단운모",
     spellingCompound: "복운모",
     rules: "병음 규칙",
+    syllableTable: "병음 음절표",
+    syllableAxis: "운모 / 성모",
     finalCategories: "운모",
     specialFinals: "특수 운모",
     nasalFinals: "비운모",
@@ -146,6 +151,8 @@ const copy = {
     spellingSingle: "Simple Finals",
     spellingCompound: "Compound Finals",
     rules: "Pinyin Rules",
+    syllableTable: "Pinyin Syllable Table",
+    syllableAxis: "Final / Initial",
     finalCategories: "Finals",
     specialFinals: "Special Finals",
     nasalFinals: "Nasal Finals",
@@ -301,6 +308,87 @@ const toneForms: Record<string, string[]> = {
   ying: ["yīng", "yíng", "yǐng", "yìng"],
 };
 
+const syllableInitials = "b p m f d t n l g k h j q x zh ch sh r z c s y w".split(" ");
+type SyllableGroupKey = "single" | "compound" | "frontNasal" | "backNasal" | "triple";
+type SyllableRow = {
+  final: string;
+  group: SyllableGroupKey;
+  cells: Record<string, string>;
+};
+
+function syllableRow(group: SyllableGroupKey, final: string, items: string[]): SyllableRow {
+  return {
+    group,
+    final,
+    cells: Object.fromEntries(items.map((item) => {
+      const [initial, syllable] = item.split(":");
+      return [initial, syllable];
+    })),
+  };
+}
+
+const syllableRows: SyllableRow[] = [
+  syllableRow("single", "a", ["b:ba", "p:pa", "m:ma", "f:fa", "d:da", "t:ta", "n:na", "l:la", "g:ga", "k:ka", "h:ha", "zh:zha", "ch:cha", "sh:sha", "z:za", "c:ca", "s:sa", "y:ya", "w:wa"]),
+  syllableRow("single", "o", ["b:bo", "p:po", "m:mo", "f:fo", "l:lo", "y:yo", "w:wo"]),
+  syllableRow("single", "e", ["m:me", "d:de", "t:te", "n:ne", "l:le", "g:ge", "k:ke", "h:he", "zh:zhe", "ch:che", "sh:she", "r:re", "z:ze", "c:ce", "s:se", "y:ye"]),
+  syllableRow("single", "i", ["b:bi", "p:pi", "m:mi", "d:di", "t:ti", "n:ni", "l:li", "j:ji", "q:qi", "x:xi", "zh:zhi", "ch:chi", "sh:shi", "r:ri", "z:zi", "c:ci", "s:si", "y:yi"]),
+  syllableRow("single", "u", ["b:bu", "p:pu", "m:mu", "f:fu", "d:du", "t:tu", "n:nu", "l:lu", "g:gu", "k:ku", "h:hu", "zh:zhu", "ch:chu", "sh:shu", "r:ru", "z:zu", "c:cu", "s:su", "w:wu"]),
+  syllableRow("single", "ü", ["n:nü", "l:lü", "j:ju", "q:qu", "x:xu", "y:yu"]),
+  syllableRow("compound", "ai", ["b:bai", "p:pai", "m:mai", "d:dai", "t:tai", "n:nai", "l:lai", "zh:zhai", "ch:chai", "sh:shai", "z:zai", "c:cai", "s:sai", "w:wai"]),
+  syllableRow("compound", "ei", ["b:bei", "p:pei", "m:mei", "f:fei", "d:dei", "n:nei", "l:lei", "g:gei", "k:kei", "h:hei", "zh:zhei", "sh:shei", "z:zei", "w:wei"]),
+  syllableRow("compound", "ui", ["d:dui", "t:tui", "g:gui", "k:kui", "h:hui", "zh:zhui", "ch:chui", "sh:shui", "r:rui", "z:zui", "c:cui", "s:sui"]),
+  syllableRow("compound", "ao", ["b:bao", "p:pao", "m:mao", "d:dao", "t:tao", "n:nao", "l:lao", "g:gao", "k:kao", "h:hao", "zh:zhao", "ch:chao", "sh:shao", "r:rao", "z:zao", "c:cao", "s:sao", "y:yao"]),
+  syllableRow("compound", "ou", ["p:pou", "m:mou", "f:fou", "d:dou", "t:tou", "n:nou", "l:lou", "g:gou", "k:kou", "h:hou", "zh:zhou", "ch:chou", "sh:shou", "r:rou", "z:zou", "c:cou", "s:sou", "y:you"]),
+  syllableRow("compound", "iu", ["m:miu", "d:diu", "n:niu", "l:liu", "j:jiu", "q:qiu", "x:xiu"]),
+  syllableRow("compound", "ie", ["b:bie", "p:pie", "m:mie", "d:die", "t:tie", "n:nie", "l:lie", "j:jie", "q:qie", "x:xie", "y:ye"]),
+  syllableRow("compound", "üe", ["n:nüe", "l:lüe", "j:jue", "q:que", "x:xue", "y:yue"]),
+  syllableRow("compound", "er", []),
+  syllableRow("frontNasal", "an", ["b:ban", "p:pan", "m:man", "f:fan", "d:dan", "t:tan", "n:nan", "l:lan", "g:gan", "k:kan", "h:han", "zh:zhan", "ch:chan", "sh:shan", "r:ran", "z:zan", "c:can", "s:san", "y:yan", "w:wan"]),
+  syllableRow("frontNasal", "en", ["b:ben", "p:pen", "m:men", "f:fen", "d:den", "n:nen", "g:gen", "k:ken", "h:hen", "zh:zhen", "ch:chen", "sh:shen", "r:ren", "z:zen", "c:cen", "s:sen", "w:wen"]),
+  syllableRow("frontNasal", "in", ["b:bin", "p:pin", "m:min", "n:nin", "l:lin", "j:jin", "q:qin", "x:xin", "y:yin"]),
+  syllableRow("frontNasal", "un", ["d:dun", "t:tun", "l:lun", "g:gun", "k:kun", "h:hun", "zh:zhun", "ch:chun", "sh:shun", "r:run", "z:zun", "c:cun", "s:sun"]),
+  syllableRow("frontNasal", "ün", ["j:jun", "q:qun", "x:xun", "y:yun"]),
+  syllableRow("backNasal", "ang", ["b:bang", "p:pang", "m:mang", "f:fang", "d:dang", "t:tang", "n:nang", "l:lang", "g:gang", "k:kang", "h:hang", "zh:zhang", "ch:chang", "sh:shang", "r:rang", "z:zang", "c:cang", "s:sang", "y:yang", "w:wang"]),
+  syllableRow("backNasal", "eng", ["b:beng", "p:peng", "m:meng", "f:feng", "d:deng", "t:teng", "n:neng", "l:leng", "g:geng", "k:keng", "h:heng", "zh:zheng", "ch:cheng", "sh:sheng", "r:reng", "z:zeng", "c:ceng", "s:seng", "w:weng"]),
+  syllableRow("backNasal", "ing", ["b:bing", "p:ping", "m:ming", "d:ding", "t:ting", "n:ning", "l:ling", "j:jing", "q:qing", "x:xing", "y:ying"]),
+  syllableRow("backNasal", "ong", ["d:dong", "t:tong", "n:nong", "l:long", "g:gong", "k:kong", "h:hong", "j:jiong", "q:qiong", "x:xiong", "zh:zhong", "ch:chong", "r:rong", "z:zong", "c:cong", "s:song", "y:yong"]),
+  syllableRow("triple", "i-a", ["d:dia", "l:lia", "j:jia", "q:qia", "x:xia"]),
+  syllableRow("triple", "i-an", ["b:bian", "p:pian", "m:mian", "d:dian", "t:tian", "n:nian", "l:lian", "j:jian", "q:qian", "x:xian"]),
+  syllableRow("triple", "i-ang", ["n:niang", "l:liang", "j:jiang", "q:qiang", "x:xiang"]),
+  syllableRow("triple", "i-ao", ["b:biao", "p:piao", "m:miao", "d:diao", "t:tiao", "n:niao", "l:liao", "j:jiao", "q:qiao", "x:xiao"]),
+  syllableRow("triple", "i-ong", ["j:jiong", "q:qiong", "x:xiong"]),
+  syllableRow("triple", "u-a", ["g:gua", "k:kua", "h:hua", "zh:zhua", "ch:chua", "sh:shua", "r:rua"]),
+  syllableRow("triple", "u-ai", ["g:guai", "k:kuai", "h:huai", "zh:zhuai", "ch:chuai", "sh:shuai"]),
+  syllableRow("triple", "u-an", ["d:duan", "t:tuan", "n:nuan", "l:luan", "g:guan", "k:kuan", "h:huan", "zh:zhuan", "ch:chuan", "sh:shuan", "r:ruan", "z:zuan", "c:cuan", "s:suan"]),
+  syllableRow("triple", "u-ang", ["g:guang", "k:kuang", "h:huang", "zh:zhuang", "ch:chuang", "sh:shuang"]),
+  syllableRow("triple", "u-o", ["d:duo", "t:tuo", "n:nuo", "l:luo", "g:guo", "k:kuo", "h:huo", "zh:zhuo", "ch:chuo", "sh:shuo", "r:ruo", "z:zuo", "c:cuo", "s:suo"]),
+  syllableRow("triple", "ü-an", ["j:juan", "q:quan", "x:xuan", "y:yuan"]),
+];
+
+const syllableGroupLabels: Record<Language, Record<SyllableGroupKey, string>> = {
+  zh: {
+    single: "单韵母",
+    compound: "复韵母",
+    frontNasal: "前鼻韵母",
+    backNasal: "后鼻韵母",
+    triple: "三拼音节韵母",
+  },
+  ko: {
+    single: "단운모",
+    compound: "복운모",
+    frontNasal: "전비음 운모",
+    backNasal: "후비음 운모",
+    triple: "삼중 결합 운모",
+  },
+  en: {
+    single: "Simple Finals",
+    compound: "Compound Finals",
+    frontNasal: "Front Nasal Finals",
+    backNasal: "Back Nasal Finals",
+    triple: "Three-Part Finals",
+  },
+};
+
 const ruleCopy = {
   zh: [
     { title: "i → y", body: "i、ia、ie、iao、iou、ian、iang、iong 前面没有声母时，i 改写为 y 或在前面加 y，例如 yi、ya、ye、yao、you、yan、yang、yong。" },
@@ -394,8 +482,7 @@ const learnMenu = [
     key: "syllableTable",
     label: "音节表",
     items: [
-      { label: "单韵母", lesson: "spellingSingle" },
-      { label: "复韵母", lesson: "spellingCompound" },
+      { label: "拼音音节表", lesson: "syllableChart" },
     ],
   },
 ] as const;
@@ -695,6 +782,7 @@ export default function Home() {
       overall: n.overall,
       spellingSingle: n.spellingSingle,
       spellingCompound: n.spellingCompound,
+      syllableChart: t.syllableTable,
       rules: fallback,
     };
     return labels[lessonName] ?? fallback;
@@ -923,6 +1011,57 @@ export default function Home() {
                 <span>{["一声", "二声", "三声", "四声"][index]}</span>
               </button>
             ))}
+          </div>
+        </>
+      );
+    }
+
+    if (lesson === "syllableChart") {
+      const groupLabels = syllableGroupLabels[language];
+      const syllableCount = syllableRows.reduce((sum, row) => sum + Object.keys(row.cells).length, 0);
+      return (
+        <>
+          <div className="section-heading">
+            <h2>{t.syllableTable}</h2>
+            <span>{syllableCount}</span>
+          </div>
+          <div className="syllable-legend">
+            {(Object.keys(groupLabels) as SyllableGroupKey[]).map((key) => (
+              <span key={key} className={`syllable-legend-item syllable-legend-${key}`}>{groupLabels[key]}</span>
+            ))}
+          </div>
+          <div className="syllable-table-shell" aria-label={t.syllableTable}>
+            <table className="syllable-table">
+              <thead>
+                <tr>
+                  <th className="syllable-corner">{t.syllableAxis}</th>
+                  {syllableInitials.map((initial) => (
+                    <th key={initial}>{initial}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {syllableRows.map((row) => (
+                  <tr key={`${row.group}-${row.final}`} className={`syllable-row syllable-row-${row.group}`}>
+                    <th>
+                      <span>{row.final}</span>
+                    </th>
+                    {syllableInitials.map((initial) => {
+                      const syllable = row.cells[initial];
+                      return (
+                        <td key={`${row.final}-${initial}`} className={syllable ? "has-syllable" : ""}>
+                          {syllable ? (
+                            <button onClick={() => speak(syllable)} aria-label={syllable}>
+                              {syllable}
+                            </button>
+                          ) : null}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </>
       );
