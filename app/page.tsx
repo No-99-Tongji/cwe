@@ -13,6 +13,7 @@ type LessonKind =
   | "rules";
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey = "sound" | "spelling" | "rules" | "practiceWords" | "practiceSentence" | "dialogue";
+type PronunciationMode = "ko" | "en" | null;
 
 const SUPABASE_URL = "https://afqefjnmkhscmenuqvqb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZGSigYCZdMwpD0wqTm70kQ_5U7hP9sW";
@@ -156,9 +157,9 @@ const initialRows = [
   ["b", "p", "m", "f", "d", "t", "n", "l"],
   ["g", "k", "h", "j", "q", "x"],
   ["zh", "ch", "sh", "r", "z", "c", "s"],
-  ["y", "w"],
 ];
-const initials = initialRows.flat();
+const initialSideRows = [["y"], ["w"]];
+const initials = [...initialRows.flat(), ...initialSideRows.flat()];
 
 const initialPronunciation: Record<string, { en?: string; ko?: string; note?: string }> = {
   b: { en: 'as in "buddy"', ko: "뽀어" },
@@ -182,6 +183,32 @@ const initialPronunciation: Record<string, { en?: string; ko?: string; note?: st
   z: { en: 'as in "friends"', ko: "쯔" },
   c: { en: 'as in "bits"', ko: "츠" },
   s: { en: 'almost the same as English "s"', ko: "쓰" },
+};
+
+const initialExamples: Record<string, { pinyin: string; word: string; gloss: string }> = {
+  b: { pinyin: "bà ba", word: "爸爸", gloss: "dad" },
+  p: { pinyin: "pó po", word: "婆婆", gloss: "grandma" },
+  m: { pinyin: "mā ma", word: "妈妈", gloss: "mom" },
+  f: { pinyin: "fēi jī", word: "飞机", gloss: "airplane" },
+  d: { pinyin: "dì di", word: "弟弟", gloss: "younger brother" },
+  t: { pinyin: "tā", word: "他", gloss: "he" },
+  n: { pinyin: "nǐ hǎo", word: "你好", gloss: "hello" },
+  l: { pinyin: "lǎo shī", word: "老师", gloss: "teacher" },
+  g: { pinyin: "gē ge", word: "哥哥", gloss: "older brother" },
+  k: { pinyin: "kǒu", word: "口", gloss: "mouth" },
+  h: { pinyin: "hǎo", word: "好", gloss: "good" },
+  j: { pinyin: "jiě jie", word: "姐姐", gloss: "older sister" },
+  q: { pinyin: "qī", word: "七", gloss: "seven" },
+  x: { pinyin: "xiè xie", word: "谢谢", gloss: "thanks" },
+  zh: { pinyin: "zhōng guó", word: "中国", gloss: "China" },
+  ch: { pinyin: "chī", word: "吃", gloss: "eat" },
+  sh: { pinyin: "shū", word: "书", gloss: "book" },
+  r: { pinyin: "rén", word: "人", gloss: "person" },
+  z: { pinyin: "zì", word: "字", gloss: "character" },
+  c: { pinyin: "cǎo", word: "草", gloss: "grass" },
+  s: { pinyin: "sān", word: "三", gloss: "three" },
+  y: { pinyin: "yī", word: "一", gloss: "one" },
+  w: { pinyin: "wǔ", word: "五", gloss: "five" },
 };
 const simpleFinals = "a o e i u ü".split(" ");
 const compoundFinals = "ai ei ui ao ou iu ie üe".split(" ");
@@ -413,6 +440,7 @@ export default function Home() {
   const [section, setSection] = useState<Section>("learn");
   const [lesson, setLesson] = useState<LessonKind>("initials");
   const [selectedCard, setSelectedCard] = useState("b");
+  const [pronunciationMode, setPronunciationMode] = useState<PronunciationMode>(null);
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
@@ -571,49 +599,67 @@ export default function Home() {
   function renderLearningPanel() {
     if (lesson === "initials") {
       const pronunciation = initialPronunciation[selectedCard] ?? {};
-      const primaryPronunciation = language === "ko" ? pronunciation.ko : pronunciation.en;
-      const secondaryPronunciation = language === "ko" ? pronunciation.en : pronunciation.ko;
-      const primaryLabel = language === "ko" ? "한국어 유사 발음" : "English approximation";
-      const secondaryLabel = language === "ko" ? "English reference" : "한국어 참고";
+      const example = initialExamples[selectedCard] ?? initialExamples.b;
+      const pinyinRest = example.pinyin.startsWith(selectedCard) ? example.pinyin.slice(selectedCard.length) : example.pinyin;
       return (
         <>
           <div className="section-heading"><h2>{t.initials}</h2><span>23</span></div>
-          <div className="initial-row-grid">
-            {initialRows.map((row, rowIndex) => (
-              <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
-                {row.map((item) => (
-                  <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); speak(item); }}>
-                    <strong>{item}</strong>
-                  </button>
-                ))}
-              </div>
-            ))}
+          <div className="initial-picker">
+            <div className="initial-row-grid">
+              {initialRows.map((row, rowIndex) => (
+                <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
+                  {row.map((item) => (
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); speak(item); }}>
+                      <strong>{item}</strong>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="initial-side-grid">
+              {initialSideRows.map((row, rowIndex) => (
+                <div key={row.join("-")} className={`initial-side-row initial-side-row-${rowIndex + 1}`}>
+                  {row.map((item) => (
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); speak(item); }}>
+                      <strong>{item}</strong>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
           <article className="detail-card initial-detail-card">
             <div className="initial-letter-panel">
-              <span className="micro-label">{t.initials}</span>
               <h3>{selectedCard}</h3>
               <div className="detail-actions">
-                <button onClick={() => speak(selectedCard)}>{t.speak}</button>
-                <button className="secondary" onClick={() => markLearned(`initial-${selectedCard}`)}>{learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}</button>
+                <button className="icon-action listen-action" onClick={() => speak(selectedCard)} aria-label={t.speak}>
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+                <button className="icon-action learned-action" onClick={() => markLearned(`initial-${selectedCard}`)} aria-label={learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}>
+                  <img src="/icons/check.png" alt="" />
+                </button>
               </div>
             </div>
             <div className="pronunciation-panel">
-              <div className="pronunciation-line primary">
-                <span>{primaryLabel}</span>
-                <strong>{primaryPronunciation ?? "需要补充"}</strong>
+              <div className="reference-switcher">
+                <button className={pronunciationMode === "ko" ? "active" : ""} onClick={() => setPronunciationMode(pronunciationMode === "ko" ? null : "ko")}>한</button>
+                <button className={pronunciationMode === "en" ? "active" : ""} onClick={() => setPronunciationMode(pronunciationMode === "en" ? null : "en")}>ENG</button>
               </div>
-              {secondaryPronunciation && (
-                <div className="pronunciation-line">
-                  <span>{secondaryLabel}</span>
-                  <strong>{secondaryPronunciation}</strong>
+              {pronunciationMode && (
+                <div className={`reference-result reference-result-${pronunciationMode}`}>
+                  {pronunciation[pronunciationMode] ?? "需要补充"}
                 </div>
               )}
-              {pronunciation.note && <p>{pronunciation.note}</p>}
+              <div className="hanzi-word-card">
+                <p className="example-pinyin"><span>{selectedCard}</span>{pinyinRest}</p>
+                <p className="example-word">{example.word}</p>
+                <small>{example.gloss}</small>
+              </div>
             </div>
-            <div className="image-slot">
-              <span>图片位置</span>
-              <small>后续可插入口型图、例词图卡或发音示意图</small>
+            <div className="image-slot character-art-card">
+              <div className="art-bubble">{example.word.slice(0, 1)}</div>
+              <span>{example.word}</span>
+              <small>{example.pinyin}</small>
             </div>
           </article>
         </>
