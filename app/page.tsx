@@ -853,7 +853,7 @@ export default function Home() {
             <div className="tone-layout tone-drill overall-tone-grid">
               {toneCards(selectedOverall).map((tone, index) => (
                 <button key={tone} className="tone-card overall-tone-card" onClick={() => speak(tone)}>
-                  <strong>{tone}</strong>
+                  <strong className={tone.length >= 4 ? "long" : tone.length === 3 ? "medium" : ""}>{tone}</strong>
                   <span>{["1", "2", "3", "4"][index]}</span>
                 </button>
               ))}
