@@ -441,6 +441,7 @@ export default function Home() {
   const [lesson, setLesson] = useState<LessonKind>("initials");
   const [selectedCard, setSelectedCard] = useState("b");
   const [pronunciationMode, setPronunciationMode] = useState<PronunciationMode>(null);
+  const [showImageCue, setShowImageCue] = useState(false);
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
@@ -601,6 +602,7 @@ export default function Home() {
       const pronunciation = initialPronunciation[selectedCard] ?? {};
       const example = initialExamples[selectedCard] ?? initialExamples.b;
       const pinyinRest = example.pinyin.startsWith(selectedCard) ? example.pinyin.slice(selectedCard.length) : example.pinyin;
+      const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? "需要补充" : "";
       return (
         <>
           <div className="section-heading"><h2>{t.initials}</h2><span>23</span></div>
@@ -609,7 +611,7 @@ export default function Home() {
               {initialRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
                   {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); speak(item); }}>
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); speak(item); }}>
                       <strong>{item}</strong>
                     </button>
                   ))}
@@ -620,7 +622,7 @@ export default function Home() {
               {initialSideRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-side-row initial-side-row-${rowIndex + 1}`}>
                   {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); speak(item); }}>
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); speak(item); }}>
                       <strong>{item}</strong>
                     </button>
                   ))}
@@ -641,25 +643,27 @@ export default function Home() {
               </div>
             </div>
             <div className="pronunciation-panel">
-              <div className="reference-switcher">
+              <div className="reference-switcher reference-row">
                 <button className={pronunciationMode === "ko" ? "active" : ""} onClick={() => setPronunciationMode(pronunciationMode === "ko" ? null : "ko")}>한</button>
+                <div className={`reference-result ${pronunciationMode ? `reference-result-${pronunciationMode}` : "empty"}`}>
+                  {referenceText}
+                </div>
                 <button className={pronunciationMode === "en" ? "active" : ""} onClick={() => setPronunciationMode(pronunciationMode === "en" ? null : "en")}>ENG</button>
               </div>
-              {pronunciationMode && (
-                <div className={`reference-result reference-result-${pronunciationMode}`}>
-                  {pronunciation[pronunciationMode] ?? "需要补充"}
+              <div className="initial-card-bottom">
+                <button className={showImageCue ? "example-image-card show-cue" : "example-image-card"} onClick={() => { setShowImageCue(true); speak(example.pinyin); }} aria-label="发音">
+                  <div className="picture-placeholder">
+                    <div className="art-bubble">{example.word.slice(0, 1)}</div>
+                    <span>{example.word}</span>
+                  </div>
+                  <span className="sound-cue">发音</span>
+                </button>
+                <div className="hanzi-word-card">
+                  <p className="example-pinyin"><span>{selectedCard}</span>{pinyinRest}</p>
+                  <p className="example-word">{example.word}</p>
+                  <small>{example.gloss}</small>
                 </div>
-              )}
-              <div className="hanzi-word-card">
-                <p className="example-pinyin"><span>{selectedCard}</span>{pinyinRest}</p>
-                <p className="example-word">{example.word}</p>
-                <small>{example.gloss}</small>
               </div>
-            </div>
-            <div className="image-slot character-art-card">
-              <div className="art-bubble">{example.word.slice(0, 1)}</div>
-              <span>{example.word}</span>
-              <small>{example.pinyin}</small>
             </div>
           </article>
         </>
