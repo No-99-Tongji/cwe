@@ -4285,15 +4285,16 @@ body {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 8px;
+  align-content: start;
+  gap: 0;
   min-height: 590px;
-  padding: 46px 32px 34px;
+  padding: 54px 32px 34px;
 }
 
 .custom-main-card .know-complete-scene {
   position: relative;
-  width: min(560px, 100%);
-  height: clamp(300px, 35vw, 330px);
+  width: min(520px, 100%);
+  height: clamp(355px, 38vw, 390px);
 }
 
 .custom-main-card .know-flying-parts {
@@ -4331,7 +4332,7 @@ body {
 .custom-main-card .know-complete-syllable {
   position: absolute;
   left: 50%;
-  top: 4%;
+  top: 0;
   translate: -50% 0;
   display: inline-flex;
   justify-content: center;
@@ -4339,7 +4340,7 @@ body {
   gap: 0.02em;
   color: #263444;
   font-family: var(--font-hand);
-  font-size: clamp(118px, 11.2vw, 136px);
+  font-size: clamp(126px, 12.2vw, 148px);
   line-height: 0.9;
   animation: completePop 580ms ease both;
 }
@@ -4361,9 +4362,9 @@ body {
 .custom-main-card .complete-tone-shape {
   position: absolute;
   left: 50%;
-  top: -0.2em;
+  top: -0.17em;
   translate: -50% 0;
-  width: 0.49em;
+  width: 0.47em;
   height: auto;
   color: #2f67a8;
   animation: completePop 420ms ease 160ms both;
@@ -4387,9 +4388,9 @@ body {
 .custom-main-card .complete-otters {
   position: absolute;
   left: 50%;
-  top: 41%;
+  top: 43%;
   translate: -50% 0;
-  width: clamp(220px, 28vw, 248px);
+  width: clamp(238px, 29.2vw, 270px);
   height: auto;
   filter: drop-shadow(0 12px 16px rgba(66, 92, 129, 0.12));
   animation: mascotBump 420ms ease 220ms both;
@@ -4397,9 +4398,9 @@ body {
 
 .custom-main-card .complete-shell {
   position: absolute;
-  left: calc(50% + 76px);
-  top: 43%;
-  width: clamp(35px, 4.2vw, 42px);
+  left: calc(50% + 85px);
+  top: 45%;
+  width: clamp(36px, 4.4vw, 44px);
   height: auto;
   transform: rotate(-8deg);
   filter: drop-shadow(0 8px 10px rgba(47, 103, 168, 0.14));
@@ -4408,7 +4409,7 @@ body {
 
 .custom-main-card .know-complete-caption {
   max-width: 680px;
-  margin: -2px 0 6px;
+  margin: 8px 0 10px;
   color: #425a70;
   font-size: 13px;
   font-weight: 900;
@@ -4418,13 +4419,13 @@ body {
 .custom-main-card .know-summary-formula {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
   justify-content: center;
   align-items: center;
   color: #263444;
-  font-size: clamp(18px, 2.15vw, 24px);
+  font-size: clamp(17px, 2vw, 22px);
   font-weight: 950;
-  margin-top: -40px;
+  margin-top: -72px;
 }
 
 .custom-main-card .know-summary-formula span {
@@ -4587,21 +4588,23 @@ body {
   }
 
   .custom-main-card .know-complete-scene {
-    width: min(390px, 100%);
-    height: clamp(260px, 58vw, 300px);
+    width: min(360px, 100%);
+    height: clamp(305px, 70vw, 340px);
   }
 
   .custom-main-card .know-complete-syllable {
-    font-size: clamp(90px, 20vw, 108px);
+    font-size: clamp(90px, 20vw, 112px);
   }
 
   .custom-main-card .complete-otters {
-    width: clamp(178px, 41vw, 204px);
+    top: 42%;
+    width: clamp(178px, 43vw, 210px);
   }
 
   .custom-main-card .complete-shell {
-    left: calc(50% + 62px);
-    width: clamp(28px, 7vw, 34px);
+    left: calc(50% + 66px);
+    top: 44%;
+    width: clamp(28px, 7.2vw, 35px);
   }
 }
 
