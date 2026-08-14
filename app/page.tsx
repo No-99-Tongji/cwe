@@ -72,6 +72,7 @@ const copy = {
     combineParts: "合起来",
     back: "返回",
     replay: "再看一次",
+    pinyinWhole: "拼音",
     completePinyin: "声母 + 韵母 + 声调，合在一起才是完整的拼音。",
     spellLab: "拼读实验台",
     spellHint: "选择一个声母和一个韵母，合成音节，再练习四个声调。",
@@ -140,6 +141,7 @@ const copy = {
     combineParts: "합치기",
     back: "돌아가기",
     replay: "다시 보기",
+    pinyinWhole: "병음",
     completePinyin: "성모 + 운모 + 성조가 합쳐져야 완전한 병음이 됩니다.",
     spellLab: "병음 조합 연습",
     spellHint: "성모와 운모를 선택해 음절을 만들고 네 성조를 연습합니다.",
@@ -208,6 +210,7 @@ const copy = {
     combineParts: "Combine",
     back: "Back",
     replay: "Replay",
+    pinyinWhole: "Pinyin",
     completePinyin: "Initial + final + tone work together to make a complete pinyin syllable.",
     spellLab: "Pinyin Builder",
     spellHint: "Choose an initial and a final, build a syllable, then practice the four tones.",
@@ -1144,10 +1147,16 @@ export default function Home() {
                   <img className="complete-otters" src="/know/initial-final.png" alt="" />
                   <img className="complete-shell" src="/know/tone-shell.png" alt="" />
                 </div>
-                <p className="know-complete-caption">{t.completePinyin}</p>
                 <div className="know-summary-formula">
-                  <span>{t.initialPart}</span><b>+</b><span>{t.finalPart}</span><b>+</b><span>{t.tonePart}</span><b>=</b><strong>hǎo</strong>
+                  <span className="formula-initial">{t.initialPart}</span>
+                  <b>+</b>
+                  <span className="formula-final">{t.finalPart}</span>
+                  <b>+</b>
+                  <span className="formula-tone">{t.tonePart}</span>
+                  <b>=</b>
+                  <strong>{t.pinyinWhole}</strong>
                 </div>
+                <p className="know-complete-caption">{t.completePinyin}</p>
                 <button className="know-replay" onClick={() => { setKnowStep("hello"); setRevealedKnowParts([]); }}>{t.replay}</button>
               </div>
             )}
