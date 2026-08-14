@@ -4036,14 +4036,14 @@ body {
 .custom-main-card .know-parts {
   display: grid;
   gap: 16px;
-  min-height: 590px;
-  padding: 24px 34px 32px;
+  min-height: 660px;
+  padding: 28px 36px 34px;
 }
 
 .custom-main-card .know-core {
   position: relative;
   display: grid;
-  min-height: 430px;
+  min-height: 505px;
   place-items: center;
   border-radius: 28px;
   background: linear-gradient(180deg, #fbfdff 0%, #f7fcff 100%);
@@ -4054,10 +4054,10 @@ body {
   display: inline-grid;
   grid-template-columns: auto auto auto;
   align-items: end;
-  transform: translateY(42px);
+  transform: translateY(64px);
   color: #3d3d40;
   font-family: var(--font-hand);
-  font-size: clamp(112px, 12.4vw, 166px);
+  font-size: clamp(150px, 15.6vw, 216px);
   font-weight: 400;
   line-height: 0.86;
 }
@@ -4079,8 +4079,8 @@ body {
 .custom-main-card .know-hao .tone-mark {
   position: absolute;
   left: 50%;
-  top: -0.48em;
-  width: 0.48em;
+  top: -0.36em;
+  width: 0.42em;
   height: auto;
   color: #c8d1dd;
   transform: translateX(-50%);
@@ -4096,7 +4096,7 @@ body {
 .custom-main-card .know-hao .tone-mark path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 11;
+  stroke-width: 10;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -4121,47 +4121,47 @@ body {
 }
 
 .custom-main-card .know-part.initial {
-  left: calc(50% - 246px);
+  left: calc(50% - 332px);
   bottom: 48px;
 }
 
 .custom-main-card .know-part.final {
-  right: calc(50% - 248px);
-  bottom: 50px;
+  right: calc(50% - 332px);
+  bottom: 48px;
 }
 
 .custom-main-card .know-part.tone {
-  top: 68px;
+  top: 74px;
   left: 50%;
   transform: translateX(-50%);
 }
 
 .custom-main-card .know-part.mascot img {
-  width: 88px;
-  height: 112px;
+  width: 122px;
+  height: 156px;
 }
 
 .custom-main-card .know-part.final img {
-  width: 108px;
-  height: 114px;
+  width: 144px;
+  height: 152px;
 }
 
 .custom-main-card .know-part.shell img {
-  width: 70px;
-  height: 70px;
+  width: 90px;
+  height: 90px;
 }
 
 .custom-main-card .know-part span {
   position: absolute;
-  top: -64px;
+  top: -82px;
   display: grid;
-  min-width: 92px;
-  padding: 8px 12px;
-  border: 2px solid var(--part-border, #cfe0f4);
-  border-radius: 14px;
+  min-width: 126px;
+  padding: 10px 16px;
+  border: 3px solid var(--part-border, #cfe0f4);
+  border-radius: 16px;
   background: var(--part-bg, #fff);
   color: var(--part-color, #263444);
-  font-size: 17px;
+  font-size: 23px;
   font-weight: 950;
   box-shadow: 0 9px 18px rgba(66, 92, 129, 0.12);
   animation: labelPop 260ms ease both;
@@ -4169,7 +4169,7 @@ body {
 
 .custom-main-card .know-part span small {
   color: color-mix(in srgb, var(--part-color, #62718a) 68%, #62718a);
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .custom-main-card .know-part.initial {
@@ -4191,7 +4191,7 @@ body {
 }
 
 .custom-main-card .know-part.tone span {
-  top: -68px;
+  top: -86px;
 }
 
 .custom-main-card .know-tone-stage {
