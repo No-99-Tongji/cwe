@@ -4072,9 +4072,9 @@ body {
 
 .custom-main-card .know-hao .tone-mark {
   position: absolute;
-  left: 44.5%;
-  top: -66px;
-  width: 86px;
+  left: 50%;
+  top: -72px;
+  width: 82px;
   height: auto;
   color: #c8d1dd;
   transform: translateX(-50%);
@@ -4121,11 +4121,11 @@ body {
 
 .custom-main-card .know-part.final {
   right: calc(50% - 286px);
-  bottom: 70px;
+  bottom: 48px;
 }
 
 .custom-main-card .know-part.tone {
-  top: 70px;
+  top: 92px;
   left: calc(50% + 88px);
   transform: translateX(-50%);
 }
@@ -4247,6 +4247,23 @@ body {
   box-shadow: inset 0 -5px 0 rgba(171, 125, 0, 0.2), 0 8px 18px rgba(255, 205, 45, 0.26);
 }
 
+.custom-main-card .know-parts-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.custom-main-card .know-back-button {
+  justify-self: center;
+  min-width: 112px;
+  border: 2px solid #dce9f8;
+  border-radius: 999px;
+  background: #fff;
+  color: #425a70;
+  box-shadow: inset 0 -4px 0 rgba(166, 185, 203, 0.16), 0 8px 18px rgba(66, 92, 129, 0.08);
+}
+
 .custom-main-card .know-combine-button:disabled {
   background: #edf2f8;
   color: #9eabbc;
@@ -4327,7 +4344,7 @@ body {
 
 .custom-main-card .complete-tone-shape {
   position: absolute;
-  left: 43.1%;
+  left: 44%;
   top: 7.8%;
   width: clamp(58px, 8vw, 66px);
   height: auto;
@@ -4455,11 +4472,11 @@ body {
 
   .custom-main-card .know-part.final {
     right: calc(50% - 220px);
-    bottom: 58px;
+    bottom: 44px;
   }
 
   .custom-main-card .know-part.tone {
-    top: 58px;
+    top: 72px;
     left: calc(50% + 62px);
   }
 
@@ -4491,7 +4508,7 @@ body {
   }
 
   .custom-main-card .know-hao .tone-mark {
-    top: -58px;
+    top: -60px;
     width: 68px;
     height: auto;
   }

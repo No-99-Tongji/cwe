@@ -70,6 +70,7 @@ const copy = {
     finalPart: "韵母",
     tonePart: "声调",
     combineParts: "合起来",
+    back: "返回",
     replay: "再看一次",
     completePinyin: "声母 + 韵母 + 声调，合在一起才是完整的拼音。",
     spellLab: "拼读实验台",
@@ -137,6 +138,7 @@ const copy = {
     finalPart: "운모",
     tonePart: "성조",
     combineParts: "합치기",
+    back: "돌아가기",
     replay: "다시 보기",
     completePinyin: "성모 + 운모 + 성조가 합쳐져야 완전한 병음이 됩니다.",
     spellLab: "병음 조합 연습",
@@ -204,6 +206,7 @@ const copy = {
     finalPart: "Final",
     tonePart: "Tone",
     combineParts: "Combine",
+    back: "Back",
     replay: "Replay",
     completePinyin: "Initial + final + tone work together to make a complete pinyin syllable.",
     spellLab: "Pinyin Builder",
@@ -816,6 +819,23 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, [startedAt]);
 
+  useEffect(() => {
+    if (lesson !== "knowIntro" || knowStep !== "parts") return;
+    setRevealedKnowParts([]);
+    const sequence: Array<[number, KnowPart[]]> = [
+      [320, ["initial"]],
+      [1040, ["initial", "final"]],
+      [1760, ["initial", "final", "tone"]],
+    ];
+    const timers = sequence.map(([delay, parts]) => (
+      window.setTimeout(() => {
+        setRevealedKnowParts(parts);
+        playCoinSound();
+      }, delay)
+    ));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [lesson, knowStep]);
+
   function toggleGroup(key: GroupKey) {
     setExpanded((value) => ({ ...value, [key]: !value[key] }));
   }
@@ -950,6 +970,16 @@ export default function Home() {
     playCoinSound();
   }
 
+  function speakKnowPart(part: KnowPart) {
+    const text = part === "initial" ? "h" : part === "final" ? "ao" : "好";
+    speak(text);
+  }
+
+  function handleKnowPartClick(part: KnowPart) {
+    revealKnowPart(part);
+    speakKnowPart(part);
+  }
+
   function chooseLesson(nextLesson: LessonKind) {
     setLesson(nextLesson);
     if (nextLesson === "knowIntro") {
@@ -1066,15 +1096,15 @@ export default function Home() {
             {knowStep === "parts" && (
               <div className="know-parts">
                 <div className="know-core">
-                  <button className={`know-part mascot initial ${revealedKnowParts.includes("initial") ? "bumped" : ""}`} onClick={() => revealKnowPart("initial")}>
+                  <button className={`know-part mascot initial ${revealedKnowParts.includes("initial") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("initial")} aria-label={t.initialPart}>
                     <img src="/know/initial-baby.png" alt="" />
                     {revealedKnowParts.includes("initial") && <span>{t.initialPart}<small>Initial</small></span>}
                   </button>
-                  <button className={`know-part mascot final ${revealedKnowParts.includes("final") ? "bumped" : ""}`} onClick={() => revealKnowPart("final")}>
+                  <button className={`know-part mascot final ${revealedKnowParts.includes("final") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("final")} aria-label={t.finalPart}>
                     <img src="/know/final-baby.png" alt="" />
                     {revealedKnowParts.includes("final") && <span>{t.finalPart}<small>Final</small></span>}
                   </button>
-                  <button className={`know-part shell tone ${revealedKnowParts.includes("tone") ? "bumped" : ""}`} onClick={() => revealKnowPart("tone")}>
+                  <button className={`know-part shell tone ${revealedKnowParts.includes("tone") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("tone")} aria-label={t.tonePart}>
                     <img src="/know/tone-shell.png" alt="" />
                     {revealedKnowParts.includes("tone") && <span>{t.tonePart}<small>Tone</small></span>}
                   </button>
@@ -1089,9 +1119,14 @@ export default function Home() {
                     </span>
                   </div>
                 </div>
-                <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playCoinSound(); setKnowStep("combine"); }}>
-                  {t.combineParts}
-                </button>
+                <div className="know-parts-actions">
+                  <button className="know-back-button" onClick={() => { setKnowStep("hello"); setRevealedKnowParts([]); }}>
+                    {t.back}
+                  </button>
+                  <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playCoinSound(); setKnowStep("combine"); }}>
+                    {t.combineParts}
+                  </button>
+                </div>
               </div>
             )}
 
