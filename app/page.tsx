@@ -6,6 +6,7 @@ type Language = "zh" | "ko" | "en";
 type Section = "learn" | "practice" | "progress";
 type LessonKind =
   | "knowIntro"
+  | "toneIntro"
   | "initials"
   | "finals"
   | "overall"
@@ -59,7 +60,9 @@ const copy = {
     spellingCompound: "复韵母",
     rules: "拼音规则",
     knowIntro: "拼音构成",
+    toneIntro: "声调!!!",
     chineseSyllables: "汉语音节",
+    toneMatter: "Tones matter!",
     helloMeaning: "打招呼用语",
     tapHao: "点击“好”看看拼音怎么组成",
     pinyinParts: "拼音由三个部分组成",
@@ -124,7 +127,9 @@ const copy = {
     spellingCompound: "복운모",
     rules: "병음 규칙",
     knowIntro: "병음의 구성",
+    toneIntro: "성조!!!",
     chineseSyllables: "중국어 음절",
+    toneMatter: "Tones matter!",
     helloMeaning: "안녕하세요",
     tapHao: "“好”를 눌러 병음 구성을 살펴보세요",
     pinyinParts: "병음은 세 부분으로 이루어져요",
@@ -189,7 +194,9 @@ const copy = {
     spellingCompound: "Compound Finals",
     rules: "Pinyin Rules",
     knowIntro: "Pinyin Structure",
+    toneIntro: "Tones!!!",
     chineseSyllables: "Chinese Syllables",
+    toneMatter: "Tones matter!",
     helloMeaning: "Hello",
     tapHao: "Tap “好” to see how pinyin is built",
     pinyinParts: "Pinyin has three parts",
@@ -500,8 +507,10 @@ const learnMenu = [
   {
     key: "know",
     label: "识",
-    lesson: "knowIntro",
-    items: [],
+    items: [
+      { label: "音节", lesson: "knowIntro" },
+      { label: "声调!!!", lesson: "toneIntro" },
+    ],
   },
   {
     key: "read",
@@ -549,6 +558,8 @@ const navText = {
     learn: "学习",
     practice: "练习",
     know: "识",
+    knowIntro: "音节",
+    toneIntro: "声调!!!",
     read: "读",
     readSound: "声母和韵母",
     spell: "拼",
@@ -579,6 +590,8 @@ const navText = {
     learn: "학습",
     practice: "연습",
     know: "알기",
+    knowIntro: "음절",
+    toneIntro: "성조!!!",
     read: "읽기",
     readSound: "성모와 운모",
     spell: "조합",
@@ -609,6 +622,8 @@ const navText = {
     learn: "Learn",
     practice: "Practice",
     know: "To Know",
+    knowIntro: "Syllables",
+    toneIntro: "Tones!!!",
     read: "Read",
     readSound: "Initials & Finals",
     spell: "Spell",
@@ -898,6 +913,8 @@ export default function Home() {
       spellingSingle: n.spellingSingle,
       spellingCompound: n.spellingCompound,
       syllableChart: t.syllableTable,
+      knowIntro: n.knowIntro,
+      toneIntro: n.toneIntro,
       rules: fallback,
     };
     return labels[lessonName] ?? fallback;
@@ -992,6 +1009,26 @@ export default function Home() {
   }
 
   function renderLearningPanel() {
+    if (lesson === "toneIntro") {
+      return (
+        <>
+          <div className="section-heading">
+            <h2>{t.toneIntro}</h2>
+            <span>{t.toneMatter}</span>
+          </div>
+          <article className="know-stage know-tone-stage">
+            <img className="know-tone-shell-large" src="/know/tone-shell.png" alt="" />
+            <div className="know-tone-message">
+              <p>{t.toneMatter}</p>
+              <div className="know-tone-row" aria-label={t.toneIntro}>
+                <span>ā</span><span>á</span><span>ǎ</span><span>à</span>
+              </div>
+            </div>
+          </article>
+        </>
+      );
+    }
+
     if (lesson === "knowIntro") {
       const allPartsRevealed = ["initial", "final", "tone"].every((part) => revealedKnowParts.includes(part as KnowPart));
       return (
