@@ -4072,35 +4072,27 @@ body {
 
 .custom-main-card .know-hao .tone-mark {
   position: absolute;
-  left: 48%;
-  top: -78px;
-  width: 90px;
-  height: 58px;
+  left: 44.5%;
+  top: -66px;
+  width: 86px;
+  height: auto;
   color: #c8d1dd;
-  transform: translateX(-38%);
+  transform: translateX(-50%);
 }
 
-.custom-main-card .know-hao .tone-mark::before,
-.custom-main-card .know-hao .tone-mark::after {
-  position: absolute;
-  top: 24px;
-  width: 44px;
-  height: 8px;
-  border-radius: 999px;
-  background: currentColor;
-  content: "";
+.custom-main-card .know-hao .tone-mark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.custom-main-card .know-hao .tone-mark::before {
-  left: 8px;
-  transform: rotate(38deg);
-  transform-origin: right center;
-}
-
-.custom-main-card .know-hao .tone-mark::after {
-  right: 8px;
-  transform: rotate(-38deg);
-  transform-origin: left center;
+.custom-main-card .know-hao .tone-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .custom-main-card .know-hao .tone-mark.active {
@@ -4133,8 +4125,8 @@ body {
 }
 
 .custom-main-card .know-part.tone {
-  top: 52px;
-  left: calc(50% + 132px);
+  top: 70px;
+  left: calc(50% + 88px);
   transform: translateX(-50%);
 }
 
@@ -4311,7 +4303,7 @@ body {
 
 .custom-main-card .know-complete-syllable {
   position: absolute;
-  left: 23.1%;
+  left: 33.2%;
   top: 10.6%;
   display: inline-flex;
   justify-content: center;
@@ -4335,8 +4327,8 @@ body {
 
 .custom-main-card .complete-tone-shape {
   position: absolute;
-  left: 32%;
-  top: 9.4%;
+  left: 43.1%;
+  top: 7.8%;
   width: clamp(58px, 8vw, 66px);
   height: auto;
   color: #2f67a8;
@@ -4360,7 +4352,7 @@ body {
 
 .custom-main-card .complete-otters {
   position: absolute;
-  left: 20.4%;
+  left: 30.5%;
   top: 36.5%;
   width: clamp(185px, 31vw, 214px);
   height: auto;
@@ -4370,7 +4362,7 @@ body {
 
 .custom-main-card .complete-shell {
   position: absolute;
-  left: 43.9%;
+  left: 54%;
   top: 40%;
   width: clamp(35px, 5vw, 40px);
   height: auto;
@@ -4467,8 +4459,8 @@ body {
   }
 
   .custom-main-card .know-part.tone {
-    top: 42px;
-    left: calc(50% + 72px);
+    top: 58px;
+    left: calc(50% + 62px);
   }
 
   .custom-main-card .know-part.mascot img {
@@ -4501,14 +4493,7 @@ body {
   .custom-main-card .know-hao .tone-mark {
     top: -58px;
     width: 68px;
-    height: 46px;
-  }
-
-  .custom-main-card .know-hao .tone-mark::before,
-  .custom-main-card .know-hao .tone-mark::after {
-    top: 20px;
-    width: 34px;
-    height: 7px;
+    height: auto;
   }
 }
 

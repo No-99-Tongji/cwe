@@ -1082,7 +1082,11 @@ export default function Home() {
                     <span className={revealedKnowParts.includes("initial") ? "active initial" : "initial"}>h</span>
                     <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>a</span>
                     <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>o</span>
-                    <span className={revealedKnowParts.includes("tone") ? "active tone-mark" : "tone-mark"} aria-label={t.tonePart}></span>
+                    <span className={revealedKnowParts.includes("tone") ? "active tone-mark" : "tone-mark"} aria-label={t.tonePart}>
+                      <svg viewBox="0 0 92 52" aria-hidden="true">
+                        <path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" />
+                      </svg>
+                    </span>
                   </div>
                 </div>
                 <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playCoinSound(); setKnowStep("combine"); }}>
