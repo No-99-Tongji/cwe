@@ -1095,19 +1095,15 @@ export default function Home() {
               <div className="know-combine">
                 <div className="know-complete-scene">
                   <div className="know-complete-syllable">
-                    <span className="complete-initial">h</span>
-                    <span className="complete-final">
-                      <span className="complete-tone">ˇ</span>
-                      <span>a</span><span>o</span>
-                    </span>
+                    <span className="complete-initial">h</span><span className="complete-final">ao</span>
                   </div>
-                  <div className="know-complete-mascots" aria-hidden="true">
-                    <img className="complete-initial-mascot" src="/know/initial-baby.png" alt="" />
-                    <div className="complete-final-mascot-wrap">
-                      <img className="complete-final-mascot" src="/know/final-baby.png" alt="" />
-                      <img className="complete-shell" src="/know/tone-shell.png" alt="" />
-                    </div>
+                  <div className="complete-tone-shape" aria-label={t.tonePart}>
+                    <svg viewBox="0 0 92 52" aria-hidden="true">
+                      <path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" />
+                    </svg>
                   </div>
+                  <img className="complete-otters" src="/know/initial-final.png" alt="" />
+                  <img className="complete-shell" src="/know/tone-shell.png" alt="" />
                 </div>
                 <p className="know-complete-caption">{t.completePinyin}</p>
                 <div className="know-summary-formula">

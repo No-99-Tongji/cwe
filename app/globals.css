@@ -4272,10 +4272,9 @@ body {
 }
 
 .custom-main-card .know-complete-scene {
-  display: grid;
-  justify-items: center;
+  position: relative;
   width: min(680px, 100%);
-  padding-top: 18px;
+  height: clamp(280px, 42vw, 365px);
 }
 
 .custom-main-card .know-flying-parts {
@@ -4311,14 +4310,16 @@ body {
 }
 
 .custom-main-card .know-complete-syllable {
-  position: relative;
+  position: absolute;
+  left: 23.1%;
+  top: 10.6%;
   display: inline-flex;
   justify-content: center;
   align-items: flex-end;
   gap: 0.04em;
   color: #263444;
   font-family: var(--font-hand);
-  font-size: clamp(126px, 13vw, 198px);
+  font-size: clamp(90px, 11vw, 112px);
   line-height: 0.9;
   animation: completePop 580ms ease both;
 }
@@ -4328,44 +4329,40 @@ body {
 }
 
 .custom-main-card .know-complete-syllable .complete-final {
-  position: relative;
   display: inline-flex;
   color: #626a76;
 }
 
-.custom-main-card .know-complete-syllable .complete-tone {
+.custom-main-card .complete-tone-shape {
   position: absolute;
-  left: 0.16em;
-  top: -0.42em;
-  color: #2f67a8;
-  font-size: 0.78em;
-  line-height: 1;
-}
-
-.custom-main-card .know-complete-mascots {
-  display: grid;
-  grid-template-columns: minmax(90px, 0.58fr) minmax(140px, 0.9fr);
-  align-items: end;
-  width: min(430px, 86%);
-  margin-top: -8px;
-  transform: translateX(20px);
-}
-
-.custom-main-card .complete-initial-mascot {
-  justify-self: center;
-  width: clamp(82px, 11vw, 116px);
+  left: 32%;
+  top: 9.4%;
+  width: clamp(58px, 8vw, 66px);
   height: auto;
-  filter: drop-shadow(0 12px 16px rgba(66, 92, 129, 0.12));
-  animation: mascotBump 420ms ease 120ms both;
+  color: #2f67a8;
+  animation: completePop 420ms ease 160ms both;
 }
 
-.custom-main-card .complete-final-mascot-wrap {
-  position: relative;
-  justify-self: center;
+.custom-main-card .complete-tone-shape svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.custom-main-card .complete-final-mascot {
-  width: clamp(126px, 16vw, 174px);
+.custom-main-card .complete-tone-shape path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.custom-main-card .complete-otters {
+  position: absolute;
+  left: 20.4%;
+  top: 36.5%;
+  width: clamp(185px, 31vw, 214px);
   height: auto;
   filter: drop-shadow(0 12px 16px rgba(66, 92, 129, 0.12));
   animation: mascotBump 420ms ease 220ms both;
@@ -4373,9 +4370,9 @@ body {
 
 .custom-main-card .complete-shell {
   position: absolute;
-  right: 3%;
-  top: 18%;
-  width: clamp(38px, 5vw, 58px);
+  left: 43.9%;
+  top: 40%;
+  width: clamp(35px, 5vw, 40px);
   height: auto;
   transform: rotate(-8deg);
   filter: drop-shadow(0 8px 10px rgba(47, 103, 168, 0.14));
