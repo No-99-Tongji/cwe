@@ -1044,11 +1044,17 @@ export default function Home() {
                   <img className="know-giraffe" src="/examples/nihao.png" alt="" />
                 </div>
                 <div className="know-speech">
-                  <div className="know-pinyin-line"><span>nǐ</span><span>hǎo</span></div>
                   <button className="know-hanzi-button" onClick={(event) => { event.stopPropagation(); setKnowStep("parts"); }} aria-label={t.tapHao}>
-                    <span>你</span><strong>好</strong>
+                    <span className="know-syllable-pair">
+                      <span className="know-pinyin-syllable">nǐ</span>
+                      <span className="know-hanzi-char">你</span>
+                    </span>
+                    <span className="know-syllable-pair hao">
+                      <span className="know-pinyin-syllable">hǎo</span>
+                      <strong className="know-hanzi-char">好</strong>
+                    </span>
                   </button>
-                  <small>{language === "zh" ? t.helloMeaning : t.helloMeaning}</small>
+                  {language !== "zh" && <small>{t.helloMeaning}</small>}
                   <em>{t.tapHao}</em>
                   <button className="know-listen-button" onClick={() => speak("你好")} aria-label={t.speak}>
                     <img src="/icons/listen.png" alt="" />
@@ -1076,7 +1082,7 @@ export default function Home() {
                     <span className={revealedKnowParts.includes("initial") ? "active initial" : "initial"}>h</span>
                     <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>a</span>
                     <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>o</span>
-                    <span className={revealedKnowParts.includes("tone") ? "active tone-mark" : "tone-mark"}>ˇ</span>
+                    <span className={revealedKnowParts.includes("tone") ? "active tone-mark" : "tone-mark"} aria-label={t.tonePart}></span>
                   </div>
                 </div>
                 <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playCoinSound(); setKnowStep("combine"); }}>

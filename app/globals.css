@@ -3952,35 +3952,53 @@ body {
   content: "";
 }
 
-.custom-main-card .know-pinyin-line {
-  display: flex;
-  gap: 52px;
-  color: #ffb72c;
-  font-family: var(--font-hand);
-  font-size: clamp(30px, 4vw, 48px);
-  font-weight: 400;
-}
-
 .custom-main-card .know-hanzi-button {
-  display: flex;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 30px;
+  align-items: end;
   min-height: 0;
   padding: 0;
   border: 0;
   background: transparent;
   color: #151923;
   font-family: var(--font-hand);
-  font-size: clamp(72px, 8vw, 112px);
   font-weight: 400;
-  line-height: 1;
+  line-height: 0.98;
   box-shadow: none;
 }
 
-.custom-main-card .know-hanzi-button strong {
+.custom-main-card .know-syllable-pair {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.custom-main-card .know-pinyin-syllable {
+  color: #ffb72c;
+  font-family: var(--font-hand);
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.custom-main-card .know-hanzi-char {
+  color: #151923;
+  font-family: var(--font-hand);
+  font-size: clamp(72px, 8vw, 112px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.custom-main-card .know-syllable-pair.hao .know-pinyin-syllable {
+  color: #ff4b4b;
+}
+
+.custom-main-card .know-syllable-pair.hao .know-hanzi-char {
   color: #151923;
   font-weight: 400;
   text-decoration: underline;
-  text-decoration-color: #ffcf57;
+  text-decoration-color: #ff4b4b;
   text-decoration-thickness: 8px;
   text-underline-offset: 7px;
 }
@@ -4036,6 +4054,7 @@ body {
   display: inline-grid;
   grid-template-columns: auto auto auto;
   align-items: end;
+  transform: translateY(36px);
   color: #3d3d40;
   font-family: var(--font-hand);
   font-size: clamp(108px, 13vw, 176px);
@@ -4053,12 +4072,35 @@ body {
 
 .custom-main-card .know-hao .tone-mark {
   position: absolute;
-  left: 50%;
-  top: -58px;
+  left: 48%;
+  top: -78px;
+  width: 90px;
+  height: 58px;
   color: #c8d1dd;
-  font-size: 112px;
-  line-height: 1;
-  transform: translateX(-44%);
+  transform: translateX(-38%);
+}
+
+.custom-main-card .know-hao .tone-mark::before,
+.custom-main-card .know-hao .tone-mark::after {
+  position: absolute;
+  top: 24px;
+  width: 44px;
+  height: 8px;
+  border-radius: 999px;
+  background: currentColor;
+  content: "";
+}
+
+.custom-main-card .know-hao .tone-mark::before {
+  left: 8px;
+  transform: rotate(38deg);
+  transform-origin: right center;
+}
+
+.custom-main-card .know-hao .tone-mark::after {
+  right: 8px;
+  transform: rotate(-38deg);
+  transform-origin: left center;
 }
 
 .custom-main-card .know-hao .tone-mark.active {
@@ -4082,17 +4124,17 @@ body {
 
 .custom-main-card .know-part.initial {
   left: calc(50% - 270px);
-  bottom: 116px;
+  bottom: 70px;
 }
 
 .custom-main-card .know-part.final {
   right: calc(50% - 286px);
-  bottom: 112px;
+  bottom: 70px;
 }
 
 .custom-main-card .know-part.tone {
-  top: 40px;
-  left: calc(50% + 110px);
+  top: 52px;
+  left: calc(50% + 132px);
   transform: translateX(-50%);
 }
 
@@ -4419,12 +4461,12 @@ body {
 
   .custom-main-card .know-part.initial {
     left: calc(50% - 205px);
-    bottom: 96px;
+    bottom: 58px;
   }
 
   .custom-main-card .know-part.final {
     right: calc(50% - 220px);
-    bottom: 96px;
+    bottom: 58px;
   }
 
   .custom-main-card .know-part.tone {
@@ -4456,11 +4498,20 @@ body {
 
   .custom-main-card .know-hao {
     font-size: clamp(94px, 22vw, 132px);
+    transform: translateY(28px);
   }
 
   .custom-main-card .know-hao .tone-mark {
-    top: -44px;
-    font-size: 82px;
+    top: -58px;
+    width: 68px;
+    height: 46px;
+  }
+
+  .custom-main-card .know-hao .tone-mark::before,
+  .custom-main-card .know-hao .tone-mark::after {
+    top: 20px;
+    width: 34px;
+    height: 7px;
   }
 }
 
