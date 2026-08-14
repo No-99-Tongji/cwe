@@ -1087,18 +1087,23 @@ export default function Home() {
 
             {knowStep === "combine" && (
               <div className="know-combine">
-                <div className="know-flying-parts">
-                  <span className="fly-initial">h</span>
-                  <span className="fly-final">ao</span>
-                  <span className="fly-tone">ˇ</span>
+                <div className="know-complete-scene">
+                  <div className="know-complete-syllable">
+                    <span className="complete-initial">h</span>
+                    <span className="complete-final">
+                      <span className="complete-tone">ˇ</span>
+                      <span>a</span><span>o</span>
+                    </span>
+                  </div>
+                  <div className="know-complete-mascots" aria-hidden="true">
+                    <img className="complete-initial-mascot" src="/know/initial-baby.png" alt="" />
+                    <div className="complete-final-mascot-wrap">
+                      <img className="complete-final-mascot" src="/know/final-baby.png" alt="" />
+                      <img className="complete-shell" src="/know/tone-shell.png" alt="" />
+                    </div>
+                  </div>
                 </div>
-                <div className="know-complete-syllable">
-                  <span>h</span><span>ǎ</span><span>o</span>
-                </div>
-                <div className="know-complete-card">
-                  <img src="/know/initial-final.png" alt="" />
-                  <p>{t.completePinyin}</p>
-                </div>
+                <p className="know-complete-caption">{t.completePinyin}</p>
                 <div className="know-summary-formula">
                   <span>{t.initialPart}</span><b>+</b><span>{t.finalPart}</span><b>+</b><span>{t.tonePart}</span><b>=</b><strong>hǎo</strong>
                 </div>
