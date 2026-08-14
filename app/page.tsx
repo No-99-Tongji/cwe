@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 type Language = "zh" | "ko" | "en";
 type Section = "learn" | "practice" | "progress";
 type LessonKind =
+  | "knowIntro"
   | "initials"
   | "finals"
   | "overall"
@@ -27,6 +28,7 @@ type GroupKey =
   | "dialogue";
 type PronunciationMode = "ko" | "en" | null;
 type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
+type KnowPart = "initial" | "final" | "tone";
 type InitialExample = {
   pinyin: string;
   word: string;
@@ -56,6 +58,17 @@ const copy = {
     spellingSingle: "单韵母",
     spellingCompound: "复韵母",
     rules: "拼音规则",
+    knowIntro: "拼音构成",
+    chineseSyllables: "汉语音节",
+    helloMeaning: "打招呼用语",
+    tapHao: "点击“好”看看拼音怎么组成",
+    pinyinParts: "拼音由三个部分组成",
+    initialPart: "声母",
+    finalPart: "韵母",
+    tonePart: "声调",
+    combineParts: "合起来",
+    replay: "再看一次",
+    completePinyin: "声母 + 韵母 + 声调，合在一起才是完整的拼音。",
     spellLab: "拼读实验台",
     spellHint: "选择一个声母和一个韵母，合成音节，再练习四个声调。",
     chooseInitial: "选声母",
@@ -110,6 +123,17 @@ const copy = {
     spellingSingle: "단운모",
     spellingCompound: "복운모",
     rules: "병음 규칙",
+    knowIntro: "병음의 구성",
+    chineseSyllables: "중국어 음절",
+    helloMeaning: "안녕하세요",
+    tapHao: "“好”를 눌러 병음 구성을 살펴보세요",
+    pinyinParts: "병음은 세 부분으로 이루어져요",
+    initialPart: "성모",
+    finalPart: "운모",
+    tonePart: "성조",
+    combineParts: "합치기",
+    replay: "다시 보기",
+    completePinyin: "성모 + 운모 + 성조가 합쳐져야 완전한 병음이 됩니다.",
     spellLab: "병음 조합 연습",
     spellHint: "성모와 운모를 선택해 음절을 만들고 네 성조를 연습합니다.",
     chooseInitial: "성모 선택",
@@ -164,6 +188,17 @@ const copy = {
     spellingSingle: "Simple Finals",
     spellingCompound: "Compound Finals",
     rules: "Pinyin Rules",
+    knowIntro: "Pinyin Structure",
+    chineseSyllables: "Chinese Syllables",
+    helloMeaning: "Hello",
+    tapHao: "Tap “好” to see how pinyin is built",
+    pinyinParts: "Pinyin has three parts",
+    initialPart: "Initial",
+    finalPart: "Final",
+    tonePart: "Tone",
+    combineParts: "Combine",
+    replay: "Replay",
+    completePinyin: "Initial + final + tone work together to make a complete pinyin syllable.",
     spellLab: "Pinyin Builder",
     spellHint: "Choose an initial and a final, build a syllable, then practice the four tones.",
     chooseInitial: "Choose Initial",
@@ -465,6 +500,7 @@ const learnMenu = [
   {
     key: "know",
     label: "识",
+    lesson: "knowIntro",
     items: [],
   },
   {
@@ -614,6 +650,26 @@ function speak(text: string) {
   window.speechSynthesis.speak(utterance);
 }
 
+function playCoinSound() {
+  if (typeof window === "undefined") return;
+  const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!AudioContextClass) return;
+  const context = new AudioContextClass();
+  const gain = context.createGain();
+  gain.connect(context.destination);
+  gain.gain.setValueAtTime(0.0001, context.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.18, context.currentTime + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.32);
+  [880, 1320].forEach((frequency, index) => {
+    const oscillator = context.createOscillator();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, context.currentTime + index * 0.08);
+    oscillator.connect(gain);
+    oscillator.start(context.currentTime + index * 0.08);
+    oscillator.stop(context.currentTime + 0.28 + index * 0.08);
+  });
+}
+
 function toneCards(finalName: string) {
   return toneForms[finalName] ?? [`${finalName}1`, `${finalName}2`, `${finalName}3`, `${finalName}4`];
 }
@@ -679,6 +735,8 @@ export default function Home() {
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [selectedFinalCategory, setSelectedFinalCategory] = useState<FinalCategoryKey | null>(null);
   const [selectedOverall, setSelectedOverall] = useState("zhi");
+  const [knowStep, setKnowStep] = useState<"hello" | "parts" | "combine">("hello");
+  const [revealedKnowParts, setRevealedKnowParts] = useState<KnowPart[]>([]);
   const [selectedSpellInitial, setSelectedSpellInitial] = useState("b");
   const [selectedSpellFinal, setSelectedSpellFinal] = useState("a");
   const [learned, setLearned] = useState<string[]>([]);
@@ -870,8 +928,17 @@ export default function Home() {
     setSelectedFinal(finalCategoryData[key][0]);
   }
 
+  function revealKnowPart(part: KnowPart) {
+    setRevealedKnowParts((parts) => parts.includes(part) ? parts : [...parts, part]);
+    playCoinSound();
+  }
+
   function chooseLesson(nextLesson: LessonKind) {
     setLesson(nextLesson);
+    if (nextLesson === "knowIntro") {
+      setKnowStep("hello");
+      setRevealedKnowParts([]);
+    }
     if (nextLesson === "finals") setSelectedFinalCategory(null);
     if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
     if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
@@ -925,6 +992,87 @@ export default function Home() {
   }
 
   function renderLearningPanel() {
+    if (lesson === "knowIntro") {
+      const allPartsRevealed = ["initial", "final", "tone"].every((part) => revealedKnowParts.includes(part as KnowPart));
+      return (
+        <>
+          <div className="section-heading">
+            <h2>{t.knowIntro}</h2>
+            <span>{knowStep === "hello" ? t.chineseSyllables : t.pinyinParts}</span>
+          </div>
+          <article className={`know-stage know-stage-${knowStep}`}>
+            {knowStep === "hello" && (
+              <div className="know-hello">
+                <div className="know-hello-art">
+                  <img className="know-giraffe" src="/examples/nihao.png" alt="" />
+                </div>
+                <div className="know-speech">
+                  <div className="know-pinyin-line"><span>nǐ</span><span>hǎo</span></div>
+                  <button className="know-hanzi-button" onClick={(event) => { event.stopPropagation(); setKnowStep("parts"); }} aria-label={t.tapHao}>
+                    <span>你</span><strong>好</strong>
+                  </button>
+                  <small>{language === "zh" ? t.helloMeaning : t.helloMeaning}</small>
+                  <em>{t.tapHao}</em>
+                  <button className="know-listen-button" onClick={() => speak("你好")} aria-label={t.speak}>
+                    <img src="/icons/listen.png" alt="" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {knowStep === "parts" && (
+              <div className="know-parts">
+                <div className="know-core">
+                  <button className={`know-part mascot initial ${revealedKnowParts.includes("initial") ? "bumped" : ""}`} onClick={() => revealKnowPart("initial")}>
+                    <img src="/know/initial-baby.png" alt="" />
+                    {revealedKnowParts.includes("initial") && <span>{t.initialPart}<small>Initial</small></span>}
+                  </button>
+                  <button className={`know-part mascot final ${revealedKnowParts.includes("final") ? "bumped" : ""}`} onClick={() => revealKnowPart("final")}>
+                    <img src="/know/final-baby.png" alt="" />
+                    {revealedKnowParts.includes("final") && <span>{t.finalPart}<small>Final</small></span>}
+                  </button>
+                  <button className={`know-part shell tone ${revealedKnowParts.includes("tone") ? "bumped" : ""}`} onClick={() => revealKnowPart("tone")}>
+                    <img src="/know/tone-shell.png" alt="" />
+                    {revealedKnowParts.includes("tone") && <span>{t.tonePart}<small>Tone</small></span>}
+                  </button>
+                  <div className="know-hao">
+                    <span className={revealedKnowParts.includes("initial") ? "active initial" : "initial"}>h</span>
+                    <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>a</span>
+                    <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>o</span>
+                    <span className={revealedKnowParts.includes("tone") ? "active tone-mark" : "tone-mark"}>ˇ</span>
+                  </div>
+                </div>
+                <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playCoinSound(); setKnowStep("combine"); }}>
+                  {t.combineParts}
+                </button>
+              </div>
+            )}
+
+            {knowStep === "combine" && (
+              <div className="know-combine">
+                <div className="know-flying-parts">
+                  <span className="fly-initial">h</span>
+                  <span className="fly-final">ao</span>
+                  <span className="fly-tone">ˇ</span>
+                </div>
+                <div className="know-complete-syllable">
+                  <span>h</span><span>ǎ</span><span>o</span>
+                </div>
+                <div className="know-complete-card">
+                  <img src="/know/initial-final.png" alt="" />
+                  <p>{t.completePinyin}</p>
+                </div>
+                <div className="know-summary-formula">
+                  <span>{t.initialPart}</span><b>+</b><span>{t.finalPart}</span><b>+</b><span>{t.tonePart}</span><b>=</b><strong>hǎo</strong>
+                </div>
+                <button className="know-replay" onClick={() => { setKnowStep("hello"); setRevealedKnowParts([]); }}>{t.replay}</button>
+              </div>
+            )}
+          </article>
+        </>
+      );
+    }
+
     if (lesson === "initials") {
       const pronunciation = initialPronunciation[selectedCard] ?? {};
       const example = initialExamples[selectedCard] ?? initialExamples.b;
