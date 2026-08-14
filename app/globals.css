@@ -4079,7 +4079,7 @@ body {
 .custom-main-card .know-hao .tone-mark {
   position: absolute;
   left: 50%;
-  top: -0.36em;
+  top: -0.3em;
   width: 0.42em;
   height: auto;
   color: #c8d1dd;
@@ -4122,16 +4122,16 @@ body {
 
 .custom-main-card .know-part.initial {
   left: calc(50% - 332px);
-  bottom: 48px;
+  bottom: 26px;
 }
 
 .custom-main-card .know-part.final {
   right: calc(50% - 332px);
-  bottom: 48px;
+  bottom: 26px;
 }
 
 .custom-main-card .know-part.tone {
-  top: 74px;
+  top: 116px;
   left: 50%;
   transform: translateX(-50%);
 }
@@ -4285,15 +4285,15 @@ body {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 590px;
-  padding: 28px 32px 34px;
+  padding: 48px 32px 34px;
 }
 
 .custom-main-card .know-complete-scene {
   position: relative;
   width: min(680px, 100%);
-  height: clamp(315px, 40vw, 372px);
+  height: clamp(335px, 41vw, 392px);
 }
 
 .custom-main-card .know-flying-parts {
@@ -4331,7 +4331,7 @@ body {
 .custom-main-card .know-complete-syllable {
   position: absolute;
   left: 50%;
-  top: 5.5%;
+  top: 2%;
   translate: -50% 0;
   display: inline-flex;
   justify-content: center;
@@ -4339,7 +4339,7 @@ body {
   gap: 0.02em;
   color: #263444;
   font-family: var(--font-hand);
-  font-size: clamp(122px, 12.4vw, 150px);
+  font-size: clamp(128px, 12.8vw, 158px);
   line-height: 0.9;
   animation: completePop 580ms ease both;
 }
@@ -4361,7 +4361,7 @@ body {
 .custom-main-card .complete-tone-shape {
   position: absolute;
   left: 50%;
-  top: -0.52em;
+  top: -0.42em;
   translate: -50% 0;
   width: 0.52em;
   height: auto;
@@ -4387,9 +4387,9 @@ body {
 .custom-main-card .complete-otters {
   position: absolute;
   left: 50%;
-  top: 38%;
+  top: 39%;
   translate: -50% 0;
-  width: clamp(215px, 30vw, 246px);
+  width: clamp(235px, 31.5vw, 270px);
   height: auto;
   filter: drop-shadow(0 12px 16px rgba(66, 92, 129, 0.12));
   animation: mascotBump 420ms ease 220ms both;
@@ -4397,9 +4397,9 @@ body {
 
 .custom-main-card .complete-shell {
   position: absolute;
-  left: calc(50% + 88px);
-  top: 41%;
-  width: clamp(36px, 4.8vw, 44px);
+  left: calc(50% + 100px);
+  top: 42%;
+  width: clamp(40px, 5vw, 48px);
   height: auto;
   transform: rotate(-8deg);
   filter: drop-shadow(0 8px 10px rgba(47, 103, 168, 0.14));
@@ -4422,8 +4422,9 @@ body {
   justify-content: center;
   align-items: center;
   color: #263444;
-  font-size: clamp(19px, 2.5vw, 28px);
+  font-size: clamp(20px, 2.7vw, 30px);
   font-weight: 950;
+  margin-top: -28px;
 }
 
 .custom-main-card .know-summary-formula span {
@@ -4433,6 +4434,33 @@ body {
   background: var(--formula-bg, #fff);
   color: var(--formula-color, #263444);
   box-shadow: 0 7px 12px rgba(66, 92, 129, 0.1);
+}
+
+.custom-main-card .know-summary-formula .formula-final-tone {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.custom-main-card .know-summary-formula .formula-final-tone::before,
+.custom-main-card .know-summary-formula .formula-final-tone::after {
+  color: #2f7bd4;
+  font-size: 2.35em;
+  font-weight: 700;
+  line-height: 0.7;
+}
+
+.custom-main-card .know-summary-formula .formula-final-tone::before {
+  content: "[";
+}
+
+.custom-main-card .know-summary-formula .formula-final-tone::after {
+  content: "]";
 }
 
 .custom-main-card .know-summary-formula .formula-initial {
@@ -4512,16 +4540,16 @@ body {
 
   .custom-main-card .know-part.initial {
     left: calc(50% - 176px);
-    bottom: 42px;
+    bottom: 30px;
   }
 
   .custom-main-card .know-part.final {
     right: calc(50% - 182px);
-    bottom: 42px;
+    bottom: 30px;
   }
 
   .custom-main-card .know-part.tone {
-    top: 76px;
+    top: 108px;
     left: 50%;
   }
 

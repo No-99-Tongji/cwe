@@ -1156,9 +1156,11 @@ export default function Home() {
                 <div className="know-summary-formula">
                   <span className="formula-initial">{t.initialPart}</span>
                   <b>+</b>
-                  <span className="formula-final">{t.finalPart}</span>
-                  <b>+</b>
-                  <span className="formula-tone">{t.tonePart}</span>
+                  <span className="formula-final-tone">
+                    <span className="formula-final">{t.finalPart}</span>
+                    <b>+</b>
+                    <span className="formula-tone">{t.tonePart}</span>
+                  </span>
                   <b>=</b>
                   <strong>{t.pinyinWhole}</strong>
                 </div>
