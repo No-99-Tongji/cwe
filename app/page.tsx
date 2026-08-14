@@ -1113,13 +1113,15 @@ export default function Home() {
                   </button>
                   <div className="know-hao">
                     <span className={revealedKnowParts.includes("initial") ? "active initial" : "initial"}>h</span>
-                    <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>a</span>
-                    <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>o</span>
-                    <span className={revealedKnowParts.includes("tone") ? "active tone-mark" : "tone-mark"} aria-label={t.tonePart}>
-                      <svg viewBox="0 0 92 52" aria-hidden="true">
-                        <path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" />
-                      </svg>
+                    <span className={revealedKnowParts.includes("final") ? "active final vowel-anchor" : "final vowel-anchor"}>
+                      <span>a</span>
+                      <span className={revealedKnowParts.includes("tone") ? "active tone-mark" : "tone-mark"} aria-label={t.tonePart}>
+                        <svg viewBox="0 0 92 52" aria-hidden="true">
+                          <path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" />
+                        </svg>
+                      </span>
                     </span>
+                    <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>o</span>
                   </div>
                 </div>
                 <div className="know-parts-actions">
@@ -1137,12 +1139,16 @@ export default function Home() {
               <div className="know-combine">
                 <div className="know-complete-scene">
                   <div className="know-complete-syllable">
-                    <span className="complete-initial">h</span><span className="complete-final">ao</span>
-                  </div>
-                  <div className="complete-tone-shape" aria-label={t.tonePart}>
-                    <svg viewBox="0 0 92 52" aria-hidden="true">
-                      <path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" />
-                    </svg>
+                    <span className="complete-initial">h</span>
+                    <span className="complete-final complete-vowel-anchor">
+                      <span>a</span>
+                      <span className="complete-tone-shape" aria-label={t.tonePart}>
+                        <svg viewBox="0 0 92 52" aria-hidden="true">
+                          <path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" />
+                        </svg>
+                      </span>
+                    </span>
+                    <span className="complete-final">o</span>
                   </div>
                   <img className="complete-otters" src="/know/initial-final.png" alt="" />
                   <img className="complete-shell" src="/know/tone-shell.png" alt="" />
