@@ -4287,13 +4287,13 @@ body {
   justify-items: center;
   gap: 10px;
   min-height: 590px;
-  padding: 48px 32px 34px;
+  padding: 44px 32px 34px;
 }
 
 .custom-main-card .know-complete-scene {
   position: relative;
   width: min(680px, 100%);
-  height: clamp(335px, 41vw, 392px);
+  height: clamp(322px, 39vw, 370px);
 }
 
 .custom-main-card .know-flying-parts {
@@ -4331,7 +4331,7 @@ body {
 .custom-main-card .know-complete-syllable {
   position: absolute;
   left: 50%;
-  top: 2%;
+  top: 7%;
   translate: -50% 0;
   display: inline-flex;
   justify-content: center;
@@ -4361,7 +4361,7 @@ body {
 .custom-main-card .complete-tone-shape {
   position: absolute;
   left: 50%;
-  top: -0.42em;
+  top: -0.3em;
   translate: -50% 0;
   width: 0.52em;
   height: auto;
@@ -4387,7 +4387,7 @@ body {
 .custom-main-card .complete-otters {
   position: absolute;
   left: 50%;
-  top: 39%;
+  top: 42%;
   translate: -50% 0;
   width: clamp(235px, 31.5vw, 270px);
   height: auto;
@@ -4397,8 +4397,8 @@ body {
 
 .custom-main-card .complete-shell {
   position: absolute;
-  left: calc(50% + 100px);
-  top: 42%;
+  left: calc(50% + 104px);
+  top: 45%;
   width: clamp(40px, 5vw, 48px);
   height: auto;
   transform: rotate(-8deg);
@@ -4408,7 +4408,7 @@ body {
 
 .custom-main-card .know-complete-caption {
   max-width: 680px;
-  margin: 0;
+  margin: -2px 0 2px;
   color: #425a70;
   font-size: 15px;
   font-weight: 900;
@@ -4418,13 +4418,13 @@ body {
 .custom-main-card .know-summary-formula {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   justify-content: center;
   align-items: center;
   color: #263444;
   font-size: clamp(20px, 2.7vw, 30px);
   font-weight: 950;
-  margin-top: -28px;
+  margin-top: -54px;
 }
 
 .custom-main-card .know-summary-formula span {
@@ -4440,8 +4440,8 @@ body {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 14px;
+  gap: 6px;
+  padding: 0 10px;
   border: 0;
   background: transparent;
   box-shadow: none;
@@ -4450,7 +4450,7 @@ body {
 .custom-main-card .know-summary-formula .formula-final-tone::before,
 .custom-main-card .know-summary-formula .formula-final-tone::after {
   color: #2f7bd4;
-  font-size: 2.35em;
+  font-size: 2.15em;
   font-weight: 700;
   line-height: 0.7;
 }
