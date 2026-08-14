@@ -4361,7 +4361,7 @@ body {
 .custom-main-card .complete-tone-shape {
   position: absolute;
   left: 50%;
-  top: -0.3em;
+  top: -0.22em;
   translate: -50% 0;
   width: 0.52em;
   height: auto;
@@ -4397,9 +4397,9 @@ body {
 
 .custom-main-card .complete-shell {
   position: absolute;
-  left: calc(50% + 104px);
-  top: 45%;
-  width: clamp(40px, 5vw, 48px);
+  left: calc(50% + 82px);
+  top: 43.5%;
+  width: clamp(42px, 5.1vw, 50px);
   height: auto;
   transform: rotate(-8deg);
   filter: drop-shadow(0 8px 10px rgba(47, 103, 168, 0.14));
