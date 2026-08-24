@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 type Language = "zh" | "ko" | "en";
 type Section = "learn" | "practice" | "progress";
@@ -35,6 +35,63 @@ type InitialExample = {
   word: string;
   meaning: Record<Language, string>;
   image?: string;
+};
+
+const toneVowels = ["ā", "á", "ǎ", "à"];
+const toneDurations = [3400, 1900, 2700, 1200];
+const tonePathData = [
+  "M160 82 L606 82",
+  "M160 250 L606 82",
+  "M160 334 C270 392 335 440 390 418 C468 385 530 250 606 166",
+  "M160 82 L606 418",
+];
+
+const toneLessonCopy: Record<Language, {
+  levels: string[];
+  names: string[];
+  descriptions: string[];
+  hints: string[];
+  methods: string[];
+  playSequence: string;
+  playing: string;
+}> = {
+  zh: {
+    levels: ["高音", "中高音", "中音", "中低音", "低音"],
+    names: ["第一声", "第二声", "第三声", "第四声"],
+    descriptions: ["高而平", "从中到高，往上扬", "先低下去，再往上", "从高到低，快速下降"],
+    hints: ["", "", "", ""],
+    methods: ["", "", "", ""],
+    playSequence: "顺序播放",
+    playing: "播放中",
+  },
+  ko: {
+    levels: ["고음", "중고음", "중음", "중저음", "저음"],
+    names: ["1성", "2성", "3성", "4성"],
+    descriptions: ["높고 평평하게", "중간에서 높게 올려요", "먼저 내려갔다가 다시 올라가요", "높은 곳에서 낮게 빠르게 내려가요"],
+    hints: ["야호~", "뭐?", "어…? / 음…?", "야! / 아니!"],
+    methods: [
+      "높은 음을 조금 길게 내요.",
+      "의문문처럼 끝을 올려요.",
+      "내려갔다가 다시 올라가는 느낌으로 내요.",
+      "짧고 빠르게 아래로 내려요.",
+    ],
+    playSequence: "차례로 보기",
+    playing: "재생 중",
+  },
+  en: {
+    levels: ["High", "Mid-high", "Mid", "Mid-low", "Low"],
+    names: ["1st tone", "2nd tone", "3rd tone", "4th tone"],
+    descriptions: ["High and level", "Rise from mid to high", "Dip first, then rise", "Drop quickly from high to low"],
+    hints: ["ahhh……", "What?", "Well……", "No!"],
+    methods: [
+      "Hold it high and a little longer.",
+      "Raise your voice like a question.",
+      "Let it fall, then rise.",
+      "Keep it short and drop quickly.",
+    ],
+    playSequence: "Play in order",
+    playing: "Playing",
+  },
 };
 
 const SUPABASE_URL = "https://afqefjnmkhscmenuqvqb.supabase.co";
@@ -662,13 +719,69 @@ function shuffle<T>(items: T[]) {
   return [...items].sort(() => Math.random() - 0.5);
 }
 
+const initialTtsText: Record<string, string> = {
+  b: "玻", p: "坡", m: "摸", f: "佛", d: "得", t: "特", n: "讷", l: "勒",
+  g: "哥", k: "科", h: "喝", j: "基", q: "欺", x: "希", zh: "知", ch: "吃",
+  sh: "诗", r: "日", z: "资", c: "雌", s: "思", y: "衣", w: "乌",
+};
+
+let speechRequestId = 0;
+
+function scoreMandarinVoice(voice: SpeechSynthesisVoice) {
+  const lang = voice.lang.toLowerCase().replace("_", "-");
+  const name = voice.name.toLowerCase();
+  if (!lang.startsWith("zh") && !lang.startsWith("cmn")) return -1;
+
+  let score = lang === "zh-cn" || lang === "cmn-cn" ? 120 : 45;
+  if (/xiaoxiao|yunxi|yunyang|xiaoyi/.test(name)) score += 100;
+  if (/ting-ting|tingting|普通话|mandarin/.test(name)) score += 75;
+  if (/natural|neural|online/.test(name)) score += 60;
+  if (/cantonese|hong kong|taiwan|sin-ji|mei-jia/.test(name)) score -= 70;
+  return score;
+}
+
+function naturalMandarinVoice() {
+  return window.speechSynthesis
+    .getVoices()
+    .map((voice) => ({ voice, score: scoreMandarinVoice(voice) }))
+    .filter(({ score }) => score >= 0)
+    .sort((a, b) => b.score - a.score)[0]?.voice ?? null;
+}
+
+function prepareTtsText(text: string) {
+  const normalized = text.trim().replace(/v/g, "ü");
+  if (initialTtsText[normalized]) return initialTtsText[normalized];
+  if (/^[a-zü]+$/i.test(normalized) && !/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(normalized)) {
+    return applyToneMark(normalized.toLowerCase(), 1);
+  }
+  return normalized;
+}
+
+function speakWhenReady(text: string, requestId: number, attempt = 0) {
+  if (requestId !== speechRequestId) return;
+  const synth = window.speechSynthesis;
+  const voices = synth.getVoices();
+  if (!voices.length && attempt < 5) {
+    window.setTimeout(() => speakWhenReady(text, requestId, attempt + 1), 120);
+    return;
+  }
+
+  const preparedText = prepareTtsText(text);
+  const utterance = new SpeechSynthesisUtterance(preparedText);
+  const voice = naturalMandarinVoice();
+  if (voice) utterance.voice = voice;
+  utterance.lang = voice?.lang ?? "zh-CN";
+  utterance.rate = initialTtsText[text.trim()] ? 0.82 : preparedText.length <= 2 ? 0.86 : 0.92;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+  synth.speak(utterance);
+}
+
 function speak(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const requestId = ++speechRequestId;
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text.replace(/ü/g, "yu"));
-  utterance.lang = "zh-CN";
-  utterance.rate = 0.78;
-  window.speechSynthesis.speak(utterance);
+  window.setTimeout(() => speakWhenReady(text, requestId), 40);
 }
 
 function playCoinSound() {
@@ -758,6 +871,10 @@ export default function Home() {
   const [selectedOverall, setSelectedOverall] = useState("zhi");
   const [knowStep, setKnowStep] = useState<"hello" | "parts" | "combine">("hello");
   const [revealedKnowParts, setRevealedKnowParts] = useState<KnowPart[]>([]);
+  const [toneLesson, setToneLesson] = useState(1);
+  const [toneAnimationKey, setToneAnimationKey] = useState(0);
+  const [toneSequenceRunning, setToneSequenceRunning] = useState(false);
+  const toneSequenceTimers = useRef<number[]>([]);
   const [selectedSpellInitial, setSelectedSpellInitial] = useState("b");
   const [selectedSpellFinal, setSelectedSpellFinal] = useState("a");
   const [learned, setLearned] = useState<string[]>([]);
@@ -838,6 +955,41 @@ export default function Home() {
     ));
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [lesson, knowStep]);
+
+  useEffect(() => () => {
+    toneSequenceTimers.current.forEach((timer) => window.clearTimeout(timer));
+  }, []);
+
+  function stopToneSequence() {
+    toneSequenceTimers.current.forEach((timer) => window.clearTimeout(timer));
+    toneSequenceTimers.current = [];
+    setToneSequenceRunning(false);
+  }
+
+  function selectTone(nextTone: number) {
+    stopToneSequence();
+    setToneLesson(nextTone);
+    setToneAnimationKey((value) => value + 1);
+  }
+
+  function playToneSequence() {
+    stopToneSequence();
+    setToneSequenceRunning(true);
+    let delay = 0;
+    toneDurations.forEach((duration, index) => {
+      const timer = window.setTimeout(() => {
+        setToneLesson(index + 1);
+        setToneAnimationKey((value) => value + 1);
+      }, delay);
+      toneSequenceTimers.current.push(timer);
+      delay += duration + 420;
+    });
+    const finishTimer = window.setTimeout(() => {
+      toneSequenceTimers.current = [];
+      setToneSequenceRunning(false);
+    }, delay);
+    toneSequenceTimers.current.push(finishTimer);
+  }
 
   function toggleGroup(key: GroupKey) {
     setExpanded((value) => ({ ...value, [key]: !value[key] }));
@@ -984,12 +1136,17 @@ export default function Home() {
   }
 
   function chooseLesson(nextLesson: LessonKind) {
+    stopToneSequence();
     setLesson(nextLesson);
     if (nextLesson === "knowIntro") {
       setKnowStep("hello");
       setRevealedKnowParts([]);
     }
     if (nextLesson === "finals") setSelectedFinalCategory(null);
+    if (nextLesson === "toneIntro") {
+      setToneLesson(1);
+      setToneAnimationKey((value) => value + 1);
+    }
     if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
     if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
     if (nextLesson === "overall") setSelectedOverall(overallSyllables[0]);
@@ -1043,19 +1200,121 @@ export default function Home() {
 
   function renderLearningPanel() {
     if (lesson === "toneIntro") {
+      const toneCopy = toneLessonCopy[language];
+      const activeToneIndex = toneLesson - 1;
       return (
         <>
           <div className="section-heading">
             <h2>{t.toneIntro}</h2>
             <span>{t.toneMatter}</span>
           </div>
-          <article className="know-stage know-tone-stage">
-            <img className="know-tone-shell-large" src="/know/tone-shell.png" alt="" />
-            <div className="know-tone-message">
-              <p>{t.toneMatter}</p>
-              <div className="know-tone-row" aria-label={t.toneIntro}>
-                <span>ā</span><span>á</span><span>ǎ</span><span>à</span>
-              </div>
+          <article className={`know-stage tone-flight-stage tone-flight-theme-${toneLesson}`}>
+            <svg className="tone-flight-chart" viewBox="0 0 720 520" role="img" aria-labelledby="tone-flight-title">
+              <title id="tone-flight-title">{t.toneIntro}</title>
+              <defs>
+                <linearGradient id="tone-flight-field" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0%" stopColor="#f2faff" />
+                  <stop offset="100%" stopColor="#fffdf2" />
+                </linearGradient>
+              </defs>
+
+              <rect className="tone-flight-field" x="96" y="50" width="548" height="392" rx="26" fill="url(#tone-flight-field)" />
+
+              <g className="tone-flight-direct-labels">
+                {toneCopy.names.map((name, index) => (
+                  <text
+                    key={name}
+                    className={`tone-flight-direct-label tone-flight-color-${index + 1} ${toneLesson === index + 1 ? "active" : ""}`}
+                    x={200 + index * 135}
+                    y="34"
+                    textAnchor="middle"
+                  >
+                    {name}
+                  </text>
+                ))}
+              </g>
+
+              <g className="tone-flight-grid">
+                {[82, 166, 250, 334, 418].map((y, index) => (
+                  <g key={y}>
+                    <line x1="140" y1={y} x2="626" y2={y} />
+                    <text x="74" y={y + 8} textAnchor="end">{toneCopy.levels[index]}</text>
+                    <text className="tone-flight-level-number" x="650" y={y + 9}>{5 - index}</text>
+                  </g>
+                ))}
+              </g>
+
+              {tonePathData.map((pathData, index) => (
+                <path
+                  key={`tone-path-${index + 1}-${toneLesson === index + 1 ? toneAnimationKey : 0}`}
+                  id={`tone-flight-path-${index + 1}`}
+                  className={`tone-flight-path tone-flight-color-${index + 1} ${toneLesson === index + 1 ? "active" : ""}`}
+                  d={pathData}
+                  pathLength={1}
+                  style={{ animationDuration: `${toneDurations[index]}ms` }}
+                />
+              ))}
+
+              <g key={`tone-mascot-${toneLesson}-${toneAnimationKey}`} className="tone-flight-mascot">
+                <image
+                  href={toneLesson <= 2 ? "/know/tone-eagle.png" : "/know/tone-bird.png"}
+                  x={toneLesson <= 2 ? -50 : -31}
+                  y={toneLesson <= 2 ? -38 : -31}
+                  width={toneLesson <= 2 ? 100 : 62}
+                  height={toneLesson <= 2 ? 70 : 62}
+                  preserveAspectRatio="xMidYMid meet"
+                />
+                <animateMotion
+                  dur={`${toneDurations[activeToneIndex] / 1000}s`}
+                  path={tonePathData[activeToneIndex]}
+                  rotate="auto"
+                  fill="freeze"
+                />
+              </g>
+
+              <text
+                className={`tone-flight-vowel tone-flight-color-${toneLesson}`}
+                x={language === "zh" ? 360 : 145}
+                y="500"
+                textAnchor="middle"
+              >
+                {toneVowels[activeToneIndex]}
+              </text>
+
+              {language !== "zh" && (
+                <g className="tone-flight-cue">
+                  <rect x="190" y="448" width="420" height="64" rx="18" />
+                  <text className="tone-flight-hint" x="400" y="474" textAnchor="middle">
+                    {toneCopy.hints[activeToneIndex]}
+                  </text>
+                  <text className="tone-flight-method" x="400" y="499" textAnchor="middle">
+                    {toneCopy.methods[activeToneIndex]}
+                  </text>
+                </g>
+              )}
+            </svg>
+
+            <div className="tone-flight-controls" aria-label={t.toneIntro}>
+              {toneVowels.map((vowel, index) => (
+                <button
+                  key={vowel}
+                  className={`tone-flight-tone-button ${toneLesson === index + 1 ? "active" : ""}`}
+                  onClick={() => selectTone(index + 1)}
+                  aria-pressed={toneLesson === index + 1}
+                >
+                  <strong>{vowel}</strong>
+                  <small>{toneCopy.names[index]}</small>
+                </button>
+              ))}
+              <button className="tone-flight-sequence" onClick={playToneSequence} disabled={toneSequenceRunning}>
+                <span aria-hidden="true">▶</span>
+                {toneSequenceRunning ? toneCopy.playing : toneCopy.playSequence}
+              </button>
+            </div>
+
+            <div className="tone-flight-current" aria-live="polite">
+              <strong>{toneCopy.names[activeToneIndex]}</strong>
+              <span>{toneCopy.descriptions[activeToneIndex]}</span>
             </div>
           </article>
         </>

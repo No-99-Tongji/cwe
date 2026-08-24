@@ -4079,7 +4079,7 @@ body {
 .custom-main-card .know-hao .tone-mark {
   position: absolute;
   left: 50%;
-  top: -0.3em;
+  top: -0.24em;
   width: 0.42em;
   height: auto;
   color: #c8d1dd;
@@ -4131,7 +4131,7 @@ body {
 }
 
 .custom-main-card .know-part.tone {
-  top: 116px;
+  top: 88px;
   left: 50%;
   transform: translateX(-50%);
 }
@@ -4194,53 +4194,235 @@ body {
   top: -86px;
 }
 
-.custom-main-card .know-tone-stage {
-  min-height: 540px;
+.custom-main-card .tone-flight-stage {
+  --tone-color: #ff5368;
   display: grid;
-  place-items: center;
-  gap: 22px;
-}
-
-.custom-main-card .know-tone-shell-large {
-  width: min(168px, 32vw);
-  height: auto;
-  filter: drop-shadow(0 18px 24px rgba(47, 103, 168, 0.16));
-  animation: mascotBump 420ms ease both;
-}
-
-.custom-main-card .know-tone-message {
-  display: grid;
+  min-height: 0;
   justify-items: center;
-  gap: 18px;
-  color: #263444;
+  gap: 16px;
+  padding: 20px 22px 24px;
 }
 
-.custom-main-card .know-tone-message p {
-  margin: 0;
-  color: #2f67a8;
-  font-size: clamp(32px, 5vw, 58px);
+.custom-main-card .tone-flight-theme-1 {
+  --tone-color: #ff5368;
+}
+
+.custom-main-card .tone-flight-theme-2 {
+  --tone-color: #69c849;
+}
+
+.custom-main-card .tone-flight-theme-3 {
+  --tone-color: #f1b84b;
+}
+
+.custom-main-card .tone-flight-theme-4 {
+  --tone-color: #45b9dc;
+}
+
+.custom-main-card .tone-flight-chart {
+  display: block;
+  width: min(100%, 860px);
+  height: auto;
+  overflow: visible;
+}
+
+.custom-main-card .tone-flight-field {
+  stroke: #dce9f5;
+  stroke-width: 2;
+}
+
+.custom-main-card .tone-flight-grid line {
+  stroke: #cfd8e4;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.custom-main-card .tone-flight-grid text {
+  fill: #637187;
+  font-size: 23px;
+  font-weight: 850;
+}
+
+.custom-main-card .tone-flight-grid .tone-flight-level-number {
+  fill: #354254;
+  font-size: 28px;
+}
+
+.custom-main-card .tone-flight-direct-label {
+  fill: currentColor;
+  font-size: 22px;
   font-weight: 950;
+  opacity: 0.34;
+  transition: opacity 180ms ease;
 }
 
-.custom-main-card .know-tone-row {
+.custom-main-card .tone-flight-direct-label.active {
+  opacity: 1;
+}
+
+.custom-main-card .tone-flight-color-1 {
+  color: #ff5368;
+}
+
+.custom-main-card .tone-flight-color-2 {
+  color: #69c849;
+}
+
+.custom-main-card .tone-flight-color-3 {
+  color: #f1b84b;
+}
+
+.custom-main-card .tone-flight-color-4 {
+  color: #45b9dc;
+}
+
+.custom-main-card .tone-flight-path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.16;
+}
+
+.custom-main-card .tone-flight-path.active {
+  opacity: 1;
+  stroke-dasharray: 1;
+  animation-name: toneFlightDraw;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.custom-main-card .tone-flight-mascot {
+  pointer-events: none;
+  filter: drop-shadow(0 8px 10px rgba(52, 72, 100, 0.16));
+}
+
+.custom-main-card .tone-flight-vowel {
+  fill: currentColor;
+  font-family: var(--font-hand);
+  font-size: 68px;
+  font-weight: 700;
+}
+
+.custom-main-card .tone-flight-cue rect {
+  fill: rgba(255, 255, 255, 0.94);
+  stroke: var(--tone-color);
+  stroke-width: 2;
+  filter: drop-shadow(0 7px 10px rgba(66, 92, 129, 0.12));
+}
+
+.custom-main-card .tone-flight-hint {
+  fill: #2e3a4d;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.custom-main-card .tone-flight-method {
+  fill: #8b98a8;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.custom-main-card .tone-flight-controls {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
+  width: min(100%, 860px);
 }
 
-.custom-main-card .know-tone-row span {
+.custom-main-card .tone-flight-tone-button,
+.custom-main-card .tone-flight-sequence {
+  min-height: 62px;
+  border: 2px solid #dbe5f1;
+  border-radius: 16px;
+  background: #fff;
+  color: #354254;
+  box-shadow: inset 0 -4px 0 rgba(91, 112, 143, 0.08), 0 8px 16px rgba(66, 92, 129, 0.1);
+}
+
+.custom-main-card .tone-flight-tone-button {
   display: grid;
-  width: 86px;
-  height: 74px;
-  place-items: center;
-  border: 2px solid #bcd5f0;
-  border-radius: 20px;
-  background: #f5fbff;
-  color: #2f67a8;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 126px;
+  padding: 7px 12px 9px;
+}
+
+.custom-main-card .tone-flight-tone-button strong {
+  color: var(--tone-color);
   font-family: var(--font-hand);
-  font-size: 48px;
-  box-shadow: inset 0 -6px 0 rgba(47, 103, 168, 0.08), 0 12px 20px rgba(66, 92, 129, 0.1);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.custom-main-card .tone-flight-tone-button small {
+  max-width: 88px;
+  color: #5f6d82;
+  font-size: 13px;
+  line-height: 1.18;
+  text-align: left;
+}
+
+.custom-main-card .tone-flight-tone-button.active {
+  border-color: #f1c84b;
+  background: #ffe26a;
+  color: #263444;
+  box-shadow: inset 0 -5px 0 rgba(171, 125, 0, 0.18), 0 9px 18px rgba(255, 205, 45, 0.24);
+}
+
+.custom-main-card .tone-flight-tone-button.active strong,
+.custom-main-card .tone-flight-tone-button.active small {
+  color: #263444;
+}
+
+.custom-main-card .tone-flight-sequence {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 142px;
+  padding: 0 18px;
+  background: #eef7ff;
+  color: #2f67a8;
+}
+
+.custom-main-card .tone-flight-sequence:hover {
+  background: #dceeff;
+  color: #255487;
+}
+
+.custom-main-card .tone-flight-sequence:disabled {
+  cursor: wait;
+  opacity: 0.7;
+  transform: none;
+}
+
+.custom-main-card .tone-flight-current {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  min-height: 28px;
+  color: #56657a;
+  text-align: center;
+}
+
+.custom-main-card .tone-flight-current strong {
+  color: var(--tone-color);
+  font-size: 17px;
+}
+
+.custom-main-card .tone-flight-current span {
+  font-size: 16px;
+  font-weight: 750;
+}
+
+@keyframes toneFlightDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
 
 .custom-main-card .know-part.bumped img {
@@ -4550,7 +4732,7 @@ body {
   }
 
   .custom-main-card .know-part.tone {
-    top: 108px;
+    top: 80px;
     left: 50%;
   }
 
@@ -4582,7 +4764,7 @@ body {
   }
 
   .custom-main-card .know-hao .tone-mark {
-    top: -0.48em;
+    top: -0.27em;
     width: 0.48em;
     height: auto;
   }
@@ -5030,5 +5212,41 @@ body {
 
   .custom-main-card .overall-tone-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .custom-main-card .tone-flight-stage {
+    gap: 12px;
+    padding: 10px 8px 18px;
+    border-radius: 22px;
+  }
+
+  .custom-main-card .tone-flight-direct-labels {
+    display: none;
+  }
+
+  .custom-main-card .tone-flight-chart {
+    width: 100%;
+  }
+
+  .custom-main-card .tone-flight-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 4px;
+  }
+
+  .custom-main-card .tone-flight-tone-button {
+    min-width: 0;
+  }
+
+  .custom-main-card .tone-flight-sequence {
+    grid-column: 1 / -1;
+  }
+
+  .custom-main-card .tone-flight-current {
+    display: grid;
+    gap: 4px;
+    padding: 0 12px;
   }
 }
