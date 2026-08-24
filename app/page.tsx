@@ -46,6 +46,54 @@ const tonePathData = [
   "M160 82 L606 418",
 ];
 
+type TonePoint = { x: number; y: number };
+
+function linePoint(start: TonePoint, end: TonePoint, progress: number): TonePoint {
+  return {
+    x: start.x + (end.x - start.x) * progress,
+    y: start.y + (end.y - start.y) * progress,
+  };
+}
+
+function cubicPoint(start: TonePoint, controlA: TonePoint, controlB: TonePoint, end: TonePoint, progress: number): TonePoint {
+  const remaining = 1 - progress;
+  return {
+    x: remaining ** 3 * start.x
+      + 3 * remaining ** 2 * progress * controlA.x
+      + 3 * remaining * progress ** 2 * controlB.x
+      + progress ** 3 * end.x,
+    y: remaining ** 3 * start.y
+      + 3 * remaining ** 2 * progress * controlA.y
+      + 3 * remaining * progress ** 2 * controlB.y
+      + progress ** 3 * end.y,
+  };
+}
+
+function tonePointAt(tone: number, progress: number): TonePoint {
+  const clamped = Math.max(0, Math.min(1, progress));
+  if (tone === 1) return linePoint({ x: 160, y: 82 }, { x: 606, y: 82 }, clamped);
+  if (tone === 2) return linePoint({ x: 160, y: 250 }, { x: 606, y: 82 }, clamped);
+  if (tone === 4) return linePoint({ x: 160, y: 82 }, { x: 606, y: 418 }, clamped);
+
+  const firstShare = 0.52;
+  if (clamped <= firstShare) {
+    return cubicPoint(
+      { x: 160, y: 334 },
+      { x: 270, y: 392 },
+      { x: 335, y: 440 },
+      { x: 390, y: 418 },
+      clamped / firstShare,
+    );
+  }
+  return cubicPoint(
+    { x: 390, y: 418 },
+    { x: 468, y: 385 },
+    { x: 530, y: 250 },
+    { x: 606, y: 166 },
+    (clamped - firstShare) / (1 - firstShare),
+  );
+}
+
 const toneLessonCopy: Record<Language, {
   levels: string[];
   names: string[];
@@ -875,6 +923,8 @@ export default function Home() {
   const [toneAnimationKey, setToneAnimationKey] = useState(0);
   const [toneSequenceRunning, setToneSequenceRunning] = useState(false);
   const toneSequenceTimers = useRef<number[]>([]);
+  const toneMascotRef = useRef<SVGGElement | null>(null);
+  const toneAnimationFrame = useRef<number | null>(null);
   const [selectedSpellInitial, setSelectedSpellInitial] = useState("b");
   const [selectedSpellFinal, setSelectedSpellFinal] = useState("a");
   const [learned, setLearned] = useState<string[]>([]);
@@ -959,6 +1009,30 @@ export default function Home() {
   useEffect(() => () => {
     toneSequenceTimers.current.forEach((timer) => window.clearTimeout(timer));
   }, []);
+
+  useEffect(() => {
+    if (lesson !== "toneIntro") return;
+    if (toneAnimationFrame.current !== null) window.cancelAnimationFrame(toneAnimationFrame.current);
+
+    const duration = toneDurations[toneLesson - 1];
+    const startedAt = window.performance.now();
+    const drawFrame = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const position = tonePointAt(toneLesson, progress);
+      const nextPosition = tonePointAt(toneLesson, Math.min(1, progress + 0.002));
+      const angle = Math.atan2(nextPosition.y - position.y, nextPosition.x - position.x) * 180 / Math.PI;
+      toneMascotRef.current?.setAttribute(
+        "transform",
+        `translate(${position.x.toFixed(2)} ${position.y.toFixed(2)}) rotate(${angle.toFixed(2)})`,
+      );
+      if (progress < 1) toneAnimationFrame.current = window.requestAnimationFrame(drawFrame);
+    };
+
+    toneAnimationFrame.current = window.requestAnimationFrame(drawFrame);
+    return () => {
+      if (toneAnimationFrame.current !== null) window.cancelAnimationFrame(toneAnimationFrame.current);
+    };
+  }, [lesson, toneLesson, toneAnimationKey]);
 
   function stopToneSequence() {
     toneSequenceTimers.current.forEach((timer) => window.clearTimeout(timer));
@@ -1255,7 +1329,12 @@ export default function Home() {
                 />
               ))}
 
-              <g key={`tone-mascot-${toneLesson}-${toneAnimationKey}`} className="tone-flight-mascot">
+              <g
+                key={`tone-mascot-${toneLesson}-${toneAnimationKey}`}
+                ref={toneMascotRef}
+                className="tone-flight-mascot"
+                transform={`translate(${tonePointAt(toneLesson, 0).x} ${tonePointAt(toneLesson, 0).y})`}
+              >
                 <image
                   href={toneLesson <= 2 ? "/know/tone-eagle.png" : "/know/tone-bird.png"}
                   x={toneLesson <= 2 ? -50 : -31}
@@ -1263,12 +1342,6 @@ export default function Home() {
                   width={toneLesson <= 2 ? 100 : 62}
                   height={toneLesson <= 2 ? 70 : 62}
                   preserveAspectRatio="xMidYMid meet"
-                />
-                <animateMotion
-                  dur={`${toneDurations[activeToneIndex] / 1000}s`}
-                  path={tonePathData[activeToneIndex]}
-                  rotate="auto"
-                  fill="freeze"
                 />
               </g>
 
