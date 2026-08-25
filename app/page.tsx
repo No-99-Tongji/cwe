@@ -1661,6 +1661,13 @@ export default function Home() {
       const activeRow = syllableRows.find((row) => row.final === selectedSpellFinal);
       const combinedSyllable = activeRow?.cells[selectedSpellInitial] ?? "";
       const tones = syllableToneCards(combinedSyllable);
+      const syllableLengthClass = combinedSyllable.length >= 6
+        ? "extra-long"
+        : combinedSyllable.length === 5
+          ? "long"
+          : combinedSyllable.length === 4
+            ? "medium"
+            : "short";
       return (
         <>
           <div className="section-heading">
@@ -1688,7 +1695,7 @@ export default function Home() {
                 <b>+</b>
                 <span>{spellFinalLabel(selectedSpellFinal)}</span>
               </div>
-              <div className="spell-syllable">{combinedSyllable || "—"}</div>
+              <div className={`spell-syllable ${syllableLengthClass}`}>{combinedSyllable || "—"}</div>
               <p>{combinedSyllable ? t.validSyllable : t.invalidSyllable}</p>
               {combinedSyllable && (
                 <button className="spell-main-listen" onClick={() => speak(combinedSyllable)}>
@@ -1720,7 +1727,7 @@ export default function Home() {
           </article>
           <div className="spell-tone-grid">
             {combinedSyllable ? tones.map((tone, index) => (
-              <button key={tone} className="spell-tone-card" onClick={() => speak(tone)}>
+              <button key={tone} className={`spell-tone-card ${syllableLengthClass}`} onClick={() => speak(tone)}>
                 <strong>{tone}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>

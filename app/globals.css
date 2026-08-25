@@ -4801,6 +4801,7 @@ body {
 
 .custom-main-card .spell-bank,
 .custom-main-card .spell-result {
+  min-width: 0;
   border: 2px solid #dce9f8;
   border-radius: 26px;
   background: #fff;
@@ -4880,11 +4881,28 @@ body {
 
 .custom-main-card .spell-syllable {
   align-self: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 4px;
   color: #16aeee;
   font-family: var(--font-hand);
-  font-size: clamp(88px, 9vw, 148px);
+  font-size: clamp(78px, 8vw, 132px);
   font-weight: 400;
   line-height: 0.9;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.custom-main-card .spell-syllable.medium {
+  font-size: clamp(68px, 6.8vw, 104px);
+}
+
+.custom-main-card .spell-syllable.long {
+  font-size: clamp(58px, 5.8vw, 88px);
+}
+
+.custom-main-card .spell-syllable.extra-long {
+  font-size: clamp(50px, 5vw, 74px);
 }
 
 .custom-main-card .spell-result.invalid .spell-syllable {
@@ -4985,6 +5003,12 @@ body {
   font-size: clamp(34px, 3.7vw, 52px);
   font-weight: 400;
   line-height: 1;
+  white-space: nowrap;
+}
+
+.custom-main-card .spell-tone-card.long strong,
+.custom-main-card .spell-tone-card.extra-long strong {
+  font-size: clamp(30px, 3.2vw, 44px);
 }
 
 .custom-main-card .spell-tone-card span {
