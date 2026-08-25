@@ -16,6 +16,13 @@ type LessonKind =
   | "speak"
   | "syllableChart"
   | "rules";
+type PracticeKind =
+  | "loanwordListening"
+  | "tongueTwisterReading"
+  | "dailySpeaking"
+  | "selfIntroSpeaking"
+  | "typingWriting"
+  | "playComingSoon";
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey =
   | "know"
@@ -25,9 +32,11 @@ type GroupKey =
   | "speak"
   | "rules"
   | "syllableTable"
-  | "practiceWords"
-  | "practiceSentence"
-  | "dialogue";
+  | "practiceListen"
+  | "practiceRead"
+  | "practiceSpeak"
+  | "practiceWrite"
+  | "practicePlay";
 type PronunciationMode = "ko" | "en" | null;
 type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
 type KnowPart = "initial" | "final" | "tone";
@@ -849,10 +858,17 @@ const speakingUi: Record<Language, {
 };
 
 const twisters = [
-  ["1", "吃葡萄不吐葡萄皮。", "p / t"],
-  ["3", "八百标兵奔北坡。", "b / p"],
-  ["5", "四是四，十是十。十四是十四，四十是四十。", "s / sh"],
-  ["8", "牛郎恋刘娘，刘娘念牛郎。", "l / n"],
+  { level: "1", zh: "吃葡萄不吐葡萄皮。", pinyin: "Chī pútao bù tǔ pútao pí.", focus: "p / t" },
+  { level: "3", zh: "八百标兵奔北坡。", pinyin: "Bā bǎi biāobīng bēn běipō.", focus: "b / p" },
+  { level: "5", zh: "四是四，十是十。十四是十四，四十是四十。", pinyin: "Sì shì sì, shí shì shí. Shísì shì shísì, sìshí shì sìshí.", focus: "s / sh" },
+  { level: "8", zh: "牛郎恋刘娘，刘娘念牛郎。", pinyin: "Niúláng liàn Liúniáng, Liúniáng niàn Niúláng.", focus: "l / n" },
+];
+
+const typingExercises = [
+  { zh: "汉堡包", answer: "hànbǎobāo", hint: "han4 bao3 bao1" },
+  { zh: "麦当劳", answer: "màidāngláo", hint: "mai4 dang1 lao2" },
+  { zh: "谢谢", answer: "xièxie", hint: "xie4 xie" },
+  { zh: "中国", answer: "zhōngguó", hint: "zhong1 guo2" },
 ];
 
 const learnMenu = [
@@ -901,10 +917,15 @@ const learnMenu = [
 ] as const;
 
 const practiceMenu = [
-  { key: "practiceWords", label: "词", items: ["音译名挑战", "数字挑战"] },
-  { key: "practiceSentence", label: "句 - 绕口令", items: [] },
-  { key: "dialogue", label: "对话", items: ["日常用语", "自我介绍"] },
-] as const;
+  { key: "practiceListen", items: [{ practice: "loanwordListening" }] },
+  { key: "practiceRead", items: [{ practice: "tongueTwisterReading" }] },
+  { key: "practiceSpeak", items: [{ practice: "dailySpeaking" }, { practice: "selfIntroSpeaking" }] },
+  { key: "practiceWrite", items: [{ practice: "typingWriting" }] },
+  { key: "practicePlay", items: [{ practice: "playComingSoon" }] },
+] as const satisfies ReadonlyArray<{
+  key: GroupKey;
+  items: ReadonlyArray<{ practice: PracticeKind }>;
+}>;
 
 const navText = {
   zh: {
@@ -924,13 +945,17 @@ const navText = {
     overall: "整体认读",
     spellingSingle: "单韵母",
     spellingCompound: "复韵母",
-    practiceWords: "词",
-    practiceSentence: "句 - 绕口令",
-    dialogue: "对话",
-    loanword: "音译名挑战",
-    number: "数字挑战",
+    practiceListen: "听",
+    practiceRead: "读",
+    practiceSpeak: "说",
+    practiceWrite: "写",
+    practicePlay: "玩",
+    loanword: "音译词挑战",
+    tongueTwister: "绕口令",
     daily: "日常用语",
     intro: "自我介绍",
+    typing: "打字练习",
+    comingSoon: "待定",
     league: "学习联盟",
     quests: "每日任务",
     viewAll: "查看全部",
@@ -956,13 +981,17 @@ const navText = {
     overall: "전체 인식",
     spellingSingle: "단운모",
     spellingCompound: "복운모",
-    practiceWords: "단어",
-    practiceSentence: "문장 - 잰말놀이",
-    dialogue: "대화",
+    practiceListen: "듣기",
+    practiceRead: "읽기",
+    practiceSpeak: "말하기",
+    practiceWrite: "쓰기",
+    practicePlay: "놀이",
     loanword: "음역어 챌린지",
-    number: "숫자 챌린지",
+    tongueTwister: "잰말놀이",
     daily: "일상 표현",
     intro: "자기소개",
+    typing: "타이핑 연습",
+    comingSoon: "준비 중",
     league: "학습 리그",
     quests: "오늘의 미션",
     viewAll: "전체 보기",
@@ -988,13 +1017,17 @@ const navText = {
     overall: "Recognition Syllables",
     spellingSingle: "Simple Finals",
     spellingCompound: "Compound Finals",
-    practiceWords: "Words",
-    practiceSentence: "Sentences - Twisters",
-    dialogue: "Dialogues",
+    practiceListen: "Listen",
+    practiceRead: "Read",
+    practiceSpeak: "Speak",
+    practiceWrite: "Write",
+    practicePlay: "Play",
     loanword: "Loanword Challenge",
-    number: "Number Challenge",
+    tongueTwister: "Tongue Twisters",
     daily: "Daily Phrases",
     intro: "Self Introduction",
+    typing: "Typing Practice",
+    comingSoon: "Coming Soon",
     league: "Learning League",
     quests: "Daily Quests",
     viewAll: "View all",
@@ -1004,6 +1037,134 @@ const navText = {
     minutes: "15 minutes",
   },
 };
+
+const practiceUi: Record<Language, {
+  labels: Record<PracticeKind, string>;
+  subtitles: Record<PracticeKind, string>;
+  listen: string;
+  choose: string;
+  next: string;
+  focus: string;
+  phrase: string;
+  pinyinPrompt: string;
+  placeholder: string;
+  typingHint: string;
+  comingSoonTitle: string;
+  comingSoonBody: string;
+}> = {
+  zh: {
+    labels: {
+      loanwordListening: "音译词挑战",
+      tongueTwisterReading: "绕口令",
+      dailySpeaking: "日常用语",
+      selfIntroSpeaking: "自我介绍",
+      typingWriting: "打字练习",
+      playComingSoon: "玩",
+    },
+    subtitles: {
+      loanwordListening: "先听发音，再为音译词选出正确声调。",
+      tongueTwisterReading: "先听慢速示范，再读出容易混淆的声母。",
+      dailySpeaking: "听一句、跟读一句，把表达用于真实对话。",
+      selfIntroSpeaking: "按顺序练习一段完整的中文自我介绍。",
+      typingWriting: "根据汉字输入带声调的完整拼音。",
+      playComingSoon: "新的拼音小游戏将在这里加入。",
+    },
+    listen: "听发音",
+    choose: "选择答案",
+    next: "下一题",
+    focus: "重点音",
+    phrase: "练习句",
+    pinyinPrompt: "输入拼音",
+    placeholder: "例如：hànbǎobāo",
+    typingHint: "提示",
+    comingSoonTitle: "游戏区正在设计",
+    comingSoonBody: "这里先保留为“玩”。后续会加入规则明确、可以记录成绩的拼音游戏。",
+  },
+  ko: {
+    labels: {
+      loanwordListening: "음역어 챌린지",
+      tongueTwisterReading: "잰말놀이",
+      dailySpeaking: "일상 표현",
+      selfIntroSpeaking: "자기소개",
+      typingWriting: "타이핑 연습",
+      playComingSoon: "놀이",
+    },
+    subtitles: {
+      loanwordListening: "발음을 듣고 음역어의 정확한 성조를 고르세요.",
+      tongueTwisterReading: "천천히 들은 뒤 헷갈리기 쉬운 성모를 따라 읽어 보세요.",
+      dailySpeaking: "한 문장씩 듣고 따라 말하며 실제 대화에 활용해 보세요.",
+      selfIntroSpeaking: "완전한 중국어 자기소개를 순서대로 연습해 보세요.",
+      typingWriting: "한자를 보고 성조가 있는 병음을 입력하세요.",
+      playComingSoon: "새로운 병음 게임이 이곳에 추가될 예정입니다.",
+    },
+    listen: "발음 듣기",
+    choose: "정답 선택",
+    next: "다음 문제",
+    focus: "집중 발음",
+    phrase: "연습 문장",
+    pinyinPrompt: "병음 입력",
+    placeholder: "예: hànbǎobāo",
+    typingHint: "힌트",
+    comingSoonTitle: "게임을 준비하고 있어요",
+    comingSoonBody: "지금은 ‘놀이’ 자리만 마련했습니다. 이후 점수를 기록할 수 있는 병음 게임을 추가합니다.",
+  },
+  en: {
+    labels: {
+      loanwordListening: "Loanword Challenge",
+      tongueTwisterReading: "Tongue Twisters",
+      dailySpeaking: "Daily Phrases",
+      selfIntroSpeaking: "Self Introduction",
+      typingWriting: "Typing Practice",
+      playComingSoon: "Play",
+    },
+    subtitles: {
+      loanwordListening: "Listen first, then choose the correct tones for each loanword.",
+      tongueTwisterReading: "Hear a slow model, then practise easily confused initials.",
+      dailySpeaking: "Listen and repeat one useful phrase at a time.",
+      selfIntroSpeaking: "Practise a complete Chinese self-introduction in order.",
+      typingWriting: "Type the complete pinyin with tone marks for each word.",
+      playComingSoon: "A new pinyin game will be added here.",
+    },
+    listen: "Listen",
+    choose: "Choose an answer",
+    next: "Next",
+    focus: "Focus sounds",
+    phrase: "Practice phrase",
+    pinyinPrompt: "Type pinyin",
+    placeholder: "e.g. hànbǎobāo",
+    typingHint: "Hint",
+    comingSoonTitle: "Game in progress",
+    comingSoonBody: "This space is reserved for Play. A rule-based pinyin game with score tracking will be added later.",
+  },
+};
+
+const selfIntroductionLines = [
+  {
+    zh: "你好！",
+    pinyin: "Nǐ hǎo!",
+    meaning: localized("你好！", "안녕하세요!", "Hello!"),
+  },
+  {
+    zh: "我叫小明。",
+    pinyin: "Wǒ jiào Xiǎomíng.",
+    meaning: localized("我叫小明。", "저는 샤오밍이라고 해요.", "My name is Xiaoming."),
+  },
+  {
+    zh: "我是韩国人。",
+    pinyin: "Wǒ shì Hánguó rén.",
+    meaning: localized("我是韩国人。", "저는 한국 사람이에요.", "I am Korean."),
+  },
+  {
+    zh: "我喜欢听音乐。",
+    pinyin: "Wǒ xǐhuan tīng yīnyuè.",
+    meaning: localized("我喜欢听音乐。", "저는 음악 듣는 것을 좋아해요.", "I like listening to music."),
+  },
+  {
+    zh: "很高兴认识你！",
+    pinyin: "Hěn gāoxìng rènshi nǐ!",
+    meaning: localized("很高兴认识你！", "만나서 반가워요!", "Nice to meet you!"),
+  },
+];
 
 function shuffle<T>(items: T[]) {
   return [...items].sort(() => Math.random() - 0.5);
@@ -1188,12 +1349,19 @@ export default function Home() {
     speak: true,
     rules: true,
     syllableTable: true,
-    practiceWords: true,
-    practiceSentence: true,
-    dialogue: true,
+    practiceListen: true,
+    practiceRead: true,
+    practiceSpeak: true,
+    practiceWrite: true,
+    practicePlay: true,
   });
+  const [practiceLesson, setPracticeLesson] = useState<PracticeKind>("loanwordListening");
+  const [loanQuestionIndex, setLoanQuestionIndex] = useState(0);
   const [tonePick, setTonePick] = useState("Màidāngláo");
   const [toneResult, setToneResult] = useState("");
+  const [typingExerciseIndex, setTypingExerciseIndex] = useState(0);
+  const [typingInput, setTypingInput] = useState("");
+  const [typingResult, setTypingResult] = useState("");
   const [gridSize, setGridSize] = useState(3);
   const [gridMode, setGridMode] = useState<GridMode>("mixed");
   const [cells, setCells] = useState<number[]>([]);
@@ -1430,14 +1598,27 @@ export default function Home() {
     return labels[lessonName] ?? fallback;
   }
 
-  function practiceItemText(item: string) {
-    const labels: Record<string, string> = {
-      音译名挑战: n.loanword,
-      数字挑战: n.number,
-      日常用语: n.daily,
-      自我介绍: n.intro,
-    };
-    return labels[item] ?? item;
+  function practiceItemText(item: PracticeKind) {
+    return practiceUi[language].labels[item];
+  }
+
+  function choosePractice(nextPractice: PracticeKind) {
+    setPracticeLesson(nextPractice);
+    setToneResult("");
+    setTypingResult("");
+  }
+
+  function nextLoanQuestion() {
+    const nextIndex = (loanQuestionIndex + 1) % loanQuestions.length;
+    setLoanQuestionIndex(nextIndex);
+    setTonePick(nextIndex === 0 ? "Màidāngláo" : "Hànbǎobāo");
+    setToneResult("");
+  }
+
+  function nextTypingExercise() {
+    setTypingExerciseIndex((typingExerciseIndex + 1) % typingExercises.length);
+    setTypingInput("");
+    setTypingResult("");
   }
 
   function finalCategoryTitle(key: FinalCategoryKey) {
@@ -1625,6 +1806,172 @@ export default function Home() {
               </button>
             ))}
           </div>
+        </article>
+      </>
+    );
+  }
+
+  function renderPracticePanel() {
+    const ui = practiceUi[language];
+    const panelHeading = (
+      <div className="section-heading practice-page-heading">
+        <h2>{ui.labels[practiceLesson]}</h2>
+        <span>{ui.subtitles[practiceLesson]}</span>
+      </div>
+    );
+
+    if (practiceLesson === "loanwordListening") {
+      const question = loanQuestions[loanQuestionIndex];
+      const options = loanQuestionIndex === 0
+        ? ["Màidāngláo", "Máidǎnglāo", "Maidānglǎo"]
+        : ["Hànbǎobāo", "Hánbāobǎo", "Hanbǎobāo"];
+      return (
+        <>
+          {panelHeading}
+          <article className="practice-focus-card loanword-practice-card">
+            <div className="practice-level"><span>0{loanQuestionIndex + 1}</span><b>{ui.choose}</b></div>
+            <button className="practice-listen-orb" onClick={() => speak(question.zh)} aria-label={ui.listen} title={ui.listen}>
+              <img src="/icons/listen.png" alt="" />
+            </button>
+            <p className="practice-plain-pinyin">{question.plain}</p>
+            <div className="practice-answer-grid">
+              {options.map((option) => (
+                <button key={option} className={tonePick === option ? "active" : ""} onClick={() => { setTonePick(option); setToneResult(""); }}>
+                  {option}
+                </button>
+              ))}
+            </div>
+            <div className="practice-check-row">
+              <button onClick={() => setToneResult(tonePick === question.answer ? t.correct : t.wrong)}>{t.checkAnswer}</button>
+              <button className="secondary" onClick={nextLoanQuestion}>{ui.next}</button>
+            </div>
+            {toneResult && (
+              <div className={`practice-result ${tonePick === question.answer ? "correct" : "wrong"}`}>
+                <strong>{toneResult}</strong>
+                <span>{question.zh}</span>
+                {language !== "zh" && <small>{language === "ko" ? question.ko : question.en}</small>}
+              </div>
+            )}
+          </article>
+        </>
+      );
+    }
+
+    if (practiceLesson === "tongueTwisterReading") {
+      return (
+        <>
+          {panelHeading}
+          <div className="twister-practice-list">
+            {twisters.map((item) => (
+              <article key={item.level} className="twister-practice-card">
+                <span className="twister-level">{item.level}</span>
+                <div>
+                  <p>{item.pinyin}</p>
+                  <h3>{item.zh}</h3>
+                  <small>{ui.focus}: {item.focus}</small>
+                </div>
+                <button onClick={() => speak(item.zh)} aria-label={ui.listen} title={ui.listen}>
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+              </article>
+            ))}
+          </div>
+        </>
+      );
+    }
+
+    if (practiceLesson === "dailySpeaking") {
+      const dailyTopic = speakingTopics.find((topic) => topic.key === "daily") ?? speakingTopics[0];
+      return (
+        <>
+          {panelHeading}
+          <div className="daily-practice-grid">
+            {dailyTopic.items.map((item, index) => (
+              <article key={`${item.word}-${index}`} className="daily-practice-card">
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <div>
+                  <p>{item.pinyin}</p>
+                  <h3>{item.word}</h3>
+                  {language !== "zh" && <small>{item.meaning[language]}</small>}
+                </div>
+                <button onClick={() => speak(item.word)} aria-label={ui.listen} title={ui.listen}>
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+              </article>
+            ))}
+          </div>
+        </>
+      );
+    }
+
+    if (practiceLesson === "selfIntroSpeaking") {
+      return (
+        <>
+          {panelHeading}
+          <article className="intro-practice-card">
+            <div className="intro-practice-script">
+              {selfIntroductionLines.map((line, index) => (
+                <button key={line.zh} onClick={() => speak(line.zh)}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <div>
+                    <p>{line.pinyin}</p>
+                    <h3>{line.zh}</h3>
+                    {language !== "zh" && <small>{line.meaning[language]}</small>}
+                  </div>
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+              ))}
+            </div>
+            <button className="intro-play-all" onClick={() => speak(selfIntroductionLines.map((line) => line.zh).join(""))}>
+              <img src="/icons/listen.png" alt="" />
+              <span>{ui.listen}</span>
+            </button>
+          </article>
+        </>
+      );
+    }
+
+    if (practiceLesson === "typingWriting") {
+      const exercise = typingExercises[typingExerciseIndex];
+      const isCorrect = typingInput.trim().toLowerCase().replace(/\s+/g, "") === exercise.answer.toLowerCase();
+      return (
+        <>
+          {panelHeading}
+          <article className="typing-practice-card">
+            <div className="typing-exercise-number">{String(typingExerciseIndex + 1).padStart(2, "0")}</div>
+            <h3>{exercise.zh}</h3>
+            <label htmlFor="pinyin-typing-input">{ui.pinyinPrompt}</label>
+            <input
+              id="pinyin-typing-input"
+              value={typingInput}
+              onChange={(event) => { setTypingInput(event.target.value); setTypingResult(""); }}
+              placeholder={ui.placeholder}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <p><span>{ui.typingHint}</span> {exercise.hint}</p>
+            <div className="practice-check-row">
+              <button onClick={() => setTypingResult(isCorrect ? t.correct : t.wrong)}>{t.checkAnswer}</button>
+              <button className="secondary" onClick={nextTypingExercise}>{ui.next}</button>
+            </div>
+            {typingResult && (
+              <div className={`practice-result ${isCorrect ? "correct" : "wrong"}`}>
+                <strong>{typingResult}</strong>
+                <span>{isCorrect ? exercise.answer : `${exercise.zh} · ${exercise.answer}`}</span>
+              </div>
+            )}
+          </article>
+        </>
+      );
+    }
+
+    return (
+      <>
+        {panelHeading}
+        <article className="play-coming-card">
+          <span aria-hidden="true">✦</span>
+          <h3>{ui.comingSoonTitle}</h3>
+          <p>{ui.comingSoonBody}</p>
         </article>
       </>
     );
@@ -2415,14 +2762,21 @@ export default function Home() {
             ))}
             {section === "practice" && practiceMenu.map((group) => (
               <div key={group.key} className="menu-block">
-                <button className="menu-group" onClick={() => toggleGroup(group.key)}>
+                <button
+                  className={`menu-group ${group.items.some((item) => item.practice === practiceLesson) ? "active" : ""}`}
+                  onClick={() => toggleGroup(group.key)}
+                >
                   <img src="/icons/star.png" alt="" />
                   <span>{expanded[group.key] ? "▼" : "›"} {navText[language][group.key]}</span>
                 </button>
                 {expanded[group.key] && group.items.map((item) => (
-                  <button key={item} className="menu-item">
+                  <button
+                    key={item.practice}
+                    className={`menu-item ${practiceLesson === item.practice ? "active" : ""}`}
+                    onClick={() => choosePractice(item.practice)}
+                  >
                     <img src="/icons/heart.png" alt="" />
-                    <span>{practiceItemText(item)}</span>
+                    <span>{practiceItemText(item.practice)}</span>
                   </button>
                 ))}
               </div>
@@ -2467,22 +2821,7 @@ export default function Home() {
 
         <section className="custom-main-card">
           {section === "learn" && <div className="lesson-area">{renderLearningPanel()}</div>}
-          {section === "practice" && (
-            <section className="practice-grid">
-              <article className="practice-card tone-challenge">
-                <div className="section-heading"><h2>{t.toneChallenge}</h2><span>Level 1</span></div>
-                <p className="plain-pinyin">{loanQuestions[0].plain}</p>
-                <div className="tone-buttons">
-                  {["Màidāngláo", "Máidǎnglāo", "Maidānglǎo"].map((option) => (
-                    <button key={option} className={tonePick === option ? "active" : ""} onClick={() => setTonePick(option)}>{option}</button>
-                  ))}
-                </div>
-                <button onClick={() => setToneResult(tonePick === loanQuestions[0].answer ? t.correct : t.wrong)}>{t.checkAnswer}</button>
-                {toneResult && <div className="answer-strip"><strong>{toneResult}</strong><span>{loanQuestions[0].zh} · {loanQuestions[0].en} · {loanQuestions[0].ko}</span></div>}
-              </article>
-              <article className="practice-card compact-list"><h2>{t.typingGame}</h2><p>han4bao3bao1 → hànbǎobāo</p><h2>{t.listeningGame}</h2><p>学习 vs 休息 · 买书 vs 卖书 · 睡觉 vs 水饺</p><h2>{t.conversation}</h2><p>对不起 / 没关系 · 谢谢 / 不客气 · 我叫...</p></article>
-            </section>
-          )}
+          {section === "practice" && <div className="lesson-area practice-area">{renderPracticePanel()}</div>}
           {section === "progress" && (
             <section className="progress-layout">
               <article className="progress-card"><h2>{t.progress}</h2><div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}><span>{progressPct}%</span></div><p>{t.learnedLabel}: {learned.length} / {totalCards}</p><p>{t.databaseReady}</p></article>
