@@ -23,6 +23,8 @@ type PracticeKind =
   | "selfIntroSpeaking"
   | "typingWriting"
   | "playComingSoon";
+type LoanwordLevel = 1 | 2 | 3;
+type LoanwordMode = "levels" | "all";
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey =
   | "know"
@@ -624,9 +626,26 @@ const ruleCopy = {
   ],
 };
 
-const loanQuestions = [
-  { plain: "Maidanglao", answer: "Màidāngláo", zh: "麦当劳", en: "McDonald's", ko: "맥도날드" },
-  { plain: "Hanbaobao", answer: "Hànbǎobāo", zh: "汉堡包", en: "hamburger", ko: "햄버거" },
+const loanwordItems: Array<{
+  id: string;
+  zh: string;
+  pinyin: string;
+  audio: string;
+  level: LoanwordLevel;
+  meaning: Record<Language, string>;
+}> = [
+  { id: "pikachu", zh: "皮卡丘", pinyin: "Píkǎqiū", audio: "/audio/loanwords/pikachu.mp3", level: 1, meaning: localized("皮卡丘", "피카츄", "Pikachu") },
+  { id: "mario", zh: "马里奥", pinyin: "Mǎlǐ'ào", audio: "/audio/loanwords/mario.mp3", level: 1, meaning: localized("马里奥", "마리오", "Mario") },
+  { id: "conan", zh: "柯南", pinyin: "Kēnán", audio: "/audio/loanwords/conan-bgm.mp3", level: 1, meaning: localized("柯南", "코난", "Conan") },
+  { id: "elsa", zh: "艾莎公主", pinyin: "Àishā Gōngzhǔ", audio: "/audio/loanwords/elsa-princess.mp3", level: 1, meaning: localized("艾莎公主", "엘사 공주", "Princess Elsa") },
+  { id: "disney", zh: "迪士尼", pinyin: "Díshìní", audio: "/audio/loanwords/disney-intro.mp3", level: 2, meaning: localized("迪士尼", "디즈니", "Disney") },
+  { id: "doraemon", zh: "哆啦A梦", pinyin: "Duōla A mèng", audio: "/audio/loanwords/doraemon.mp3", level: 2, meaning: localized("哆啦A梦", "도라에몽", "Doraemon") },
+  { id: "harry-potter", zh: "哈利波特", pinyin: "Hālì Bōtè", audio: "/audio/loanwords/harry-potter.mp3", level: 2, meaning: localized("哈利波特", "해리 포터", "Harry Potter") },
+  { id: "judy-nick", zh: "朱迪和尼克", pinyin: "Zhūdí hé Níkè", audio: "/audio/loanwords/judy-nick.mp3", level: 2, meaning: localized("朱迪和尼克", "주디와 닉", "Judy and Nick") },
+  { id: "mgm", zh: "美高梅", pinyin: "Měigāoméi", audio: "/audio/loanwords/mgm-lion-intro.mp3", level: 3, meaning: localized("美高梅", "MGM", "MGM") },
+  { id: "fox", zh: "福克斯", pinyin: "Fúkèsī", audio: "/audio/loanwords/fox-intro.mp3", level: 3, meaning: localized("福克斯", "폭스", "Fox") },
+  { id: "titanic", zh: "泰坦尼克号", pinyin: "Tàitǎnníkè Hào", audio: "/audio/loanwords/titanic.mp3", level: 3, meaning: localized("泰坦尼克号", "타이타닉", "Titanic") },
+  { id: "jurassic-park", zh: "侏罗纪公园", pinyin: "Zhūluójì Gōngyuán", audio: "/audio/loanwords/jurassic-park.mp3", level: 3, meaning: localized("侏罗纪公园", "쥬라기 공원", "Jurassic Park") },
 ];
 
 const numberWords = [
@@ -1062,7 +1081,7 @@ const practiceUi: Record<Language, {
       playComingSoon: "玩",
     },
     subtitles: {
-      loanwordListening: "先听发音，再为音译词选出正确声调。",
+      loanwordListening: "听主题音乐，寻找对应的中文拼音，再大声读出来。",
       tongueTwisterReading: "先听慢速示范，再读出容易混淆的声母。",
       dailySpeaking: "听一句、跟读一句，把表达用于真实对话。",
       selfIntroSpeaking: "按顺序练习一段完整的中文自我介绍。",
@@ -1090,7 +1109,7 @@ const practiceUi: Record<Language, {
       playComingSoon: "놀이",
     },
     subtitles: {
-      loanwordListening: "발음을 듣고 음역어의 정확한 성조를 고르세요.",
+      loanwordListening: "테마 음악을 듣고 알맞은 중국어 병음을 찾은 뒤 소리 내어 읽어 보세요.",
       tongueTwisterReading: "천천히 들은 뒤 헷갈리기 쉬운 성모를 따라 읽어 보세요.",
       dailySpeaking: "한 문장씩 듣고 따라 말하며 실제 대화에 활용해 보세요.",
       selfIntroSpeaking: "완전한 중국어 자기소개를 순서대로 연습해 보세요.",
@@ -1118,7 +1137,7 @@ const practiceUi: Record<Language, {
       playComingSoon: "Play",
     },
     subtitles: {
-      loanwordListening: "Listen first, then choose the correct tones for each loanword.",
+      loanwordListening: "Hear the theme, find its Chinese pinyin, then read it aloud.",
       tongueTwisterReading: "Hear a slow model, then practise easily confused initials.",
       dailySpeaking: "Listen and repeat one useful phrase at a time.",
       selfIntroSpeaking: "Practise a complete Chinese self-introduction in order.",
@@ -1135,6 +1154,84 @@ const practiceUi: Record<Language, {
     typingHint: "Hint",
     comingSoonTitle: "Game in progress",
     comingSoonBody: "This space is reserved for Play. A rule-based pinyin game with score tracking will be added later.",
+  },
+};
+
+const loanwordUi: Record<Language, {
+  levelMode: string;
+  allMode: string;
+  levels: string[];
+  levelDescriptions: string[];
+  instruction: string;
+  playAudio: string;
+  replayAudio: string;
+  playing: string;
+  shuffle: string;
+  question: string;
+  score: string;
+  correct: string;
+  tryAgain: string;
+  readAloud: string;
+  next: string;
+  revealLabel: string;
+  allHint: string;
+}> = {
+  zh: {
+    levelMode: "分级闯关",
+    allMode: "12词混排",
+    levels: ["初级", "中级", "高级"],
+    levelDescriptions: ["熟悉、较短的名称", "多音节名称", "长词与复杂韵母"],
+    instruction: "只听声音，找出正确的拼音",
+    playAudio: "播放录音",
+    replayAudio: "再听一次",
+    playing: "播放中",
+    shuffle: "重新打乱",
+    question: "题目",
+    score: "答对",
+    correct: "找到了！现在大声读出来",
+    tryAgain: "再听一次，重新找找看",
+    readAloud: "听标准读音并跟读",
+    next: "下一题",
+    revealLabel: "答案",
+    allHint: "12个拼音全部打乱，每段录音只对应其中一张卡片。",
+  },
+  ko: {
+    levelMode: "단계별 도전",
+    allMode: "12개 전체 도전",
+    levels: ["초급", "중급", "고급"],
+    levelDescriptions: ["익숙하고 짧은 이름", "여러 음절로 된 이름", "긴 단어와 복잡한 운모"],
+    instruction: "소리만 듣고 알맞은 병음을 찾으세요",
+    playAudio: "음원 재생",
+    replayAudio: "다시 듣기",
+    playing: "재생 중",
+    shuffle: "다시 섞기",
+    question: "문제",
+    score: "정답",
+    correct: "찾았어요! 이제 큰 소리로 읽어 보세요",
+    tryAgain: "다시 듣고 한 번 더 찾아보세요",
+    readAloud: "표준 발음을 듣고 따라 읽기",
+    next: "다음 문제",
+    revealLabel: "정답",
+    allHint: "12개의 병음이 모두 섞여 있으며, 각 음원은 그중 한 카드와 연결됩니다.",
+  },
+  en: {
+    levelMode: "Level Challenge",
+    allMode: "All 12",
+    levels: ["Easy", "Medium", "Hard"],
+    levelDescriptions: ["Familiar, shorter names", "Multi-syllable names", "Long words and complex finals"],
+    instruction: "Listen without looking at the name, then find its pinyin",
+    playAudio: "Play audio",
+    replayAudio: "Listen again",
+    playing: "Playing",
+    shuffle: "Shuffle again",
+    question: "Question",
+    score: "Correct",
+    correct: "You found it! Now read it aloud",
+    tryAgain: "Listen again and take another look",
+    readAloud: "Hear the Mandarin name and repeat",
+    next: "Next",
+    revealLabel: "Answer",
+    allHint: "All 12 pinyin cards are shuffled. Each audio clip matches one card.",
   },
 };
 
@@ -1356,9 +1453,20 @@ export default function Home() {
     practicePlay: true,
   });
   const [practiceLesson, setPracticeLesson] = useState<PracticeKind>("loanwordListening");
-  const [loanQuestionIndex, setLoanQuestionIndex] = useState(0);
-  const [tonePick, setTonePick] = useState("Màidāngláo");
-  const [toneResult, setToneResult] = useState("");
+  const [loanwordMode, setLoanwordMode] = useState<LoanwordMode>("levels");
+  const [loanwordLevel, setLoanwordLevel] = useState<LoanwordLevel>(1);
+  const [loanwordQuestionOrder, setLoanwordQuestionOrder] = useState<string[]>(() => (
+    shuffle(loanwordItems.filter((item) => item.level === 1).map((item) => item.id))
+  ));
+  const [loanwordOptionOrder, setLoanwordOptionOrder] = useState<string[]>(() => (
+    shuffle(loanwordItems.filter((item) => item.level === 1).map((item) => item.id))
+  ));
+  const [loanwordQuestionIndex, setLoanwordQuestionIndex] = useState(0);
+  const [loanwordSelectedId, setLoanwordSelectedId] = useState("");
+  const [loanwordAnswered, setLoanwordAnswered] = useState(false);
+  const [loanwordScore, setLoanwordScore] = useState(0);
+  const [loanwordPlaying, setLoanwordPlaying] = useState(false);
+  const loanwordAudioRef = useRef<HTMLAudioElement | null>(null);
   const [typingExerciseIndex, setTypingExerciseIndex] = useState(0);
   const [typingInput, setTypingInput] = useState("");
   const [typingResult, setTypingResult] = useState("");
@@ -1604,15 +1712,58 @@ export default function Home() {
 
   function choosePractice(nextPractice: PracticeKind) {
     setPracticeLesson(nextPractice);
-    setToneResult("");
     setTypingResult("");
   }
 
-  function nextLoanQuestion() {
-    const nextIndex = (loanQuestionIndex + 1) % loanQuestions.length;
-    setLoanQuestionIndex(nextIndex);
-    setTonePick(nextIndex === 0 ? "Màidāngláo" : "Hànbǎobāo");
-    setToneResult("");
+  function loanwordPool(mode = loanwordMode, level = loanwordLevel) {
+    return mode === "all" ? loanwordItems : loanwordItems.filter((item) => item.level === level);
+  }
+
+  function resetLoanwordChallenge(mode = loanwordMode, level = loanwordLevel) {
+    const ids = loanwordPool(mode, level).map((item) => item.id);
+    setLoanwordQuestionOrder(shuffle(ids));
+    setLoanwordOptionOrder(shuffle(ids));
+    setLoanwordQuestionIndex(0);
+    setLoanwordSelectedId("");
+    setLoanwordAnswered(false);
+    setLoanwordScore(0);
+    setLoanwordPlaying(false);
+    loanwordAudioRef.current?.pause();
+  }
+
+  function chooseLoanwordMode(mode: LoanwordMode) {
+    setLoanwordMode(mode);
+    resetLoanwordChallenge(mode, loanwordLevel);
+  }
+
+  function chooseLoanwordLevel(level: LoanwordLevel) {
+    setLoanwordLevel(level);
+    resetLoanwordChallenge("levels", level);
+  }
+
+  function playLoanwordAudio() {
+    const audio = loanwordAudioRef.current;
+    if (!audio) return;
+    audio.currentTime = 0;
+    void audio.play().catch(() => setLoanwordPlaying(false));
+  }
+
+  function selectLoanwordAnswer(id: string, answerId: string) {
+    if (loanwordAnswered) return;
+    setLoanwordSelectedId(id);
+    if (id === answerId) {
+      setLoanwordAnswered(true);
+      setLoanwordScore((value) => value + 1);
+      playCoinSound();
+    }
+  }
+
+  function nextLoanwordQuestion() {
+    setLoanwordQuestionIndex((loanwordQuestionIndex + 1) % loanwordQuestionOrder.length);
+    setLoanwordSelectedId("");
+    setLoanwordAnswered(false);
+    setLoanwordPlaying(false);
+    loanwordAudioRef.current?.pause();
   }
 
   function nextTypingExercise() {
@@ -1821,38 +1972,100 @@ export default function Home() {
     );
 
     if (practiceLesson === "loanwordListening") {
-      const question = loanQuestions[loanQuestionIndex];
-      const options = loanQuestionIndex === 0
-        ? ["Màidāngláo", "Máidǎnglāo", "Maidānglǎo"]
-        : ["Hànbǎobāo", "Hánbāobǎo", "Hanbǎobāo"];
+      const challengeUi = loanwordUi[language];
+      const fallbackItem = loanwordPool()[0] ?? loanwordItems[0];
+      const currentItem = loanwordItems.find((item) => item.id === loanwordQuestionOrder[loanwordQuestionIndex]) ?? fallbackItem;
+      const optionItems = loanwordOptionOrder
+        .map((id) => loanwordItems.find((item) => item.id === id))
+        .filter((item): item is (typeof loanwordItems)[number] => Boolean(item));
       return (
         <>
           {panelHeading}
-          <article className="practice-focus-card loanword-practice-card">
-            <div className="practice-level"><span>0{loanQuestionIndex + 1}</span><b>{ui.choose}</b></div>
-            <button className="practice-listen-orb" onClick={() => speak(question.zh)} aria-label={ui.listen} title={ui.listen}>
-              <img src="/icons/listen.png" alt="" />
-            </button>
-            <p className="practice-plain-pinyin">{question.plain}</p>
-            <div className="practice-answer-grid">
-              {options.map((option) => (
-                <button key={option} className={tonePick === option ? "active" : ""} onClick={() => { setTonePick(option); setToneResult(""); }}>
-                  {option}
+          <div className="loanword-mode-switch" role="group" aria-label={ui.labels.loanwordListening}>
+            <button className={loanwordMode === "levels" ? "active" : ""} onClick={() => chooseLoanwordMode("levels")}>{challengeUi.levelMode}</button>
+            <button className={loanwordMode === "all" ? "active" : ""} onClick={() => chooseLoanwordMode("all")}>{challengeUi.allMode}</button>
+          </div>
+
+          {loanwordMode === "levels" && (
+            <div className="loanword-level-picker">
+              {([1, 2, 3] as LoanwordLevel[]).map((level, index) => (
+                <button key={level} className={loanwordLevel === level ? "active" : ""} onClick={() => chooseLoanwordLevel(level)}>
+                  <span>{level}</span>
+                  <strong>{challengeUi.levels[index]}</strong>
+                  <small>{challengeUi.levelDescriptions[index]}</small>
                 </button>
               ))}
             </div>
-            <div className="practice-check-row">
-              <button onClick={() => setToneResult(tonePick === question.answer ? t.correct : t.wrong)}>{t.checkAnswer}</button>
-              <button className="secondary" onClick={nextLoanQuestion}>{ui.next}</button>
+          )}
+
+          <article className="loanword-audio-stage">
+            <div className="loanword-round-meta">
+              <span>{challengeUi.question} {loanwordQuestionIndex + 1} / {loanwordQuestionOrder.length}</span>
+              <strong>{challengeUi.score} {loanwordScore}</strong>
             </div>
-            {toneResult && (
-              <div className={`practice-result ${tonePick === question.answer ? "correct" : "wrong"}`}>
-                <strong>{toneResult}</strong>
-                <span>{question.zh}</span>
-                {language !== "zh" && <small>{language === "ko" ? question.ko : question.en}</small>}
-              </div>
-            )}
+            <p>{challengeUi.instruction}</p>
+            {loanwordMode === "all" && <small>{challengeUi.allHint}</small>}
+            <audio
+              ref={loanwordAudioRef}
+              key={currentItem.audio}
+              src={currentItem.audio}
+              preload="metadata"
+              onPlay={() => setLoanwordPlaying(true)}
+              onPause={() => setLoanwordPlaying(false)}
+              onEnded={() => setLoanwordPlaying(false)}
+            />
+            <button className={`loanword-audio-button ${loanwordPlaying ? "playing" : ""}`} onClick={playLoanwordAudio} aria-label={loanwordPlaying ? challengeUi.playing : challengeUi.playAudio}>
+              <img src="/icons/listen.png" alt="" />
+              <span>{loanwordPlaying ? challengeUi.playing : loanwordAnswered ? challengeUi.replayAudio : challengeUi.playAudio}</span>
+              <i aria-hidden="true"><b /><b /><b /><b /><b /></i>
+            </button>
           </article>
+
+          <div className={`loanword-choice-grid ${loanwordMode === "all" ? "all-words" : "level-words"}`}>
+            {optionItems.map((item, index) => {
+              const isCorrect = loanwordAnswered && item.id === currentItem.id;
+              const isWrong = !loanwordAnswered && loanwordSelectedId === item.id && item.id !== currentItem.id;
+              return (
+                <button
+                  key={item.id}
+                  className={`${isCorrect ? "correct" : ""} ${isWrong ? "wrong" : ""}`}
+                  onClick={() => selectLoanwordAnswer(item.id, currentItem.id)}
+                  disabled={loanwordAnswered}
+                >
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <strong>{item.pinyin}</strong>
+                </button>
+              );
+            })}
+          </div>
+
+          {loanwordSelectedId && !loanwordAnswered && (
+            <div className="loanword-feedback wrong">
+              <strong>{challengeUi.tryAgain}</strong>
+              <button onClick={playLoanwordAudio}>{challengeUi.replayAudio}</button>
+            </div>
+          )}
+
+          {loanwordAnswered && (
+            <article className="loanword-reveal-card">
+              <span>{challengeUi.revealLabel}</span>
+              <div>
+                <p>{currentItem.pinyin}</p>
+                <h3>{currentItem.zh}</h3>
+                {language !== "zh" && <small>{currentItem.meaning[language]}</small>}
+              </div>
+              <strong>{challengeUi.correct}</strong>
+              <div className="loanword-reveal-actions">
+                <button onClick={() => speak(currentItem.zh)}>
+                  <img src="/icons/listen.png" alt="" />
+                  <span>{challengeUi.readAloud}</span>
+                </button>
+                <button className="secondary" onClick={nextLoanwordQuestion}>{challengeUi.next}</button>
+              </div>
+            </article>
+          )}
+
+          <button className="loanword-shuffle-button" onClick={() => resetLoanwordChallenge()}>{challengeUi.shuffle}</button>
         </>
       );
     }
