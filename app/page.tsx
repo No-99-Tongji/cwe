@@ -13,6 +13,7 @@ type LessonKind =
   | "spellingSingle"
   | "spellingCompound"
   | "spellLab"
+  | "speak"
   | "syllableChart"
   | "rules";
 type GridMode = "pinyin" | "number" | "mixed";
@@ -30,11 +31,32 @@ type GroupKey =
 type PronunciationMode = "ko" | "en" | null;
 type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
 type KnowPart = "initial" | "final" | "tone";
+type SpeakTopicKey = "numbers" | "family" | "fruit" | "animals" | "hobbies" | "verbs" | "daily";
+type SpeakRecordingTarget = "word" | "sentence";
 type InitialExample = {
   pinyin: string;
   word: string;
   meaning: Record<Language, string>;
   image?: string;
+};
+
+type SpeakingItem = {
+  word: string;
+  pinyin: string;
+  icon: string;
+  meaning: Record<Language, string>;
+  sentence: {
+    zh: string;
+    pinyin: string;
+    meaning: Record<Language, string>;
+  };
+};
+
+type SpeakingTopic = {
+  key: SpeakTopicKey;
+  icon: string;
+  label: Record<Language, string>;
+  items: SpeakingItem[];
 };
 
 const toneVowels = ["ā", "á", "ǎ", "à"];
@@ -607,6 +629,225 @@ const numberWords = [
   ["23", "二十三", "èrshísān"], ["24", "二十四", "èrshísì"], ["25", "二十五", "èrshíwǔ"],
 ];
 
+function localized(zh: string, ko: string, en: string): Record<Language, string> {
+  return { zh, ko, en };
+}
+
+function speakingItem(
+  word: string,
+  pinyin: string,
+  icon: string,
+  meaningKo: string,
+  meaningEn: string,
+  sentenceZh: string,
+  sentencePinyin: string,
+  sentenceKo: string,
+  sentenceEn: string,
+): SpeakingItem {
+  return {
+    word,
+    pinyin,
+    icon,
+    meaning: localized(word, meaningKo, meaningEn),
+    sentence: {
+      zh: sentenceZh,
+      pinyin: sentencePinyin,
+      meaning: localized(sentenceZh, sentenceKo, sentenceEn),
+    },
+  };
+}
+
+const numberMeaningsKo = [
+  "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열",
+  "열하나", "열둘", "열셋", "열넷", "열다섯", "열여섯", "열일곱", "열여덟", "열아홉", "스물",
+];
+const numberMeaningsEn = [
+  "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
+];
+
+const speakingNumberItems: SpeakingItem[] = numberWords.slice(0, 20).map(([, word, pinyin], index) => ({
+  word,
+  pinyin,
+  icon: String(index + 1),
+  meaning: localized(word, numberMeaningsKo[index], numberMeaningsEn[index]),
+  sentence: {
+    zh: `我有${word}个苹果。`,
+    pinyin: `Wǒ yǒu ${pinyin} ge píngguǒ.`,
+    meaning: localized(
+      `我有${word}个苹果。`,
+      `사과가 ${index + 1}개 있어요.`,
+      `I have ${numberMeaningsEn[index]} apple${index === 0 ? "" : "s"}.`,
+    ),
+  },
+}));
+
+const speakingTopics: SpeakingTopic[] = [
+  {
+    key: "numbers",
+    icon: "123",
+    label: localized("数字", "숫자", "Numbers"),
+    items: speakingNumberItems,
+  },
+  {
+    key: "family",
+    icon: "👨‍👩‍👧‍👦",
+    label: localized("家人", "가족", "Family"),
+    items: [
+      speakingItem("爸爸", "bàba", "👨", "아빠", "father", "这是我爸爸。", "Zhè shì wǒ bàba.", "이분은 우리 아빠예요.", "This is my father."),
+      speakingItem("妈妈", "māma", "👩", "엄마", "mother", "这是我妈妈。", "Zhè shì wǒ māma.", "이분은 우리 엄마예요.", "This is my mother."),
+      speakingItem("哥哥", "gēge", "👦", "오빠 / 형", "older brother", "这是我哥哥。", "Zhè shì wǒ gēge.", "이 사람은 제 오빠/형이에요.", "This is my older brother."),
+      speakingItem("姐姐", "jiějie", "👧", "언니 / 누나", "older sister", "这是我姐姐。", "Zhè shì wǒ jiějie.", "이 사람은 제 언니/누나예요.", "This is my older sister."),
+      speakingItem("弟弟", "dìdi", "🧒", "남동생", "younger brother", "这是我弟弟。", "Zhè shì wǒ dìdi.", "이 아이는 제 남동생이에요.", "This is my younger brother."),
+      speakingItem("妹妹", "mèimei", "👧", "여동생", "younger sister", "这是我妹妹。", "Zhè shì wǒ mèimei.", "이 아이는 제 여동생이에요.", "This is my younger sister."),
+    ],
+  },
+  {
+    key: "fruit",
+    icon: "🍎",
+    label: localized("水果", "과일", "Fruit"),
+    items: [
+      speakingItem("苹果", "píngguǒ", "🍎", "사과", "apple", "我喜欢吃苹果。", "Wǒ xǐhuan chī píngguǒ.", "저는 사과 먹는 것을 좋아해요.", "I like eating apples."),
+      speakingItem("香蕉", "xiāngjiāo", "🍌", "바나나", "banana", "我喜欢吃香蕉。", "Wǒ xǐhuan chī xiāngjiāo.", "저는 바나나 먹는 것을 좋아해요.", "I like eating bananas."),
+      speakingItem("西瓜", "xīguā", "🍉", "수박", "watermelon", "我喜欢吃西瓜。", "Wǒ xǐhuan chī xīguā.", "저는 수박 먹는 것을 좋아해요.", "I like eating watermelon."),
+      speakingItem("草莓", "cǎoméi", "🍓", "딸기", "strawberry", "我喜欢吃草莓。", "Wǒ xǐhuan chī cǎoméi.", "저는 딸기 먹는 것을 좋아해요.", "I like eating strawberries."),
+      speakingItem("葡萄", "pútao", "🍇", "포도", "grape", "我喜欢吃葡萄。", "Wǒ xǐhuan chī pútao.", "저는 포도 먹는 것을 좋아해요.", "I like eating grapes."),
+      speakingItem("芒果", "mángguǒ", "🥭", "망고", "mango", "我喜欢吃芒果。", "Wǒ xǐhuan chī mángguǒ.", "저는 망고 먹는 것을 좋아해요.", "I like eating mangoes."),
+    ],
+  },
+  {
+    key: "animals",
+    icon: "🐼",
+    label: localized("动物", "동물", "Animals"),
+    items: [
+      speakingItem("狗", "gǒu", "🐶", "개", "dog", "我喜欢狗。", "Wǒ xǐhuan gǒu.", "저는 개를 좋아해요.", "I like dogs."),
+      speakingItem("猫", "māo", "🐱", "고양이", "cat", "我喜欢猫。", "Wǒ xǐhuan māo.", "저는 고양이를 좋아해요.", "I like cats."),
+      speakingItem("熊猫", "xióngmāo", "🐼", "판다", "panda", "我喜欢熊猫。", "Wǒ xǐhuan xióngmāo.", "저는 판다를 좋아해요.", "I like pandas."),
+      speakingItem("老虎", "lǎohǔ", "🐯", "호랑이", "tiger", "我喜欢老虎。", "Wǒ xǐhuan lǎohǔ.", "저는 호랑이를 좋아해요.", "I like tigers."),
+      speakingItem("狮子", "shīzi", "🦁", "사자", "lion", "我喜欢狮子。", "Wǒ xǐhuan shīzi.", "저는 사자를 좋아해요.", "I like lions."),
+      speakingItem("鱼", "yú", "🐟", "물고기", "fish", "我喜欢鱼。", "Wǒ xǐhuan yú.", "저는 물고기를 좋아해요.", "I like fish."),
+      speakingItem("小鸟", "xiǎoniǎo", "🐦", "새", "bird", "我喜欢小鸟。", "Wǒ xǐhuan xiǎoniǎo.", "저는 새를 좋아해요.", "I like birds."),
+    ],
+  },
+  {
+    key: "hobbies",
+    icon: "🎧",
+    label: localized("爱好", "취미", "Hobbies"),
+    items: [
+      speakingItem("运动", "yùndòng", "🏃", "운동", "exercise", "我喜欢运动。", "Wǒ xǐhuan yùndòng.", "저는 운동을 좋아해요.", "I like exercising."),
+      speakingItem("游泳", "yóuyǒng", "🏊", "수영", "swimming", "我喜欢游泳。", "Wǒ xǐhuan yóuyǒng.", "저는 수영을 좋아해요.", "I like swimming."),
+      speakingItem("听音乐", "tīng yīnyuè", "🎧", "음악 듣기", "listening to music", "我喜欢听音乐。", "Wǒ xǐhuan tīng yīnyuè.", "저는 음악 듣는 것을 좋아해요.", "I like listening to music."),
+      speakingItem("看书", "kàn shū", "📖", "독서", "reading", "我喜欢看书。", "Wǒ xǐhuan kàn shū.", "저는 책 읽는 것을 좋아해요.", "I like reading."),
+      speakingItem("看视频", "kàn shìpín", "📺", "영상 보기", "watching videos", "我喜欢看视频。", "Wǒ xǐhuan kàn shìpín.", "저는 영상 보는 것을 좋아해요.", "I like watching videos."),
+      speakingItem("旅行", "lǚxíng", "✈️", "여행", "traveling", "我喜欢旅行。", "Wǒ xǐhuan lǚxíng.", "저는 여행을 좋아해요.", "I like traveling."),
+    ],
+  },
+  {
+    key: "verbs",
+    icon: "🏃",
+    label: localized("动词", "동사", "Verbs"),
+    items: [
+      speakingItem("叫", "jiào", "🙋", "~라고 하다", "to be called", "我叫小明。", "Wǒ jiào Xiǎomíng.", "제 이름은 샤오밍이에요.", "My name is Xiaoming."),
+      speakingItem("喜欢", "xǐhuan", "❤️", "좋아하다", "to like", "我喜欢苹果。", "Wǒ xǐhuan píngguǒ.", "저는 사과를 좋아해요.", "I like apples."),
+      speakingItem("吃", "chī", "🥢", "먹다", "to eat", "我吃米饭。", "Wǒ chī mǐfàn.", "저는 밥을 먹어요.", "I eat rice."),
+      speakingItem("去", "qù", "➡️", "가다", "to go", "我去学校。", "Wǒ qù xuéxiào.", "저는 학교에 가요.", "I go to school."),
+      speakingItem("喝", "hē", "🥤", "마시다", "to drink", "我喝水。", "Wǒ hē shuǐ.", "저는 물을 마셔요.", "I drink water."),
+      speakingItem("说", "shuō", "💬", "말하다", "to speak", "我说中文。", "Wǒ shuō Zhōngwén.", "저는 중국어를 말해요.", "I speak Chinese."),
+    ],
+  },
+  {
+    key: "daily",
+    icon: "💬",
+    label: localized("日常用语", "일상 표현", "Daily Phrases"),
+    items: [
+      speakingItem("你好！", "Nǐ hǎo!", "👋", "안녕하세요!", "Hello!", "你好！", "Nǐ hǎo!", "안녕하세요!", "Hello!"),
+      speakingItem("再见！", "Zàijiàn!", "👋", "안녕히 가세요!", "Goodbye!", "再见！", "Zàijiàn!", "안녕히 가세요!", "Goodbye!"),
+      speakingItem("谢谢！", "Xièxie!", "🙏", "감사합니다!", "Thank you!", "谢谢！", "Xièxie!", "감사합니다!", "Thank you!"),
+      speakingItem("不客气。", "Bú kèqi.", "😊", "천만에요.", "You're welcome.", "不客气。", "Bú kèqi.", "천만에요.", "You're welcome."),
+      speakingItem("对不起！", "Duìbuqǐ!", "🙇", "미안합니다!", "I'm sorry!", "对不起！", "Duìbuqǐ!", "미안합니다!", "I'm sorry!"),
+      speakingItem("没关系。", "Méi guānxi.", "🤝", "괜찮아요.", "It's okay.", "没关系。", "Méi guānxi.", "괜찮아요.", "It's okay."),
+    ],
+  },
+];
+
+const speakingUi: Record<Language, {
+  title: string;
+  subtitle: string;
+  progress: string;
+  sentence: string;
+  listenWord: string;
+  listenSentence: string;
+  recordWord: string;
+  recordSentence: string;
+  stop: string;
+  yourRecording: string;
+  markComplete: string;
+  completed: string;
+  previous: string;
+  next: string;
+  back: string;
+  micUnavailable: string;
+  micDenied: string;
+}> = {
+  zh: {
+    title: "说一说",
+    subtitle: "主题口语",
+    progress: "学习进度",
+    sentence: "放进句子",
+    listenWord: "听词语",
+    listenSentence: "听句子",
+    recordWord: "说词语",
+    recordSentence: "说句子",
+    stop: "停止录音",
+    yourRecording: "我的录音",
+    markComplete: "标记完成",
+    completed: "已完成",
+    previous: "上一个",
+    next: "下一个",
+    back: "返回主题",
+    micUnavailable: "当前浏览器不支持录音。",
+    micDenied: "无法使用麦克风，请检查浏览器权限。",
+  },
+  ko: {
+    title: "말해 봐요",
+    subtitle: "주제별 말하기",
+    progress: "학습 진도",
+    sentence: "문장으로 말하기",
+    listenWord: "단어 듣기",
+    listenSentence: "문장 듣기",
+    recordWord: "단어 말하기",
+    recordSentence: "문장 말하기",
+    stop: "녹음 중지",
+    yourRecording: "내 녹음",
+    markComplete: "학습 완료",
+    completed: "완료",
+    previous: "이전",
+    next: "다음",
+    back: "주제로 돌아가기",
+    micUnavailable: "현재 브라우저에서는 녹음할 수 없습니다.",
+    micDenied: "마이크를 사용할 수 없습니다. 브라우저 권한을 확인해 주세요.",
+  },
+  en: {
+    title: "Speak Out",
+    subtitle: "Everyday topics",
+    progress: "Progress",
+    sentence: "Use it in a sentence",
+    listenWord: "Hear word",
+    listenSentence: "Hear sentence",
+    recordWord: "Say word",
+    recordSentence: "Say sentence",
+    stop: "Stop recording",
+    yourRecording: "My recording",
+    markComplete: "Mark complete",
+    completed: "Completed",
+    previous: "Previous",
+    next: "Next",
+    back: "Back to topics",
+    micUnavailable: "Recording is not supported in this browser.",
+    micDenied: "The microphone is unavailable. Check your browser permission.",
+  },
+};
+
 const twisters = [
   ["1", "吃葡萄不吐葡萄皮。", "p / t"],
   ["3", "八百标兵奔北坡。", "b / p"],
@@ -641,6 +882,7 @@ const learnMenu = [
   {
     key: "speak",
     label: "说",
+    lesson: "speak",
     items: [],
   },
   {
@@ -927,6 +1169,16 @@ export default function Home() {
   const toneAnimationFrame = useRef<number | null>(null);
   const [selectedSpellInitial, setSelectedSpellInitial] = useState("b");
   const [selectedSpellFinal, setSelectedSpellFinal] = useState("a");
+  const [selectedSpeakTopic, setSelectedSpeakTopic] = useState<SpeakTopicKey | null>(null);
+  const [selectedSpeakIndex, setSelectedSpeakIndex] = useState(0);
+  const [speakCompleted, setSpeakCompleted] = useState<string[]>([]);
+  const [recordingTarget, setRecordingTarget] = useState<SpeakRecordingTarget | null>(null);
+  const [recordingUrl, setRecordingUrl] = useState("");
+  const [recordingError, setRecordingError] = useState("");
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const recordingStreamRef = useRef<MediaStream | null>(null);
+  const recordingChunksRef = useRef<Blob[]>([]);
+  const recordingUrlRef = useRef("");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
     know: true,
@@ -970,11 +1222,13 @@ export default function Home() {
     const savedHistory = window.localStorage.getItem("pinyin-history");
     const savedAccount = window.localStorage.getItem("pinyin-account");
     const savedImages = window.localStorage.getItem("pinyin-initial-images");
+    const savedSpeakCompleted = window.localStorage.getItem("pinyin-speak-completed");
     if (savedLang) setLanguage(savedLang);
     if (savedLearned) setLearned(JSON.parse(savedLearned));
     if (savedHistory) setHistory(JSON.parse(savedHistory));
     if (savedAccount) setAccount(savedAccount);
     if (savedImages) setInitialImages(JSON.parse(savedImages));
+    if (savedSpeakCompleted) setSpeakCompleted(JSON.parse(savedSpeakCompleted));
     resetGrid(3);
   }, []);
 
@@ -982,6 +1236,13 @@ export default function Home() {
   useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learned)), [learned]);
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
   useEffect(() => window.localStorage.setItem("pinyin-initial-images", JSON.stringify(initialImages)), [initialImages]);
+  useEffect(() => window.localStorage.setItem("pinyin-speak-completed", JSON.stringify(speakCompleted)), [speakCompleted]);
+
+  useEffect(() => () => {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    recordingStreamRef.current?.getTracks().forEach((track) => track.stop());
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+  }, []);
 
   useEffect(() => {
     if (!startedAt) return;
@@ -1209,8 +1470,100 @@ export default function Home() {
     speakKnowPart(part);
   }
 
+  function clearSpeakingRecording() {
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    recordingUrlRef.current = "";
+    setRecordingUrl("");
+    setRecordingError("");
+  }
+
+  function stopSpeakingRecording() {
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      recorder.stop();
+      return;
+    }
+    recordingStreamRef.current?.getTracks().forEach((track) => track.stop());
+    recordingStreamRef.current = null;
+    setRecordingTarget(null);
+  }
+
+  async function startSpeakingRecording(target: SpeakRecordingTarget) {
+    const ui = speakingUi[language];
+    setRecordingError("");
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setRecordingError(ui.micUnavailable);
+      return;
+    }
+
+    try {
+      clearSpeakingRecording();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recordingStreamRef.current = stream;
+      recordingChunksRef.current = [];
+      const recorder = new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) recordingChunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(recordingChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        if (blob.size) {
+          const nextUrl = URL.createObjectURL(blob);
+          recordingUrlRef.current = nextUrl;
+          setRecordingUrl(nextUrl);
+        }
+        stream.getTracks().forEach((track) => track.stop());
+        recordingStreamRef.current = null;
+        recorderRef.current = null;
+        setRecordingTarget(null);
+      };
+      recorder.onerror = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        recordingStreamRef.current = null;
+        recorderRef.current = null;
+        setRecordingTarget(null);
+        setRecordingError(ui.micDenied);
+      };
+      recorder.start();
+      setRecordingTarget(target);
+    } catch {
+      recordingStreamRef.current?.getTracks().forEach((track) => track.stop());
+      recordingStreamRef.current = null;
+      recorderRef.current = null;
+      setRecordingTarget(null);
+      setRecordingError(ui.micDenied);
+    }
+  }
+
+  function toggleSpeakingRecording(target: SpeakRecordingTarget) {
+    if (recordingTarget) {
+      stopSpeakingRecording();
+      return;
+    }
+    void startSpeakingRecording(target);
+  }
+
+  function openSpeakingTopic(key: SpeakTopicKey) {
+    stopSpeakingRecording();
+    clearSpeakingRecording();
+    setSelectedSpeakTopic(key);
+    setSelectedSpeakIndex(0);
+  }
+
+  function selectSpeakingItem(index: number) {
+    stopSpeakingRecording();
+    clearSpeakingRecording();
+    setSelectedSpeakIndex(index);
+  }
+
+  function toggleSpeakingComplete(id: string) {
+    setSpeakCompleted((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]);
+  }
+
   function chooseLesson(nextLesson: LessonKind) {
     stopToneSequence();
+    stopSpeakingRecording();
     setLesson(nextLesson);
     if (nextLesson === "knowIntro") {
       setKnowStep("hello");
@@ -1227,6 +1580,11 @@ export default function Home() {
     if (nextLesson === "spellLab") {
       setSelectedSpellInitial("b");
       setSelectedSpellFinal("a");
+    }
+    if (nextLesson === "speak") {
+      setSelectedSpeakTopic(null);
+      setSelectedSpeakIndex(0);
+      clearSpeakingRecording();
     }
   }
 
@@ -1737,6 +2095,160 @@ export default function Home() {
                 <span>{tone}</span>
               </button>
             ))}
+          </div>
+        </>
+      );
+    }
+
+    if (lesson === "speak") {
+      const ui = speakingUi[language];
+      if (!selectedSpeakTopic) {
+        return (
+          <>
+            <div className="section-heading speak-home-heading">
+              <h2>{ui.title}</h2>
+              <span>{ui.subtitle}</span>
+            </div>
+            <div className="speak-topic-grid">
+              {speakingTopics.map((topic) => {
+                const completedCount = topic.items.filter((_, index) => speakCompleted.includes(`${topic.key}-${index}`)).length;
+                const progress = Math.round((completedCount / topic.items.length) * 100);
+                return (
+                  <button
+                    key={topic.key}
+                    className={`speak-topic-card speak-topic-${topic.key}`}
+                    onClick={() => openSpeakingTopic(topic.key)}
+                  >
+                    <span className="speak-topic-count">{topic.items.length}</span>
+                    <span className="speak-topic-icon" aria-hidden="true">{topic.icon}</span>
+                    <strong>{topic.label[language]}</strong>
+                    <small>{topic.items.slice(0, 4).map((item) => item.word).join(" · ")}</small>
+                    <span className="speak-topic-progress" aria-label={`${ui.progress} ${completedCount} / ${topic.items.length}`}>
+                      <span style={{ width: `${progress}%` }} />
+                    </span>
+                    <em>{completedCount} / {topic.items.length}</em>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        );
+      }
+
+      const topic = speakingTopics.find((item) => item.key === selectedSpeakTopic) ?? speakingTopics[0];
+      const itemIndex = Math.min(selectedSpeakIndex, topic.items.length - 1);
+      const activeItem = topic.items[itemIndex];
+      const completionId = `${topic.key}-${itemIndex}`;
+      const isComplete = speakCompleted.includes(completionId);
+      const topicCompleted = topic.items.filter((_, index) => speakCompleted.includes(`${topic.key}-${index}`)).length;
+
+      return (
+        <>
+          <div className="section-heading speak-detail-heading">
+            <div>
+              <button className="back-chip" onClick={() => { stopSpeakingRecording(); clearSpeakingRecording(); setSelectedSpeakTopic(null); }} aria-label={ui.back}>‹</button>
+              <h2>{topic.label[language]}</h2>
+            </div>
+            <span>{topicCompleted} / {topic.items.length}</span>
+          </div>
+
+          <div className={`speak-word-tabs speak-tabs-${topic.key}`}>
+            {topic.items.map((item, index) => (
+              <button
+                key={`${item.word}-${index}`}
+                className={itemIndex === index ? "active" : ""}
+                onClick={() => selectSpeakingItem(index)}
+              >
+                {item.word}
+              </button>
+            ))}
+          </div>
+
+          <div className={`speak-learning-stage speak-stage-${topic.key}`}>
+            <article className="speak-word-card">
+              <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">
+                {activeItem.icon}
+              </div>
+              <div className="speak-word-copy">
+                <p>{activeItem.pinyin}</p>
+                <h3>{activeItem.word}</h3>
+                {language !== "zh" && <span>{activeItem.meaning[language]}</span>}
+              </div>
+              <div className="speak-command-row">
+                <button onClick={() => speak(activeItem.word)} aria-label={ui.listenWord} title={ui.listenWord}>
+                  <img src="/icons/listen.png" alt="" />
+                  <span>{ui.listenWord}</span>
+                </button>
+                <button
+                  className={recordingTarget === "word" ? "recording" : ""}
+                  onClick={() => toggleSpeakingRecording("word")}
+                  disabled={Boolean(recordingTarget && recordingTarget !== "word")}
+                  aria-label={recordingTarget === "word" ? ui.stop : ui.recordWord}
+                  title={recordingTarget === "word" ? ui.stop : ui.recordWord}
+                >
+                  <i aria-hidden="true">{recordingTarget === "word" ? "■" : "●"}</i>
+                  <span>{recordingTarget === "word" ? ui.stop : ui.recordWord}</span>
+                </button>
+                <button
+                  className={isComplete ? "completed" : ""}
+                  onClick={() => toggleSpeakingComplete(completionId)}
+                  aria-pressed={isComplete}
+                  aria-label={isComplete ? ui.completed : ui.markComplete}
+                  title={isComplete ? ui.completed : ui.markComplete}
+                >
+                  <img src="/icons/check.png" alt="" />
+                  <span>{isComplete ? ui.completed : ui.markComplete}</span>
+                </button>
+              </div>
+            </article>
+
+            <article className="speak-sentence-card">
+              <span className="speak-sentence-label">{ui.sentence}</span>
+              <p>{activeItem.sentence.pinyin}</p>
+              <h3>{activeItem.sentence.zh}</h3>
+              {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
+              <div className="speak-command-row sentence-actions">
+                <button onClick={() => speak(activeItem.sentence.zh)} aria-label={ui.listenSentence} title={ui.listenSentence}>
+                  <img src="/icons/listen.png" alt="" />
+                  <span>{ui.listenSentence}</span>
+                </button>
+                <button
+                  className={recordingTarget === "sentence" ? "recording" : ""}
+                  onClick={() => toggleSpeakingRecording("sentence")}
+                  disabled={Boolean(recordingTarget && recordingTarget !== "sentence")}
+                  aria-label={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
+                  title={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
+                >
+                  <i aria-hidden="true">{recordingTarget === "sentence" ? "■" : "●"}</i>
+                  <span>{recordingTarget === "sentence" ? ui.stop : ui.recordSentence}</span>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          {(recordingUrl || recordingError) && (
+            <div className="speak-recording-strip" aria-live="polite">
+              {recordingUrl && (
+                <>
+                  <strong>{ui.yourRecording}</strong>
+                  <audio controls src={recordingUrl} />
+                </>
+              )}
+              {recordingError && <span>{recordingError}</span>}
+            </div>
+          )}
+
+          <div className="speak-pager">
+            <button
+              className="secondary"
+              onClick={() => selectSpeakingItem((itemIndex - 1 + topic.items.length) % topic.items.length)}
+            >
+              ‹ {ui.previous}
+            </button>
+            <span>{itemIndex + 1} / {topic.items.length}</span>
+            <button onClick={() => selectSpeakingItem((itemIndex + 1) % topic.items.length)}>
+              {ui.next} ›
+            </button>
           </div>
         </>
       );
