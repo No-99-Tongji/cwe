@@ -7,6 +7,7 @@ type Section = "learn" | "practice" | "progress";
 type LessonKind =
   | "knowIntro"
   | "toneIntro"
+  | "neutralTone"
   | "initials"
   | "finals"
   | "overall"
@@ -40,6 +41,7 @@ type GroupKey =
   | "practiceWrite"
   | "practicePlay";
 type PronunciationMode = "ko" | "en" | null;
+type NeutralToneStage = "meaning" | "pattern" | "practice";
 type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
 type KnowPart = "initial" | "final" | "tone";
 type SpeakTopicKey = "numbers" | "family" | "fruit" | "animals" | "hobbies" | "verbs" | "daily";
@@ -906,6 +908,7 @@ const learnMenu = [
       { label: "声母", lesson: "initials" },
       { label: "韵母", lesson: "finals" },
       { label: "整体认读", lesson: "overall" },
+      { label: "轻声", lesson: "neutralTone" },
     ],
   },
   {
@@ -962,6 +965,7 @@ const navText = {
     initials: "声母",
     finals: "韵母",
     overall: "整体认读",
+    neutralTone: "轻声",
     spellingSingle: "单韵母",
     spellingCompound: "复韵母",
     practiceListen: "听",
@@ -998,6 +1002,7 @@ const navText = {
     initials: "성모",
     finals: "운모",
     overall: "전체 인식",
+    neutralTone: "경성",
     spellingSingle: "단운모",
     spellingCompound: "복운모",
     practiceListen: "듣기",
@@ -1034,6 +1039,7 @@ const navText = {
     initials: "Initials",
     finals: "Finals",
     overall: "Recognition Syllables",
+    neutralTone: "Neutral Tone",
     spellingSingle: "Simple Finals",
     spellingCompound: "Compound Finals",
     practiceListen: "Listen",
@@ -1086,6 +1092,162 @@ const presentationUi: Record<Language, {
     toolbar: "Presentation controls",
   },
 };
+
+const neutralToneUi: Record<Language, {
+  title: string;
+  subtitle: string;
+  stages: [string, string, string];
+  importanceTitle: string;
+  importanceBody: string;
+  eastWest: string;
+  thing: string;
+  fullTone: string;
+  neutral: string;
+  patternTitle: string;
+  patternBody: string;
+  pitchLabels: [string, string, string, string];
+  pitchNotes: [string, string, string, string];
+  practiceTitle: string;
+  practiceBody: string;
+  listen: string;
+  hasNeutral: string;
+  noNeutral: string;
+  correct: string;
+  tryAgain: string;
+  score: string;
+}> = {
+  zh: {
+    title: "轻声",
+    subtitle: "轻而短，也会改变词义",
+    stages: ["声调的重要性", "轻声如何发音", "辨音练习"],
+    importanceTitle: "同样的汉字，不同的读音",
+    importanceBody: "“东西”的第二个音节是否读轻声，会直接改变词义。",
+    eastWest: "方位：东和西",
+    thing: "物品、事物",
+    fullTone: "完整声调",
+    neutral: "轻声",
+    patternTitle: "轻声没有固定的音高",
+    patternBody: "它跟随前一个声调，从不同高度轻、短地落下。虚线表示轻声。",
+    pitchLabels: ["一声 + 轻声", "二声 + 轻声", "三声 + 轻声", "四声 + 轻声"],
+    pitchNotes: ["高音后，轻声落到低处", "上扬后，轻声落在中间", "低音后，轻声短促地升高", "下降后，轻声停在最低处"],
+    practiceTitle: "听一听：有没有轻声？",
+    practiceBody: "先听词语，再判断第二个音节是不是轻声。回答后才显示拼音。",
+    listen: "听词语",
+    hasNeutral: "有轻声",
+    noNeutral: "没有轻声",
+    correct: "判断正确",
+    tryAgain: "再听一次",
+    score: "答对",
+  },
+  ko: {
+    title: "경성",
+    subtitle: "짧고 가볍지만 뜻을 바꿀 수 있어요",
+    stages: ["성조의 중요성", "경성 발음", "듣기 구별 연습"],
+    importanceTitle: "같은 한자, 다른 발음",
+    importanceBody: "‘东西’의 두 번째 음절을 경성으로 읽는지에 따라 뜻이 달라져요.",
+    eastWest: "방향: 동쪽과 서쪽",
+    thing: "물건, 사물",
+    fullTone: "본래 성조",
+    neutral: "경성",
+    patternTitle: "경성의 높이는 고정되어 있지 않아요",
+    patternBody: "앞 성조에 따라 다른 높이에서 짧고 가볍게 이어집니다. 점선이 경성이에요.",
+    pitchLabels: ["1성 + 경성", "2성 + 경성", "3성 + 경성", "4성 + 경성"],
+    pitchNotes: ["높은 음 뒤에서 낮게", "상승 뒤에서 중간 높이로", "낮은 음 뒤에서 짧게 높이", "하강 뒤에서 가장 낮게"],
+    practiceTitle: "들어 보세요: 경성이 있나요?",
+    practiceBody: "단어를 먼저 듣고 두 번째 음절이 경성인지 판단하세요. 답한 뒤 병음이 나타납니다.",
+    listen: "단어 듣기",
+    hasNeutral: "경성 있음",
+    noNeutral: "경성 없음",
+    correct: "정답",
+    tryAgain: "다시 들어 보세요",
+    score: "정답",
+  },
+  en: {
+    title: "Neutral Tone",
+    subtitle: "Light and short, but meaning can change",
+    stages: ["Why tone matters", "How it sounds", "Listening check"],
+    importanceTitle: "The same characters can sound different",
+    importanceBody: "Whether the second syllable of 东西 keeps its full tone or becomes neutral changes the meaning.",
+    eastWest: "direction: east and west",
+    thing: "an object or thing",
+    fullTone: "full tone",
+    neutral: "neutral tone",
+    patternTitle: "The neutral tone has no fixed pitch",
+    patternBody: "Its short, light pitch depends on the tone before it. The dotted line shows the neutral tone.",
+    pitchLabels: ["Tone 1 + neutral", "Tone 2 + neutral", "Tone 3 + neutral", "Tone 4 + neutral"],
+    pitchNotes: ["low after a high tone", "mid after a rising tone", "briefly high after a low tone", "lowest after a falling tone"],
+    practiceTitle: "Listen: is there a neutral tone?",
+    practiceBody: "Listen first and decide whether the second syllable is neutral. Pinyin appears after your answer.",
+    listen: "Hear word",
+    hasNeutral: "Neutral tone",
+    noNeutral: "No neutral tone",
+    correct: "Correct",
+    tryAgain: "Listen again",
+    score: "Correct",
+  },
+};
+
+const neutralTonePatterns = [
+  {
+    tone: 1,
+    word: "妈妈",
+    pinyin: "māma",
+    meaning: localized("妈妈", "엄마", "mom"),
+    tonePath: "M18 22 L112 22",
+    neutralPath: "M112 22 L122 112",
+    neutralY: 112,
+  },
+  {
+    tone: 2,
+    word: "爷爷",
+    pinyin: "yéye",
+    meaning: localized("爷爷", "할아버지", "grandpa"),
+    tonePath: "M18 82 L112 22",
+    neutralPath: "M112 22 L122 82",
+    neutralY: 82,
+  },
+  {
+    tone: 3,
+    word: "奶奶",
+    pinyin: "nǎinai",
+    meaning: localized("奶奶", "할머니", "grandma"),
+    tonePath: "M18 112 C48 140 76 143 96 138",
+    neutralPath: "M96 138 Q110 76 122 52",
+    neutralY: 52,
+  },
+  {
+    tone: 4,
+    word: "爸爸",
+    pinyin: "bàba",
+    meaning: localized("爸爸", "아빠", "dad"),
+    tonePath: "M18 22 L112 138",
+    neutralPath: "M112 138 L122 138",
+    neutralY: 138,
+  },
+];
+
+const neutralPracticePairs = [
+  [
+    { id: "erzi", word: "儿子", pinyin: "érzi", neutral: true, tts: "儿子", meaning: localized("儿子", "아들", "son") },
+    { id: "caizi", word: "才子", pinyin: "cáizǐ", neutral: false, tts: "才子", meaning: localized("才子", "재능 있는 사람", "talented person") },
+  ],
+  [
+    { id: "zouba", word: "走吧", pinyin: "zǒuba", neutral: true, tts: "走吧", meaning: localized("走吧", "가자", "let's go") },
+    { id: "haoba", word: "好吧", pinyin: "hǎoba", neutral: true, tts: "好吧", meaning: localized("好吧", "좋아", "okay") },
+  ],
+  [
+    { id: "tade", word: "他的", pinyin: "tāde", neutral: true, tts: "他的", meaning: localized("他的", "그의", "his") },
+    { id: "daode", word: "道德", pinyin: "dàodé", neutral: false, tts: "道德", meaning: localized("道德", "도덕", "morality") },
+  ],
+  [
+    { id: "toufa", word: "头发", pinyin: "tóufa", neutral: true, tts: "头发", meaning: localized("头发", "머리카락", "hair") },
+    { id: "shitou", word: "石头", pinyin: "shítou", neutral: true, tts: "石头", meaning: localized("石头", "돌", "stone") },
+  ],
+  [
+    { id: "didao-authentic", word: "地道", pinyin: "dìdao", neutral: true, tts: "味道很地道", meaning: localized("地道（正宗）", "본고장의", "authentic") },
+    { id: "didao-tunnel", word: "地道", pinyin: "dìdào", neutral: false, tts: "地下的地道", meaning: localized("地道（地下通道）", "지하도", "tunnel") },
+  ],
+] as const;
 
 const practiceUi: Record<Language, {
   labels: Record<PracticeKind, string>;
@@ -1455,6 +1617,8 @@ export default function Home() {
   const [toneLesson, setToneLesson] = useState(1);
   const [toneAnimationKey, setToneAnimationKey] = useState(0);
   const [toneSequenceRunning, setToneSequenceRunning] = useState(false);
+  const [neutralToneStage, setNeutralToneStage] = useState<NeutralToneStage>("meaning");
+  const [neutralPracticeAnswers, setNeutralPracticeAnswers] = useState<Record<string, boolean>>({});
   const toneSequenceTimers = useRef<number[]>([]);
   const toneMascotRef = useRef<SVGGElement | null>(null);
   const toneAnimationFrame = useRef<number | null>(null);
@@ -1760,6 +1924,7 @@ export default function Home() {
       initials: n.initials,
       finals: n.finals,
       overall: n.overall,
+      neutralTone: n.neutralTone,
       spellingSingle: n.spellingSingle,
       spellingCompound: n.spellingCompound,
       syllableChart: t.syllableTable,
@@ -1969,6 +2134,10 @@ export default function Home() {
     if (nextLesson === "toneIntro") {
       setToneLesson(1);
       setToneAnimationKey((value) => value + 1);
+    }
+    if (nextLesson === "neutralTone") {
+      setNeutralToneStage("meaning");
+      setNeutralPracticeAnswers({});
     }
     if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
     if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
@@ -2372,6 +2541,164 @@ export default function Home() {
               <span>{toneCopy.descriptions[activeToneIndex]}</span>
             </div>
           </article>
+        </>
+      );
+    }
+
+    if (lesson === "neutralTone") {
+      const neutralCopy = neutralToneUi[language];
+      const stageOrder: NeutralToneStage[] = ["meaning", "pattern", "practice"];
+      const score = neutralPracticePairs
+        .flat()
+        .filter((item) => neutralPracticeAnswers[item.id] === item.neutral)
+        .length;
+
+      return (
+        <>
+          <div className="section-heading neutral-page-heading">
+            <h2>{neutralCopy.title}</h2>
+            <span>{neutralCopy.subtitle}</span>
+          </div>
+
+          <div className="neutral-stage-switch" role="tablist" aria-label={neutralCopy.title}>
+            {stageOrder.map((stage, index) => (
+              <button
+                key={stage}
+                className={neutralToneStage === stage ? "active" : ""}
+                onClick={() => setNeutralToneStage(stage)}
+                role="tab"
+                aria-selected={neutralToneStage === stage}
+              >
+                <span>{index + 1}</span>
+                <strong>{neutralCopy.stages[index]}</strong>
+              </button>
+            ))}
+          </div>
+
+          {neutralToneStage === "meaning" && (
+            <section className="neutral-meaning-stage">
+              <div className="neutral-stage-heading">
+                <h3>{neutralCopy.importanceTitle}</h3>
+                <p>{neutralCopy.importanceBody}</p>
+              </div>
+              <div className="neutral-meaning-comparison">
+                <article className="neutral-meaning-card full-tone">
+                  <span className="neutral-card-tag">{neutralCopy.fullTone}</span>
+                  <p className="neutral-word-pinyin">dōng<span>xī</span></p>
+                  <h4>东 西</h4>
+                  <small>{neutralCopy.eastWest}</small>
+                  <button onClick={() => speak("东西方向")} aria-label={`${neutralCopy.listen} dōngxī`}>
+                    <img src="/icons/listen.png" alt="" />
+                  </button>
+                </article>
+                <span className="neutral-not-equal" aria-hidden="true">≠</span>
+                <article className="neutral-meaning-card neutral-reading">
+                  <span className="neutral-card-tag">{neutralCopy.neutral}</span>
+                  <p className="neutral-word-pinyin">dōng<span>xi</span></p>
+                  <h4>东 西</h4>
+                  <small>{neutralCopy.thing}</small>
+                  <button onClick={() => speak("这个东西")} aria-label={`${neutralCopy.listen} dōngxi`}>
+                    <img src="/icons/listen.png" alt="" />
+                  </button>
+                </article>
+              </div>
+            </section>
+          )}
+
+          {neutralToneStage === "pattern" && (
+            <section className="neutral-pattern-stage">
+              <div className="neutral-stage-heading">
+                <h3>{neutralCopy.patternTitle}</h3>
+                <p>{neutralCopy.patternBody}</p>
+              </div>
+              <div className="neutral-pattern-grid">
+                {neutralTonePatterns.map((pattern, index) => (
+                  <article key={pattern.tone} className={`neutral-pattern-card tone-${pattern.tone}`}>
+                    <header>
+                      <span>{pattern.tone}</span>
+                      <strong>{neutralCopy.pitchLabels[index]}</strong>
+                    </header>
+                    <svg viewBox="0 0 150 160" role="img" aria-label={neutralCopy.pitchLabels[index]}>
+                      {[22, 52, 82, 112, 138].map((y, levelIndex) => (
+                        <g key={y} className="neutral-chart-line">
+                          <line x1="10" y1={y} x2="140" y2={y} />
+                          <text x="146" y={y + 4} textAnchor="end">{5 - levelIndex}</text>
+                        </g>
+                      ))}
+                      <path className="neutral-full-path" d={pattern.tonePath} />
+                      <path className="neutral-light-path" d={pattern.neutralPath} />
+                      <circle className="neutral-light-dot" cx="122" cy={pattern.neutralY} r="5" />
+                    </svg>
+                    <p>{neutralCopy.pitchNotes[index]}</p>
+                    <footer>
+                      <button onClick={() => speak(pattern.word)} aria-label={`${neutralCopy.listen} ${pattern.word}`}>
+                        <img src="/icons/listen.png" alt="" />
+                      </button>
+                      <div>
+                        <strong>{pattern.word}</strong>
+                        <span>{pattern.pinyin}</span>
+                        {language !== "zh" && <small>{pattern.meaning[language]}</small>}
+                      </div>
+                    </footer>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {neutralToneStage === "practice" && (
+            <section className="neutral-practice-stage">
+              <div className="neutral-stage-heading neutral-practice-heading">
+                <div>
+                  <h3>{neutralCopy.practiceTitle}</h3>
+                  <p>{neutralCopy.practiceBody}</p>
+                </div>
+                <strong>{neutralCopy.score} {score} / 10</strong>
+              </div>
+              <div className="neutral-practice-pairs">
+                {neutralPracticePairs.map((pair, pairIndex) => (
+                  <section key={pairIndex} className="neutral-practice-pair" aria-label={`${pairIndex + 1}`}>
+                    <span className="neutral-pair-number">{String(pairIndex + 1).padStart(2, "0")}</span>
+                    {pair.map((item) => {
+                      const selectedAnswer = neutralPracticeAnswers[item.id];
+                      const answered = selectedAnswer !== undefined;
+                      const isCorrect = answered && selectedAnswer === item.neutral;
+                      return (
+                        <article key={item.id} className={`neutral-listen-card ${answered ? (isCorrect ? "correct" : "wrong") : ""}`}>
+                          <div className="neutral-listen-prompt">
+                            <h4>{item.word}</h4>
+                            <button onClick={() => speak(item.tts)} aria-label={`${neutralCopy.listen} ${item.word}`}>
+                              <img src="/icons/listen.png" alt="" />
+                            </button>
+                          </div>
+                          <div className="neutral-answer-buttons">
+                            {[true, false].map((answer) => (
+                              <button
+                                key={String(answer)}
+                                className={answered && selectedAnswer === answer ? (answer === item.neutral ? "correct" : "wrong") : ""}
+                                onClick={() => setNeutralPracticeAnswers((answers) => ({ ...answers, [item.id]: answer }))}
+                              >
+                                {answer ? neutralCopy.hasNeutral : neutralCopy.noNeutral}
+                              </button>
+                            ))}
+                          </div>
+                          {answered && (
+                            <div className="neutral-answer-reveal" aria-live="polite">
+                              <div>
+                                <strong>{item.pinyin}</strong>
+                                {language !== "zh" && <small>{item.meaning[language]}</small>}
+                              </div>
+                              <span>{isCorrect ? neutralCopy.correct : neutralCopy.tryAgain}</span>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </section>
+                ))}
+              </div>
+            </section>
+          )}
         </>
       );
     }
