@@ -2290,12 +2290,40 @@ body {
 }
 
 .custom-header .top-actions select,
-.custom-header .ghost-button {
+.custom-header .ghost-button,
+.custom-header .presentation-toggle {
   min-height: 42px;
   border-radius: 999px;
   border: 2px solid #dfe8f4;
   box-shadow: 0 5px 0 #dfe8f4;
   font-weight: 900;
+}
+
+.custom-header .presentation-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  background: #fff8dc;
+  color: #2f4054;
+}
+
+.custom-header .presentation-toggle:hover {
+  border-color: #f6c737;
+  background: #fff1ae;
+  box-shadow: 0 5px 0 #f2cf58;
+}
+
+.custom-header .presentation-toggle > span {
+  color: #138fc7;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.custom-header .presentation-toggle > strong {
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .custom-layout {
@@ -2627,6 +2655,116 @@ body {
   border-radius: 30px;
   background: rgba(255, 255, 255, 0.96);
   box-shadow: 0 22px 54px rgba(80, 112, 158, 0.15);
+}
+
+.presentation-content {
+  min-width: 0;
+}
+
+.custom-shell.presentation-mode {
+  width: 100vw;
+  max-width: none;
+  min-height: 100vh;
+  height: 100vh;
+  padding: 0;
+  overflow: auto;
+  background: #f7fbff;
+}
+
+.presentation-mode .custom-header,
+.presentation-mode .custom-sidebar {
+  display: none;
+}
+
+.presentation-mode .custom-layout {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.presentation-mode .custom-main-card {
+  width: 100%;
+  min-height: 100vh;
+  padding: clamp(76px, 6vh, 104px) clamp(28px, 6vw, 100px) 52px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 8% 6%, rgba(207, 239, 255, 0.58), transparent 26%),
+    radial-gradient(circle at 94% 94%, rgba(255, 239, 188, 0.48), transparent 28%),
+    #fff;
+  box-shadow: none;
+}
+
+.presentation-mode .presentation-content {
+  min-height: calc(100vh - 150px);
+  margin: 0 auto;
+  transform-origin: top center;
+}
+
+.presentation-mode .lesson-area {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.presentation-controls {
+  position: fixed;
+  top: 18px;
+  right: 20px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border: 2px solid #dce8f5;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 12px 30px rgba(61, 92, 132, 0.18);
+  backdrop-filter: blur(14px);
+}
+
+.presentation-controls button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #304257;
+  box-shadow: none;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.presentation-controls button:hover {
+  background: #e9f7ff;
+  color: #078dc8;
+}
+
+.presentation-controls button:disabled {
+  cursor: default;
+  opacity: 0.32;
+}
+
+.presentation-controls output {
+  min-width: 58px;
+  color: #41546a;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.presentation-controls .presentation-exit {
+  margin-left: 3px;
+  background: #fff1b8;
+  color: #7b5700;
+}
+
+.presentation-controls .presentation-exit:hover {
+  background: #ffe170;
+  color: #4d3a00;
 }
 
 .custom-main-card .lesson-area {
@@ -3025,6 +3163,14 @@ body {
     padding: 14px;
   }
 
+  .custom-header .presentation-toggle {
+    padding: 0 12px;
+  }
+
+  .custom-header .presentation-toggle > strong {
+    font-size: 11px;
+  }
+
   .header-tabs {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -3043,6 +3189,22 @@ body {
     min-height: auto;
     padding: 28px 16px;
     border-radius: 24px;
+  }
+
+  .presentation-mode .custom-main-card {
+    min-height: 100vh;
+    padding: 70px 14px 32px;
+    border-radius: 0;
+  }
+
+  .presentation-controls {
+    top: 8px;
+    right: 8px;
+  }
+
+  .presentation-controls button {
+    width: 38px;
+    height: 38px;
   }
 
   .custom-main-card .initial-row-1,

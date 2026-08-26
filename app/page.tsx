@@ -1057,6 +1057,36 @@ const navText = {
   },
 };
 
+const presentationUi: Record<Language, {
+  enter: string;
+  exit: string;
+  zoomIn: string;
+  zoomOut: string;
+  toolbar: string;
+}> = {
+  zh: {
+    enter: "课堂放映",
+    exit: "退出放映",
+    zoomIn: "放大",
+    zoomOut: "缩小",
+    toolbar: "课堂放映控制",
+  },
+  ko: {
+    enter: "수업 화면",
+    exit: "수업 화면 종료",
+    zoomIn: "확대",
+    zoomOut: "축소",
+    toolbar: "수업 화면 제어",
+  },
+  en: {
+    enter: "Present",
+    exit: "Exit presentation",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    toolbar: "Presentation controls",
+  },
+};
+
 const practiceUi: Record<Language, {
   labels: Record<PracticeKind, string>;
   subtitles: Record<PracticeKind, string>;
@@ -1409,6 +1439,9 @@ function splitPinyinForInitial(pinyin: string, initial: string) {
 export default function Home() {
   const [language, setLanguage] = useState<Language>("zh");
   const [section, setSection] = useState<Section>("learn");
+  const [isPresenting, setIsPresenting] = useState(false);
+  const [presentationScale, setPresentationScale] = useState(1.1);
+  const presentationRootRef = useRef<HTMLElement | null>(null);
   const [lesson, setLesson] = useState<LessonKind>("initials");
   const [selectedCard, setSelectedCard] = useState("b");
   const [pronunciationMode, setPronunciationMode] = useState<PronunciationMode>(null);
@@ -1513,6 +1546,30 @@ export default function Home() {
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
   useEffect(() => window.localStorage.setItem("pinyin-initial-images", JSON.stringify(initialImages)), [initialImages]);
   useEffect(() => window.localStorage.setItem("pinyin-speak-completed", JSON.stringify(speakCompleted)), [speakCompleted]);
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) setIsPresenting(false);
+    };
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  }, []);
+
+  async function togglePresentation() {
+    if (isPresenting) {
+      setIsPresenting(false);
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+      return;
+    }
+
+    setPresentationScale(1.1);
+    setIsPresenting(true);
+    await presentationRootRef.current?.requestFullscreen?.().catch(() => undefined);
+  }
+
+  function changePresentationScale(delta: number) {
+    setPresentationScale((current) => Math.min(1.5, Math.max(0.8, Number((current + delta).toFixed(1)))));
+  }
 
   useEffect(() => () => {
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
@@ -2903,8 +2960,36 @@ export default function Home() {
     );
   }
 
+  const presentationLabels = presentationUi[language];
+
   return (
-    <main className="app-shell custom-shell">
+    <main ref={presentationRootRef} className={`app-shell custom-shell ${isPresenting ? "presentation-mode" : ""}`}>
+      {isPresenting && (
+        <div className="presentation-controls" role="toolbar" aria-label={presentationLabels.toolbar}>
+          <button
+            type="button"
+            onClick={() => changePresentationScale(-0.1)}
+            disabled={presentationScale <= 0.8}
+            aria-label={presentationLabels.zoomOut}
+            title={presentationLabels.zoomOut}
+          >
+            <span aria-hidden="true">−</span>
+          </button>
+          <output aria-live="polite">{Math.round(presentationScale * 100)}%</output>
+          <button
+            type="button"
+            onClick={() => changePresentationScale(0.1)}
+            disabled={presentationScale >= 1.5}
+            aria-label={presentationLabels.zoomIn}
+            title={presentationLabels.zoomIn}
+          >
+            <span aria-hidden="true">+</span>
+          </button>
+          <button type="button" className="presentation-exit" onClick={togglePresentation} aria-label={presentationLabels.exit} title={presentationLabels.exit}>
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+      )}
       <header className="custom-header">
         <div className="brand-lockup">
           <img className="logo-image" src="/cwe-logo.jpeg" alt="CWE logo" />
@@ -2929,6 +3014,12 @@ export default function Home() {
             <option value="ko">한국어</option>
             <option value="en">English</option>
           </select>
+          {section !== "progress" && (
+            <button className="presentation-toggle" type="button" onClick={togglePresentation} title={presentationLabels.enter}>
+              <span aria-hidden="true">⛶</span>
+              <strong>{presentationLabels.enter}</strong>
+            </button>
+          )}
           <button className="ghost-button" onClick={() => account ? (setAccount(""), window.localStorage.removeItem("pinyin-account")) : setSection("progress")}>
             {account ? t.signOut : t.signIn}
           </button>
@@ -3033,22 +3124,27 @@ export default function Home() {
         </aside>
 
         <section className="custom-main-card">
-          {section === "learn" && <div className="lesson-area">{renderLearningPanel()}</div>}
-          {section === "practice" && <div className="lesson-area practice-area">{renderPracticePanel()}</div>}
-          {section === "progress" && (
-            <section className="progress-layout">
-              <article className="progress-card"><h2>{t.progress}</h2><div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}><span>{progressPct}%</span></div><p>{t.learnedLabel}: {learned.length} / {totalCards}</p><p>{t.databaseReady}</p></article>
-              <article className="progress-card account-card">
-                <h2>{t.account}</h2>
-                {account ? <><p>{account}</p><button onClick={() => { setAccount(""); window.localStorage.removeItem("pinyin-account"); }}>{t.signOut}</button></> : <>
-                  <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.email} type="email" />
-                  <input value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.password} type="password" />
-                  <div className="split-actions"><button onClick={() => auth("signin")}>{t.loginAction}</button><button className="secondary" onClick={() => auth("signup")}>{t.createAccount}</button></div>
-                  {authMessage && <strong className="auth-message">{authMessage}</strong>}
-                </>}
-              </article>
-            </section>
-          )}
+          <div
+            className="presentation-content"
+            style={isPresenting ? ({ width: `${100 / presentationScale}%`, zoom: presentationScale } as React.CSSProperties) : undefined}
+          >
+            {section === "learn" && <div className="lesson-area">{renderLearningPanel()}</div>}
+            {section === "practice" && <div className="lesson-area practice-area">{renderPracticePanel()}</div>}
+            {section === "progress" && (
+              <section className="progress-layout">
+                <article className="progress-card"><h2>{t.progress}</h2><div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}><span>{progressPct}%</span></div><p>{t.learnedLabel}: {learned.length} / {totalCards}</p><p>{t.databaseReady}</p></article>
+                <article className="progress-card account-card">
+                  <h2>{t.account}</h2>
+                  {account ? <><p>{account}</p><button onClick={() => { setAccount(""); window.localStorage.removeItem("pinyin-account"); }}>{t.signOut}</button></> : <>
+                    <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.email} type="email" />
+                    <input value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.password} type="password" />
+                    <div className="split-actions"><button onClick={() => auth("signin")}>{t.loginAction}</button><button className="secondary" onClick={() => auth("signup")}>{t.createAccount}</button></div>
+                    {authMessage && <strong className="auth-message">{authMessage}</strong>}
+                  </>}
+                </article>
+              </section>
+            )}
+          </div>
         </section>
       </section>
     </main>
