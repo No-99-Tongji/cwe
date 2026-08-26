@@ -29,7 +29,7 @@ type LoanwordLevel = 1 | 2 | 3;
 type LoanwordMode = "levels" | "all";
 type TwisterDifficulty = "easy" | "medium" | "hard" | "expert";
 type TwisterSpeed = "slow" | "normal" | "fast";
-type TwisterTimerStatus = "idle" | "running" | "done";
+type TwisterTimerStatus = "idle" | "running" | "paused" | "done";
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey =
   | "know"
@@ -900,7 +900,7 @@ const twisters = [
     zh: "吃葡萄不吐葡萄皮。",
     pinyin: "Chī pútao bù tǔ pútao pí.",
     focus: "p / t",
-    seconds: { slow: 16, normal: 10, fast: 7 },
+    seconds: { slow: 6, normal: 4, fast: 3 },
   },
   {
     id: 2,
@@ -908,7 +908,7 @@ const twisters = [
     zh: "妈妈骑马，马慢，妈妈骂马。",
     pinyin: "Māma qí mǎ, mǎ màn, māma mà mǎ.",
     focus: "m / mā / mǎ / mà",
-    seconds: { slow: 18, normal: 12, fast: 8 },
+    seconds: { slow: 7, normal: 5, fast: 4 },
   },
   {
     id: 3,
@@ -916,7 +916,7 @@ const twisters = [
     zh: "八百标兵奔北坡。",
     pinyin: "Bā bǎi biāobīng bēn běipō.",
     focus: "b / p",
-    seconds: { slow: 14, normal: 9, fast: 6 },
+    seconds: { slow: 5, normal: 4, fast: 3 },
   },
   {
     id: 4,
@@ -924,7 +924,7 @@ const twisters = [
     zh: "红鲤鱼与绿鲤鱼与驴。",
     pinyin: "Hóng lǐyú yǔ lǜ lǐyú yǔ lǘ.",
     focus: "lǐ / lǜ / lǘ",
-    seconds: { slow: 17, normal: 11, fast: 8 },
+    seconds: { slow: 6, normal: 5, fast: 4 },
   },
   {
     id: 5,
@@ -932,7 +932,7 @@ const twisters = [
     zh: "四是四，十是十。十四是十四，四十是四十。",
     pinyin: "Sì shì sì, shí shì shí. Shísì shì shísì, sìshí shì sìshí.",
     focus: "s / sh",
-    seconds: { slow: 28, normal: 18, fast: 13 },
+    seconds: { slow: 11, normal: 8, fast: 6 },
   },
   {
     id: 6,
@@ -940,7 +940,7 @@ const twisters = [
     zh: "红凤凰，粉凤凰，红粉凤凰花凤凰。",
     pinyin: "Hóng fènghuáng, fěn fènghuáng, hóng fěn fènghuáng huā fènghuáng.",
     focus: "h / f",
-    seconds: { slow: 25, normal: 16, fast: 11 },
+    seconds: { slow: 10, normal: 7, fast: 5 },
   },
   {
     id: 7,
@@ -948,7 +948,7 @@ const twisters = [
     zh: "扁担长，板凳宽，扁担没有板凳宽，板凳没有扁担长。",
     pinyin: "Biǎndan cháng, bǎndèng kuān, biǎndan méiyǒu bǎndèng kuān, bǎndèng méiyǒu biǎndan cháng.",
     focus: "b / d / ch / k",
-    seconds: { slow: 34, normal: 23, fast: 16 },
+    seconds: { slow: 14, normal: 10, fast: 8 },
   },
   {
     id: 8,
@@ -956,7 +956,7 @@ const twisters = [
     zh: "牛郎恋刘娘，刘娘念牛郎。\n牛郎连连恋刘娘，刘娘连连恋牛娘。\n牛郎年年念刘娘，刘娘年年念牛郎。",
     pinyin: "Niúláng liàn Liúniáng, Liúniáng niàn Niúláng.\nNiúláng liánlián liàn Liúniáng, Liúniáng liánlián liàn Niúniáng.\nNiúláng niánnián niàn Liúniáng, Liúniáng niánnián niàn Niúláng.",
     focus: "n / l",
-    seconds: { slow: 60, normal: 40, fast: 28 },
+    seconds: { slow: 29, normal: 22, fast: 17 },
   },
   {
     id: 9,
@@ -964,7 +964,7 @@ const twisters = [
     zh: "石狮寺前有四十四只石狮子，寺前树上有四十四只涩柿子。",
     pinyin: "Shíshī Sì qián yǒu sìshísì zhī shí shīzi, Sì qián shù shàng yǒu sìshísì zhī sè shìzi.",
     focus: "sh / s",
-    seconds: { slow: 38, normal: 25, fast: 17 },
+    seconds: { slow: 16, normal: 12, fast: 9 },
   },
   {
     id: 10,
@@ -972,7 +972,7 @@ const twisters = [
     zh: "七巷一个漆匠，西巷一个锡匠，七巷漆匠偷了西巷锡匠的锡，西巷锡匠拿了七巷漆匠的漆，七巷漆匠气西巷锡匠偷了漆，西巷锡匠讥七巷漆匠拿了锡。请问锡匠和漆匠，谁拿谁的锡？谁偷谁的漆？",
     pinyin: "Qī Xiàng yí ge qījiàng, Xī Xiàng yí ge xījiàng.\nQī Xiàng qījiàng tōule Xī Xiàng xījiàng de xī, Xī Xiàng xījiàng nále Qī Xiàng qījiàng de qī.\nQī Xiàng qījiàng qì Xī Xiàng xījiàng tōule qī, Xī Xiàng xījiàng jī Qī Xiàng qījiàng nále xī.\nQǐngwèn xījiàng hé qījiàng, shéi ná shéi de xī? Shéi tōu shéi de qī?",
     focus: "q / x / j",
-    seconds: { slow: 105, normal: 70, fast: 48 },
+    seconds: { slow: 42, normal: 32, fast: 25 },
   },
 ] as const satisfies ReadonlyArray<{
   id: number;
@@ -989,9 +989,12 @@ const twisterUi: Record<Language, {
   difficulties: Record<TwisterDifficulty, string>;
   speeds: Record<TwisterSpeed, string>;
   start: string;
+  pause: string;
+  resume: string;
   restart: string;
   tryAgain: string;
   timeUp: string;
+  endingSoon: string;
   remaining: string;
   seconds: string;
   exercise: string;
@@ -1000,9 +1003,12 @@ const twisterUi: Record<Language, {
     difficulties: { easy: "简单", medium: "中等", hard: "高级", expert: "骨灰级" },
     speeds: { slow: "慢速", normal: "常速", fast: "快速" },
     start: "开始挑战",
-    restart: "重新计时",
+    pause: "暂停",
+    resume: "继续",
+    restart: "重新挑战",
     tryAgain: "再试一次",
     timeUp: "时间到",
+    endingSoon: "快结束了",
     remaining: "剩余",
     seconds: "秒",
     exercise: "第",
@@ -1011,9 +1017,12 @@ const twisterUi: Record<Language, {
     difficulties: { easy: "쉬움", medium: "보통", hard: "어려움", expert: "최상급" },
     speeds: { slow: "천천히", normal: "보통", fast: "빠르게" },
     start: "도전 시작",
-    restart: "다시 시작",
+    pause: "일시 정지",
+    resume: "계속",
+    restart: "다시 도전",
     tryAgain: "한 번 더",
     timeUp: "시간 종료",
+    endingSoon: "곧 끝나요",
     remaining: "남은 시간",
     seconds: "초",
     exercise: "문제",
@@ -1022,9 +1031,12 @@ const twisterUi: Record<Language, {
     difficulties: { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" },
     speeds: { slow: "Slow", normal: "Normal", fast: "Fast" },
     start: "Start challenge",
-    restart: "Restart timer",
+    pause: "Pause",
+    resume: "Continue",
+    restart: "Restart challenge",
     tryAgain: "Try again",
     timeUp: "Time's up",
+    endingSoon: "Almost done",
     remaining: "Remaining",
     seconds: "sec",
     exercise: "No.",
@@ -1980,6 +1992,8 @@ export default function Home() {
   const [twisterTimerStatus, setTwisterTimerStatus] = useState<TwisterTimerStatus>("idle");
   const [twisterRemainingMs, setTwisterRemainingMs] = useState(0);
   const twisterTimerRef = useRef<number | null>(null);
+  const twisterWarningSecondRef = useRef<number | null>(null);
+  const twisterAudioContextRef = useRef<AudioContext | null>(null);
   const [typingExerciseIndex, setTypingExerciseIndex] = useState(0);
   const [typingInput, setTypingInput] = useState("");
   const [typingResult, setTypingResult] = useState("");
@@ -2042,6 +2056,7 @@ export default function Home() {
 
   useEffect(() => () => {
     if (twisterTimerRef.current !== null) window.clearInterval(twisterTimerRef.current);
+    void twisterAudioContextRef.current?.close();
   }, []);
 
   useEffect(() => window.localStorage.setItem("pinyin-lang", language), [language]);
@@ -2096,8 +2111,56 @@ export default function Home() {
 
   function resetTwisterTimer() {
     clearTwisterTimer();
+    twisterWarningSecondRef.current = null;
     setTwisterTimerStatus("idle");
     setTwisterRemainingMs(0);
+  }
+
+  function prepareTwisterAudio() {
+    const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!twisterAudioContextRef.current) twisterAudioContextRef.current = new AudioContextClass();
+    if (twisterAudioContextRef.current.state === "suspended") void twisterAudioContextRef.current.resume();
+    return twisterAudioContextRef.current;
+  }
+
+  function playTwisterBeep(frequency: number, duration = 0.13, volume = 0.13) {
+    const context = prepareTwisterAudio();
+    if (!context) return;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(frequency, context.currentTime);
+    gain.gain.setValueAtTime(0.0001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(volume, context.currentTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + duration + 0.02);
+  }
+
+  function playTwisterWarning(second: number) {
+    playTwisterBeep(760 + (3 - second) * 130);
+  }
+
+  function playTwisterFinishSound() {
+    const context = prepareTwisterAudio();
+    if (!context) return;
+    [880, 660].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      const startsAt = context.currentTime + index * 0.16;
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(frequency, startsAt);
+      gain.gain.setValueAtTime(0.0001, startsAt);
+      gain.gain.exponentialRampToValueAtTime(0.16, startsAt + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startsAt + 0.32);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(startsAt);
+      oscillator.stop(startsAt + 0.35);
+    });
   }
 
   function chooseTwisterDifficulty(difficulty: TwisterDifficulty) {
@@ -2117,22 +2180,46 @@ export default function Home() {
     setTwisterSpeed(speed);
   }
 
-  function startTwisterTimer() {
-    const item = twisters.find((entry) => entry.id === selectedTwisterId) ?? twisters[0];
-    const durationMs = item.seconds[twisterSpeed] * 1000;
+  function runTwisterTimer(durationMs: number, resetWarning = true) {
     const endsAt = Date.now() + durationMs;
     clearTwisterTimer();
+    prepareTwisterAudio();
+    if (resetWarning) twisterWarningSecondRef.current = null;
     setTwisterRemainingMs(durationMs);
     setTwisterTimerStatus("running");
     twisterTimerRef.current = window.setInterval(() => {
       const remaining = Math.max(0, endsAt - Date.now());
+      const warningSecond = Math.ceil(remaining / 1000);
       setTwisterRemainingMs(remaining);
+      if (warningSecond > 0 && warningSecond <= 3 && twisterWarningSecondRef.current !== warningSecond) {
+        twisterWarningSecondRef.current = warningSecond;
+        playTwisterWarning(warningSecond);
+      }
       if (remaining === 0) {
         clearTwisterTimer();
         setTwisterTimerStatus("done");
-        playCoinSound();
+        playTwisterFinishSound();
       }
     }, 100);
+  }
+
+  function toggleTwisterTimer() {
+    if (twisterTimerStatus === "running") {
+      clearTwisterTimer();
+      setTwisterTimerStatus("paused");
+      return;
+    }
+    if (twisterTimerStatus === "paused") {
+      runTwisterTimer(twisterRemainingMs, false);
+      return;
+    }
+    const item = twisters.find((entry) => entry.id === selectedTwisterId) ?? twisters[0];
+    runTwisterTimer(item.seconds[twisterSpeed] * 1000);
+  }
+
+  function restartTwisterTimer() {
+    const item = twisters.find((entry) => entry.id === selectedTwisterId) ?? twisters[0];
+    runTwisterTimer(item.seconds[twisterSpeed] * 1000);
   }
 
   function handlePinyinClick(event: React.MouseEvent<HTMLElement>) {
@@ -2734,6 +2821,7 @@ export default function Home() {
         ? durationSeconds
         : Math.ceil(twisterRemainingMs / 100) / 10;
       const timerValue = Number.isInteger(rawSeconds) ? String(rawSeconds) : rawSeconds.toFixed(1);
+      const timerWarning = twisterTimerStatus === "running" && twisterRemainingMs > 0 && twisterRemainingMs <= 3000;
       const pinyinLengthClass = activeTwister.pinyin.length > 230
         ? "very-long"
         : activeTwister.pinyin.length > 95
@@ -2776,7 +2864,7 @@ export default function Home() {
             </div>
 
             <article
-              className={`twister-challenge-card difficulty-${activeTwister.difficulty} timer-${twisterTimerStatus}`}
+              className={`twister-challenge-card difficulty-${activeTwister.difficulty} timer-${twisterTimerStatus} ${timerWarning ? "timer-warning" : ""}`}
               style={{ "--twister-remaining": `${remainingPercent}%` } as React.CSSProperties}
             >
               <div className="twister-countdown-wash" aria-hidden="true" />
@@ -2808,7 +2896,6 @@ export default function Home() {
                     key={speed}
                     className={twisterSpeed === speed ? "active" : ""}
                     onClick={() => chooseTwisterSpeed(speed)}
-                    disabled={twisterTimerStatus === "running"}
                   >
                     <strong>{timerUi.speeds[speed]}</strong>
                     <span>{activeTwister.seconds[speed]} {timerUi.seconds}</span>
@@ -2817,15 +2904,24 @@ export default function Home() {
               </div>
 
               <div className="twister-timer-row">
-                <div className={`twister-timer-display ${twisterTimerStatus}`} aria-live="polite">
-                  <span>{twisterTimerStatus === "done" ? timerUi.timeUp : timerUi.remaining}</span>
+                <div className={`twister-timer-display ${twisterTimerStatus} ${timerWarning ? "warning" : ""}`} aria-live="polite">
+                  <span>{twisterTimerStatus === "done" ? timerUi.timeUp : timerWarning ? timerUi.endingSoon : timerUi.remaining}</span>
                   <strong>{timerValue}</strong>
                   <small>{timerUi.seconds}</small>
                 </div>
-                <button className="twister-start-button" onClick={startTwisterTimer}>
-                  <span aria-hidden="true">▶</span>
-                  {twisterTimerStatus === "idle" ? timerUi.start : twisterTimerStatus === "done" ? timerUi.tryAgain : timerUi.restart}
+                <button className="twister-start-button" onClick={toggleTwisterTimer}>
+                  <span aria-hidden="true">{twisterTimerStatus === "running" ? "Ⅱ" : "▶"}</span>
+                  {twisterTimerStatus === "idle"
+                    ? timerUi.start
+                    : twisterTimerStatus === "running"
+                      ? timerUi.pause
+                      : twisterTimerStatus === "paused"
+                        ? timerUi.resume
+                        : timerUi.tryAgain}
                 </button>
+                {(twisterTimerStatus === "running" || twisterTimerStatus === "paused") && (
+                  <button className="twister-restart-button" onClick={restartTwisterTimer}>{timerUi.restart}</button>
+                )}
               </div>
             </article>
           </div>

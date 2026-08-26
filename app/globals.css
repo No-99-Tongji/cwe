@@ -6244,6 +6244,20 @@ body {
   opacity: 0;
 }
 
+.custom-main-card .twister-challenge-card.timer-paused .twister-countdown-wash {
+  opacity: 0.48;
+}
+
+.custom-main-card .twister-challenge-card.timer-warning {
+  border-color: #ef8a8a;
+  animation: twister-warning-pulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes twister-warning-pulse {
+  from { box-shadow: 0 16px 34px rgba(62, 96, 143, 0.1); }
+  to { box-shadow: 0 16px 38px rgba(223, 75, 75, 0.24); }
+}
+
 .custom-main-card .twister-challenge-header,
 .custom-main-card .twister-reading-copy,
 .custom-main-card .twister-speed-controls,
@@ -6410,6 +6424,21 @@ body {
   color: #a64a4a;
 }
 
+.custom-main-card .twister-timer-display.paused {
+  border-color: #8dbde0;
+  background: #f3faff;
+}
+
+.custom-main-card .twister-timer-display.warning {
+  border-color: #ef7777;
+  background: #fff1f1;
+  color: #a43a3a;
+}
+
+.custom-main-card .twister-timer-display.warning strong {
+  color: #c33f3f;
+}
+
 .custom-main-card .twister-start-button {
   display: flex;
   min-width: 158px;
@@ -6427,6 +6456,18 @@ body {
 
 .custom-main-card .twister-start-button span {
   color: #0b98ca;
+}
+
+.custom-main-card .twister-restart-button {
+  min-width: 128px;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 2px solid #d6e2ef;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #5b6c82;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #e2eaf3;
 }
 
 .custom-main-card .daily-practice-card p,
@@ -6712,7 +6753,8 @@ body {
   }
 
   .custom-main-card .twister-timer-display,
-  .custom-main-card .twister-start-button {
+  .custom-main-card .twister-start-button,
+  .custom-main-card .twister-restart-button {
     width: min(100%, 240px);
     justify-self: center;
   }
