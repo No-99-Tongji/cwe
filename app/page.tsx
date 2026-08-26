@@ -27,6 +27,9 @@ type PracticeKind =
   | "playComingSoon";
 type LoanwordLevel = 1 | 2 | 3;
 type LoanwordMode = "levels" | "all";
+type TwisterDifficulty = "easy" | "medium" | "hard" | "expert";
+type TwisterSpeed = "slow" | "normal" | "fast";
+type TwisterTimerStatus = "idle" | "running" | "done";
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey =
   | "know"
@@ -891,11 +894,142 @@ const speakingUi: Record<Language, {
 };
 
 const twisters = [
-  { level: "1", zh: "吃葡萄不吐葡萄皮。", pinyin: "Chī pútao bù tǔ pútao pí.", focus: "p / t" },
-  { level: "3", zh: "八百标兵奔北坡。", pinyin: "Bā bǎi biāobīng bēn běipō.", focus: "b / p" },
-  { level: "5", zh: "四是四，十是十。十四是十四，四十是四十。", pinyin: "Sì shì sì, shí shì shí. Shísì shì shísì, sìshí shì sìshí.", focus: "s / sh" },
-  { level: "8", zh: "牛郎恋刘娘，刘娘念牛郎。", pinyin: "Niúláng liàn Liúniáng, Liúniáng niàn Niúláng.", focus: "l / n" },
-];
+  {
+    id: 1,
+    difficulty: "easy",
+    zh: "吃葡萄不吐葡萄皮。",
+    pinyin: "Chī pútao bù tǔ pútao pí.",
+    focus: "p / t",
+    seconds: { slow: 16, normal: 10, fast: 7 },
+  },
+  {
+    id: 2,
+    difficulty: "easy",
+    zh: "妈妈骑马，马慢，妈妈骂马。",
+    pinyin: "Māma qí mǎ, mǎ màn, māma mà mǎ.",
+    focus: "m / mā / mǎ / mà",
+    seconds: { slow: 18, normal: 12, fast: 8 },
+  },
+  {
+    id: 3,
+    difficulty: "easy",
+    zh: "八百标兵奔北坡。",
+    pinyin: "Bā bǎi biāobīng bēn běipō.",
+    focus: "b / p",
+    seconds: { slow: 14, normal: 9, fast: 6 },
+  },
+  {
+    id: 4,
+    difficulty: "easy",
+    zh: "红鲤鱼与绿鲤鱼与驴。",
+    pinyin: "Hóng lǐyú yǔ lǜ lǐyú yǔ lǘ.",
+    focus: "lǐ / lǜ / lǘ",
+    seconds: { slow: 17, normal: 11, fast: 8 },
+  },
+  {
+    id: 5,
+    difficulty: "medium",
+    zh: "四是四，十是十。十四是十四，四十是四十。",
+    pinyin: "Sì shì sì, shí shì shí. Shísì shì shísì, sìshí shì sìshí.",
+    focus: "s / sh",
+    seconds: { slow: 28, normal: 18, fast: 13 },
+  },
+  {
+    id: 6,
+    difficulty: "medium",
+    zh: "红凤凰，粉凤凰，红粉凤凰花凤凰。",
+    pinyin: "Hóng fènghuáng, fěn fènghuáng, hóng fěn fènghuáng huā fènghuáng.",
+    focus: "h / f",
+    seconds: { slow: 25, normal: 16, fast: 11 },
+  },
+  {
+    id: 7,
+    difficulty: "medium",
+    zh: "扁担长，板凳宽，扁担没有板凳宽，板凳没有扁担长。",
+    pinyin: "Biǎndan cháng, bǎndèng kuān, biǎndan méiyǒu bǎndèng kuān, bǎndèng méiyǒu biǎndan cháng.",
+    focus: "b / d / ch / k",
+    seconds: { slow: 34, normal: 23, fast: 16 },
+  },
+  {
+    id: 8,
+    difficulty: "hard",
+    zh: "牛郎恋刘娘，刘娘念牛郎。\n牛郎连连恋刘娘，刘娘连连恋牛娘。\n牛郎年年念刘娘，刘娘年年念牛郎。",
+    pinyin: "Niúláng liàn Liúniáng, Liúniáng niàn Niúláng.\nNiúláng liánlián liàn Liúniáng, Liúniáng liánlián liàn Niúniáng.\nNiúláng niánnián niàn Liúniáng, Liúniáng niánnián niàn Niúláng.",
+    focus: "n / l",
+    seconds: { slow: 60, normal: 40, fast: 28 },
+  },
+  {
+    id: 9,
+    difficulty: "hard",
+    zh: "石狮寺前有四十四只石狮子，寺前树上有四十四只涩柿子。",
+    pinyin: "Shíshī Sì qián yǒu sìshísì zhī shí shīzi, Sì qián shù shàng yǒu sìshísì zhī sè shìzi.",
+    focus: "sh / s",
+    seconds: { slow: 38, normal: 25, fast: 17 },
+  },
+  {
+    id: 10,
+    difficulty: "expert",
+    zh: "七巷一个漆匠，西巷一个锡匠，七巷漆匠偷了西巷锡匠的锡，西巷锡匠拿了七巷漆匠的漆，七巷漆匠气西巷锡匠偷了漆，西巷锡匠讥七巷漆匠拿了锡。请问锡匠和漆匠，谁拿谁的锡？谁偷谁的漆？",
+    pinyin: "Qī Xiàng yí ge qījiàng, Xī Xiàng yí ge xījiàng.\nQī Xiàng qījiàng tōule Xī Xiàng xījiàng de xī, Xī Xiàng xījiàng nále Qī Xiàng qījiàng de qī.\nQī Xiàng qījiàng qì Xī Xiàng xījiàng tōule qī, Xī Xiàng xījiàng jī Qī Xiàng qījiàng nále xī.\nQǐngwèn xījiàng hé qījiàng, shéi ná shéi de xī? Shéi tōu shéi de qī?",
+    focus: "q / x / j",
+    seconds: { slow: 105, normal: 70, fast: 48 },
+  },
+] as const satisfies ReadonlyArray<{
+  id: number;
+  difficulty: TwisterDifficulty;
+  zh: string;
+  pinyin: string;
+  focus: string;
+  seconds: Record<TwisterSpeed, number>;
+}>;
+
+const twisterDifficultyOrder: TwisterDifficulty[] = ["easy", "medium", "hard", "expert"];
+
+const twisterUi: Record<Language, {
+  difficulties: Record<TwisterDifficulty, string>;
+  speeds: Record<TwisterSpeed, string>;
+  start: string;
+  restart: string;
+  tryAgain: string;
+  timeUp: string;
+  remaining: string;
+  seconds: string;
+  exercise: string;
+}> = {
+  zh: {
+    difficulties: { easy: "简单", medium: "中等", hard: "高级", expert: "骨灰级" },
+    speeds: { slow: "慢速", normal: "常速", fast: "快速" },
+    start: "开始挑战",
+    restart: "重新计时",
+    tryAgain: "再试一次",
+    timeUp: "时间到",
+    remaining: "剩余",
+    seconds: "秒",
+    exercise: "第",
+  },
+  ko: {
+    difficulties: { easy: "쉬움", medium: "보통", hard: "어려움", expert: "최상급" },
+    speeds: { slow: "천천히", normal: "보통", fast: "빠르게" },
+    start: "도전 시작",
+    restart: "다시 시작",
+    tryAgain: "한 번 더",
+    timeUp: "시간 종료",
+    remaining: "남은 시간",
+    seconds: "초",
+    exercise: "문제",
+  },
+  en: {
+    difficulties: { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" },
+    speeds: { slow: "Slow", normal: "Normal", fast: "Fast" },
+    start: "Start challenge",
+    restart: "Restart timer",
+    tryAgain: "Try again",
+    timeUp: "Time's up",
+    remaining: "Remaining",
+    seconds: "sec",
+    exercise: "No.",
+  },
+};
 
 const typingExercises = [
   { zh: "汉堡包", answer: "hànbǎobāo", hint: "han4 bao3 bao1" },
@@ -1446,7 +1580,7 @@ const practiceUi: Record<Language, {
     },
     subtitles: {
       loanwordListening: "听主题音乐，寻找对应的中文拼音，再大声读出来。",
-      tongueTwisterReading: "先听慢速示范，再读出容易混淆的声母。",
+      tongueTwisterReading: "选择难度和速度，在倒计时结束前完成整段绕口令。",
       dailySpeaking: "听一句、跟读一句，把表达用于真实对话。",
       selfIntroSpeaking: "按顺序练习一段完整的中文自我介绍。",
       typingWriting: "根据汉字输入带声调的完整拼音。",
@@ -1474,7 +1608,7 @@ const practiceUi: Record<Language, {
     },
     subtitles: {
       loanwordListening: "테마 음악을 듣고 알맞은 중국어 병음을 찾은 뒤 소리 내어 읽어 보세요.",
-      tongueTwisterReading: "천천히 들은 뒤 헷갈리기 쉬운 성모를 따라 읽어 보세요.",
+      tongueTwisterReading: "난이도와 속도를 고르고 제한 시간 안에 잰말놀이를 끝까지 읽어 보세요.",
       dailySpeaking: "한 문장씩 듣고 따라 말하며 실제 대화에 활용해 보세요.",
       selfIntroSpeaking: "완전한 중국어 자기소개를 순서대로 연습해 보세요.",
       typingWriting: "한자를 보고 성조가 있는 병음을 입력하세요.",
@@ -1502,7 +1636,7 @@ const practiceUi: Record<Language, {
     },
     subtitles: {
       loanwordListening: "Hear the theme, find its Chinese pinyin, then read it aloud.",
-      tongueTwisterReading: "Hear a slow model, then practise easily confused initials.",
+      tongueTwisterReading: "Choose a level and speed, then finish the tongue twister before time runs out.",
       dailySpeaking: "Listen and repeat one useful phrase at a time.",
       selfIntroSpeaking: "Practise a complete Chinese self-introduction in order.",
       typingWriting: "Type the complete pinyin with tone marks for each word.",
@@ -1840,6 +1974,12 @@ export default function Home() {
   const [loanwordScore, setLoanwordScore] = useState(0);
   const [loanwordPlaying, setLoanwordPlaying] = useState(false);
   const loanwordAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [twisterDifficulty, setTwisterDifficulty] = useState<TwisterDifficulty>("easy");
+  const [selectedTwisterId, setSelectedTwisterId] = useState(1);
+  const [twisterSpeed, setTwisterSpeed] = useState<TwisterSpeed>("slow");
+  const [twisterTimerStatus, setTwisterTimerStatus] = useState<TwisterTimerStatus>("idle");
+  const [twisterRemainingMs, setTwisterRemainingMs] = useState(0);
+  const twisterTimerRef = useRef<number | null>(null);
   const [typingExerciseIndex, setTypingExerciseIndex] = useState(0);
   const [typingInput, setTypingInput] = useState("");
   const [typingResult, setTypingResult] = useState("");
@@ -1890,6 +2030,20 @@ export default function Home() {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [pinyinZoom]);
 
+  useEffect(() => {
+    if (section === "practice" && practiceLesson === "tongueTwisterReading") return;
+    if (twisterTimerRef.current !== null) {
+      window.clearInterval(twisterTimerRef.current);
+      twisterTimerRef.current = null;
+    }
+    setTwisterTimerStatus("idle");
+    setTwisterRemainingMs(0);
+  }, [section, practiceLesson]);
+
+  useEffect(() => () => {
+    if (twisterTimerRef.current !== null) window.clearInterval(twisterTimerRef.current);
+  }, []);
+
   useEffect(() => window.localStorage.setItem("pinyin-lang", language), [language]);
   useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learned)), [learned]);
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
@@ -1931,6 +2085,54 @@ export default function Home() {
     const normalizedDisplay = display.trim();
     if (!normalizedDisplay) return;
     setPinyinZoom({ display: normalizedDisplay, speech: speech.trim() || normalizedDisplay });
+  }
+
+  function clearTwisterTimer() {
+    if (twisterTimerRef.current !== null) {
+      window.clearInterval(twisterTimerRef.current);
+      twisterTimerRef.current = null;
+    }
+  }
+
+  function resetTwisterTimer() {
+    clearTwisterTimer();
+    setTwisterTimerStatus("idle");
+    setTwisterRemainingMs(0);
+  }
+
+  function chooseTwisterDifficulty(difficulty: TwisterDifficulty) {
+    const firstItem = twisters.find((item) => item.difficulty === difficulty) ?? twisters[0];
+    resetTwisterTimer();
+    setTwisterDifficulty(difficulty);
+    setSelectedTwisterId(firstItem.id);
+  }
+
+  function chooseTwister(id: number) {
+    resetTwisterTimer();
+    setSelectedTwisterId(id);
+  }
+
+  function chooseTwisterSpeed(speed: TwisterSpeed) {
+    resetTwisterTimer();
+    setTwisterSpeed(speed);
+  }
+
+  function startTwisterTimer() {
+    const item = twisters.find((entry) => entry.id === selectedTwisterId) ?? twisters[0];
+    const durationMs = item.seconds[twisterSpeed] * 1000;
+    const endsAt = Date.now() + durationMs;
+    clearTwisterTimer();
+    setTwisterRemainingMs(durationMs);
+    setTwisterTimerStatus("running");
+    twisterTimerRef.current = window.setInterval(() => {
+      const remaining = Math.max(0, endsAt - Date.now());
+      setTwisterRemainingMs(remaining);
+      if (remaining === 0) {
+        clearTwisterTimer();
+        setTwisterTimerStatus("done");
+        playCoinSound();
+      }
+    }, 100);
   }
 
   function handlePinyinClick(event: React.MouseEvent<HTMLElement>) {
@@ -2521,23 +2723,111 @@ export default function Home() {
     }
 
     if (practiceLesson === "tongueTwisterReading") {
+      const timerUi = twisterUi[language];
+      const difficultyItems = twisters.filter((item) => item.difficulty === twisterDifficulty);
+      const activeTwister = twisters.find((item) => item.id === selectedTwisterId) ?? difficultyItems[0] ?? twisters[0];
+      const durationSeconds = activeTwister.seconds[twisterSpeed];
+      const remainingPercent = twisterTimerStatus === "idle"
+        ? 100
+        : Math.max(0, Math.min(100, (twisterRemainingMs / (durationSeconds * 1000)) * 100));
+      const rawSeconds = twisterTimerStatus === "idle"
+        ? durationSeconds
+        : Math.ceil(twisterRemainingMs / 100) / 10;
+      const timerValue = Number.isInteger(rawSeconds) ? String(rawSeconds) : rawSeconds.toFixed(1);
+      const pinyinLengthClass = activeTwister.pinyin.length > 230
+        ? "very-long"
+        : activeTwister.pinyin.length > 95
+          ? "long"
+          : "";
       return (
         <>
           {panelHeading}
-          <div className="twister-practice-list">
-            {twisters.map((item) => (
-              <article key={item.level} className="twister-practice-card">
-                <span className="twister-level">{item.level}</span>
-                <div>
-                  <p data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.zh} role="button" tabIndex={0}>{item.pinyin}</p>
-                  <h3>{item.zh}</h3>
-                  <small>{ui.focus}: {item.focus}</small>
-                </div>
-                <button onClick={() => speak(item.zh)} aria-label={ui.listen} title={ui.listen}>
+          <div className="twister-curriculum">
+            <div className="twister-difficulty-tabs" role="tablist" aria-label={ui.labels.tongueTwisterReading}>
+              {twisterDifficultyOrder.map((difficulty) => {
+                const items = twisters.filter((item) => item.difficulty === difficulty);
+                const range = items.length > 1 ? `${items[0].id}–${items[items.length - 1].id}` : String(items[0].id);
+                return (
+                  <button
+                    key={difficulty}
+                    className={`difficulty-${difficulty} ${twisterDifficulty === difficulty ? "active" : ""}`}
+                    onClick={() => chooseTwisterDifficulty(difficulty)}
+                    role="tab"
+                    aria-selected={twisterDifficulty === difficulty}
+                  >
+                    <strong>{timerUi.difficulties[difficulty]}</strong>
+                    <span>{range}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="twister-number-picker" aria-label={timerUi.exercise}>
+              {difficultyItems.map((item) => (
+                <button
+                  key={item.id}
+                  className={selectedTwisterId === item.id ? "active" : ""}
+                  onClick={() => chooseTwister(item.id)}
+                  aria-label={`${timerUi.exercise} ${item.id}`}
+                >
+                  {item.id}
+                </button>
+              ))}
+            </div>
+
+            <article
+              className={`twister-challenge-card difficulty-${activeTwister.difficulty} timer-${twisterTimerStatus}`}
+              style={{ "--twister-remaining": `${remainingPercent}%` } as React.CSSProperties}
+            >
+              <div className="twister-countdown-wash" aria-hidden="true" />
+              <header className="twister-challenge-header">
+                <span>{String(activeTwister.id).padStart(2, "0")}</span>
+                <strong>{timerUi.difficulties[activeTwister.difficulty]}</strong>
+                <button onClick={() => speak(activeTwister.zh)} aria-label={ui.listen} title={ui.listen}>
                   <img src="/icons/listen.png" alt="" />
                 </button>
-              </article>
-            ))}
+              </header>
+
+              <div className="twister-reading-copy">
+                <p
+                  className={pinyinLengthClass}
+                  data-pinyin-zoom={activeTwister.pinyin}
+                  data-pinyin-speech={activeTwister.zh}
+                  role="button"
+                  tabIndex={0}
+                >
+                  {activeTwister.pinyin}
+                </p>
+                <h3>{activeTwister.zh}</h3>
+                <small>{ui.focus}: {activeTwister.focus}</small>
+              </div>
+
+              <div className="twister-speed-controls" role="group" aria-label={timerUi.remaining}>
+                {(["slow", "normal", "fast"] as TwisterSpeed[]).map((speed) => (
+                  <button
+                    key={speed}
+                    className={twisterSpeed === speed ? "active" : ""}
+                    onClick={() => chooseTwisterSpeed(speed)}
+                    disabled={twisterTimerStatus === "running"}
+                  >
+                    <strong>{timerUi.speeds[speed]}</strong>
+                    <span>{activeTwister.seconds[speed]} {timerUi.seconds}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="twister-timer-row">
+                <div className={`twister-timer-display ${twisterTimerStatus}`} aria-live="polite">
+                  <span>{twisterTimerStatus === "done" ? timerUi.timeUp : timerUi.remaining}</span>
+                  <strong>{timerValue}</strong>
+                  <small>{timerUi.seconds}</small>
+                </div>
+                <button className="twister-start-button" onClick={startTwisterTimer}>
+                  <span aria-hidden="true">▶</span>
+                  {twisterTimerStatus === "idle" ? timerUi.start : twisterTimerStatus === "done" ? timerUi.tryAgain : timerUi.restart}
+                </button>
+              </div>
+            </article>
           </div>
         </>
       );

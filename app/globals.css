@@ -6105,43 +6105,337 @@ body {
   font-size: 12px;
 }
 
-.custom-main-card .twister-practice-list {
+.custom-main-card .twister-curriculum {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 
-.custom-main-card .twister-practice-card {
+.custom-main-card .twister-difficulty-tabs {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) 50px;
-  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.custom-main-card .twister-difficulty-tabs button {
+  display: flex;
+  min-width: 0;
+  min-height: 62px;
   align-items: center;
-  padding: 18px 20px;
-  border: 2px solid #dbe8f7;
-  border-left: 7px solid #66c9be;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border: 2px solid #dbe5f2;
   border-radius: 8px;
   background: #fff;
+  color: #26364c;
+  box-shadow: 0 4px 0 #e7edf5;
 }
 
-.custom-main-card .twister-practice-card:nth-child(2) { border-left-color: #f2bf4d; }
-.custom-main-card .twister-practice-card:nth-child(3) { border-left-color: #f08c94; }
-.custom-main-card .twister-practice-card:nth-child(4) { border-left-color: #8d83df; }
+.custom-main-card .twister-difficulty-tabs button strong {
+  font-size: 16px;
+}
 
-.custom-main-card .twister-level {
-  color: #bcc7d6;
-  font-size: 30px;
+.custom-main-card .twister-difficulty-tabs button span {
+  display: grid;
+  min-width: 34px;
+  height: 30px;
+  place-items: center;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #708096;
+  font-size: 12px;
   font-weight: 900;
 }
 
-.custom-main-card .twister-practice-card p,
+.custom-main-card .twister-difficulty-tabs button.active {
+  border-color: var(--difficulty-accent);
+  background: var(--difficulty-soft);
+  color: var(--difficulty-accent-dark);
+  box-shadow: 0 4px 0 var(--difficulty-shadow);
+}
+
+.custom-main-card .twister-difficulty-tabs button.active span {
+  background: #fff;
+  color: var(--difficulty-accent-dark);
+}
+
+.custom-main-card .twister-difficulty-tabs .difficulty-easy,
+.custom-main-card .twister-challenge-card.difficulty-easy {
+  --difficulty-accent: #34b9ae;
+  --difficulty-accent-dark: #177c76;
+  --difficulty-soft: #e0f7f3;
+  --difficulty-shadow: #a8ded8;
+}
+
+.custom-main-card .twister-difficulty-tabs .difficulty-medium,
+.custom-main-card .twister-challenge-card.difficulty-medium {
+  --difficulty-accent: #e4ae2c;
+  --difficulty-accent-dark: #926913;
+  --difficulty-soft: #fff2c9;
+  --difficulty-shadow: #efd581;
+}
+
+.custom-main-card .twister-difficulty-tabs .difficulty-hard,
+.custom-main-card .twister-challenge-card.difficulty-hard {
+  --difficulty-accent: #e26f7c;
+  --difficulty-accent-dark: #a43e4a;
+  --difficulty-soft: #ffe4e8;
+  --difficulty-shadow: #f0b7bf;
+}
+
+.custom-main-card .twister-difficulty-tabs .difficulty-expert,
+.custom-main-card .twister-challenge-card.difficulty-expert {
+  --difficulty-accent: #7c70d9;
+  --difficulty-accent-dark: #5548ad;
+  --difficulty-soft: #ece9ff;
+  --difficulty-shadow: #c8c1f2;
+}
+
+.custom-main-card .twister-number-picker {
+  display: flex;
+  min-height: 42px;
+  gap: 8px;
+  justify-content: center;
+}
+
+.custom-main-card .twister-number-picker button {
+  display: grid;
+  width: 42px;
+  min-height: 42px;
+  padding: 0;
+  place-items: center;
+  border: 2px solid #d9e4f1;
+  border-radius: 50%;
+  background: #fff;
+  color: #68788e;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #e5edf6;
+}
+
+.custom-main-card .twister-number-picker button.active {
+  border-color: #16a7d8;
+  background: #e3f7ff;
+  color: #087aa5;
+  box-shadow: 0 3px 0 #a8ddf0;
+}
+
+.custom-main-card .twister-challenge-card {
+  position: relative;
+  display: grid;
+  min-height: 450px;
+  gap: 20px;
+  overflow: hidden;
+  padding: 24px 28px 28px;
+  border: 2px solid var(--difficulty-shadow);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 16px 34px rgba(62, 96, 143, 0.1);
+}
+
+.custom-main-card .twister-countdown-wash {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--twister-remaining);
+  background: var(--difficulty-soft);
+  opacity: 0.72;
+  transition: width 100ms linear;
+}
+
+.custom-main-card .twister-challenge-card.timer-done .twister-countdown-wash {
+  opacity: 0;
+}
+
+.custom-main-card .twister-challenge-header,
+.custom-main-card .twister-reading-copy,
+.custom-main-card .twister-speed-controls,
+.custom-main-card .twister-timer-row {
+  position: relative;
+  z-index: 1;
+}
+
+.custom-main-card .twister-challenge-header {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+}
+
+.custom-main-card .twister-challenge-header > span {
+  color: var(--difficulty-accent-dark);
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.custom-main-card .twister-challenge-header > strong {
+  justify-self: center;
+  color: var(--difficulty-accent-dark);
+  font-size: 15px;
+}
+
+.custom-main-card .twister-challenge-header > button {
+  display: grid;
+  width: 46px;
+  min-height: 46px;
+  padding: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff7d7;
+  box-shadow: 0 4px 0 #f0d470;
+}
+
+.custom-main-card .twister-challenge-header > button img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.custom-main-card .twister-reading-copy {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: center;
+}
+
+.custom-main-card .twister-reading-copy p {
+  margin: 0;
+  color: #0a9ed3;
+  font-family: var(--font-hand);
+  font-size: 46px;
+  line-height: 1.32;
+  white-space: pre-line;
+}
+
+.custom-main-card .twister-reading-copy p.long {
+  font-size: 36px;
+}
+
+.custom-main-card .twister-reading-copy p.very-long {
+  font-size: 29px;
+  line-height: 1.42;
+}
+
+.custom-main-card .twister-reading-copy h3 {
+  max-width: 880px;
+  margin: 0 auto;
+  color: #36445a;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.65;
+  letter-spacing: 0;
+  white-space: pre-line;
+}
+
+.custom-main-card .twister-reading-copy small {
+  color: #76859a;
+  font-size: 12px;
+}
+
+.custom-main-card .twister-speed-controls {
+  display: grid;
+  width: min(100%, 540px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  justify-self: center;
+}
+
+.custom-main-card .twister-speed-controls button {
+  display: grid;
+  min-width: 0;
+  min-height: 58px;
+  gap: 2px;
+  align-content: center;
+  border: 2px solid #dbe5f1;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #5e6e84;
+  box-shadow: 0 3px 0 #e5ecf5;
+}
+
+.custom-main-card .twister-speed-controls button strong {
+  font-size: 14px;
+}
+
+.custom-main-card .twister-speed-controls button span {
+  color: #8995a6;
+  font-size: 11px;
+}
+
+.custom-main-card .twister-speed-controls button.active {
+  border-color: var(--difficulty-accent);
+  background: #fff;
+  color: var(--difficulty-accent-dark);
+  box-shadow: 0 3px 0 var(--difficulty-shadow);
+}
+
+.custom-main-card .twister-speed-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.custom-main-card .twister-timer-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+}
+
+.custom-main-card .twister-timer-display {
+  display: flex;
+  min-width: 164px;
+  height: 54px;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  border: 2px solid #dbe5f1;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #64748a;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-main-card .twister-timer-display > span {
+  font-size: 11px;
+}
+
+.custom-main-card .twister-timer-display strong {
+  color: var(--difficulty-accent-dark);
+  font-size: 27px;
+}
+
+.custom-main-card .twister-timer-display small {
+  font-size: 11px;
+}
+
+.custom-main-card .twister-timer-display.done {
+  border-color: #ef9b9b;
+  color: #a64a4a;
+}
+
+.custom-main-card .twister-start-button {
+  display: flex;
+  min-width: 158px;
+  min-height: 54px;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: #ffdf64;
+  color: #25334a;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #e8c84e;
+}
+
+.custom-main-card .twister-start-button span {
+  color: #0b98ca;
+}
+
 .custom-main-card .daily-practice-card p,
 .custom-main-card .intro-practice-script p {
   margin: 0 0 5px;
   color: #159bcf;
   font-family: var(--font-hand);
-  font-size: 18px;
 }
 
-.custom-main-card .twister-practice-card h3,
 .custom-main-card .daily-practice-card h3,
 .custom-main-card .intro-practice-script h3 {
   margin: 0;
@@ -6150,7 +6444,6 @@ body {
   letter-spacing: 0;
 }
 
-.custom-main-card .twister-practice-card small,
 .custom-main-card .daily-practice-card small,
 .custom-main-card .intro-practice-script small {
   display: block;
@@ -6159,7 +6452,6 @@ body {
   font-size: 12px;
 }
 
-.custom-main-card .twister-practice-card > button,
 .custom-main-card .daily-practice-card > button {
   display: grid;
   width: 46px;
@@ -6171,7 +6463,6 @@ body {
   box-shadow: 0 4px 0 #f0d470;
 }
 
-.custom-main-card .twister-practice-card > button img,
 .custom-main-card .daily-practice-card > button img {
   width: 28px;
   height: 28px;
@@ -6369,22 +6660,61 @@ body {
     padding: 22px 16px 26px;
   }
 
-  .custom-main-card .twister-practice-card {
-    grid-template-columns: 38px minmax(0, 1fr) 44px;
-    gap: 10px;
-    padding: 14px 12px;
+  .custom-main-card .twister-difficulty-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 
-  .custom-main-card .twister-practice-card h3,
+  .custom-main-card .twister-difficulty-tabs button {
+    min-height: 54px;
+    padding: 8px 10px;
+  }
+
+  .custom-main-card .twister-challenge-card {
+    min-height: 0;
+    gap: 16px;
+    padding: 18px 14px 22px;
+  }
+
+  .custom-main-card .twister-reading-copy p {
+    font-size: 30px;
+    line-height: 1.38;
+  }
+
+  .custom-main-card .twister-reading-copy p.long {
+    font-size: 26px;
+  }
+
+  .custom-main-card .twister-reading-copy p.very-long {
+    font-size: 22px;
+    line-height: 1.48;
+  }
+
+  .custom-main-card .twister-reading-copy h3,
   .custom-main-card .daily-practice-card h3,
   .custom-main-card .intro-practice-script h3 {
     font-size: 18px;
   }
 
-  .custom-main-card .twister-practice-card p,
   .custom-main-card .daily-practice-card p,
   .custom-main-card .intro-practice-script p {
     font-size: 16px;
+  }
+
+  .custom-main-card .twister-speed-controls button {
+    min-height: 54px;
+    padding: 6px 4px;
+  }
+
+  .custom-main-card .twister-timer-row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .custom-main-card .twister-timer-display,
+  .custom-main-card .twister-start-button {
+    width: min(100%, 240px);
+    justify-self: center;
   }
 
   .custom-main-card .practice-check-row {
