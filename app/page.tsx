@@ -49,6 +49,10 @@ type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
 type KnowPart = "initial" | "final" | "tone";
 type SpeakTopicKey = "numbers" | "family" | "fruit" | "animals" | "hobbies" | "verbs" | "daily";
 type SpeakRecordingTarget = "word" | "sentence";
+type PinyinZoomState = {
+  display: string;
+  speech: string;
+};
 type InitialExample = {
   pinyin: string;
   word: string;
@@ -76,6 +80,11 @@ type SpeakingTopic = {
 };
 
 const toneVowels = ["ā", "á", "ǎ", "à"];
+const pinyinZoomUi: Record<Language, { play: string; close: string }> = {
+  zh: { play: "播放发音", close: "关闭" },
+  ko: { play: "발음 듣기", close: "닫기" },
+  en: { play: "Play pronunciation", close: "Close" },
+};
 const toneDurations = [3400, 1900, 2700, 1200];
 const tonePathData = [
   "M160 82 L606 82",
@@ -1764,6 +1773,7 @@ function splitPinyinForInitial(pinyin: string, initial: string) {
 export default function Home() {
   const [language, setLanguage] = useState<Language>("zh");
   const [section, setSection] = useState<Section>("learn");
+  const [pinyinZoom, setPinyinZoom] = useState<PinyinZoomState | null>(null);
   const [isPresenting, setIsPresenting] = useState(false);
   const [presentationScale, setPresentationScale] = useState(1.1);
   const presentationRootRef = useRef<HTMLElement | null>(null);
@@ -1871,6 +1881,15 @@ export default function Home() {
     resetGrid(3);
   }, []);
 
+  useEffect(() => {
+    if (!pinyinZoom) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPinyinZoom(null);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [pinyinZoom]);
+
   useEffect(() => window.localStorage.setItem("pinyin-lang", language), [language]);
   useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learned)), [learned]);
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
@@ -1906,6 +1925,32 @@ export default function Home() {
 
   function changePresentationScale(delta: number) {
     setPresentationScale((current) => Math.min(1.5, Math.max(0.8, Number((current + delta).toFixed(1)))));
+  }
+
+  function openPinyinZoom(display: string, speech = display) {
+    const normalizedDisplay = display.trim();
+    if (!normalizedDisplay) return;
+    setPinyinZoom({ display: normalizedDisplay, speech: speech.trim() || normalizedDisplay });
+  }
+
+  function handlePinyinClick(event: React.MouseEvent<HTMLElement>) {
+    const trigger = (event.target as Element).closest<HTMLElement>("[data-pinyin-zoom]");
+    if (!trigger || !event.currentTarget.contains(trigger)) return;
+    openPinyinZoom(
+      trigger.dataset.pinyinZoom || trigger.textContent || "",
+      trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "",
+    );
+  }
+
+  function handlePinyinKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const trigger = (event.target as Element).closest<HTMLElement>("[data-pinyin-zoom]");
+    if (!trigger || !event.currentTarget.contains(trigger)) return;
+    event.preventDefault();
+    openPinyinZoom(
+      trigger.dataset.pinyinZoom || trigger.textContent || "",
+      trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "",
+    );
   }
 
   useEffect(() => () => {
@@ -2337,14 +2382,14 @@ export default function Home() {
         </div>
         <div className={`final-selector final-study-selector final-study-selector-${category}`}>
           {finals.map((item) => (
-            <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => { setSelectedFinal(item); speak(item); }}>
+            <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)} data-pinyin-zoom={item} data-pinyin-speech={item}>
               {item}
             </button>
           ))}
         </div>
         <article className={`final-study-card final-study-${category}`}>
           <div className={`final-letter-panel final-letter-panel-${category}`}>
-            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"}>{activeFinal}</h3>
+            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} role="button" tabIndex={0}>{activeFinal}</h3>
             <div className="detail-actions">
               <button className="icon-action listen-action" onClick={() => speak(activeFinal)} aria-label={t.speak}>
                 <img src="/icons/listen.png" alt="" />
@@ -2356,7 +2401,7 @@ export default function Home() {
           </div>
           <div className="tone-layout tone-drill final-tone-grid">
             {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className="tone-card final-tone-card" onClick={() => speak(tone)}>
+              <button key={tone} className="tone-card final-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
                 <strong>{tone}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>
@@ -2438,7 +2483,7 @@ export default function Home() {
                   disabled={loanwordAnswered}
                 >
                   <span>{String(index + 1).padStart(2, "0")}</span>
-                  <strong>{item.pinyin}</strong>
+                  <strong data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.zh}>{item.pinyin}</strong>
                 </button>
               );
             })}
@@ -2455,7 +2500,7 @@ export default function Home() {
             <article className="loanword-reveal-card">
               <span>{challengeUi.revealLabel}</span>
               <div>
-                <p>{currentItem.pinyin}</p>
+                <p data-pinyin-zoom={currentItem.pinyin} data-pinyin-speech={currentItem.zh} role="button" tabIndex={0}>{currentItem.pinyin}</p>
                 <h3>{currentItem.zh}</h3>
                 {language !== "zh" && <small>{currentItem.meaning[language]}</small>}
               </div>
@@ -2484,7 +2529,7 @@ export default function Home() {
               <article key={item.level} className="twister-practice-card">
                 <span className="twister-level">{item.level}</span>
                 <div>
-                  <p>{item.pinyin}</p>
+                  <p data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.zh} role="button" tabIndex={0}>{item.pinyin}</p>
                   <h3>{item.zh}</h3>
                   <small>{ui.focus}: {item.focus}</small>
                 </div>
@@ -2508,7 +2553,7 @@ export default function Home() {
               <article key={`${item.word}-${index}`} className="daily-practice-card">
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <div>
-                  <p>{item.pinyin}</p>
+                  <p data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.word} role="button" tabIndex={0}>{item.pinyin}</p>
                   <h3>{item.word}</h3>
                   {language !== "zh" && <small>{item.meaning[language]}</small>}
                 </div>
@@ -2529,10 +2574,13 @@ export default function Home() {
           <article className="intro-practice-card">
             <div className="intro-practice-script">
               {selfIntroductionLines.map((line, index) => (
-                <button key={line.zh} onClick={() => speak(line.zh)}>
+                <button key={line.zh} onClick={(event) => {
+                  if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
+                  speak(line.zh);
+                }}>
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <div>
-                    <p>{line.pinyin}</p>
+                    <p data-pinyin-zoom={line.pinyin} data-pinyin-speech={line.zh}>{line.pinyin}</p>
                     <h3>{line.zh}</h3>
                     {language !== "zh" && <small>{line.meaning[language]}</small>}
                   </div>
@@ -2567,7 +2615,7 @@ export default function Home() {
               autoComplete="off"
               spellCheck={false}
             />
-            <p><span>{ui.typingHint}</span> {exercise.hint}</p>
+            <p><span>{ui.typingHint}</span> <span data-pinyin-zoom={exercise.hint} data-pinyin-speech={exercise.zh} role="button" tabIndex={0}>{exercise.hint}</span></p>
             <div className="practice-check-row">
               <button onClick={() => setTypingResult(isCorrect ? t.correct : t.wrong)}>{t.checkAnswer}</button>
               <button className="secondary" onClick={nextTypingExercise}>{ui.next}</button>
@@ -2575,7 +2623,7 @@ export default function Home() {
             {typingResult && (
               <div className={`practice-result ${isCorrect ? "correct" : "wrong"}`}>
                 <strong>{typingResult}</strong>
-                <span>{isCorrect ? exercise.answer : `${exercise.zh} · ${exercise.answer}`}</span>
+                <span data-pinyin-zoom={exercise.answer} data-pinyin-speech={exercise.zh} role="button" tabIndex={0}>{isCorrect ? exercise.answer : `${exercise.zh} · ${exercise.answer}`}</span>
               </div>
             )}
           </article>
@@ -2673,6 +2721,8 @@ export default function Home() {
                 x={language === "zh" ? 360 : 145}
                 y="500"
                 textAnchor="middle"
+                data-pinyin-zoom={toneVowels[activeToneIndex]}
+                data-pinyin-speech={toneVowels[activeToneIndex]}
               >
                 {toneVowels[activeToneIndex]}
               </text>
@@ -2697,6 +2747,8 @@ export default function Home() {
                   className={`tone-flight-tone-button ${toneLesson === index + 1 ? "active" : ""}`}
                   onClick={() => selectTone(index + 1)}
                   aria-pressed={toneLesson === index + 1}
+                  data-pinyin-zoom={vowel}
+                  data-pinyin-speech={vowel}
                 >
                   <strong>{vowel}</strong>
                   <small>{toneCopy.names[index]}</small>
@@ -2756,7 +2808,7 @@ export default function Home() {
               <div className="neutral-meaning-comparison">
                 <article className="neutral-meaning-card full-tone">
                   <span className="neutral-card-tag">{neutralCopy.fullTone}</span>
-                  <p className="neutral-word-pinyin">dōng<span>xī</span></p>
+                  <p className="neutral-word-pinyin" data-pinyin-zoom="dōngxī" data-pinyin-speech="东西方向" role="button" tabIndex={0}>dōng<span>xī</span></p>
                   <h4>东 西</h4>
                   <small>{neutralCopy.eastWest}</small>
                   <button onClick={() => speak("东西方向")} aria-label={`${neutralCopy.listen} dōngxī`}>
@@ -2766,7 +2818,7 @@ export default function Home() {
                 <span className="neutral-not-equal" aria-hidden="true">≠</span>
                 <article className="neutral-meaning-card neutral-reading">
                   <span className="neutral-card-tag">{neutralCopy.neutral}</span>
-                  <p className="neutral-word-pinyin">dōng<span>xi</span></p>
+                  <p className="neutral-word-pinyin" data-pinyin-zoom="dōngxi" data-pinyin-speech="这个东西" role="button" tabIndex={0}>dōng<span>xi</span></p>
                   <h4>东 西</h4>
                   <small>{neutralCopy.thing}</small>
                   <button onClick={() => speak("这个东西")} aria-label={`${neutralCopy.listen} dōngxi`}>
@@ -2808,7 +2860,7 @@ export default function Home() {
                       </button>
                       <div>
                         <strong>{pattern.word}</strong>
-                        <span>{pattern.pinyin}</span>
+                        <span data-pinyin-zoom={pattern.pinyin} data-pinyin-speech={pattern.word} role="button" tabIndex={0}>{pattern.pinyin}</span>
                         {language !== "zh" && <small>{pattern.meaning[language]}</small>}
                       </div>
                     </footer>
@@ -2857,7 +2909,7 @@ export default function Home() {
                           {answered && (
                             <div className="neutral-answer-reveal" aria-live="polite">
                               <div>
-                                <strong>{item.pinyin}</strong>
+                                <strong data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.tts} role="button" tabIndex={0}>{item.pinyin}</strong>
                                 {language !== "zh" && <small>{item.meaning[language]}</small>}
                               </div>
                               <span>{isCorrect ? neutralCopy.correct : neutralCopy.tryAgain}</span>
@@ -2936,7 +2988,7 @@ export default function Home() {
                     <article className="sandhi-pitch-demo written">
                       <header>
                         <span>{sandhiCopy.writtenForm}</span>
-                        <strong>nǐ hǎo</strong>
+                        <strong data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</strong>
                       </header>
                       <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.writtenForm}: nǐ hǎo`}>
                         {[24, 54, 84, 114, 144].map((y, index) => (
@@ -2959,7 +3011,7 @@ export default function Home() {
                     <article className="sandhi-pitch-demo spoken">
                       <header>
                         <span>{sandhiCopy.actualSound}</span>
-                        <strong><em>ní</em> hǎo</strong>
+                        <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</strong>
                         <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}>
                           <img src="/icons/listen.png" alt="" />
                         </button>
@@ -3006,9 +3058,12 @@ export default function Home() {
                       </div>
                       <h4>{sandhiCopy.halfThird}</h4>
                       <p>{sandhiCopy.halfThirdRule}</p>
-                      <button onClick={() => speak("很忙")} aria-label={`${sandhiCopy.listen} 很忙`}>
+                      <button onClick={(event) => {
+                        if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
+                        speak("很忙");
+                      }} aria-label={`${sandhiCopy.listen} 很忙`}>
                         <img src="/icons/listen.png" alt="" />
-                        <span>hěn máng</span>
+                        <span data-pinyin-zoom="hěn máng" data-pinyin-speech="很忙">hěn máng</span>
                       </button>
                     </article>
                   </div>
@@ -3042,7 +3097,7 @@ export default function Home() {
                               <img src="/icons/listen.png" alt="" />
                             </button>
                           </div>
-                          <p><span>{sandhiCopy.writtenForm}</span>{item.written}</p>
+                          <p><span>{sandhiCopy.writtenForm}</span><span data-pinyin-zoom={item.written} data-pinyin-speech={item.word} role="button" tabIndex={0}>{item.written}</span></p>
                           <strong>{sandhiCopy.chooseReading}</strong>
                           <div className="sandhi-choice-row">
                             {item.choices.map((choice, choiceIndex) => (
@@ -3051,7 +3106,7 @@ export default function Home() {
                                 className={answered && selected === choiceIndex ? (choiceIndex === item.correct ? "correct" : "wrong") : ""}
                                 onClick={() => setToneSandhiAnswers((answers) => ({ ...answers, [item.id]: choiceIndex }))}
                               >
-                                {choice}
+                                <span data-pinyin-zoom={choice} data-pinyin-speech={item.word}>{choice}</span>
                               </button>
                             ))}
                           </div>
@@ -3073,11 +3128,11 @@ export default function Home() {
               </div>
               <div className="sandhi-word-rule-formula two-rules">
                 <article className="change">
-                  <span>bù</span><b>＋</b><span className="falling-mark">＼</span><b>→</b><strong>bú</strong><b>＋</b><span className="falling-mark">＼</span>
+                  <span data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span><b>＋</b><span className="falling-mark">＼</span><b>→</b><strong data-pinyin-zoom="bú" data-pinyin-speech="不" role="button" tabIndex={0}>bú</strong><b>＋</b><span className="falling-mark">＼</span>
                   <small>{sandhiCopy.buChange}</small>
                 </article>
                 <article>
-                  <span>bù</span><b>＋</b><span>— ／ ∨</span><b>→</b><strong>bù</strong>
+                  <span data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span><b>＋</b><span>— ／ ∨</span><b>→</b><strong data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</strong>
                   <small>{sandhiCopy.buKeep}</small>
                 </article>
               </div>
@@ -3089,9 +3144,9 @@ export default function Home() {
                     </button>
                     <h4>{example.word}</h4>
                     <div className="sandhi-written-spoken">
-                      <span><small>{sandhiCopy.writtenForm}</small>{example.written}</span>
+                      <span data-pinyin-zoom={example.written} data-pinyin-speech={example.word} role="button" tabIndex={0}><small>{sandhiCopy.writtenForm}</small>{example.written}</span>
                       <b>→</b>
-                      <span><small>{sandhiCopy.actualSound}</small>{example.spoken}</span>
+                      <span data-pinyin-zoom={example.spoken} data-pinyin-speech={example.word} role="button" tabIndex={0}><small>{sandhiCopy.actualSound}</small>{example.spoken}</span>
                     </div>
                     {language !== "zh" && <p>{example.meaning[language]}</p>}
                   </article>
@@ -3108,15 +3163,15 @@ export default function Home() {
               </div>
               <div className="sandhi-word-rule-formula three-rules">
                 <article className="before-fourth">
-                  <span>yī</span><b>＋</b><span className="falling-mark">＼</span><b>→</b><strong>yí</strong>
+                  <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>＋</b><span className="falling-mark">＼</span><b>→</b><strong data-pinyin-zoom="yí" data-pinyin-speech="一" role="button" tabIndex={0}>yí</strong>
                   <small>{sandhiCopy.yiBeforeFourth}</small>
                 </article>
                 <article className="before-others">
-                  <span>yī</span><b>＋</b><span>— ／ ∨</span><b>→</b><strong>yì</strong>
+                  <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>＋</b><span>— ／ ∨</span><b>→</b><strong data-pinyin-zoom="yì" data-pinyin-speech="一" role="button" tabIndex={0}>yì</strong>
                   <small>{sandhiCopy.yiBeforeOthers}</small>
                 </article>
                 <article className="base-tone">
-                  <span>yī</span><b>→</b><strong>yī</strong>
+                  <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>→</b><strong data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</strong>
                   <small>{sandhiCopy.yiBase}</small>
                 </article>
               </div>
@@ -3128,9 +3183,9 @@ export default function Home() {
                     </button>
                     <h4>{example.word}</h4>
                     <div className="sandhi-written-spoken">
-                      <span><small>{sandhiCopy.writtenForm}</small>{example.written}</span>
+                      <span data-pinyin-zoom={example.written} data-pinyin-speech={example.word} role="button" tabIndex={0}><small>{sandhiCopy.writtenForm}</small>{example.written}</span>
                       <b>→</b>
-                      <span><small>{sandhiCopy.actualSound}</small>{example.spoken}</span>
+                      <span data-pinyin-zoom={example.spoken} data-pinyin-speech={example.word} role="button" tabIndex={0}><small>{sandhiCopy.actualSound}</small>{example.spoken}</span>
                     </div>
                     {language !== "zh" && <p>{example.meaning[language]}</p>}
                   </article>
@@ -3158,13 +3213,17 @@ export default function Home() {
                   <img className="know-giraffe" src="/examples/nihao.png" alt="" />
                 </div>
                 <div className="know-speech">
-                  <button className="know-hanzi-button" onClick={(event) => { event.stopPropagation(); setKnowStep("parts"); }} aria-label={t.tapHao}>
+                  <button className="know-hanzi-button" onClick={(event) => {
+                    event.stopPropagation();
+                    if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
+                    setKnowStep("parts");
+                  }} aria-label={t.tapHao}>
                     <span className="know-syllable-pair">
-                      <span className="know-pinyin-syllable">nǐ</span>
+                      <span className="know-pinyin-syllable" data-pinyin-zoom="nǐ" data-pinyin-speech="你">nǐ</span>
                       <span className="know-hanzi-char">你</span>
                     </span>
                     <span className="know-syllable-pair hao">
-                      <span className="know-pinyin-syllable">hǎo</span>
+                      <span className="know-pinyin-syllable" data-pinyin-zoom="hǎo" data-pinyin-speech="好">hǎo</span>
                       <strong className="know-hanzi-char">好</strong>
                     </span>
                   </button>
@@ -3192,7 +3251,7 @@ export default function Home() {
                     <img src="/know/tone-shell.png" alt="" />
                     {revealedKnowParts.includes("tone") && <span>{t.tonePart}<small>Tone</small></span>}
                   </button>
-                  <div className="know-hao">
+                  <div className="know-hao" data-pinyin-zoom="hǎo" data-pinyin-speech="好" role="button" tabIndex={0}>
                     <span className={revealedKnowParts.includes("initial") ? "active initial" : "initial"}>h</span>
                     <span className={revealedKnowParts.includes("final") ? "active final vowel-anchor" : "final vowel-anchor"}>
                       <span>a</span>
@@ -3219,7 +3278,7 @@ export default function Home() {
             {knowStep === "combine" && (
               <div className="know-combine">
                 <div className="know-complete-scene">
-                  <div className="know-complete-syllable">
+                  <div className="know-complete-syllable" data-pinyin-zoom="hǎo" data-pinyin-speech="好" role="button" tabIndex={0}>
                     <span className="complete-initial">h</span>
                     <span className="complete-final complete-vowel-anchor">
                       <span>a</span>
@@ -3270,7 +3329,7 @@ export default function Home() {
               {initialRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
                   {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); speak(item); }}>
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); }} data-pinyin-zoom={item} data-pinyin-speech={item}>
                       <strong>{item}</strong>
                     </button>
                   ))}
@@ -3281,7 +3340,7 @@ export default function Home() {
               {initialSideRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-side-row initial-side-row-${rowIndex + 1}`}>
                   {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); speak(item); }}>
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); }} data-pinyin-zoom={item} data-pinyin-speech={item}>
                       <strong>{item}</strong>
                     </button>
                   ))}
@@ -3291,7 +3350,7 @@ export default function Home() {
           </div>
           <article className="detail-card initial-detail-card">
             <div className="initial-letter-panel">
-              <h3 className={`initial-letter initial-letter-${selectedCard}`}>{selectedCard}</h3>
+              <h3 className={`initial-letter initial-letter-${selectedCard}`} data-pinyin-zoom={selectedCard} data-pinyin-speech={selectedCard} role="button" tabIndex={0}>{selectedCard}</h3>
               <div className="detail-actions">
                 <button className="icon-action listen-action" onClick={() => speak(example.word)} aria-label={t.speak}>
                   <img src="/icons/listen.png" alt="" />
@@ -3323,7 +3382,7 @@ export default function Home() {
                   <span className="sound-cue">{selectedImage ? "更换图片" : "点击上传"}</span>
                 </label>
                 <div className="hanzi-word-card">
-                  <p className={pinyinClassName}>{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
+                  <p className={pinyinClassName} data-pinyin-zoom={example.pinyin} data-pinyin-speech={example.word} role="button" tabIndex={0}>{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
                   <p className={wordClassName}>{example.word}</p>
                   <small>{example.meaning[language]}</small>
                 </div>
@@ -3347,7 +3406,9 @@ export default function Home() {
                       <button
                         key={item}
                         className={selectedOverall === item ? "overall-chip selected" : "overall-chip"}
-                        onClick={() => { setSelectedOverall(item); speak(item); }}
+                        onClick={() => setSelectedOverall(item)}
+                        data-pinyin-zoom={item}
+                        data-pinyin-speech={item}
                       >
                         {item}
                       </button>
@@ -3359,7 +3420,7 @@ export default function Home() {
           </div>
           <article className="overall-study-card">
             <div className="overall-letter-panel">
-              <h3 className={selectedOverall.length >= 4 ? "overall-letter long" : selectedOverall.length === 3 ? "overall-letter medium" : "overall-letter"}>{selectedOverall}</h3>
+              <h3 className={selectedOverall.length >= 4 ? "overall-letter long" : selectedOverall.length === 3 ? "overall-letter medium" : "overall-letter"} data-pinyin-zoom={selectedOverall} data-pinyin-speech={selectedOverall} role="button" tabIndex={0}>{selectedOverall}</h3>
               <div className="detail-actions">
                 <button className="icon-action listen-action" onClick={() => speak(selectedOverall)} aria-label={t.speak}>
                   <img src="/icons/listen.png" alt="" />
@@ -3371,7 +3432,7 @@ export default function Home() {
             </div>
             <div className="tone-layout tone-drill overall-tone-grid">
               {toneCards(selectedOverall).map((tone, index) => (
-                <button key={tone} className="tone-card overall-tone-card" onClick={() => speak(tone)}>
+                <button key={tone} className="tone-card overall-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
                   <strong>{tone}</strong>
                   <span>{["1", "2", "3", "4"][index]}</span>
                 </button>
@@ -3391,12 +3452,12 @@ export default function Home() {
           <div className="section-heading"><h2>{lesson === "spellingSingle" ? t.spellingSingle : t.spellingCompound}</h2><span>{t.spellingHint}</span></div>
           <div className="final-selector">
             {finals.map((item) => (
-              <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)}>{item}</button>
+              <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)} data-pinyin-zoom={item} data-pinyin-speech={item}>{item}</button>
             ))}
           </div>
           <div className="tone-layout tone-drill">
             {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className="tone-card" onClick={() => speak(tone)}>
+              <button key={tone} className="tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
                 <strong>{tone}</strong>
                 <span>{["一声", "二声", "三声", "四声"][index]}</span>
               </button>
@@ -3432,6 +3493,8 @@ export default function Home() {
                     key={item}
                     className={selectedSpellInitial === item ? "active" : ""}
                     onClick={() => setSelectedSpellInitial(item)}
+                    data-pinyin-zoom={item}
+                    data-pinyin-speech={item}
                   >
                     {item}
                   </button>
@@ -3440,11 +3503,16 @@ export default function Home() {
             </section>
             <section className={combinedSyllable ? "spell-result valid" : "spell-result invalid"}>
               <div className="spell-formula">
-                <span>{selectedSpellInitial}</span>
+                <span data-pinyin-zoom={selectedSpellInitial} data-pinyin-speech={selectedSpellInitial} role="button" tabIndex={0}>{selectedSpellInitial}</span>
                 <b>+</b>
-                <span>{spellFinalLabel(selectedSpellFinal)}</span>
+                <span data-pinyin-zoom={spellFinalLabel(selectedSpellFinal)} data-pinyin-speech={spellFinalLabel(selectedSpellFinal)} role="button" tabIndex={0}>{spellFinalLabel(selectedSpellFinal)}</span>
               </div>
-              <div className={`spell-syllable ${syllableLengthClass}`}>{combinedSyllable || "—"}</div>
+              <div className={`spell-syllable ${syllableLengthClass}`} {...(combinedSyllable ? {
+                "data-pinyin-zoom": combinedSyllable,
+                "data-pinyin-speech": combinedSyllable,
+                role: "button",
+                tabIndex: 0,
+              } : {})}>{combinedSyllable || "—"}</div>
               <p>{combinedSyllable ? t.validSyllable : t.invalidSyllable}</p>
               {combinedSyllable && (
                 <button className="spell-main-listen" onClick={() => speak(combinedSyllable)}>
@@ -3464,6 +3532,8 @@ export default function Home() {
                           key={item.final}
                           className={selectedSpellFinal === item.final ? "active" : ""}
                           onClick={() => setSelectedSpellFinal(item.final)}
+                          data-pinyin-zoom={spellFinalLabel(item.final)}
+                          data-pinyin-speech={spellFinalLabel(item.final)}
                         >
                           {spellFinalLabel(item.final)}
                         </button>
@@ -3476,7 +3546,7 @@ export default function Home() {
           </article>
           <div className="spell-tone-grid">
             {combinedSyllable ? tones.map((tone, index) => (
-              <button key={tone} className={`spell-tone-card ${syllableLengthClass}`} onClick={() => speak(tone)}>
+              <button key={tone} className={`spell-tone-card ${syllableLengthClass}`} data-pinyin-zoom={tone} data-pinyin-speech={tone}>
                 <strong>{tone}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>
@@ -3561,7 +3631,7 @@ export default function Home() {
                 {activeItem.icon}
               </div>
               <div className="speak-word-copy">
-                <p>{activeItem.pinyin}</p>
+                <p data-pinyin-zoom={activeItem.pinyin} data-pinyin-speech={activeItem.word} role="button" tabIndex={0}>{activeItem.pinyin}</p>
                 <h3>{activeItem.word}</h3>
                 {language !== "zh" && <span>{activeItem.meaning[language]}</span>}
               </div>
@@ -3595,7 +3665,7 @@ export default function Home() {
 
             <article className="speak-sentence-card">
               <span className="speak-sentence-label">{ui.sentence}</span>
-              <p>{activeItem.sentence.pinyin}</p>
+              <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{activeItem.sentence.pinyin}</p>
               <h3>{activeItem.sentence.zh}</h3>
               {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
               <div className="speak-command-row sentence-actions">
@@ -3680,7 +3750,7 @@ export default function Home() {
                       return (
                         <td key={`${row.final}-${initial}`} className={syllable ? "has-syllable" : ""}>
                           {syllable ? (
-                            <button onClick={() => speak(syllable)} aria-label={syllable}>
+                            <button data-pinyin-zoom={syllable} data-pinyin-speech={syllable} aria-label={syllable}>
                               {syllable}
                             </button>
                           ) : null}
@@ -3737,7 +3807,12 @@ export default function Home() {
   const presentationLabels = presentationUi[language];
 
   return (
-    <main ref={presentationRootRef} className={`app-shell custom-shell ${isPresenting ? "presentation-mode" : ""}`}>
+    <main
+      ref={presentationRootRef}
+      className={`app-shell custom-shell ${isPresenting ? "presentation-mode" : ""}`}
+      onClickCapture={handlePinyinClick}
+      onKeyDownCapture={handlePinyinKeyDown}
+    >
       {isPresenting && (
         <div className="presentation-controls" role="toolbar" aria-label={presentationLabels.toolbar}>
           <button
@@ -3921,6 +3996,40 @@ export default function Home() {
           </div>
         </section>
       </section>
+
+      {pinyinZoom && (
+        <div className="pinyin-zoom-backdrop" onMouseDown={() => setPinyinZoom(null)}>
+          <section
+            className="pinyin-zoom-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={pinyinZoom.display}
+            onMouseDown={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="pinyin-zoom-close"
+              onClick={() => setPinyinZoom(null)}
+              aria-label={pinyinZoomUi[language].close}
+              title={pinyinZoomUi[language].close}
+            >
+              ×
+            </button>
+            <div className={`pinyin-zoom-display ${pinyinZoom.display.length > 28 ? "long" : pinyinZoom.display.length > 12 ? "medium" : ""}`}>
+              {pinyinZoom.display}
+            </div>
+            <button
+              type="button"
+              className="pinyin-zoom-play"
+              onClick={() => speak(pinyinZoom.speech)}
+              aria-label={pinyinZoomUi[language].play}
+              title={pinyinZoomUi[language].play}
+            >
+              <img src="/icons/listen.png" alt="" />
+            </button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
