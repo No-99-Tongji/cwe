@@ -922,8 +922,8 @@ const twisters = [
     id: 4,
     difficulty: "easy",
     zh: "红鲤鱼与绿鲤鱼与驴。",
-    pinyin: "Hóng lǐyú yǔ lǜ lǐyú yǔ lǘ.",
-    focus: "lǐ / lǜ / lǘ",
+    pinyin: "Hóng lǐyú yǔ lǜ lǐyú yǔ lǘ.",
+    focus: "lǐ / lǜ / lǘ",
     seconds: { slow: 6, normal: 5, fast: 4 },
   },
   {
