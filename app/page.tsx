@@ -1551,8 +1551,15 @@ export default function Home() {
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) setIsPresenting(false);
     };
+    const handlePresentationKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsPresenting(false);
+    };
     document.addEventListener("fullscreenchange", handleFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("keydown", handlePresentationKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("keydown", handlePresentationKey);
+    };
   }, []);
 
   async function togglePresentation() {
