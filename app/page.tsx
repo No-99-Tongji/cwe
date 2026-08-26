@@ -2382,7 +2382,7 @@ export default function Home() {
         </div>
         <div className={`final-selector final-study-selector final-study-selector-${category}`}>
           {finals.map((item) => (
-            <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)} data-pinyin-zoom={item} data-pinyin-speech={item}>
+            <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)}>
               {item}
             </button>
           ))}
@@ -2483,7 +2483,7 @@ export default function Home() {
                   disabled={loanwordAnswered}
                 >
                   <span>{String(index + 1).padStart(2, "0")}</span>
-                  <strong data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.zh}>{item.pinyin}</strong>
+                  <strong>{item.pinyin}</strong>
                 </button>
               );
             })}
@@ -2747,8 +2747,6 @@ export default function Home() {
                   className={`tone-flight-tone-button ${toneLesson === index + 1 ? "active" : ""}`}
                   onClick={() => selectTone(index + 1)}
                   aria-pressed={toneLesson === index + 1}
-                  data-pinyin-zoom={vowel}
-                  data-pinyin-speech={vowel}
                 >
                   <strong>{vowel}</strong>
                   <small>{toneCopy.names[index]}</small>
@@ -3106,7 +3104,7 @@ export default function Home() {
                                 className={answered && selected === choiceIndex ? (choiceIndex === item.correct ? "correct" : "wrong") : ""}
                                 onClick={() => setToneSandhiAnswers((answers) => ({ ...answers, [item.id]: choiceIndex }))}
                               >
-                                <span data-pinyin-zoom={choice} data-pinyin-speech={item.word}>{choice}</span>
+                                <span>{choice}</span>
                               </button>
                             ))}
                           </div>
@@ -3213,17 +3211,13 @@ export default function Home() {
                   <img className="know-giraffe" src="/examples/nihao.png" alt="" />
                 </div>
                 <div className="know-speech">
-                  <button className="know-hanzi-button" onClick={(event) => {
-                    event.stopPropagation();
-                    if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
-                    setKnowStep("parts");
-                  }} aria-label={t.tapHao}>
+                  <button className="know-hanzi-button" onClick={() => setKnowStep("parts")} aria-label={t.tapHao}>
                     <span className="know-syllable-pair">
-                      <span className="know-pinyin-syllable" data-pinyin-zoom="nǐ" data-pinyin-speech="你">nǐ</span>
+                      <span className="know-pinyin-syllable">nǐ</span>
                       <span className="know-hanzi-char">你</span>
                     </span>
                     <span className="know-syllable-pair hao">
-                      <span className="know-pinyin-syllable" data-pinyin-zoom="hǎo" data-pinyin-speech="好">hǎo</span>
+                      <span className="know-pinyin-syllable">hǎo</span>
                       <strong className="know-hanzi-char">好</strong>
                     </span>
                   </button>
@@ -3329,7 +3323,7 @@ export default function Home() {
               {initialRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
                   {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); }} data-pinyin-zoom={item} data-pinyin-speech={item}>
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); }}>
                       <strong>{item}</strong>
                     </button>
                   ))}
@@ -3340,7 +3334,7 @@ export default function Home() {
               {initialSideRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-side-row initial-side-row-${rowIndex + 1}`}>
                   {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); }} data-pinyin-zoom={item} data-pinyin-speech={item}>
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); }}>
                       <strong>{item}</strong>
                     </button>
                   ))}
@@ -3407,8 +3401,6 @@ export default function Home() {
                         key={item}
                         className={selectedOverall === item ? "overall-chip selected" : "overall-chip"}
                         onClick={() => setSelectedOverall(item)}
-                        data-pinyin-zoom={item}
-                        data-pinyin-speech={item}
                       >
                         {item}
                       </button>
@@ -3452,7 +3444,7 @@ export default function Home() {
           <div className="section-heading"><h2>{lesson === "spellingSingle" ? t.spellingSingle : t.spellingCompound}</h2><span>{t.spellingHint}</span></div>
           <div className="final-selector">
             {finals.map((item) => (
-              <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)} data-pinyin-zoom={item} data-pinyin-speech={item}>{item}</button>
+              <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)}>{item}</button>
             ))}
           </div>
           <div className="tone-layout tone-drill">
@@ -3493,8 +3485,6 @@ export default function Home() {
                     key={item}
                     className={selectedSpellInitial === item ? "active" : ""}
                     onClick={() => setSelectedSpellInitial(item)}
-                    data-pinyin-zoom={item}
-                    data-pinyin-speech={item}
                   >
                     {item}
                   </button>
@@ -3532,8 +3522,6 @@ export default function Home() {
                           key={item.final}
                           className={selectedSpellFinal === item.final ? "active" : ""}
                           onClick={() => setSelectedSpellFinal(item.final)}
-                          data-pinyin-zoom={spellFinalLabel(item.final)}
-                          data-pinyin-speech={spellFinalLabel(item.final)}
                         >
                           {spellFinalLabel(item.final)}
                         </button>
