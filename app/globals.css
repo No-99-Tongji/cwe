@@ -7388,3 +7388,816 @@ body {
     text-align: left;
   }
 }
+
+/* Tone-sandhi lesson */
+.custom-main-card .sandhi-page-heading {
+  margin-bottom: 12px;
+}
+
+.custom-main-card .sandhi-topic-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.custom-main-card .sandhi-topic-tabs button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 54px;
+  padding: 8px 14px;
+  border: 1px solid #d8e3ef;
+  background: #fff;
+  color: #607087;
+  box-shadow: 0 3px 0 #e5ebf2;
+}
+
+.custom-main-card .sandhi-topic-tabs button > span {
+  display: grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e7f4fb;
+  color: #1688b7;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.custom-main-card .sandhi-topic-tabs button > strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.custom-main-card .sandhi-topic-tabs button.active {
+  border-color: #f0ca51;
+  background: #ffe36e;
+  color: #25364b;
+  box-shadow: 0 4px 0 #e5c247;
+}
+
+.custom-main-card .sandhi-topic-tabs button.active > span {
+  background: #fff8d7;
+  color: #806100;
+}
+
+.custom-main-card .sandhi-third-section,
+.custom-main-card .sandhi-word-rule-page {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #d8e5f3;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f1faff 0%, #fff 54%, #fffbea 100%);
+}
+
+.custom-main-card .sandhi-learn-practice-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: min(320px, 100%);
+  margin: 0 auto 22px;
+  padding: 5px;
+  border: 1px solid #d8e4f0;
+  border-radius: 8px;
+  background: #eef4fa;
+}
+
+.custom-main-card .sandhi-learn-practice-switch button {
+  min-height: 42px;
+  border: 0;
+  background: transparent;
+  color: #64748a;
+  box-shadow: none;
+}
+
+.custom-main-card .sandhi-learn-practice-switch button.active {
+  background: #fff;
+  color: #1689b9;
+  box-shadow: 0 3px 0 #d5e3ef;
+}
+
+.custom-main-card .sandhi-stage-intro {
+  margin: 0 auto 20px;
+  text-align: center;
+}
+
+.custom-main-card .sandhi-stage-intro h3 {
+  margin: 0 0 7px;
+  color: #25364b;
+  font-size: clamp(22px, 2.6vw, 30px);
+  line-height: 1.3;
+}
+
+.custom-main-card .sandhi-stage-intro p {
+  max-width: 740px;
+  margin: 0 auto;
+  color: #708096;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.custom-main-card .sandhi-demo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.custom-main-card .sandhi-pitch-demo {
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid #c8dceb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.custom-main-card .sandhi-pitch-demo.spoken {
+  border-color: #f1c65b;
+}
+
+.custom-main-card .sandhi-pitch-demo header {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-height: 78px;
+  padding: 12px 56px;
+  border-bottom: 1px solid #e2e9f0;
+  background: #f5f9fd;
+  text-align: center;
+}
+
+.custom-main-card .sandhi-pitch-demo.spoken header {
+  background: #fff9df;
+}
+
+.custom-main-card .sandhi-pitch-demo header > span {
+  color: #708096;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.custom-main-card .sandhi-pitch-demo header > strong {
+  color: #32445b;
+  font-family: var(--font-hand);
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.custom-main-card .sandhi-pitch-demo header > strong em {
+  color: #f1a919;
+  font-style: normal;
+}
+
+.custom-main-card .sandhi-pitch-demo header button,
+.custom-main-card .sandhi-rule-card button,
+.custom-main-card .sandhi-word-line button,
+.custom-main-card .sandhi-example-grid article > button {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 6px;
+  place-items: center;
+  border: 1px solid #d6e1ec;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 0 #dfe7ef;
+}
+
+.custom-main-card .sandhi-pitch-demo header button {
+  position: absolute;
+  right: 12px;
+  bottom: 16px;
+}
+
+.custom-main-card .sandhi-pitch-demo button img,
+.custom-main-card .sandhi-rule-card button img,
+.custom-main-card .sandhi-word-line button img,
+.custom-main-card .sandhi-example-grid article > button img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.custom-main-card .sandhi-pitch-demo svg {
+  display: block;
+  width: calc(100% - 28px);
+  max-height: 245px;
+  margin: 12px auto 4px;
+}
+
+.custom-main-card .sandhi-pitch-gridline line {
+  stroke: #dbe4ed;
+  stroke-dasharray: 3 5;
+  stroke-width: 1;
+}
+
+.custom-main-card .sandhi-pitch-gridline text {
+  fill: #9aa8b8;
+  font-size: 9px;
+}
+
+.custom-main-card .sandhi-pitch-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 8;
+}
+
+.custom-main-card .sandhi-pitch-path.first {
+  stroke: #6e65d8;
+}
+
+.custom-main-card .sandhi-pitch-path.second {
+  stroke: #4baee0;
+}
+
+.custom-main-card .sandhi-pitch-path.changed {
+  stroke: #f1a919;
+}
+
+.custom-main-card .sandhi-syllable-label {
+  font-family: var(--font-hand);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.custom-main-card .sandhi-syllable-label.first {
+  fill: #6e65d8;
+}
+
+.custom-main-card .sandhi-syllable-label.second {
+  fill: #2994c9;
+}
+
+.custom-main-card .sandhi-syllable-label.changed {
+  fill: #d99100;
+}
+
+.custom-main-card .sandhi-change-arrow {
+  display: grid;
+  place-items: center;
+}
+
+.custom-main-card .sandhi-change-arrow span {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffe36e;
+  color: #344862;
+  font-size: 28px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #e3c044;
+}
+
+.custom-main-card .sandhi-spelling-note {
+  max-width: 760px;
+  margin: 16px auto 20px;
+  padding: 10px 14px;
+  border-left: 5px solid #49a9d5;
+  background: #edf8fd;
+  color: #496278;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+.custom-main-card .sandhi-rule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.custom-main-card .sandhi-rule-card {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  justify-items: center;
+  padding: 18px;
+  border: 1px solid #d6e2ed;
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+}
+
+.custom-main-card .sandhi-rule-card h4 {
+  margin: 10px 0 5px;
+  color: #2d4057;
+  font-size: 18px;
+}
+
+.custom-main-card .sandhi-rule-card p {
+  margin: 0;
+  color: #708096;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.custom-main-card .sandhi-rule-visual {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  color: #4a5f78;
+}
+
+.custom-main-card .sandhi-rule-visual .tone-shape {
+  font-family: var(--font-hand);
+  font-size: clamp(42px, 5vw, 58px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.custom-main-card .sandhi-rule-visual .tone-shape.third {
+  color: #6e65d8;
+}
+
+.custom-main-card .sandhi-rule-visual .tone-shape.second {
+  color: #f1a919;
+}
+
+.custom-main-card .sandhi-rule-visual b {
+  font-size: 18px;
+}
+
+.custom-main-card .sandhi-half-third-visual {
+  width: min(270px, 100%);
+}
+
+.custom-main-card .sandhi-half-third-visual svg {
+  display: block;
+  width: 100%;
+  height: 82px;
+}
+
+.custom-main-card .sandhi-half-third-visual path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 9;
+}
+
+.custom-main-card .sandhi-half-third-visual .full-third {
+  stroke: #c5ccda;
+}
+
+.custom-main-card .sandhi-half-third-visual .cut-third {
+  stroke: #4aaa70;
+}
+
+.custom-main-card .sandhi-half-third-visual line {
+  stroke: #e0e5eb;
+  stroke-dasharray: 4 5;
+}
+
+.custom-main-card .sandhi-rule-card button {
+  display: flex;
+  gap: 7px;
+  width: auto;
+  height: 40px;
+  margin-top: 12px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 22px;
+  color: #4b637a;
+}
+
+.custom-main-card .sandhi-rule-card button img {
+  width: 27px;
+  height: 27px;
+}
+
+.custom-main-card .sandhi-rule-card button span {
+  font-family: var(--font-hand);
+  font-size: 19px;
+}
+
+.custom-main-card .sandhi-practice-heading {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.custom-main-card .sandhi-practice-heading h3 {
+  margin: 0 0 5px;
+  color: #26384f;
+  font-size: clamp(21px, 2.5vw, 28px);
+}
+
+.custom-main-card .sandhi-practice-heading p {
+  margin: 0;
+  color: #758398;
+  font-size: 12px;
+}
+
+.custom-main-card .sandhi-practice-heading > strong {
+  flex: 0 0 auto;
+  padding: 9px 13px;
+  border-radius: 6px;
+  background: #fff0a7;
+  color: #755900;
+  font-size: 13px;
+}
+
+.custom-main-card .sandhi-practice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.custom-main-card .sandhi-practice-card {
+  position: relative;
+  display: grid;
+  gap: 11px;
+  min-width: 0;
+  padding: 16px;
+  border: 2px solid #d7e3ef;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.custom-main-card .sandhi-practice-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  width: calc(50% - 6px);
+  justify-self: center;
+}
+
+.custom-main-card .sandhi-practice-card.correct {
+  border-color: #77c591;
+  background: #f0faf3;
+}
+
+.custom-main-card .sandhi-practice-card.wrong {
+  border-color: #ecaaa4;
+  background: #fff6f5;
+}
+
+.custom-main-card .sandhi-question-number {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  color: #a6b2c1;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.custom-main-card .sandhi-word-line {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 34px;
+}
+
+.custom-main-card .sandhi-word-line h4 {
+  margin: 0;
+  color: #26384f;
+  font-size: 28px;
+}
+
+.custom-main-card .sandhi-word-line small {
+  display: block;
+  margin-top: 2px;
+  color: #7a8798;
+  font-size: 11px;
+}
+
+.custom-main-card .sandhi-practice-card > p {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: #f2f7fb;
+  color: #53677e;
+  font-family: var(--font-hand);
+  font-size: 22px;
+}
+
+.custom-main-card .sandhi-practice-card > p span {
+  color: #8391a3;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.custom-main-card .sandhi-practice-card > strong {
+  color: #52657c;
+  font-size: 12px;
+}
+
+.custom-main-card .sandhi-choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.custom-main-card .sandhi-choice-row button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #cfdce9;
+  background: #f9fcff;
+  color: #435970;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 400;
+  box-shadow: 0 3px 0 #e0e7ef;
+}
+
+.custom-main-card .sandhi-choice-row button.correct {
+  border-color: #65b97f;
+  background: #e6f6eb;
+  color: #25703d;
+}
+
+.custom-main-card .sandhi-choice-row button.wrong {
+  border-color: #dc827a;
+  background: #ffe7e5;
+  color: #963e38;
+}
+
+.custom-main-card .sandhi-answer-feedback {
+  color: #52657c;
+  font-size: 12px;
+  font-weight: 900;
+  text-align: right;
+}
+
+.custom-main-card .sandhi-word-rule-formula {
+  display: grid;
+  gap: 12px;
+  max-width: 960px;
+  margin: 0 auto 20px;
+}
+
+.custom-main-card .sandhi-word-rule-formula.two-rules {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.custom-main-card .sandhi-word-rule-formula.three-rules {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.custom-main-card .sandhi-word-rule-formula article {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 112px;
+  padding: 17px 14px 36px;
+  position: relative;
+  border: 2px solid #d6e2ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #5d6d80;
+}
+
+.custom-main-card .sandhi-word-rule-formula article.change,
+.custom-main-card .sandhi-word-rule-formula article.before-fourth {
+  border-color: #f0c465;
+  background: #fff9df;
+}
+
+.custom-main-card .sandhi-word-rule-formula article.before-others {
+  border-color: #bbb1ee;
+  background: #f5f2ff;
+}
+
+.custom-main-card .sandhi-word-rule-formula article.base-tone {
+  border-color: #9bd5e8;
+  background: #eefaff;
+}
+
+.custom-main-card .sandhi-word-rule-formula article > span,
+.custom-main-card .sandhi-word-rule-formula article > strong {
+  font-family: var(--font-hand);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.custom-main-card .sandhi-word-rule-formula article > strong {
+  color: #eaa300;
+}
+
+.custom-main-card .sandhi-word-rule-formula article.before-others > strong {
+  color: #6c59d2;
+}
+
+.custom-main-card .sandhi-word-rule-formula article.base-tone > strong {
+  color: #1688b7;
+}
+
+.custom-main-card .sandhi-word-rule-formula article > b {
+  color: #5b6f86;
+  font-size: 19px;
+}
+
+.custom-main-card .sandhi-word-rule-formula article > small {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  left: 10px;
+  color: #6f7f91;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.custom-main-card .sandhi-example-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.custom-main-card .sandhi-example-grid article {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  padding: 16px;
+  border: 1px solid #d8e3ed;
+  border-top: 5px solid #69afd0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.custom-main-card .sandhi-example-grid article.changed,
+.custom-main-card .sandhi-example-grid article.beforeFourth {
+  border-top-color: #f0bb3c;
+}
+
+.custom-main-card .sandhi-example-grid article.beforeOthers {
+  border-top-color: #7868df;
+}
+
+.custom-main-card .sandhi-example-grid article.base {
+  border-top-color: #38a8cf;
+}
+
+.custom-main-card .sandhi-example-grid article > button {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+}
+
+.custom-main-card .sandhi-example-grid article h4 {
+  margin: 0 54px 12px 0;
+  color: #27394f;
+  font-size: 25px;
+}
+
+.custom-main-card .sandhi-written-spoken {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: end;
+}
+
+.custom-main-card .sandhi-written-spoken > span {
+  min-width: 0;
+  color: #667589;
+  font-family: var(--font-hand);
+  font-size: 20px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.custom-main-card .sandhi-written-spoken > span:last-child {
+  color: #e09a00;
+}
+
+.custom-main-card .sandhi-example-grid article.beforeOthers .sandhi-written-spoken > span:last-child {
+  color: #6c59d2;
+}
+
+.custom-main-card .sandhi-example-grid article.base .sandhi-written-spoken > span:last-child {
+  color: #1688b7;
+}
+
+.custom-main-card .sandhi-written-spoken small {
+  display: block;
+  margin-bottom: 3px;
+  color: #98a4b2;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 900;
+}
+
+.custom-main-card .sandhi-written-spoken > b {
+  color: #a0acba;
+  font-size: 15px;
+}
+
+.custom-main-card .sandhi-example-grid article > p {
+  margin: 10px 0 0;
+  color: #748296;
+  font-size: 11px;
+}
+
+.custom-main-card .sandhi-yi-tip {
+  max-width: 900px;
+  margin: 18px auto 0;
+  padding: 11px 14px;
+  border-left: 5px solid #f0bb3c;
+  background: #fff8dc;
+  color: #5e6f83;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.55;
+}
+
+@media (max-width: 1040px) {
+  .custom-main-card .sandhi-word-rule-formula.three-rules,
+  .custom-main-card .sandhi-example-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .custom-main-card .sandhi-word-rule-formula.three-rules article:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .custom-main-card .sandhi-page-heading {
+    align-items: flex-start;
+  }
+
+  .custom-main-card .sandhi-topic-tabs,
+  .custom-main-card .sandhi-demo-grid,
+  .custom-main-card .sandhi-rule-grid,
+  .custom-main-card .sandhi-practice-grid,
+  .custom-main-card .sandhi-word-rule-formula.two-rules,
+  .custom-main-card .sandhi-word-rule-formula.three-rules,
+  .custom-main-card .sandhi-example-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-main-card .sandhi-topic-tabs button {
+    justify-content: flex-start;
+  }
+
+  .custom-main-card .sandhi-third-section,
+  .custom-main-card .sandhi-word-rule-page {
+    padding: 16px;
+  }
+
+  .custom-main-card .sandhi-change-arrow span {
+    transform: rotate(90deg);
+  }
+
+  .custom-main-card .sandhi-practice-card:last-child:nth-child(odd) {
+    grid-column: auto;
+    width: auto;
+  }
+
+  .custom-main-card .sandhi-word-rule-formula.three-rules article:last-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .custom-main-card .sandhi-practice-heading {
+    align-items: flex-start;
+  }
+
+  .custom-main-card .sandhi-choice-row,
+  .custom-main-card .sandhi-written-spoken {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-main-card .sandhi-written-spoken > b {
+    transform: rotate(90deg);
+    text-align: center;
+  }
+
+  .custom-main-card .sandhi-rule-visual {
+    gap: 5px;
+  }
+
+  .custom-main-card .sandhi-rule-visual b {
+    font-size: 14px;
+  }
+}
