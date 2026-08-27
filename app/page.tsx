@@ -56,6 +56,7 @@ type PinyinZoomState = {
   display: string;
   speech: string;
   tones?: string[];
+  audio?: string;
 };
 type InitialExample = {
   pinyin: string;
@@ -1970,6 +1971,7 @@ export default function Home() {
   const recordingStreamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
   const recordingUrlRef = useRef("");
+  const initialAudioRef = useRef<HTMLAudioElement | null>(null);
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
     know: true,
@@ -2110,14 +2112,36 @@ export default function Home() {
     setPresentationScale((current) => Math.min(1.5, Math.max(0.8, Number((current + delta).toFixed(1)))));
   }
 
-  function openPinyinZoom(display: string, speech = display, showTones = false) {
+  function openPinyinZoom(display: string, speech = display, showTones = false, audio?: string) {
     const normalizedDisplay = display.trim();
     if (!normalizedDisplay) return;
     setPinyinZoom({
       display: normalizedDisplay,
       speech: speech.trim() || normalizedDisplay,
       tones: showTones ? syllableToneCards(normalizedDisplay) : undefined,
+      audio,
     });
+  }
+
+  function playInitialAudio(initial: string) {
+    if (typeof window === "undefined") return;
+    initialAudioRef.current?.pause();
+    const audio = new Audio(`/audio/initials/${initial}.mp3`);
+    audio.preload = "auto";
+    initialAudioRef.current = audio;
+    void audio.play();
+  }
+
+  function playPinyinZoomAudio() {
+    if (pinyinZoom?.audio) {
+      initialAudioRef.current?.pause();
+      const audio = new Audio(pinyinZoom.audio);
+      audio.preload = "auto";
+      initialAudioRef.current = audio;
+      void audio.play();
+      return;
+    }
+    if (pinyinZoom) speak(pinyinZoom.speech);
   }
 
   function clearTwisterTimer() {
@@ -2247,6 +2271,7 @@ export default function Home() {
       trigger.dataset.pinyinZoom || trigger.textContent || "",
       trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "",
       trigger.dataset.pinyinTones === "true",
+      trigger.dataset.pinyinAudio,
     );
   }
 
@@ -2259,6 +2284,7 @@ export default function Home() {
       trigger.dataset.pinyinZoom || trigger.textContent || "",
       trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "",
       trigger.dataset.pinyinTones === "true",
+      trigger.dataset.pinyinAudio,
     );
   }
 
@@ -2266,6 +2292,7 @@ export default function Home() {
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
     recordingStreamRef.current?.getTracks().forEach((track) => track.stop());
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+    initialAudioRef.current?.pause();
   }, []);
 
   useEffect(() => {
@@ -3750,9 +3777,18 @@ export default function Home() {
           </div>
           <article className="detail-card initial-detail-card">
             <div className="initial-letter-panel">
-              <h3 className={`initial-letter initial-letter-${selectedCard}`} data-pinyin-zoom={selectedCard} data-pinyin-speech={selectedCard} role="button" tabIndex={0}>{selectedCard}</h3>
+              <h3
+                className={`initial-letter initial-letter-${selectedCard}`}
+                data-pinyin-zoom={selectedCard}
+                data-pinyin-speech={selectedCard}
+                data-pinyin-audio={`/audio/initials/${selectedCard}.mp3`}
+                role="button"
+                tabIndex={0}
+              >
+                {selectedCard}
+              </h3>
               <div className="detail-actions">
-                <button className="icon-action listen-action" onClick={() => speak(example.word)} aria-label={t.speak}>
+                <button className="icon-action listen-action" onClick={() => playInitialAudio(selectedCard)} aria-label={t.speak}>
                   <img src="/icons/listen.png" alt="" />
                 </button>
                 <button className="icon-action learned-action" onClick={() => markLearned(`initial-${selectedCard}`)} aria-label={learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}>
@@ -4445,7 +4481,7 @@ export default function Home() {
                 <button
                   type="button"
                   className="pinyin-zoom-play"
-                  onClick={() => speak(pinyinZoom.speech)}
+                  onClick={playPinyinZoomAudio}
                   aria-label={pinyinZoomUi[language].play}
                   title={pinyinZoomUi[language].play}
                 >
