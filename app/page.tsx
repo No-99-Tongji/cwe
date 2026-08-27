@@ -55,6 +55,7 @@ type SpeakRecordingTarget = "word" | "sentence";
 type PinyinZoomState = {
   display: string;
   speech: string;
+  tones?: string[];
 };
 type InitialExample = {
   pinyin: string;
@@ -88,6 +89,11 @@ const pinyinZoomUi: Record<Language, { play: string; close: string }> = {
   ko: { play: "발음 듣기", close: "닫기" },
   en: { play: "Play pronunciation", close: "Close" },
 };
+const syllableToneUi: Record<Language, { title: string; hint: string }> = {
+  zh: { title: "音节四声", hint: "点击声调卡播放发音" },
+  ko: { title: "음절의 네 성조", hint: "성조 카드를 눌러 발음을 들어 보세요" },
+  en: { title: "Four tones", hint: "Select a tone card to hear it" },
+};
 const toneDurations = [3400, 1900, 2700, 1200];
 const tonePathData = [
   "M160 82 L606 82",
@@ -95,6 +101,14 @@ const tonePathData = [
   "M160 334 C270 392 335 440 390 418 C468 385 530 250 606 166",
   "M160 82 L606 418",
 ];
+
+function renderPinyinText(text: string) {
+  return text.split(/([üǖǘǚǜ])/gu).map((part, index) => (
+    /[üǖǘǚǜ]/u.test(part)
+      ? <span className="pinyin-umlaut-glyph" key={`${part}-${index}`}>{part}</span>
+      : part
+  ));
+}
 
 type TonePoint = { x: number; y: number };
 
@@ -922,8 +936,8 @@ const twisters = [
     id: 4,
     difficulty: "easy",
     zh: "红鲤鱼与绿鲤鱼与驴。",
-    pinyin: "Hóng lǐyú yǔ lǜ lǐyú yǔ lǘ.",
-    focus: "lǐ / lǜ / lǘ",
+    pinyin: "Hóng lǐyú yǔ lǜ lǐyú yǔ lǘ.",
+    focus: "lǐ / lǜ / lǘ",
     seconds: { slow: 6, normal: 5, fast: 4 },
   },
   {
@@ -2096,10 +2110,14 @@ export default function Home() {
     setPresentationScale((current) => Math.min(1.5, Math.max(0.8, Number((current + delta).toFixed(1)))));
   }
 
-  function openPinyinZoom(display: string, speech = display) {
+  function openPinyinZoom(display: string, speech = display, showTones = false) {
     const normalizedDisplay = display.trim();
     if (!normalizedDisplay) return;
-    setPinyinZoom({ display: normalizedDisplay, speech: speech.trim() || normalizedDisplay });
+    setPinyinZoom({
+      display: normalizedDisplay,
+      speech: speech.trim() || normalizedDisplay,
+      tones: showTones ? syllableToneCards(normalizedDisplay) : undefined,
+    });
   }
 
   function clearTwisterTimer() {
@@ -2228,6 +2246,7 @@ export default function Home() {
     openPinyinZoom(
       trigger.dataset.pinyinZoom || trigger.textContent || "",
       trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "",
+      trigger.dataset.pinyinTones === "true",
     );
   }
 
@@ -2239,6 +2258,7 @@ export default function Home() {
     openPinyinZoom(
       trigger.dataset.pinyinZoom || trigger.textContent || "",
       trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "",
+      trigger.dataset.pinyinTones === "true",
     );
   }
 
@@ -2691,7 +2711,7 @@ export default function Home() {
           <div className="tone-layout tone-drill final-tone-grid">
             {toneCards(activeFinal).map((tone, index) => (
               <button key={tone} className="tone-card final-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
-                <strong>{tone}</strong>
+                <strong>{renderPinyinText(tone)}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>
             ))}
@@ -2789,7 +2809,7 @@ export default function Home() {
             <article className="loanword-reveal-card">
               <span>{challengeUi.revealLabel}</span>
               <div>
-                <p data-pinyin-zoom={currentItem.pinyin} data-pinyin-speech={currentItem.zh} role="button" tabIndex={0}>{currentItem.pinyin}</p>
+                <p data-pinyin-zoom={currentItem.pinyin} data-pinyin-speech={currentItem.zh} role="button" tabIndex={0}>{renderPinyinText(currentItem.pinyin)}</p>
                 <h3>{currentItem.zh}</h3>
                 {language !== "zh" && <small>{currentItem.meaning[language]}</small>}
               </div>
@@ -2884,7 +2904,7 @@ export default function Home() {
                   role="button"
                   tabIndex={0}
                 >
-                  {activeTwister.pinyin}
+                  {renderPinyinText(activeTwister.pinyin)}
                 </p>
                 <h3>{activeTwister.zh}</h3>
                 <small>{ui.focus}: {activeTwister.focus}</small>
@@ -2939,7 +2959,7 @@ export default function Home() {
               <article key={`${item.word}-${index}`} className="daily-practice-card">
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <div>
-                  <p data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.word} role="button" tabIndex={0}>{item.pinyin}</p>
+                  <p data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.word} role="button" tabIndex={0}>{renderPinyinText(item.pinyin)}</p>
                   <h3>{item.word}</h3>
                   {language !== "zh" && <small>{item.meaning[language]}</small>}
                 </div>
@@ -2966,7 +2986,7 @@ export default function Home() {
                 }}>
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <div>
-                    <p data-pinyin-zoom={line.pinyin} data-pinyin-speech={line.zh}>{line.pinyin}</p>
+                    <p data-pinyin-zoom={line.pinyin} data-pinyin-speech={line.zh}>{renderPinyinText(line.pinyin)}</p>
                     <h3>{line.zh}</h3>
                     {language !== "zh" && <small>{line.meaning[language]}</small>}
                   </div>
@@ -3811,7 +3831,7 @@ export default function Home() {
             <div className="tone-layout tone-drill overall-tone-grid">
               {toneCards(selectedOverall).map((tone, index) => (
                 <button key={tone} className="tone-card overall-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
-                  <strong>{tone}</strong>
+                  <strong>{renderPinyinText(tone)}</strong>
                   <span>{["1", "2", "3", "4"][index]}</span>
                 </button>
               ))}
@@ -3836,7 +3856,7 @@ export default function Home() {
           <div className="tone-layout tone-drill">
             {toneCards(activeFinal).map((tone, index) => (
               <button key={tone} className="tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
-                <strong>{tone}</strong>
+                <strong>{renderPinyinText(tone)}</strong>
                 <span>{["一声", "二声", "三声", "四声"][index]}</span>
               </button>
             ))}
@@ -3921,7 +3941,7 @@ export default function Home() {
           <div className="spell-tone-grid">
             {combinedSyllable ? tones.map((tone, index) => (
               <button key={tone} className={`spell-tone-card ${syllableLengthClass}`} data-pinyin-zoom={tone} data-pinyin-speech={tone}>
-                <strong>{tone}</strong>
+                <strong>{renderPinyinText(tone)}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>
             )) : [1, 2, 3, 4].map((tone) => (
@@ -4005,7 +4025,7 @@ export default function Home() {
                 {activeItem.icon}
               </div>
               <div className="speak-word-copy">
-                <p data-pinyin-zoom={activeItem.pinyin} data-pinyin-speech={activeItem.word} role="button" tabIndex={0}>{activeItem.pinyin}</p>
+                <p data-pinyin-zoom={activeItem.pinyin} data-pinyin-speech={activeItem.word} role="button" tabIndex={0}>{renderPinyinText(activeItem.pinyin)}</p>
                 <h3>{activeItem.word}</h3>
                 {language !== "zh" && <span>{activeItem.meaning[language]}</span>}
               </div>
@@ -4039,7 +4059,7 @@ export default function Home() {
 
             <article className="speak-sentence-card">
               <span className="speak-sentence-label">{ui.sentence}</span>
-              <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{activeItem.sentence.pinyin}</p>
+              <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeItem.sentence.pinyin)}</p>
               <h3>{activeItem.sentence.zh}</h3>
               {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
               <div className="speak-command-row sentence-actions">
@@ -4124,8 +4144,13 @@ export default function Home() {
                       return (
                         <td key={`${row.final}-${initial}`} className={syllable ? "has-syllable" : ""}>
                           {syllable ? (
-                            <button data-pinyin-zoom={syllable} data-pinyin-speech={syllable} aria-label={syllable}>
-                              {syllable}
+                            <button
+                              data-pinyin-zoom={syllable}
+                              data-pinyin-speech={syllable}
+                              data-pinyin-tones="true"
+                              aria-label={`${syllable} · ${syllableToneUi[language].title}`}
+                            >
+                              {renderPinyinText(syllable)}
                             </button>
                           ) : null}
                         </td>
@@ -4374,7 +4399,7 @@ export default function Home() {
       {pinyinZoom && (
         <div className="pinyin-zoom-backdrop" onMouseDown={() => setPinyinZoom(null)}>
           <section
-            className="pinyin-zoom-dialog"
+            className={`pinyin-zoom-dialog ${pinyinZoom.tones ? "syllable-tone-dialog" : ""}`}
             role="dialog"
             aria-modal="true"
             aria-label={pinyinZoom.display}
@@ -4389,18 +4414,45 @@ export default function Home() {
             >
               ×
             </button>
-            <div className={`pinyin-zoom-display ${pinyinZoom.display.length > 28 ? "long" : pinyinZoom.display.length > 12 ? "medium" : ""}`}>
-              {pinyinZoom.display}
-            </div>
-            <button
-              type="button"
-              className="pinyin-zoom-play"
-              onClick={() => speak(pinyinZoom.speech)}
-              aria-label={pinyinZoomUi[language].play}
-              title={pinyinZoomUi[language].play}
-            >
-              <img src="/icons/listen.png" alt="" />
-            </button>
+            {pinyinZoom.tones ? (
+              <>
+                <header className="syllable-tone-dialog-heading">
+                  <span>{syllableToneUi[language].title}</span>
+                  <strong>{renderPinyinText(pinyinZoom.display)}</strong>
+                  <small>{syllableToneUi[language].hint}</small>
+                </header>
+                <div className="syllable-tone-dialog-grid">
+                  {pinyinZoom.tones.map((tone, index) => (
+                    <button
+                      type="button"
+                      key={tone}
+                      onClick={() => speak(tone)}
+                      aria-label={`${index + 1} · ${tone} · ${pinyinZoomUi[language].play}`}
+                      title={pinyinZoomUi[language].play}
+                    >
+                      <small>{index + 1}</small>
+                      <strong>{renderPinyinText(tone)}</strong>
+                      <img src="/icons/listen.png" alt="" />
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className={`pinyin-zoom-display ${pinyinZoom.display.length > 28 ? "long" : pinyinZoom.display.length > 12 ? "medium" : ""}`}>
+                  {renderPinyinText(pinyinZoom.display)}
+                </div>
+                <button
+                  type="button"
+                  className="pinyin-zoom-play"
+                  onClick={() => speak(pinyinZoom.speech)}
+                  aria-label={pinyinZoomUi[language].play}
+                  title={pinyinZoomUi[language].play}
+                >
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+              </>
+            )}
           </section>
         </div>
       )}
