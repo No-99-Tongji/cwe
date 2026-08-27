@@ -1881,6 +1881,11 @@ function toneCards(finalName: string) {
   return toneForms[finalName] ?? [`${finalName}1`, `${finalName}2`, `${finalName}3`, `${finalName}4`];
 }
 
+function toneRecordingPath(tone: string) {
+  const toneIndex = toneVowels.indexOf(tone);
+  return toneIndex === -1 ? undefined : `/audio/finals/a-${toneIndex + 1}.mp3`;
+}
+
 const toneMarks: Record<string, string[]> = {
   a: ["ā", "á", "ǎ", "à"],
   e: ["ē", "é", "ě", "è"],
@@ -2123,22 +2128,31 @@ export default function Home() {
     });
   }
 
-  function playInitialAudio(initial: string) {
+  function playRecordedAudio(source: string) {
     if (typeof window === "undefined") return;
     initialAudioRef.current?.pause();
-    const audio = new Audio(`/audio/initials/${initial}.mp3`);
+    const audio = new Audio(source);
     audio.preload = "auto";
     initialAudioRef.current = audio;
-    void audio.play();
+    void audio.play().catch(() => undefined);
+  }
+
+  function playInitialAudio(initial: string) {
+    playRecordedAudio(`/audio/initials/${initial}.mp3`);
+  }
+
+  function playPinyinTone(tone: string) {
+    const recording = toneRecordingPath(tone);
+    if (recording) {
+      playRecordedAudio(recording);
+      return;
+    }
+    speak(tone);
   }
 
   function playPinyinZoomAudio() {
     if (pinyinZoom?.audio) {
-      initialAudioRef.current?.pause();
-      const audio = new Audio(pinyinZoom.audio);
-      audio.preload = "auto";
-      initialAudioRef.current = audio;
-      void audio.play();
+      playRecordedAudio(pinyinZoom.audio);
       return;
     }
     if (pinyinZoom) speak(pinyinZoom.speech);
@@ -2356,6 +2370,7 @@ export default function Home() {
     stopToneSequence();
     setToneLesson(nextTone);
     setToneAnimationKey((value) => value + 1);
+    playRecordedAudio(`/audio/finals/a-${nextTone}.mp3`);
   }
 
   function playToneSequence() {
@@ -2366,6 +2381,7 @@ export default function Home() {
       const timer = window.setTimeout(() => {
         setToneLesson(index + 1);
         setToneAnimationKey((value) => value + 1);
+        playRecordedAudio(`/audio/finals/a-${index + 1}.mp3`);
       }, delay);
       toneSequenceTimers.current.push(timer);
       delay += duration + 420;
@@ -2727,7 +2743,7 @@ export default function Home() {
           <div className={`final-letter-panel final-letter-panel-${category}`}>
             <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} role="button" tabIndex={0}>{activeFinal}</h3>
             <div className="detail-actions">
-              <button className="icon-action listen-action" onClick={() => speak(activeFinal)} aria-label={t.speak}>
+              <button className="icon-action listen-action" onClick={() => activeFinal === "a" ? playPinyinTone("ā") : speak(activeFinal)} aria-label={t.speak}>
                 <img src="/icons/listen.png" alt="" />
               </button>
               <button className="icon-action learned-action" onClick={() => markLearned(`final-${activeFinal}`)} aria-label={learned.includes(`final-${activeFinal}`) ? t.completed : t.learned}>
@@ -2737,7 +2753,7 @@ export default function Home() {
           </div>
           <div className="tone-layout tone-drill final-tone-grid">
             {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className="tone-card final-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
+              <button key={tone} className="tone-card final-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={toneRecordingPath(tone)}>
                 <strong>{renderPinyinText(tone)}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>
@@ -3156,6 +3172,7 @@ export default function Home() {
                 textAnchor="middle"
                 data-pinyin-zoom={toneVowels[activeToneIndex]}
                 data-pinyin-speech={toneVowels[activeToneIndex]}
+                data-pinyin-audio={toneRecordingPath(toneVowels[activeToneIndex])}
               >
                 {toneVowels[activeToneIndex]}
               </text>
@@ -3866,7 +3883,7 @@ export default function Home() {
             </div>
             <div className="tone-layout tone-drill overall-tone-grid">
               {toneCards(selectedOverall).map((tone, index) => (
-                <button key={tone} className="tone-card overall-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
+                <button key={tone} className="tone-card overall-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={toneRecordingPath(tone)}>
                   <strong>{renderPinyinText(tone)}</strong>
                   <span>{["1", "2", "3", "4"][index]}</span>
                 </button>
@@ -3891,7 +3908,7 @@ export default function Home() {
           </div>
           <div className="tone-layout tone-drill">
             {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className="tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone}>
+              <button key={tone} className="tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={toneRecordingPath(tone)}>
                 <strong>{renderPinyinText(tone)}</strong>
                 <span>{["一声", "二声", "三声", "四声"][index]}</span>
               </button>
@@ -4462,7 +4479,7 @@ export default function Home() {
                     <button
                       type="button"
                       key={tone}
-                      onClick={() => speak(tone)}
+                      onClick={() => playPinyinTone(tone)}
                       aria-label={`${index + 1} · ${tone} · ${pinyinZoomUi[language].play}`}
                       title={pinyinZoomUi[language].play}
                     >
