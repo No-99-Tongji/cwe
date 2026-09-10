@@ -1270,6 +1270,16 @@ const presentationUi: Record<Language, {
   },
 };
 
+const lessonSlideUi: Record<Language, {
+  previous: string;
+  next: string;
+  progress: string;
+}> = {
+  zh: { previous: "上一张", next: "下一张", progress: "进度" },
+  ko: { previous: "이전", next: "다음", progress: "진행" },
+  en: { previous: "Previous", next: "Next", progress: "Progress" },
+};
+
 const neutralToneUi: Record<Language, {
   title: string;
   subtitle: string;
@@ -1936,6 +1946,30 @@ function splitPinyinForInitial(pinyin: string, initial: string) {
   };
 }
 
+function LessonSlideNav({
+  index,
+  total,
+  copy,
+  onChange,
+}: {
+  index: number;
+  total: number;
+  copy: (typeof lessonSlideUi)[Language];
+  onChange: (next: number) => void;
+}) {
+  return (
+    <div className="lesson-slide-nav">
+      <button onClick={() => onChange(Math.max(0, index - 1))} disabled={index === 0}>
+        ‹ {copy.previous}
+      </button>
+      <span>{index + 1} / {total}</span>
+      <button onClick={() => onChange(Math.min(total - 1, index + 1))} disabled={index === total - 1}>
+        {copy.next} ›
+      </button>
+    </div>
+  );
+}
+
 export default function Home() {
   const [language, setLanguage] = useState<Language>("zh");
   const [section, setSection] = useState<Section>("learn");
@@ -1957,9 +1991,12 @@ export default function Home() {
   const [toneAnimationKey, setToneAnimationKey] = useState(0);
   const [toneSequenceRunning, setToneSequenceRunning] = useState(false);
   const [neutralToneStage, setNeutralToneStage] = useState<NeutralToneStage>("meaning");
+  const [neutralPracticeIndex, setNeutralPracticeIndex] = useState(0);
   const [neutralPracticeAnswers, setNeutralPracticeAnswers] = useState<Record<string, boolean>>({});
   const [toneSandhiTopic, setToneSandhiTopic] = useState<ToneSandhiTopic>("third");
   const [toneSandhiStage, setToneSandhiStage] = useState<ToneSandhiStage>("learn");
+  const [toneSandhiSlide, setToneSandhiSlide] = useState(0);
+  const [toneSandhiPracticeIndex, setToneSandhiPracticeIndex] = useState(0);
   const [toneSandhiAnswers, setToneSandhiAnswers] = useState<Record<string, number>>({});
   const toneSequenceTimers = useRef<number[]>([]);
   const toneMascotRef = useRef<SVGGElement | null>(null);
@@ -2701,11 +2738,14 @@ export default function Home() {
     }
     if (nextLesson === "neutralTone") {
       setNeutralToneStage("meaning");
+      setNeutralPracticeIndex(0);
       setNeutralPracticeAnswers({});
     }
     if (nextLesson === "toneSandhi") {
       setToneSandhiTopic("third");
       setToneSandhiStage("learn");
+      setToneSandhiSlide(0);
+      setToneSandhiPracticeIndex(0);
       setToneSandhiAnswers({});
     }
     if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
@@ -3219,7 +3259,13 @@ export default function Home() {
 
     if (lesson === "neutralTone") {
       const neutralCopy = neutralToneUi[language];
+      const slideCopy = lessonSlideUi[language];
       const stageOrder: NeutralToneStage[] = ["meaning", "pattern", "practice"];
+      const neutralPracticeItems = neutralPracticePairs.flat();
+      const neutralPracticeItem = neutralPracticeItems[Math.min(neutralPracticeIndex, neutralPracticeItems.length - 1)];
+      const selectedNeutralAnswer = neutralPracticeAnswers[neutralPracticeItem.id];
+      const neutralQuestionAnswered = selectedNeutralAnswer !== undefined;
+      const neutralQuestionCorrect = neutralQuestionAnswered && selectedNeutralAnswer === neutralPracticeItem.neutral;
       const score = neutralPracticePairs
         .flat()
         .filter((item) => neutralPracticeAnswers[item.id] === item.neutral)
@@ -3237,7 +3283,10 @@ export default function Home() {
               <button
                 key={stage}
                 className={neutralToneStage === stage ? "active" : ""}
-                onClick={() => setNeutralToneStage(stage)}
+                onClick={() => {
+                  setNeutralToneStage(stage);
+                  if (stage === "practice") setNeutralPracticeIndex(0);
+                }}
                 role="tab"
                 aria-selected={neutralToneStage === stage}
               >
@@ -3327,48 +3376,43 @@ export default function Home() {
                 </div>
                 <strong>{neutralCopy.score} {score} / 10</strong>
               </div>
-              <div className="neutral-practice-pairs">
-                {neutralPracticePairs.map((pair, pairIndex) => (
-                  <section key={pairIndex} className="neutral-practice-pair" aria-label={`${pairIndex + 1}`}>
-                    <span className="neutral-pair-number">{String(pairIndex + 1).padStart(2, "0")}</span>
-                    {pair.map((item) => {
-                      const selectedAnswer = neutralPracticeAnswers[item.id];
-                      const answered = selectedAnswer !== undefined;
-                      const isCorrect = answered && selectedAnswer === item.neutral;
-                      return (
-                        <article key={item.id} className={`neutral-listen-card ${answered ? (isCorrect ? "correct" : "wrong") : ""}`}>
-                          <div className="neutral-listen-prompt">
-                            <h4>{item.word}</h4>
-                            <button onClick={() => speak(item.tts)} aria-label={`${neutralCopy.listen} ${item.word}`}>
-                              <img src="/icons/listen.png" alt="" />
-                            </button>
-                          </div>
-                          <div className="neutral-answer-buttons">
-                            {[true, false].map((answer) => (
-                              <button
-                                key={String(answer)}
-                                className={answered && selectedAnswer === answer ? (answer === item.neutral ? "correct" : "wrong") : ""}
-                                onClick={() => setNeutralPracticeAnswers((answers) => ({ ...answers, [item.id]: answer }))}
-                              >
-                                {answer ? neutralCopy.hasNeutral : neutralCopy.noNeutral}
-                              </button>
-                            ))}
-                          </div>
-                          {answered && (
-                            <div className="neutral-answer-reveal" aria-live="polite">
-                              <div>
-                                <strong data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.tts} role="button" tabIndex={0}>{item.pinyin}</strong>
-                                {language !== "zh" && <small>{item.meaning[language]}</small>}
-                              </div>
-                              <span>{isCorrect ? neutralCopy.correct : neutralCopy.tryAgain}</span>
-                            </div>
-                          )}
-                        </article>
-                      );
-                    })}
-                  </section>
-                ))}
+              <div className="neutral-practice-single">
+                <span className="lesson-slide-eyebrow">{slideCopy.progress} {neutralPracticeIndex + 1} / {neutralPracticeItems.length}</span>
+                <article className={`neutral-listen-card ${neutralQuestionAnswered ? (neutralQuestionCorrect ? "correct" : "wrong") : ""}`}>
+                  <div className="neutral-listen-prompt">
+                    <h4>{neutralPracticeItem.word}</h4>
+                    <button onClick={() => speak(neutralPracticeItem.tts)} aria-label={`${neutralCopy.listen} ${neutralPracticeItem.word}`}>
+                      <img src="/icons/listen.png" alt="" />
+                    </button>
+                  </div>
+                  <div className="neutral-answer-buttons">
+                    {[true, false].map((answer) => (
+                      <button
+                        key={String(answer)}
+                        className={neutralQuestionAnswered && selectedNeutralAnswer === answer ? (answer === neutralPracticeItem.neutral ? "correct" : "wrong") : ""}
+                        onClick={() => setNeutralPracticeAnswers((answers) => ({ ...answers, [neutralPracticeItem.id]: answer }))}
+                      >
+                        {answer ? neutralCopy.hasNeutral : neutralCopy.noNeutral}
+                      </button>
+                    ))}
+                  </div>
+                  {neutralQuestionAnswered && (
+                    <div className="neutral-answer-reveal" aria-live="polite">
+                      <div>
+                        <strong data-pinyin-zoom={neutralPracticeItem.pinyin} data-pinyin-speech={neutralPracticeItem.tts} role="button" tabIndex={0}>{neutralPracticeItem.pinyin}</strong>
+                        {language !== "zh" && <small>{neutralPracticeItem.meaning[language]}</small>}
+                      </div>
+                      <span>{neutralQuestionCorrect ? neutralCopy.correct : neutralCopy.tryAgain}</span>
+                    </div>
+                  )}
+                </article>
               </div>
+              <LessonSlideNav
+                index={neutralPracticeIndex}
+                total={neutralPracticeItems.length}
+                copy={slideCopy}
+                onChange={setNeutralPracticeIndex}
+              />
             </section>
           )}
         </>
@@ -3377,6 +3421,13 @@ export default function Home() {
 
     if (lesson === "toneSandhi") {
       const sandhiCopy = toneSandhiUi[language];
+      const slideCopy = lessonSlideUi[language];
+      const thirdPracticeItem = thirdTonePracticeItems[Math.min(toneSandhiPracticeIndex, thirdTonePracticeItems.length - 1)];
+      const thirdPracticeAnswer = toneSandhiAnswers[thirdPracticeItem.id];
+      const thirdPracticeAnswered = thirdPracticeAnswer !== undefined;
+      const thirdPracticeCorrect = thirdPracticeAnswered && thirdPracticeAnswer === thirdPracticeItem.correct;
+      const activeBuExample = toneSandhiSlide >= 2 ? buSandhiExamples[toneSandhiSlide - 2] : null;
+      const activeYiExample = toneSandhiSlide >= 3 ? yiSandhiExamples[toneSandhiSlide - 3] : null;
       const correctCount = thirdTonePracticeItems.filter((item) => toneSandhiAnswers[item.id] === item.correct).length;
 
       return (
@@ -3394,6 +3445,8 @@ export default function Home() {
                 onClick={() => {
                   setToneSandhiTopic(topic);
                   setToneSandhiStage("learn");
+                  setToneSandhiSlide(0);
+                  setToneSandhiPracticeIndex(0);
                 }}
                 role="tab"
                 aria-selected={toneSandhiTopic === topic}
@@ -3409,7 +3462,10 @@ export default function Home() {
               <div className="sandhi-learn-practice-switch" role="tablist" aria-label={sandhiCopy.topics[0]}>
                 <button
                   className={toneSandhiStage === "learn" ? "active" : ""}
-                  onClick={() => setToneSandhiStage("learn")}
+                  onClick={() => {
+                    setToneSandhiStage("learn");
+                    setToneSandhiSlide(0);
+                  }}
                   role="tab"
                   aria-selected={toneSandhiStage === "learn"}
                 >
@@ -3417,7 +3473,10 @@ export default function Home() {
                 </button>
                 <button
                   className={toneSandhiStage === "practice" ? "active" : ""}
-                  onClick={() => setToneSandhiStage("practice")}
+                  onClick={() => {
+                    setToneSandhiStage("practice");
+                    setToneSandhiPracticeIndex(0);
+                  }}
                   role="tab"
                   aria-selected={toneSandhiStage === "practice"}
                 >
@@ -3426,77 +3485,72 @@ export default function Home() {
               </div>
 
               {toneSandhiStage === "learn" && (
-                <div className="sandhi-third-learn">
-                  <div className="sandhi-stage-intro">
-                    <h3>{sandhiCopy.thirdTitle}</h3>
-                    <p>{sandhiCopy.thirdBody}</p>
-                  </div>
+                <div className="sandhi-third-learn lesson-slide-stage">
+                  <span className="lesson-slide-eyebrow">{slideCopy.progress} {toneSandhiSlide + 1} / 3</span>
 
-                  <div className="sandhi-demo-grid">
-                    <article className="sandhi-pitch-demo written">
-                      <header>
-                        <span>{sandhiCopy.writtenForm}</span>
-                        <strong data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</strong>
-                      </header>
-                      <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.writtenForm}: nǐ hǎo`}>
-                        {[24, 54, 84, 114, 144].map((y, index) => (
-                          <g key={y} className="sandhi-pitch-gridline">
-                            <line x1="12" y1={y} x2="308" y2={y} />
-                            <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
-                          </g>
-                        ))}
-                        <path className="sandhi-pitch-path first" d="M22 84 C54 137 88 153 116 144 C135 137 146 82 151 30" />
-                        <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
-                        <text className="sandhi-syllable-label first" x="88" y="164" textAnchor="middle">nǐ</text>
-                        <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
-                      </svg>
-                    </article>
-
-                    <div className="sandhi-change-arrow" aria-hidden="true">
-                      <span>→</span>
+                  {toneSandhiSlide === 0 && (
+                    <div className="lesson-slide-content">
+                      <div className="sandhi-stage-intro">
+                        <h3>{sandhiCopy.thirdTitle}</h3>
+                        <p>{sandhiCopy.thirdBody}</p>
+                      </div>
+                      <div className="sandhi-demo-grid">
+                        <article className="sandhi-pitch-demo written">
+                          <header>
+                            <span>{sandhiCopy.writtenForm}</span>
+                            <strong data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</strong>
+                          </header>
+                          <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.writtenForm}: nǐ hǎo`}>
+                            {[24, 54, 84, 114, 144].map((y, index) => (
+                              <g key={y} className="sandhi-pitch-gridline">
+                                <line x1="12" y1={y} x2="308" y2={y} />
+                                <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
+                              </g>
+                            ))}
+                            <path className="sandhi-pitch-path first" d="M22 84 C54 137 88 153 116 144 C135 137 146 82 151 30" />
+                            <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
+                            <text className="sandhi-syllable-label first" x="88" y="164" textAnchor="middle">nǐ</text>
+                            <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
+                          </svg>
+                        </article>
+                        <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
+                        <article className="sandhi-pitch-demo spoken">
+                          <header>
+                            <span>{sandhiCopy.actualSound}</span>
+                            <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</strong>
+                            <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
+                          </header>
+                          <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.actualSound}: ní hǎo`}>
+                            {[24, 54, 84, 114, 144].map((y, index) => (
+                              <g key={y} className="sandhi-pitch-gridline">
+                                <line x1="12" y1={y} x2="308" y2={y} />
+                                <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
+                              </g>
+                            ))}
+                            <path className="sandhi-pitch-path changed" d="M22 112 Q84 76 151 24" />
+                            <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
+                            <text className="sandhi-syllable-label changed" x="88" y="164" textAnchor="middle">ní</text>
+                            <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
+                          </svg>
+                        </article>
+                      </div>
+                      <p className="sandhi-spelling-note">{sandhiCopy.spellingNote}</p>
                     </div>
+                  )}
 
-                    <article className="sandhi-pitch-demo spoken">
-                      <header>
-                        <span>{sandhiCopy.actualSound}</span>
-                        <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</strong>
-                        <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}>
-                          <img src="/icons/listen.png" alt="" />
-                        </button>
-                      </header>
-                      <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.actualSound}: ní hǎo`}>
-                        {[24, 54, 84, 114, 144].map((y, index) => (
-                          <g key={y} className="sandhi-pitch-gridline">
-                            <line x1="12" y1={y} x2="308" y2={y} />
-                            <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
-                          </g>
-                        ))}
-                        <path className="sandhi-pitch-path changed" d="M22 112 Q84 76 151 24" />
-                        <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
-                        <text className="sandhi-syllable-label changed" x="88" y="164" textAnchor="middle">ní</text>
-                        <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
-                      </svg>
-                    </article>
-                  </div>
-
-                  <p className="sandhi-spelling-note">{sandhiCopy.spellingNote}</p>
-
-                  <div className="sandhi-rule-grid">
-                    <article className="sandhi-rule-card two-thirds">
+                  {toneSandhiSlide === 1 && (
+                    <article className="sandhi-rule-card two-thirds lesson-focus-card">
                       <div className="sandhi-rule-visual" aria-hidden="true">
-                        <span className="tone-shape third">∨</span>
-                        <b>+</b>
-                        <span className="tone-shape third">∨</span>
-                        <b>→</b>
-                        <span className="tone-shape second">／</span>
-                        <b>+</b>
-                        <span className="tone-shape third">∨</span>
+                        <span className="tone-shape third">∨</span><b>+</b><span className="tone-shape third">∨</span><b>→</b><span className="tone-shape second">／</span><b>+</b><span className="tone-shape third">∨</span>
                       </div>
                       <h4>{sandhiCopy.twoThirds}</h4>
                       <p>{sandhiCopy.twoThirdsRule}</p>
+                      <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /><span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好">nǐ hǎo</span></button>
                     </article>
+                  )}
 
-                    <article className="sandhi-rule-card half-third">
+                  {toneSandhiSlide === 2 && (
+                    <article className="sandhi-rule-card half-third lesson-focus-card">
                       <div className="sandhi-half-third-visual" aria-hidden="true">
                         <svg viewBox="0 0 250 90">
                           <path className="full-third" d="M14 26 C52 76 89 78 123 24" />
@@ -3514,7 +3568,9 @@ export default function Home() {
                         <span data-pinyin-zoom="hěn máng" data-pinyin-speech="很忙">hěn máng</span>
                       </button>
                     </article>
-                  </div>
+                  )}
+
+                  <LessonSlideNav index={toneSandhiSlide} total={3} copy={slideCopy} onChange={setToneSandhiSlide} />
                 </div>
               )}
 
@@ -3528,118 +3584,142 @@ export default function Home() {
                     <strong>{sandhiCopy.score} {correctCount} / {thirdTonePracticeItems.length}</strong>
                   </div>
 
-                  <div className="sandhi-practice-grid">
-                    {thirdTonePracticeItems.map((item, itemIndex) => {
-                      const selected = toneSandhiAnswers[item.id];
-                      const answered = selected !== undefined;
-                      const isCorrect = answered && selected === item.correct;
-                      return (
-                        <article key={item.id} className={`sandhi-practice-card ${answered ? (isCorrect ? "correct" : "wrong") : ""}`}>
-                          <span className="sandhi-question-number">{String(itemIndex + 1).padStart(2, "0")}</span>
-                          <div className="sandhi-word-line">
-                            <div>
-                              <h4>{item.word}</h4>
-                              {language !== "zh" && <small>{item.meaning[language]}</small>}
-                            </div>
-                            <button onClick={() => speak(item.word)} aria-label={`${sandhiCopy.listen} ${item.word}`}>
-                              <img src="/icons/listen.png" alt="" />
-                            </button>
-                          </div>
-                          <p><span>{sandhiCopy.writtenForm}</span><span data-pinyin-zoom={item.written} data-pinyin-speech={item.word} role="button" tabIndex={0}>{item.written}</span></p>
-                          <strong>{sandhiCopy.chooseReading}</strong>
-                          <div className="sandhi-choice-row">
-                            {item.choices.map((choice, choiceIndex) => (
-                              <button
-                                key={choice}
-                                className={answered && selected === choiceIndex ? (choiceIndex === item.correct ? "correct" : "wrong") : ""}
-                                onClick={() => setToneSandhiAnswers((answers) => ({ ...answers, [item.id]: choiceIndex }))}
-                              >
-                                <span>{choice}</span>
-                              </button>
-                            ))}
-                          </div>
-                          {answered && <div className="sandhi-answer-feedback">{isCorrect ? sandhiCopy.correct : sandhiCopy.tryAgain}</div>}
-                        </article>
-                      );
-                    })}
+                  <div className="sandhi-practice-grid lesson-single-question">
+                    <article className={`sandhi-practice-card ${thirdPracticeAnswered ? (thirdPracticeCorrect ? "correct" : "wrong") : ""}`}>
+                      <span className="sandhi-question-number">{String(toneSandhiPracticeIndex + 1).padStart(2, "0")}</span>
+                      <div className="sandhi-word-line">
+                        <div>
+                          <h4>{thirdPracticeItem.word}</h4>
+                          {language !== "zh" && <small>{thirdPracticeItem.meaning[language]}</small>}
+                        </div>
+                        <button onClick={() => speak(thirdPracticeItem.word)} aria-label={`${sandhiCopy.listen} ${thirdPracticeItem.word}`}>
+                          <img src="/icons/listen.png" alt="" />
+                        </button>
+                      </div>
+                      <p><span>{sandhiCopy.writtenForm}</span><span data-pinyin-zoom={thirdPracticeItem.written} data-pinyin-speech={thirdPracticeItem.word} role="button" tabIndex={0}>{thirdPracticeItem.written}</span></p>
+                      <strong>{sandhiCopy.chooseReading}</strong>
+                      <div className="sandhi-choice-row">
+                        {thirdPracticeItem.choices.map((choice, choiceIndex) => (
+                          <button
+                            key={choice}
+                            className={thirdPracticeAnswered && thirdPracticeAnswer === choiceIndex ? (choiceIndex === thirdPracticeItem.correct ? "correct" : "wrong") : ""}
+                            onClick={() => setToneSandhiAnswers((answers) => ({ ...answers, [thirdPracticeItem.id]: choiceIndex }))}
+                          >
+                            <span>{choice}</span>
+                          </button>
+                        ))}
+                      </div>
+                      {thirdPracticeAnswered && <div className="sandhi-answer-feedback">{thirdPracticeCorrect ? sandhiCopy.correct : sandhiCopy.tryAgain}</div>}
+                    </article>
                   </div>
+                  <LessonSlideNav
+                    index={toneSandhiPracticeIndex}
+                    total={thirdTonePracticeItems.length}
+                    copy={slideCopy}
+                    onChange={setToneSandhiPracticeIndex}
+                  />
                 </div>
               )}
             </section>
           )}
 
           {toneSandhiTopic === "bu" && (
-            <section className="sandhi-word-rule-page sandhi-bu-page">
+            <section className="sandhi-word-rule-page sandhi-bu-page lesson-slide-stage">
+              <span className="lesson-slide-eyebrow">{slideCopy.progress} {toneSandhiSlide + 1} / {buSandhiExamples.length + 2}</span>
               <div className="sandhi-stage-intro">
                 <h3>{sandhiCopy.buTitle}</h3>
-                <p>{sandhiCopy.buBody}</p>
+                {toneSandhiSlide < 2 && <p>{sandhiCopy.buBody}</p>}
               </div>
-              <div className="sandhi-word-rule-formula two-rules">
+
+              {toneSandhiSlide === 0 && <div className="sandhi-word-rule-formula lesson-single-rule">
                 <article className="change">
                   <span data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span><b>＋</b><span className="falling-mark">＼</span><b>→</b><strong data-pinyin-zoom="bú" data-pinyin-speech="不" role="button" tabIndex={0}>bú</strong><b>＋</b><span className="falling-mark">＼</span>
                   <small>{sandhiCopy.buChange}</small>
                 </article>
+              </div>}
+
+              {toneSandhiSlide === 1 && <div className="sandhi-word-rule-formula lesson-single-rule">
                 <article>
                   <span data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span><b>＋</b><span>— ／ ∨</span><b>→</b><strong data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</strong>
                   <small>{sandhiCopy.buKeep}</small>
                 </article>
-              </div>
-              <div className="sandhi-example-grid">
-                {buSandhiExamples.map((example) => (
-                  <article key={example.word} className={example.change ? "changed" : "kept"}>
-                    <button onClick={() => speak(example.word)} aria-label={`${sandhiCopy.listen} ${example.word}`}>
+              </div>}
+
+              {activeBuExample && <div className="sandhi-example-grid lesson-single-example">
+                  <article className={activeBuExample.change ? "changed" : "kept"}>
+                    <button onClick={() => speak(activeBuExample.word)} aria-label={`${sandhiCopy.listen} ${activeBuExample.word}`}>
                       <img src="/icons/listen.png" alt="" />
                     </button>
-                    <h4>{example.word}</h4>
+                    <h4>{activeBuExample.word}</h4>
                     <div className="sandhi-written-spoken">
-                      <span data-pinyin-zoom={example.written} data-pinyin-speech={example.word} role="button" tabIndex={0}><small>{sandhiCopy.writtenForm}</small>{example.written}</span>
+                      <span data-pinyin-zoom={activeBuExample.written} data-pinyin-speech={activeBuExample.word} role="button" tabIndex={0}><small>{sandhiCopy.writtenForm}</small>{activeBuExample.written}</span>
                       <b>→</b>
-                      <span data-pinyin-zoom={example.spoken} data-pinyin-speech={example.word} role="button" tabIndex={0}><small>{sandhiCopy.actualSound}</small>{example.spoken}</span>
+                      <span data-pinyin-zoom={activeBuExample.spoken} data-pinyin-speech={activeBuExample.word} role="button" tabIndex={0}><small>{sandhiCopy.actualSound}</small>{activeBuExample.spoken}</span>
                     </div>
-                    {language !== "zh" && <p>{example.meaning[language]}</p>}
+                    {language !== "zh" && <p>{activeBuExample.meaning[language]}</p>}
                   </article>
-                ))}
-              </div>
+                </div>}
+
+              <LessonSlideNav
+                index={toneSandhiSlide}
+                total={buSandhiExamples.length + 2}
+                copy={slideCopy}
+                onChange={setToneSandhiSlide}
+              />
             </section>
           )}
 
           {toneSandhiTopic === "yi" && (
-            <section className="sandhi-word-rule-page sandhi-yi-page">
+            <section className="sandhi-word-rule-page sandhi-yi-page lesson-slide-stage">
+              <span className="lesson-slide-eyebrow">{slideCopy.progress} {toneSandhiSlide + 1} / {yiSandhiExamples.length + 3}</span>
               <div className="sandhi-stage-intro">
                 <h3>{sandhiCopy.yiTitle}</h3>
-                <p>{sandhiCopy.yiBody}</p>
+                {toneSandhiSlide < 3 && <p>{sandhiCopy.yiBody}</p>}
               </div>
-              <div className="sandhi-word-rule-formula three-rules">
+
+              {toneSandhiSlide === 0 && <div className="sandhi-word-rule-formula lesson-single-rule">
                 <article className="before-fourth">
                   <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>＋</b><span className="falling-mark">＼</span><b>→</b><strong data-pinyin-zoom="yí" data-pinyin-speech="一" role="button" tabIndex={0}>yí</strong>
                   <small>{sandhiCopy.yiBeforeFourth}</small>
                 </article>
+              </div>}
+
+              {toneSandhiSlide === 1 && <div className="sandhi-word-rule-formula lesson-single-rule">
                 <article className="before-others">
                   <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>＋</b><span>— ／ ∨</span><b>→</b><strong data-pinyin-zoom="yì" data-pinyin-speech="一" role="button" tabIndex={0}>yì</strong>
                   <small>{sandhiCopy.yiBeforeOthers}</small>
                 </article>
+              </div>}
+
+              {toneSandhiSlide === 2 && <div className="sandhi-word-rule-formula lesson-single-rule">
                 <article className="base-tone">
                   <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>→</b><strong data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</strong>
                   <small>{sandhiCopy.yiBase}</small>
                 </article>
-              </div>
-              <div className="sandhi-example-grid">
-                {yiSandhiExamples.map((example) => (
-                  <article key={example.word} className={example.kind}>
-                    <button onClick={() => speak(example.word)} aria-label={`${sandhiCopy.listen} ${example.word}`}>
+                <p className="sandhi-yi-tip">{sandhiCopy.yiTip}</p>
+              </div>}
+
+              {activeYiExample && <div className="sandhi-example-grid lesson-single-example">
+                  <article className={activeYiExample.kind}>
+                    <button onClick={() => speak(activeYiExample.word)} aria-label={`${sandhiCopy.listen} ${activeYiExample.word}`}>
                       <img src="/icons/listen.png" alt="" />
                     </button>
-                    <h4>{example.word}</h4>
+                    <h4>{activeYiExample.word}</h4>
                     <div className="sandhi-written-spoken">
-                      <span data-pinyin-zoom={example.written} data-pinyin-speech={example.word} role="button" tabIndex={0}><small>{sandhiCopy.writtenForm}</small>{example.written}</span>
+                      <span data-pinyin-zoom={activeYiExample.written} data-pinyin-speech={activeYiExample.word} role="button" tabIndex={0}><small>{sandhiCopy.writtenForm}</small>{activeYiExample.written}</span>
                       <b>→</b>
-                      <span data-pinyin-zoom={example.spoken} data-pinyin-speech={example.word} role="button" tabIndex={0}><small>{sandhiCopy.actualSound}</small>{example.spoken}</span>
+                      <span data-pinyin-zoom={activeYiExample.spoken} data-pinyin-speech={activeYiExample.word} role="button" tabIndex={0}><small>{sandhiCopy.actualSound}</small>{activeYiExample.spoken}</span>
                     </div>
-                    {language !== "zh" && <p>{example.meaning[language]}</p>}
+                    {language !== "zh" && <p>{activeYiExample.meaning[language]}</p>}
                   </article>
-                ))}
-              </div>
-              <p className="sandhi-yi-tip">{sandhiCopy.yiTip}</p>
+                </div>}
+
+              <LessonSlideNav
+                index={toneSandhiSlide}
+                total={yiSandhiExamples.length + 3}
+                copy={slideCopy}
+                onChange={setToneSandhiSlide}
+              />
             </section>
           )}
         </>
