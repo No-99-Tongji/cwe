@@ -2105,6 +2105,7 @@ export default function Home() {
   const [pronunciationMode, setPronunciationMode] = useState<PronunciationMode>(null);
   const [showImageCue, setShowImageCue] = useState(false);
   const [initialImageAssetIds, setInitialImageAssetIds] = useState<Record<string, string>>({});
+  const [legacyInitialImages, setLegacyInitialImages] = useState<Record<string, string>>({});
   const [initialImageAssetsReady, setInitialImageAssetsReady] = useState(false);
   const [selectedInitialImageUrl, setSelectedInitialImageUrl] = useState("");
   const [selectedInitialImageFailed, setSelectedInitialImageFailed] = useState(false);
@@ -2219,15 +2220,19 @@ export default function Home() {
     let active = true;
     void (async () => {
       const savedAssetIds = parseInitialImageAssetIds(window.localStorage.getItem(INITIAL_IMAGE_ASSET_KEY));
-      const imageAssetIds = Object.keys(savedAssetIds).length > 0
-        ? savedAssetIds
-        : await migrateLegacyInitialImages(window.localStorage.getItem(LEGACY_INITIAL_IMAGE_KEY));
+      const savedLegacyImages = parseInitialImageAssetIds(window.localStorage.getItem(LEGACY_INITIAL_IMAGE_KEY));
+      const migratedAssetIds = await migrateLegacyInitialImages(window.localStorage.getItem(LEGACY_INITIAL_IMAGE_KEY));
+      const imageAssetIds = { ...migratedAssetIds, ...savedAssetIds };
+      const unmigratedLegacyImages = Object.fromEntries(
+        Object.entries(savedLegacyImages).filter(([initial]) => !imageAssetIds[initial]),
+      );
       if (!active) return;
       setInitialImageAssetIds(imageAssetIds);
+      setLegacyInitialImages(unmigratedLegacyImages);
       setInitialImageAssetsReady(true);
-      window.localStorage.removeItem(LEGACY_INITIAL_IMAGE_KEY);
     })().catch(() => {
       if (!active) return;
+      setLegacyInitialImages(parseInitialImageAssetIds(window.localStorage.getItem(LEGACY_INITIAL_IMAGE_KEY)));
       setInitialImageAssetsReady(true);
     });
 
@@ -2238,6 +2243,15 @@ export default function Home() {
     if (!initialImageAssetsReady) return;
     window.localStorage.setItem(INITIAL_IMAGE_ASSET_KEY, JSON.stringify(initialImageAssetIds));
   }, [initialImageAssetIds, initialImageAssetsReady]);
+
+  useEffect(() => {
+    if (!initialImageAssetsReady) return;
+    if (Object.keys(legacyInitialImages).length === 0) {
+      window.localStorage.removeItem(LEGACY_INITIAL_IMAGE_KEY);
+      return;
+    }
+    window.localStorage.setItem(LEGACY_INITIAL_IMAGE_KEY, JSON.stringify(legacyInitialImages));
+  }, [legacyInitialImages, initialImageAssetsReady]);
 
   useEffect(() => {
     let active = true;
@@ -2663,6 +2677,10 @@ export default function Home() {
     try {
       const assetId = await saveInitialImageAsset(file);
       setInitialImageAssetIds((previous) => ({ ...previous, [selectedCard]: assetId }));
+      setLegacyInitialImages((previous) => {
+        const { [selectedCard]: _removed, ...remaining } = previous;
+        return remaining;
+      });
       setShowImageCue(true);
     } catch {
       setSelectedInitialImageFailed(true);
@@ -4072,7 +4090,9 @@ export default function Home() {
       const example = initialExamples[selectedCard] ?? initialExamples.b;
       const pinyinParts = splitPinyinForInitial(example.pinyin, selectedCard);
       const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? (pronunciationMode === "en" ? "No exact sound" : "같은 발음 없음") : "";
-      const selectedImage = selectedInitialImageFailed ? example.image : selectedInitialImageUrl || example.image;
+      const selectedImage = !selectedInitialImageFailed && selectedInitialImageUrl
+        ? selectedInitialImageUrl
+        : legacyInitialImages[selectedCard] || example.image;
       const pinyinClassName = example.pinyin.length > 7 ? "example-pinyin long" : "example-pinyin";
       const wordClassName = example.word.length > 3 ? "example-word long" : "example-word";
       const exampleMeaning = example.meaning[language] === example.word ? example.meaning.en : example.meaning[language];
