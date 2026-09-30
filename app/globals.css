@@ -7626,6 +7626,46 @@ body {
   font-size: 25px;
 }
 
+.custom-main-card .neutral-listen-prompt h4.neutral-contrast-sentence {
+  display: flex;
+  gap: 0.18em;
+  align-items: baseline;
+}
+
+.custom-main-card .neutral-contrast-sentence > span {
+  color: #26384f;
+  font-weight: 700;
+}
+
+.custom-main-card .neutral-contrast-sentence > strong {
+  color: #169fcf;
+  font-size: 1.28em;
+  font-weight: 900;
+}
+
+.custom-main-card .neutral-contrast-details {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 10px;
+  border-bottom: 1px dashed #d9e1ea;
+}
+
+.custom-main-card .neutral-contrast-details strong {
+  color: #169fcf;
+  font-family: var(--font-hand);
+  font-size: 23px;
+  line-height: 1.1;
+}
+
+.custom-main-card .neutral-contrast-details span {
+  flex: 0 0 auto;
+  color: #557086;
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .custom-main-card .neutral-listen-prompt button {
   flex: 0 0 42px;
   width: 42px;

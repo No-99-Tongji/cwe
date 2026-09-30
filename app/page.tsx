@@ -65,6 +65,16 @@ type InitialExample = {
   image?: string;
 };
 
+type NeutralPracticeItem = {
+  id: string;
+  word: string;
+  pinyin: string;
+  neutral: boolean;
+  tts: string;
+  meaning: Record<Language, string>;
+  sentencePrefix?: string;
+};
+
 type SpeakingItem = {
   word: string;
   pinyin: string;
@@ -700,6 +710,77 @@ function localized(zh: string, ko: string, en: string): Record<Language, string>
   return { zh, ko, en };
 }
 
+const INITIAL_IMAGE_DB = "chinesewithease-image-assets";
+const INITIAL_IMAGE_STORE = "initial-images";
+const INITIAL_IMAGE_ASSET_KEY = "pinyin-initial-image-assets";
+const LEGACY_INITIAL_IMAGE_KEY = "pinyin-initial-images";
+
+function openInitialImageDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = window.indexedDB.open(INITIAL_IMAGE_DB, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(INITIAL_IMAGE_STORE)) {
+        request.result.createObjectStore(INITIAL_IMAGE_STORE);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function saveInitialImageAsset(file: File): Promise<string> {
+  const db = await openInitialImageDb();
+  const assetId = crypto.randomUUID();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction(INITIAL_IMAGE_STORE, "readwrite");
+    transaction.objectStore(INITIAL_IMAGE_STORE).put(file, assetId);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+    transaction.onabort = () => reject(transaction.error);
+  });
+  db.close();
+  return assetId;
+}
+
+async function readInitialImageAsset(assetId: string): Promise<Blob | undefined> {
+  const db = await openInitialImageDb();
+  const result = await new Promise<Blob | undefined>((resolve, reject) => {
+    const transaction = db.transaction(INITIAL_IMAGE_STORE, "readonly");
+    const request = transaction.objectStore(INITIAL_IMAGE_STORE).get(assetId);
+    request.onsuccess = () => resolve(request.result instanceof Blob ? request.result : undefined);
+    request.onerror = () => reject(request.error);
+  });
+  db.close();
+  return result;
+}
+
+function parseInitialImageAssetIds(value: string | null): Record<string, string> {
+  if (!value) return {};
+  try {
+    const parsed = JSON.parse(value) as unknown;
+    if (!parsed || typeof parsed !== "object") return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+    );
+  } catch {
+    return {};
+  }
+}
+
+async function migrateLegacyInitialImages(value: string | null): Promise<Record<string, string>> {
+  const legacyImages = parseInitialImageAssetIds(value);
+  const migrated = await Promise.all(Object.entries(legacyImages).map(async ([initial, source]) => {
+    if (!source.startsWith("data:image/")) return undefined;
+    try {
+      const response = await fetch(source);
+      return [initial, await saveInitialImageAsset(await response.blob())] as const;
+    } catch {
+      return undefined;
+    }
+  }));
+  return Object.fromEntries(migrated.filter((entry): entry is readonly [string, string] => Boolean(entry)));
+}
+
 function speakingItem(
   word: string,
   pinyin: string,
@@ -733,18 +814,26 @@ const numberMeaningsEn = [
   "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
 ];
 
+const numberAgePinyin = [
+  "Wǒ yí suì le", "Wǒ liǎng suì le", "Wǒ sān suì le", "Wǒ sì suì le", "Wǒ wǔ suì le",
+  "Wǒ liù suì le", "Wǒ qī suì le", "Wǒ bā suì le", "Wǒ jiǔ suì le", "Wǒ shí suì le",
+  "Wǒ shí'ī suì le", "Wǒ shí'èr suì le", "Wǒ shísān suì le", "Wǒ shísì suì le", "Wǒ shíwǔ suì le",
+  "Wǒ shíliù suì le", "Wǒ shíqī suì le", "Wǒ shíbā suì le", "Wǒ shíjiǔ suì le", "Wǒ èrshí suì le",
+];
+const numberAgeWords = ["一", "两", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"];
+
 const speakingNumberItems: SpeakingItem[] = numberWords.slice(0, 20).map(([, word, pinyin], index) => ({
   word,
   pinyin,
   icon: String(index + 1),
   meaning: localized(word, numberMeaningsKo[index], numberMeaningsEn[index]),
   sentence: {
-    zh: `我有${word}个苹果。`,
-    pinyin: `Wǒ yǒu ${pinyin} ge píngguǒ.`,
+    zh: `我${numberAgeWords[index]}岁了`,
+    pinyin: numberAgePinyin[index],
     meaning: localized(
-      `我有${word}个苹果。`,
-      `사과가 ${index + 1}개 있어요.`,
-      `I have ${numberMeaningsEn[index]} apple${index === 0 ? "" : "s"}.`,
+      `我${numberAgeWords[index]}岁了`,
+      `저는 ${index + 1}살이에요.`,
+      `I am ${index + 1} years old.`,
     ),
   },
 }));
@@ -1576,7 +1665,7 @@ const neutralTonePatterns = [
   },
 ];
 
-const neutralPracticePairs = [
+const neutralPracticePairs: NeutralPracticeItem[][] = [
   [
     { id: "erzi", word: "儿子", pinyin: "érzi", neutral: true, tts: "儿子", meaning: localized("儿子", "아들", "son") },
     { id: "caizi", word: "才子", pinyin: "cáizǐ", neutral: false, tts: "才子", meaning: localized("才子", "재능 있는 사람", "talented person") },
@@ -1594,10 +1683,10 @@ const neutralPracticePairs = [
     { id: "shitou", word: "石头", pinyin: "shítou", neutral: true, tts: "石头", meaning: localized("石头", "돌", "stone") },
   ],
   [
-    { id: "didao-authentic", word: "地道", pinyin: "dìdao", neutral: true, tts: "味道很地道", meaning: localized("地道（正宗）", "본고장의", "authentic") },
-    { id: "didao-tunnel", word: "地道", pinyin: "dìdào", neutral: false, tts: "地下的地道", meaning: localized("地道（地下通道）", "지하도", "tunnel") },
+    { id: "didao-authentic", word: "地道", sentencePrefix: "味道很", pinyin: "Wèidào hěn dìdao", neutral: true, tts: "味道很地道", meaning: localized("正宗", "본고장의", "authentic") },
+    { id: "didao-tunnel", word: "地道", sentencePrefix: "地下的", pinyin: "Dìxià de dìdào", neutral: false, tts: "地下的地道", meaning: localized("地下通道", "지하도", "tunnel") },
   ],
-] as const;
+];
 
 const practiceUi: Record<Language, {
   labels: Record<PracticeKind, string>;
@@ -2002,7 +2091,10 @@ export default function Home() {
   const [selectedCard, setSelectedCard] = useState("b");
   const [pronunciationMode, setPronunciationMode] = useState<PronunciationMode>(null);
   const [showImageCue, setShowImageCue] = useState(false);
-  const [initialImages, setInitialImages] = useState<Record<string, string>>({});
+  const [initialImageAssetIds, setInitialImageAssetIds] = useState<Record<string, string>>({});
+  const [initialImageAssetsReady, setInitialImageAssetsReady] = useState(false);
+  const [selectedInitialImageUrl, setSelectedInitialImageUrl] = useState("");
+  const [selectedInitialImageFailed, setSelectedInitialImageFailed] = useState(false);
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [selectedFinalCategory, setSelectedFinalCategory] = useState<FinalCategoryKey | null>(null);
   const [selectedOverall, setSelectedOverall] = useState("zhi");
@@ -2103,16 +2195,63 @@ export default function Home() {
     const savedLearned = window.localStorage.getItem("pinyin-learned");
     const savedHistory = window.localStorage.getItem("pinyin-history");
     const savedAccount = window.localStorage.getItem("pinyin-account");
-    const savedImages = window.localStorage.getItem("pinyin-initial-images");
     const savedSpeakCompleted = window.localStorage.getItem("pinyin-speak-completed");
     if (savedLang) setLanguage(savedLang);
     if (savedLearned) setLearned(JSON.parse(savedLearned));
     if (savedHistory) setHistory(JSON.parse(savedHistory));
     if (savedAccount) setAccount(savedAccount);
-    if (savedImages) setInitialImages(JSON.parse(savedImages));
     if (savedSpeakCompleted) setSpeakCompleted(JSON.parse(savedSpeakCompleted));
     resetGrid(3);
+
+    let active = true;
+    void (async () => {
+      const savedAssetIds = parseInitialImageAssetIds(window.localStorage.getItem(INITIAL_IMAGE_ASSET_KEY));
+      const imageAssetIds = Object.keys(savedAssetIds).length > 0
+        ? savedAssetIds
+        : await migrateLegacyInitialImages(window.localStorage.getItem(LEGACY_INITIAL_IMAGE_KEY));
+      if (!active) return;
+      setInitialImageAssetIds(imageAssetIds);
+      setInitialImageAssetsReady(true);
+      window.localStorage.removeItem(LEGACY_INITIAL_IMAGE_KEY);
+    })().catch(() => {
+      if (!active) return;
+      setInitialImageAssetsReady(true);
+    });
+
+    return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    if (!initialImageAssetsReady) return;
+    window.localStorage.setItem(INITIAL_IMAGE_ASSET_KEY, JSON.stringify(initialImageAssetIds));
+  }, [initialImageAssetIds, initialImageAssetsReady]);
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl = "";
+    setSelectedInitialImageUrl("");
+    setSelectedInitialImageFailed(false);
+    const assetId = initialImageAssetIds[selectedCard];
+    if (!assetId) return () => { active = false; };
+
+    void readInitialImageAsset(assetId)
+      .then((blob) => {
+        if (!blob) {
+          if (active) setSelectedInitialImageFailed(true);
+          return;
+        }
+        objectUrl = URL.createObjectURL(blob);
+        if (active) setSelectedInitialImageUrl(objectUrl);
+      })
+      .catch(() => {
+        if (active) setSelectedInitialImageFailed(true);
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [initialImageAssetIds, selectedCard]);
 
   useEffect(() => {
     if (!pinyinZoom) return;
@@ -2141,7 +2280,6 @@ export default function Home() {
   useEffect(() => window.localStorage.setItem("pinyin-lang", language), [language]);
   useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learned)), [learned]);
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
-  useEffect(() => window.localStorage.setItem("pinyin-initial-images", JSON.stringify(initialImages)), [initialImages]);
   useEffect(() => window.localStorage.setItem("pinyin-speak-completed", JSON.stringify(speakCompleted)), [speakCompleted]);
 
   useEffect(() => {
@@ -2468,16 +2606,15 @@ export default function Home() {
     setLearned((prev) => (prev.includes(id) ? prev : [...prev, id]));
   }
 
-  function uploadInitialImage(file: File | undefined) {
+  async function uploadInitialImage(file: File | undefined) {
     if (!file || !file.type.startsWith("image/")) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setInitialImages((prev) => ({ ...prev, [selectedCard]: reader.result as string }));
-        setShowImageCue(true);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const assetId = await saveInitialImageAsset(file);
+      setInitialImageAssetIds((previous) => ({ ...previous, [selectedCard]: assetId }));
+      setShowImageCue(true);
+    } catch {
+      setSelectedInitialImageFailed(true);
+    }
   }
 
   function resetGrid(size = gridSize) {
@@ -3404,17 +3541,26 @@ export default function Home() {
                   <h3>{neutralCopy.practiceTitle}</h3>
                   <p>{neutralCopy.practiceBody}</p>
                 </div>
-                <strong>{neutralCopy.score} {score} / 10</strong>
+                <strong>{neutralCopy.score} {score} / {neutralPracticeItems.length}</strong>
               </div>
               <div className="neutral-practice-single">
                 <span className="lesson-slide-eyebrow">{slideCopy.progress} {neutralPracticeIndex + 1} / {neutralPracticeItems.length}</span>
                 <article className={`neutral-listen-card ${neutralQuestionAnswered ? (neutralQuestionCorrect ? "correct" : "wrong") : ""}`}>
                   <div className="neutral-listen-prompt">
-                    <h4>{neutralPracticeItem.word}</h4>
+                    <h4 className={neutralPracticeItem.sentencePrefix ? "neutral-contrast-sentence" : ""}>
+                      {neutralPracticeItem.sentencePrefix && <span>{neutralPracticeItem.sentencePrefix}</span>}
+                      <strong>{neutralPracticeItem.word}</strong>
+                    </h4>
                     <button onClick={() => speak(neutralPracticeItem.tts)} aria-label={`${neutralCopy.listen} ${neutralPracticeItem.word}`}>
                       <img src="/icons/listen.png" alt="" />
                     </button>
                   </div>
+                  {neutralPracticeItem.sentencePrefix && (
+                    <div className="neutral-contrast-details">
+                      <strong data-pinyin-zoom={neutralPracticeItem.pinyin} data-pinyin-speech={neutralPracticeItem.tts} role="button" tabIndex={0}>{neutralPracticeItem.pinyin}</strong>
+                      <span>{neutralPracticeItem.neutral ? neutralCopy.hasNeutral : neutralCopy.noNeutral}</span>
+                    </div>
+                  )}
                   <div className="neutral-answer-buttons">
                     {[true, false].map((answer) => (
                       <button
@@ -3429,7 +3575,7 @@ export default function Home() {
                   {neutralQuestionAnswered && (
                     <div className="neutral-answer-reveal" aria-live="polite">
                       <div>
-                        <strong data-pinyin-zoom={neutralPracticeItem.pinyin} data-pinyin-speech={neutralPracticeItem.tts} role="button" tabIndex={0}>{neutralPracticeItem.pinyin}</strong>
+                        {!neutralPracticeItem.sentencePrefix && <strong data-pinyin-zoom={neutralPracticeItem.pinyin} data-pinyin-speech={neutralPracticeItem.tts} role="button" tabIndex={0}>{neutralPracticeItem.pinyin}</strong>}
                         {language !== "zh" && <small>{neutralPracticeItem.meaning[language]}</small>}
                       </div>
                       <span>{neutralQuestionCorrect ? neutralCopy.correct : neutralCopy.tryAgain}</span>
@@ -3872,9 +4018,10 @@ export default function Home() {
       const example = initialExamples[selectedCard] ?? initialExamples.b;
       const pinyinParts = splitPinyinForInitial(example.pinyin, selectedCard);
       const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? (pronunciationMode === "en" ? "No exact sound" : "같은 발음 없음") : "";
-      const selectedImage = initialImages[selectedCard] ?? example.image;
+      const selectedImage = selectedInitialImageFailed ? example.image : selectedInitialImageUrl || example.image;
       const pinyinClassName = example.pinyin.length > 7 ? "example-pinyin long" : "example-pinyin";
       const wordClassName = example.word.length > 3 ? "example-word long" : "example-word";
+      const exampleMeaning = example.meaning[language] === example.word ? example.meaning.en : example.meaning[language];
       return (
         <>
           <div className="section-heading"><h2>{t.initials}</h2><span>23</span></div>
@@ -3935,19 +4082,23 @@ export default function Home() {
                 <label className={showImageCue ? "example-image-card show-cue" : "example-image-card"} aria-label="上传补充图片">
                   <input type="file" accept="image/*" onChange={(event) => uploadInitialImage(event.target.files?.[0])} />
                   {selectedImage ? (
-                    <img className="uploaded-initial-image" src={selectedImage} alt={`${selectedCard} 补充图片`} />
+                    <img
+                      className="uploaded-initial-image"
+                      src={selectedImage}
+                      alt={`${selectedCard} 补充图片`}
+                      loading="eager"
+                      fetchPriority="high"
+                      onError={() => setSelectedInitialImageFailed(true)}
+                    />
                   ) : (
-                    <div className="picture-placeholder">
-                      <div className="art-bubble">{example.word.slice(0, 1)}</div>
-                      <span>{example.word}</span>
-                    </div>
+                    <div className="picture-placeholder" aria-hidden="true"><div className="art-bubble">🖼</div></div>
                   )}
                   <span className="sound-cue">{selectedImage ? "更换图片" : "点击上传"}</span>
                 </label>
                 <div className="hanzi-word-card">
                   <p className={pinyinClassName} data-pinyin-zoom={example.pinyin} data-pinyin-speech={example.word} role="button" tabIndex={0}>{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
                   <p className={wordClassName}>{example.word}</p>
-                  <small>{example.meaning[language]}</small>
+                  <small>{exampleMeaning}</small>
                 </div>
               </div>
             </div>
