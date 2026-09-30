@@ -645,33 +645,34 @@ const syllableGroupLabels: Record<Language, Record<SyllableGroupKey, string>> = 
   },
 };
 
-const ruleCopy = {
+type RuleDetail = {
+  id: "i-y" | "u-w" | "umlaut" | "tone-mark" | "third-tone";
+  title: string;
+  body: string;
+  examples: string[];
+};
+
+const ruleCopy: Record<Language, RuleDetail[]> = {
   zh: [
-    { title: "i → y", body: "i、ia、ie、iao、iou、ian、iang、iong 前面没有声母时，i 改写为 y 或在前面加 y，例如 yi、ya、ye、yao、you、yan、yang、yong。" },
-    { title: "u → w", body: "u、ua、uo、uai、uei、uan、uen、uang、ueng 前面没有声母时，u 改写为 w 或在前面加 w，例如 wu、wa、wo、wai、wei、wan、wen、wang、weng。" },
-    { title: "ü", body: "ü 行韵母前面没有声母时写作 yu、yue、yuan、yun；跟 j、q、x 相拼时，ü 上两点省略，例如 ju、qu、xu。" },
-    { title: "声调标记规则", body: "声调符号标在主要元音上：有 a 标 a，没有 a 找 o、e；i、u 并列时标在后一个元音上；轻声不标调。" },
-    { title: "三声连读", body: "两个三声相连时，前一个三声通常读作接近二声，例如 nǐ hǎo 实际读作 ní hǎo。" },
-    { title: "“一”的变调", body: "“一”在四声前读二声，在一、二、三声前读四声；单念、序数或词尾时一般读一声。" },
-    { title: "“不”的变调", body: "“不”在四声前读二声，例如 bú shì；在其他声调前一般读四声。" },
+    { id: "i-y", title: "i → y", body: "i 开头的韵母前没有声母时，根据拼音规则改写为 y 开头。", examples: ["i → yi", "ia → ya", "ie → ye", "iao → yao", "iou → you", "ian → yan", "iang → yang", "iong → yong"] },
+    { id: "u-w", title: "u → w", body: "u 开头的韵母前没有声母时，改写为 w 开头。", examples: ["u → wu", "ua → wa", "uo → wo", "uai → wai", "uei → wei", "uan → wan", "uen → wen", "uang → wang", "ueng → weng"] },
+    { id: "umlaut", title: "ü", body: "ü 单独成音节时写作 yu；和 j、q、x、y 相拼时，ü 上两点省略。", examples: ["ü → yu", "jü → ju", "qü → qu", "xü → xu"] },
+    { id: "tone-mark", title: "声调标记", body: "有 a 标 a；没有 a 找 o / e；i、u 并列时标在后一个韵母；轻声不标调。", examples: ["duō", "yào", "shuǐ", "liù"] },
+    { id: "third-tone", title: "三声连读", body: "两个三声相连时，前一个三声通常读成接近二声。", examples: ["nǐ hǎo", "→ ní hǎo"] },
   ],
   ko: [
-    { title: "i → y", body: "성모가 없을 때 i, ia, ie, iao, iou, ian, iang, iong은 y로 바꾸거나 앞에 y를 붙입니다. 예: yi, ya, ye, yao, you, yan, yang, yong." },
-    { title: "u → w", body: "성모가 없을 때 u, ua, uo, uai, uei, uan, uen, uang, ueng은 w로 바꾸거나 앞에 w를 붙입니다. 예: wu, wa, wo, wai, wei, wan, wen, wang, weng." },
-    { title: "ü", body: "ü 계열 운모가 성모 없이 쓰이면 yu, yue, yuan, yun으로 씁니다. j, q, x 뒤에서는 ü의 두 점을 생략합니다. 예: ju, qu, xu." },
-    { title: "성조 표기 규칙", body: "성조 부호는 주요 모음 위에 씁니다. a가 있으면 a에, a가 없으면 o 또는 e에 씁니다. i와 u가 함께 있으면 뒤의 모음에 씁니다. 경성은 표시하지 않습니다." },
-    { title: "3성 연속", body: "3성이 두 개 이어지면 앞의 3성은 보통 2성에 가깝게 발음됩니다. 예: nǐ hǎo는 실제로 ní hǎo처럼 발음됩니다." },
-    { title: "“一”의 성조 변화", body: "“一”는 4성 앞에서 2성으로, 1·2·3성 앞에서 4성으로 읽습니다. 단독으로 읽거나 순서를 나타낼 때는 보통 1성입니다." },
-    { title: "“不”의 성조 변화", body: "“不”는 4성 앞에서 2성으로 읽습니다. 예: bú shì. 다른 성조 앞에서는 보통 4성으로 읽습니다." },
+    { id: "i-y", title: "i → y", body: "성모 없이 i로 시작하는 운모는 y로 시작하도록 씁니다.", examples: ["i → yi", "ia → ya", "ie → ye", "iao → yao", "iou → you", "ian → yan", "iang → yang", "iong → yong"] },
+    { id: "u-w", title: "u → w", body: "성모 없이 u로 시작하는 운모는 w로 시작하도록 씁니다.", examples: ["u → wu", "ua → wa", "uo → wo", "uai → wai", "uei → wei", "uan → wan", "uen → wen", "uang → wang", "ueng → weng"] },
+    { id: "umlaut", title: "ü", body: "ü가 단독 음절이면 yu로 쓰며, j·q·x·y 뒤에서는 ü의 점을 생략합니다.", examples: ["ü → yu", "jü → ju", "qü → qu", "xü → xu"] },
+    { id: "tone-mark", title: "성조 표기", body: "a에 먼저 표기하고, a가 없으면 o/e에 씁니다. i와 u는 뒤 모음에 표기하며 경성은 표시하지 않습니다.", examples: ["duō", "yào", "shuǐ", "liù"] },
+    { id: "third-tone", title: "3성 연속", body: "3성이 두 개 이어지면 앞의 3성은 보통 2성에 가깝게 읽습니다.", examples: ["nǐ hǎo", "→ ní hǎo"] },
   ],
   en: [
-    { title: "i → y", body: "When there is no initial before i, ia, ie, iao, iou, ian, iang, or iong, write y or add y: yi, ya, ye, yao, you, yan, yang, yong." },
-    { title: "u → w", body: "When there is no initial before u, ua, uo, uai, uei, uan, uen, uang, or ueng, write w or add w: wu, wa, wo, wai, wei, wan, wen, wang, weng." },
-    { title: "ü", body: "When ü finals have no initial, write yu, yue, yuan, and yun. After j, q, and x, the two dots over ü are omitted: ju, qu, xu." },
-    { title: "Tone mark placement", body: "Place the tone mark on the main vowel. Mark a first; if there is no a, mark o or e. When i and u appear together, mark the later vowel. The neutral tone has no mark." },
-    { title: "Two third tones", body: "When two third tones occur together, the first one is usually pronounced close to a second tone. For example, nǐ hǎo is pronounced like ní hǎo." },
-    { title: "Tone change of “一”", body: "“一” is pronounced second tone before a fourth tone and fourth tone before first, second, or third tones. Alone, in ordinal use, or at the end of a word, it is usually first tone." },
-    { title: "Tone change of “不”", body: "“不” is pronounced second tone before a fourth tone, as in bú shì. Before other tones, it is usually fourth tone." },
+    { id: "i-y", title: "i → y", body: "With no initial before an i final, write it with y at the start.", examples: ["i → yi", "ia → ya", "ie → ye", "iao → yao", "iou → you", "ian → yan", "iang → yang", "iong → yong"] },
+    { id: "u-w", title: "u → w", body: "With no initial before a u final, write it with w at the start.", examples: ["u → wu", "ua → wa", "uo → wo", "uai → wai", "uei → wei", "uan → wan", "uen → wen", "uang → wang", "ueng → weng"] },
+    { id: "umlaut", title: "ü", body: "Write ü as yu alone. After j, q, x, or y, omit the two dots.", examples: ["ü → yu", "jü → ju", "qü → qu", "xü → xu"] },
+    { id: "tone-mark", title: "Tone marks", body: "Mark a first; without a, mark o/e. With i and u together, mark the later vowel. Neutral tone has no mark.", examples: ["duō", "yào", "shuǐ", "liù"] },
+    { id: "third-tone", title: "Two third tones", body: "With two third tones together, the first is usually pronounced close to Tone 2.", examples: ["nǐ hǎo", "→ ní hǎo"] },
   ],
 };
 
@@ -708,6 +709,15 @@ const numberWords = [
 
 function localized(zh: string, ko: string, en: string): Record<Language, string> {
   return { zh, ko, en };
+}
+
+function ruleExampleSound(example: string): string {
+  return example.includes("→") ? example.split("→").pop()?.trim() || example : example;
+}
+
+function ruleExampleSpeech(example: string): string {
+  const sound = ruleExampleSound(example);
+  return sound === "nǐ hǎo" || sound === "ní hǎo" ? "你好" : sound;
 }
 
 const INITIAL_IMAGE_DB = "chinesewithease-image-assets";
@@ -2084,6 +2094,9 @@ export default function Home() {
   const [language, setLanguage] = useState<Language>("zh");
   const [section, setSection] = useState<Section>("learn");
   const [pinyinZoom, setPinyinZoom] = useState<PinyinZoomState | null>(null);
+  const [selectedRuleId, setSelectedRuleId] = useState<RuleDetail["id"]>("i-y");
+  const [focusedSyllable, setFocusedSyllable] = useState("ba");
+  const [activeComparisonPinyin, setActiveComparisonPinyin] = useState("");
   const [isPresenting, setIsPresenting] = useState(false);
   const [presentationScale, setPresentationScale] = useState(1.1);
   const presentationRootRef = useRef<HTMLElement | null>(null);
@@ -2324,6 +2337,39 @@ export default function Home() {
     });
   }
 
+  function playPinyinInteraction(display: string, speech = display, audio?: string, isComparison = false) {
+    const normalizedDisplay = display.trim();
+    if (!normalizedDisplay) return;
+    if (isComparison) setActiveComparisonPinyin(normalizedDisplay);
+    if (audio) {
+      playRecordedAudio(audio);
+      return;
+    }
+    playPinyinAudio(normalizedDisplay, speech.trim() || normalizedDisplay);
+  }
+
+  function selectInitialCard(initial: string) {
+    setSelectedCard(initial);
+    setPronunciationMode(null);
+    setShowImageCue(false);
+    playInitialAudio(initial);
+  }
+
+  function selectFinalForStudy(final: string) {
+    setSelectedFinal(final);
+    playPinyinAudio(final);
+  }
+
+  function selectOverallSyllable(syllable: string) {
+    setSelectedOverall(syllable);
+    playPinyinAudio(syllable);
+  }
+
+  function focusSyllableInTable(syllable: string) {
+    setFocusedSyllable(syllable);
+    playPinyinAudio(syllable);
+  }
+
   function playRecordedAudio(source: string) {
     if (typeof window === "undefined") return;
     initialAudioRef.current?.pause();
@@ -2486,25 +2532,31 @@ export default function Home() {
   function handlePinyinClick(event: React.MouseEvent<HTMLElement>) {
     const trigger = (event.target as Element).closest<HTMLElement>("[data-pinyin-zoom]");
     if (!trigger || !event.currentTarget.contains(trigger)) return;
-    openPinyinZoom(
-      trigger.dataset.pinyinZoom || trigger.textContent || "",
-      trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "",
-      trigger.dataset.pinyinTones === "true",
-      trigger.dataset.pinyinAudio,
-    );
+    const parentButton = trigger.closest("button");
+    if (parentButton && parentButton !== trigger && !parentButton.hasAttribute("data-pinyin-zoom")) return;
+    const display = trigger.dataset.pinyinZoom || trigger.textContent || "";
+    const speech = trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "";
+    if (trigger.dataset.pinyinInteraction === "zoom") {
+      openPinyinZoom(display, speech, trigger.dataset.pinyinTones === "true", trigger.dataset.pinyinAudio);
+      return;
+    }
+    playPinyinInteraction(display, speech, trigger.dataset.pinyinAudio, trigger.dataset.pinyinInteraction === "compare");
   }
 
   function handlePinyinKeyDown(event: React.KeyboardEvent<HTMLElement>) {
     if (event.key !== "Enter" && event.key !== " ") return;
     const trigger = (event.target as Element).closest<HTMLElement>("[data-pinyin-zoom]");
     if (!trigger || !event.currentTarget.contains(trigger)) return;
+    const parentButton = trigger.closest("button");
+    if (parentButton && parentButton !== trigger && !parentButton.hasAttribute("data-pinyin-zoom")) return;
     event.preventDefault();
-    openPinyinZoom(
-      trigger.dataset.pinyinZoom || trigger.textContent || "",
-      trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "",
-      trigger.dataset.pinyinTones === "true",
-      trigger.dataset.pinyinAudio,
-    );
+    const display = trigger.dataset.pinyinZoom || trigger.textContent || "";
+    const speech = trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "";
+    if (trigger.dataset.pinyinInteraction === "zoom") {
+      openPinyinZoom(display, speech, trigger.dataset.pinyinTones === "true", trigger.dataset.pinyinAudio);
+      return;
+    }
+    playPinyinInteraction(display, speech, trigger.dataset.pinyinAudio, trigger.dataset.pinyinInteraction === "compare");
   }
 
   useEffect(() => () => {
@@ -2918,6 +2970,8 @@ export default function Home() {
     if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
     if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
     if (nextLesson === "overall") setSelectedOverall(overallSyllables[0]);
+    if (nextLesson === "rules") setSelectedRuleId("i-y");
+    if (nextLesson === "syllableChart") setFocusedSyllable("ba");
     if (nextLesson === "spellLab") {
       setSelectedSpellInitial("b");
       setSelectedSpellFinal("a");
@@ -2941,7 +2995,7 @@ export default function Home() {
         </div>
         <div className={`final-selector final-study-selector final-study-selector-${category}`}>
           {finals.map((item) => (
-            <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)}>
+            <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => selectFinalForStudy(item)}>
               {item}
             </button>
           ))}
@@ -2960,7 +3014,7 @@ export default function Home() {
           </div>
           <div className="tone-layout tone-drill final-tone-grid">
             {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className="tone-card final-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)}>
+              <button key={tone} className={`tone-card final-tone-card ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)} data-pinyin-interaction="compare">
                 <strong>{renderPinyinText(tone)}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>
@@ -4030,7 +4084,7 @@ export default function Home() {
               {initialRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
                   {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); }}>
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => selectInitialCard(item)}>
                       <strong>{item}</strong>
                     </button>
                   ))}
@@ -4041,7 +4095,7 @@ export default function Home() {
               {initialSideRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-side-row initial-side-row-${rowIndex + 1}`}>
                   {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => { setSelectedCard(item); setPronunciationMode(null); setShowImageCue(false); }}>
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => selectInitialCard(item)}>
                       <strong>{item}</strong>
                     </button>
                   ))}
@@ -4120,7 +4174,7 @@ export default function Home() {
                       <button
                         key={item}
                         className={selectedOverall === item ? "overall-chip selected" : "overall-chip"}
-                        onClick={() => setSelectedOverall(item)}
+                        onClick={() => selectOverallSyllable(item)}
                       >
                         {item}
                       </button>
@@ -4144,7 +4198,7 @@ export default function Home() {
             </div>
             <div className="tone-layout tone-drill overall-tone-grid">
               {toneCards(selectedOverall).map((tone, index) => (
-                <button key={tone} className="tone-card overall-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)}>
+              <button key={tone} className={`tone-card overall-tone-card ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)} data-pinyin-interaction="compare">
                   <strong>{renderPinyinText(tone)}</strong>
                   <span>{["1", "2", "3", "4"][index]}</span>
                 </button>
@@ -4164,12 +4218,12 @@ export default function Home() {
           <div className="section-heading"><h2>{lesson === "spellingSingle" ? t.spellingSingle : t.spellingCompound}</h2><span>{t.spellingHint}</span></div>
           <div className="final-selector">
             {finals.map((item) => (
-              <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => setSelectedFinal(item)}>{item}</button>
+              <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => selectFinalForStudy(item)}>{item}</button>
             ))}
           </div>
           <div className="tone-layout tone-drill">
             {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className="tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)}>
+              <button key={tone} className={`tone-card ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)} data-pinyin-interaction="compare">
                 <strong>{renderPinyinText(tone)}</strong>
                 <span>{["一声", "二声", "三声", "四声"][index]}</span>
               </button>
@@ -4254,7 +4308,7 @@ export default function Home() {
           </article>
           <div className="spell-tone-grid">
             {combinedSyllable ? tones.map((tone, index) => (
-              <button key={tone} className={`spell-tone-card ${syllableLengthClass}`} data-pinyin-zoom={tone} data-pinyin-speech={tone}>
+              <button key={tone} className={`spell-tone-card ${syllableLengthClass} ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-interaction="compare">
                 <strong>{renderPinyinText(tone)}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>
@@ -4459,9 +4513,8 @@ export default function Home() {
                         <td key={`${row.final}-${initial}`} className={syllable ? "has-syllable" : ""}>
                           {syllable ? (
                             <button
-                              data-pinyin-zoom={syllable}
-                              data-pinyin-speech={syllable}
-                              data-pinyin-tones="true"
+                              className={focusedSyllable === syllable ? "active" : ""}
+                              onClick={() => focusSyllableInTable(syllable)}
                               aria-label={`${syllable} · ${syllableToneUi[language].title}`}
                             >
                               {renderPinyinText(syllable)}
@@ -4475,21 +4528,67 @@ export default function Home() {
               </tbody>
             </table>
           </div>
+          <article className="syllable-focus-area">
+            <span>{syllableToneUi[language].title}</span>
+            <button data-pinyin-zoom={focusedSyllable} data-pinyin-speech={focusedSyllable} aria-label={`${focusedSyllable} · ${t.speak}`}>
+              {renderPinyinText(focusedSyllable)}
+            </button>
+            <button className="syllable-focus-listen" onClick={() => playPinyinAudio(focusedSyllable)} aria-label={t.speak}>
+              <img src="/icons/listen.png" alt="" />
+            </button>
+          </article>
         </>
       );
     }
 
     if (lesson === "rules") {
+      const rules = ruleCopy[language];
+      const activeRule = rules.find((rule) => rule.id === selectedRuleId) ?? rules[0];
       return (
-        <div className="rule-list">
-          {ruleCopy[language].map((rule) => (
-            <article key={rule.title}>
-              <h3>{rule.title}</h3>
-              <p>{rule.body}</p>
-              <button onClick={() => markLearned(`rule-${rule.title}`)}>{t.learned}</button>
-            </article>
-          ))}
-        </div>
+        <section className="rule-workspace">
+          <div className="section-heading rule-page-heading"><h2>{t.rules}</h2></div>
+          <div className="rule-button-row" role="tablist" aria-label={t.rules}>
+            {rules.map((rule) => {
+              const isLearned = learned.includes(`rule-${rule.id}`);
+              return (
+                <button
+                  key={rule.id}
+                  className={selectedRuleId === rule.id ? "active" : ""}
+                  onClick={() => setSelectedRuleId(rule.id)}
+                  role="tab"
+                  aria-selected={selectedRuleId === rule.id}
+                >
+                  {isLearned && <span aria-hidden="true">✓</span>}
+                  {rule.title}
+                </button>
+              );
+            })}
+          </div>
+          <article className="rule-detail-panel">
+            <header>
+              <h3>{activeRule.title}</h3>
+              <p>{activeRule.body}</p>
+            </header>
+            <div className="rule-example-chips">
+              {activeRule.examples.map((example) => (
+                <button
+                  key={example}
+                  data-pinyin-zoom={ruleExampleSound(example)}
+                  data-pinyin-speech={ruleExampleSpeech(example)}
+                  data-pinyin-interaction="play"
+                >
+                  {example}
+                </button>
+              ))}
+            </div>
+            <button
+              className={learned.includes(`rule-${activeRule.id}`) ? "rule-complete-button completed" : "rule-complete-button"}
+              onClick={() => markLearned(`rule-${activeRule.id}`)}
+            >
+              {learned.includes(`rule-${activeRule.id}`) ? t.completed : t.learned}
+            </button>
+          </article>
+        </section>
       );
     }
 
