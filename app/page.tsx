@@ -484,6 +484,13 @@ const compoundFinals = "ai ei ui ao ou iu ie üe".split(" ");
 const specialFinals = ["er"];
 const nasalFinals = "an en in un ün ang eng ing ong".split(" ");
 const overallSyllables = "zhi chi shi ri zi ci si yi wu yu ye yue yuan yin yun ying".split(" ");
+const recordedPinyinBases = new Set([
+  ...simpleFinals,
+  ...compoundFinals,
+  ...specialFinals,
+  ...nasalFinals,
+  ...overallSyllables,
+]);
 const overallGroups = [
   {
     key: "tongue",
@@ -1891,11 +1898,6 @@ function toneCards(finalName: string) {
   return toneForms[finalName] ?? [`${finalName}1`, `${finalName}2`, `${finalName}3`, `${finalName}4`];
 }
 
-function toneRecordingPath(tone: string) {
-  const toneIndex = toneVowels.indexOf(tone);
-  return toneIndex === -1 ? undefined : `/audio/finals/a-${toneIndex + 1}.mp3`;
-}
-
 const toneMarks: Record<string, string[]> = {
   a: ["ā", "á", "ǎ", "à"],
   e: ["ē", "é", "ě", "è"],
@@ -1904,6 +1906,25 @@ const toneMarks: Record<string, string[]> = {
   u: ["ū", "ú", "ǔ", "ù"],
   ü: ["ǖ", "ǘ", "ǚ", "ǜ"],
 };
+
+function pinyinRecordingPath(value: string) {
+  const normalized = value.trim().toLowerCase().normalize("NFC");
+  if (normalized === "dōngxī") return "/audio/pinyin/dongxi-direction.mp3";
+  if (normalized === "dōngxi") return "/audio/pinyin/dongxi-object.mp3";
+
+  const decomposed = normalized.normalize("NFD");
+  const toneMark = decomposed.match(/[\u0304\u0301\u030c\u0300]/u)?.[0];
+  const tone = toneMark ? ({ "\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4 } as const)[toneMark as "\u0304" | "\u0301" | "\u030c" | "\u0300"] : undefined;
+  const plain = decomposed
+    .replace(/u\u0308/gu, "v")
+    .replace(/[\u0300-\u036f]/gu, "")
+    .replace(/[^a-zv]/gu, "");
+  const lookupBase = plain.replace(/v/gu, "ü");
+
+  if (plain === "bu" && (tone === 2 || tone === 4)) return `/audio/pinyin/bu-${tone}.mp3`;
+  if (!recordedPinyinBases.has(lookupBase)) return undefined;
+  return `/audio/pinyin/${plain}${tone ? `-${tone}` : ""}.mp3`;
+}
 
 function syllableToneCards(syllable: string) {
   if (!syllable) return [];
@@ -2161,7 +2182,7 @@ export default function Home() {
       display: normalizedDisplay,
       speech: speech.trim() || normalizedDisplay,
       tones: showTones ? syllableToneCards(normalizedDisplay) : undefined,
-      audio,
+      audio: audio ?? pinyinRecordingPath(normalizedDisplay),
     });
   }
 
@@ -2178,8 +2199,17 @@ export default function Home() {
     playRecordedAudio(`/audio/initials/${initial}.mp3`);
   }
 
+  function playPinyinAudio(pinyin: string, fallbackSpeech = pinyin) {
+    const recording = pinyinRecordingPath(pinyin);
+    if (recording) {
+      playRecordedAudio(recording);
+      return;
+    }
+    speak(fallbackSpeech);
+  }
+
   function playPinyinTone(tone: string) {
-    const recording = toneRecordingPath(tone);
+    const recording = pinyinRecordingPath(tone);
     if (recording) {
       playRecordedAudio(recording);
       return;
@@ -2783,7 +2813,7 @@ export default function Home() {
           <div className={`final-letter-panel final-letter-panel-${category}`}>
             <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} role="button" tabIndex={0}>{activeFinal}</h3>
             <div className="detail-actions">
-              <button className="icon-action listen-action" onClick={() => activeFinal === "a" ? playPinyinTone("ā") : speak(activeFinal)} aria-label={t.speak}>
+              <button className="icon-action listen-action" onClick={() => playPinyinAudio(activeFinal)} aria-label={t.speak}>
                 <img src="/icons/listen.png" alt="" />
               </button>
               <button className="icon-action learned-action" onClick={() => markLearned(`final-${activeFinal}`)} aria-label={learned.includes(`final-${activeFinal}`) ? t.completed : t.learned}>
@@ -2793,7 +2823,7 @@ export default function Home() {
           </div>
           <div className="tone-layout tone-drill final-tone-grid">
             {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className="tone-card final-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={toneRecordingPath(tone)}>
+              <button key={tone} className="tone-card final-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)}>
                 <strong>{renderPinyinText(tone)}</strong>
                 <span>{["1", "2", "3", "4"][index]}</span>
               </button>
@@ -3212,7 +3242,7 @@ export default function Home() {
                 textAnchor="middle"
                 data-pinyin-zoom={toneVowels[activeToneIndex]}
                 data-pinyin-speech={toneVowels[activeToneIndex]}
-                data-pinyin-audio={toneRecordingPath(toneVowels[activeToneIndex])}
+                data-pinyin-audio={pinyinRecordingPath(toneVowels[activeToneIndex])}
               >
                 {toneVowels[activeToneIndex]}
               </text>
@@ -3308,7 +3338,7 @@ export default function Home() {
                   <p className="neutral-word-pinyin" data-pinyin-zoom="dōngxī" data-pinyin-speech="东西方向" role="button" tabIndex={0}>dōng<span>xī</span></p>
                   <h4>东 西</h4>
                   <small>{neutralCopy.eastWest}</small>
-                  <button onClick={() => speak("东西方向")} aria-label={`${neutralCopy.listen} dōngxī`}>
+                  <button onClick={() => playPinyinAudio("dōngxī", "东西方向")} aria-label={`${neutralCopy.listen} dōngxī`}>
                     <img src="/icons/listen.png" alt="" />
                   </button>
                 </article>
@@ -3318,7 +3348,7 @@ export default function Home() {
                   <p className="neutral-word-pinyin" data-pinyin-zoom="dōngxi" data-pinyin-speech="这个东西" role="button" tabIndex={0}>dōng<span>xi</span></p>
                   <h4>东 西</h4>
                   <small>{neutralCopy.thing}</small>
-                  <button onClick={() => speak("这个东西")} aria-label={`${neutralCopy.listen} dōngxi`}>
+                  <button onClick={() => playPinyinAudio("dōngxi", "这个东西")} aria-label={`${neutralCopy.listen} dōngxi`}>
                     <img src="/icons/listen.png" alt="" />
                   </button>
                 </article>
@@ -3953,7 +3983,7 @@ export default function Home() {
             <div className="overall-letter-panel">
               <h3 className={selectedOverall.length >= 4 ? "overall-letter long" : selectedOverall.length === 3 ? "overall-letter medium" : "overall-letter"} data-pinyin-zoom={selectedOverall} data-pinyin-speech={selectedOverall} role="button" tabIndex={0}>{selectedOverall}</h3>
               <div className="detail-actions">
-                <button className="icon-action listen-action" onClick={() => speak(selectedOverall)} aria-label={t.speak}>
+                <button className="icon-action listen-action" onClick={() => playPinyinAudio(selectedOverall)} aria-label={t.speak}>
                   <img src="/icons/listen.png" alt="" />
                 </button>
                 <button className="icon-action learned-action" onClick={() => markLearned(`overall-${selectedOverall}`)} aria-label={learned.includes(`overall-${selectedOverall}`) ? t.completed : t.learned}>
@@ -3963,7 +3993,7 @@ export default function Home() {
             </div>
             <div className="tone-layout tone-drill overall-tone-grid">
               {toneCards(selectedOverall).map((tone, index) => (
-                <button key={tone} className="tone-card overall-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={toneRecordingPath(tone)}>
+                <button key={tone} className="tone-card overall-tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)}>
                   <strong>{renderPinyinText(tone)}</strong>
                   <span>{["1", "2", "3", "4"][index]}</span>
                 </button>
@@ -3988,7 +4018,7 @@ export default function Home() {
           </div>
           <div className="tone-layout tone-drill">
             {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className="tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={toneRecordingPath(tone)}>
+              <button key={tone} className="tone-card" data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)}>
                 <strong>{renderPinyinText(tone)}</strong>
                 <span>{["一声", "二声", "三声", "四声"][index]}</span>
               </button>
