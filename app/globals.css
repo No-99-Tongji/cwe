@@ -4038,7 +4038,7 @@ body {
   line-height: 1;
 }
 
-.custom-main-card .final-tone-card span {
+.custom-main-card .final-tone-card > span {
   display: grid;
   width: 28px;
   height: 28px;
@@ -4050,17 +4050,17 @@ body {
   font-weight: 950;
 }
 
-.custom-main-card .final-study-compound .final-tone-card span {
+.custom-main-card .final-study-compound .final-tone-card > span {
   background: #f1efff;
   color: #6250d9;
 }
 
-.custom-main-card .final-study-special .final-tone-card span {
+.custom-main-card .final-study-special .final-tone-card > span {
   background: #fff8df;
   color: #b98400;
 }
 
-.custom-main-card .final-study-nasal .final-tone-card span {
+.custom-main-card .final-study-nasal .final-tone-card > span {
   background: #effbe8;
   color: #3c9400;
 }
@@ -5230,7 +5230,7 @@ body {
   font-size: clamp(30px, 3.2vw, 44px);
 }
 
-.custom-main-card .spell-tone-card span {
+.custom-main-card .spell-tone-card > span {
   display: inline-grid;
   width: 26px;
   height: 26px;
@@ -5415,7 +5415,7 @@ body {
   line-height: 1;
 }
 
-.custom-main-card .overall-tone-card span {
+.custom-main-card .overall-tone-card > span {
   display: grid;
   width: 28px;
   height: 28px;
