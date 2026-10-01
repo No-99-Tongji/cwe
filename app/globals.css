@@ -3513,6 +3513,7 @@ body {
 .custom-main-card .potion-board-cell.selected { border: 3px solid #67b8dc; background: #effaff; transform: scale(1.04); }
 .custom-main-card .potion-board-cell.poison { border-color: #624172; background: #eee5f3; color: #573768; animation: potion-poison-hit 420ms ease-in-out 2; }
 .custom-main-card .potion-board-cell i { position: absolute; right: 7px; bottom: 5px; color: #6a497c; font-family: inherit; font-size: 17px; font-style: normal; }
+.custom-main-card .potion-cell-poison-indicator { position: absolute; right: 5px; bottom: 4px; width: 25px; height: 25px; object-fit: contain; }
 .custom-main-card .potion-board-cell.safe i { color: #6c983a; }
 
 @keyframes potion-poison-hit {
@@ -11627,6 +11628,37 @@ body {
 .custom-main-card .potion-result { min-height: 460px; }
 .custom-main-card .potion-result > .potion-character { position: relative; width: min(80%, 330px); max-height: 310px; object-fit: contain; }
 
+/* Artwork and sound controls are intentionally peripheral: the board remains the game focus. */
+.custom-main-card .pinyin-potion-game { position: relative; }
+.custom-main-card .potion-sound-toggle { position: absolute; z-index: 14; top: 14px; right: 16px; display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid #c8ddea; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 #dbe7ef; font-size: 18px; line-height: 1; }
+.custom-main-card .potion-kicker { display: inline-flex; align-items: center; gap: 8px; }
+.custom-main-card .potion-kicker img { width: 22px; height: 22px; object-fit: contain; }
+.custom-main-card .potion-setup-art { position: relative; overflow: hidden; }
+.custom-main-card .potion-setup-cauldron { position: absolute; right: 22px; bottom: 22px; width: 96px; height: 96px; object-fit: contain; }
+.custom-main-card .potion-poison-setup-witch { width: 126px !important; height: 92px !important; max-height: 92px !important; object-fit: contain; }
+.custom-main-card .potion-confirm-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+.custom-main-card .potion-confirm-button img { width: 22px; height: 22px; object-fit: contain; }
+.custom-main-card .potion-play-area { position: relative; grid-template-columns: minmax(0, 1fr) 156px; }
+.custom-main-card .potion-play-art { position: relative; display: flex; min-width: 156px; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0; padding: 16px 8px 12px; }
+.custom-main-card .potion-play-art .potion-play-witch { width: 140px; max-height: 154px; object-fit: contain; }
+.custom-main-card .potion-play-cauldron { width: 96px; height: 96px; margin-top: -18px; object-fit: contain; }
+.custom-main-card .potion-status-poison .potion-play-area::after { display: none; }
+.custom-main-card .potion-poison-overlay { position: absolute; z-index: 8; inset: 0; display: grid; place-items: center; overflow: hidden; background: rgba(247, 252, 255, .7); pointer-events: none; }
+.custom-main-card .potion-poison-cloud { position: absolute; width: min(45%, 330px); opacity: .26; animation: potion-cloud-float 1.2s ease-in-out infinite alternate; object-fit: contain; }
+.custom-main-card .potion-poison-skull { position: relative; z-index: 1; width: min(23%, 154px); object-fit: contain; filter: drop-shadow(0 8px 12px rgba(76, 56, 89, .2)); }
+.custom-main-card .potion-poison-overlay strong { position: absolute; z-index: 2; bottom: 18%; color: #5d3d6e; font-size: clamp(23px, 3vw, 34px); font-weight: 850; }
+.custom-main-card .potion-status-poison .potion-play-cauldron { animation: potion-cauldron-bubble .72s ease-in-out infinite alternate; }
+.custom-main-card .potion-result { grid-template-columns: minmax(0, 1fr) minmax(250px, .85fr); overflow: hidden; }
+.custom-main-card .potion-result-art { position: relative; display: grid; min-height: 360px; place-items: center; }
+.custom-main-card .potion-result-art .potion-character { position: relative; z-index: 2; width: min(82%, 320px); max-height: 310px; object-fit: contain; }
+.custom-main-card .potion-result-art .potion-result-witch-small { position: absolute; right: 10px; bottom: 12px; width: 124px; max-height: 144px; }
+.custom-main-card .potion-result-cauldron { position: absolute; z-index: 3; bottom: 12px; left: 20px; width: 104px; height: 104px; object-fit: contain; }
+.custom-main-card .potion-result-bottle { position: absolute; z-index: 3; top: 32px; right: 25px; width: 72px; height: 72px; object-fit: contain; }
+.custom-main-card .potion-result-cloud { position: absolute; z-index: 0; width: 310px; opacity: .22; object-fit: contain; }
+.custom-main-card .potion-result-skull { position: relative; z-index: 1; width: 190px; object-fit: contain; }
+@keyframes potion-cauldron-bubble { from { transform: translateY(0) scale(1); } to { transform: translateY(-5px) scale(1.05); } }
+@keyframes potion-cloud-float { from { transform: translateY(8px) scale(.95); } to { transform: translateY(-7px) scale(1.05); } }
+
 @media (max-width: 760px) {
   .custom-main-card .potion-setup { grid-template-columns: 1fr; }
   .custom-main-card .potion-setup-art { min-height: 210px; }
@@ -11643,7 +11675,23 @@ body {
   .custom-main-card .potion-board-large .potion-board-cell { min-height: 54px; font-size: 21px; }
   .custom-main-card .potion-player-header { grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; }
   .custom-main-card .potion-turn-title b { font-size: 13px; }
-  .custom-main-card .potion-play-area { grid-template-columns: 1fr; }
-  .custom-main-card .potion-play-art { display: none; }
+  .custom-main-card .potion-sound-toggle { top: 10px; right: 10px; width: 34px; height: 34px; font-size: 16px; }
+  .custom-main-card .potion-setup-cauldron { right: 12px; bottom: 8px; width: 72px; height: 72px; }
+  .custom-main-card .potion-poison-setup-witch { width: 94px !important; height: 64px !important; max-height: 64px !important; }
+  .custom-main-card .potion-play-area { grid-template-columns: minmax(0, 1fr) 94px; }
+  .custom-main-card .potion-play-art { display: flex; min-width: 94px; padding: 10px 3px 6px; }
+  .custom-main-card .potion-play-art .potion-play-witch { width: 92px; max-height: 110px; }
+  .custom-main-card .potion-play-cauldron { width: 70px; height: 70px; margin-top: -12px; }
   .custom-main-card .potion-play-area .potion-board { min-height: 0; }
+  .custom-main-card .potion-poison-skull { width: min(34%, 118px); }
+  .custom-main-card .potion-poison-cloud { width: min(66%, 250px); }
+  .custom-main-card .potion-poison-overlay strong { bottom: 14%; font-size: 22px; }
+  .custom-main-card .potion-result { grid-template-columns: 1fr; }
+  .custom-main-card .potion-result-art { min-height: 230px; }
+  .custom-main-card .potion-result-art .potion-character { width: 180px; max-height: 190px; }
+  .custom-main-card .potion-result-art .potion-result-witch-small { width: 94px; max-height: 110px; }
+  .custom-main-card .potion-result-cauldron { left: 20%; width: 72px; height: 72px; }
+  .custom-main-card .potion-result-bottle { right: 18%; width: 52px; height: 52px; }
+  .custom-main-card .potion-result-cloud { width: 230px; }
+  .custom-main-card .potion-result-skull { width: 135px; }
 }
