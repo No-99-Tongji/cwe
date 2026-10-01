@@ -11617,6 +11617,10 @@ body {
 .custom-main-card .potion-play-area .potion-board { min-height: 480px; }
 .custom-main-card .potion-play-art { display: grid; align-content: end; justify-items: center; padding: 20px 12px; border-left: 1px solid #e1edf5; background: #f8fcff; }
 .custom-main-card .potion-play-art .potion-character { position: relative; width: 100%; max-height: 180px; object-fit: contain; }
+.custom-main-card .potion-status-poison .potion-play-area { position: relative; overflow: hidden; }
+.custom-main-card .potion-status-poison .potion-play-area::after { position: absolute; z-index: 0; right: 36px; bottom: -46px; width: 230px; height: 230px; background: url("/assets/games/pinyin-potion/poison-smoke.png") center / contain no-repeat; content: ""; opacity: .12; pointer-events: none; }
+.custom-main-card .potion-status-poison .potion-board,
+.custom-main-card .potion-status-poison .potion-play-art { position: relative; z-index: 1; }
 .custom-main-card .potion-action-row { min-height: 84px; }
 .custom-main-card .potion-action-row > strong.safe { color: #66942f; }
 .custom-main-card .potion-action-row > strong.poison { color: #674475; }

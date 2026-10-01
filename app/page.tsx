@@ -2073,13 +2073,13 @@ const neutralPracticePairs: NeutralPracticeItem[][] = [
 ];
 
 const pinyinPotionArtwork: Record<PotionGameStatus, string> = {
-  setup: "/assets/games/pinyin-potion/witch-ingredients.png",
-  poisonSetup: "/assets/games/pinyin-potion/witch-intro.png",
-  play: "/assets/games/pinyin-potion/witch-mixing.png",
-  selected: "/assets/games/pinyin-potion/witch-mixing.png",
-  safe: "/assets/games/pinyin-potion/witch-mixing.png",
-  poison: "/assets/games/pinyin-potion/witch-fail.png",
-  result: "/assets/games/pinyin-potion/witch-success.png",
+  setup: "/assets/games/pinyin-potion/witch-pig.png",
+  poisonSetup: "/assets/games/pinyin-potion/poison-bottle.png",
+  play: "/assets/games/pinyin-potion/cauldron-brew.png",
+  selected: "/assets/games/pinyin-potion/cauldron-brew.png",
+  safe: "/assets/games/pinyin-potion/cauldron-brew.png",
+  poison: "/assets/games/pinyin-potion/poison-skull.png",
+  result: "/assets/games/pinyin-potion/witch-pig.png",
 };
 
 const potionBoardCounts: Record<PotionBoardSize, number> = { small: 16, standard: 30, large: 48 };
