@@ -2823,6 +2823,64 @@ body {
   color: #4d3a00;
 }
 
+.presentation-controls {
+  right: 18px;
+  left: 18px;
+  width: fit-content;
+  max-width: calc(100vw - 36px);
+  margin: 0 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.presentation-controls .presentation-content-switch,
+.presentation-controls .presentation-section-switch,
+.presentation-controls .presentation-sandhi-switch {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  min-height: 40px;
+  padding: 2px;
+  border-radius: 8px;
+  background: #f0f6fb;
+}
+
+.presentation-controls .presentation-content-switch strong {
+  min-width: 122px;
+  max-width: 190px;
+  padding: 0 7px;
+  overflow: hidden;
+  color: #405971;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.presentation-controls .presentation-section-switch button,
+.presentation-controls .presentation-sandhi-switch button {
+  width: auto;
+  min-width: 52px;
+  height: 36px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  color: #60748a;
+  font-size: 12px;
+}
+
+.presentation-controls .presentation-sandhi-switch button {
+  min-width: 0;
+}
+
+.presentation-controls .presentation-section-switch button.active,
+.presentation-controls .presentation-sandhi-switch button.active {
+  background: #fff;
+  color: #187fb0;
+  box-shadow: 0 2px 0 #d4e3ef;
+}
+
 .custom-main-card .lesson-area {
   max-width: 100%;
   padding: 0;
@@ -3256,11 +3314,27 @@ body {
   .presentation-controls {
     top: 8px;
     right: 8px;
+    left: 8px;
   }
 
   .presentation-controls button {
     width: 38px;
     height: 38px;
+  }
+
+  .presentation-controls .presentation-content-switch strong {
+    min-width: 96px;
+    max-width: 130px;
+    font-size: 11px;
+  }
+
+  .presentation-controls .presentation-section-switch button,
+  .presentation-controls .presentation-sandhi-switch button {
+    width: auto;
+    min-height: 34px;
+    height: 34px;
+    padding: 4px 7px;
+    font-size: 11px;
   }
 
   .custom-main-card .initial-row-1,
@@ -9596,6 +9670,147 @@ body {
   font-weight: 800;
 }
 
+/* “一” reuses the visual rule sheet while retaining distinct tone-change colors. */
+.custom-main-card .yi-sandhi-rule-change {
+  border-color: #efc66a;
+  background: #fff9e8;
+}
+
+.custom-main-card .yi-sandhi-rule-stable {
+  border-color: #cbd9e5;
+  background: #fbfdff;
+}
+
+.custom-main-card .yi-sandhi-base {
+  color: #45627a;
+}
+
+.custom-main-card .yi-sandhi-second {
+  color: #d68b0b;
+}
+
+.custom-main-card .yi-sandhi-fourth {
+  color: #cf634a;
+}
+
+.custom-main-card .yi-sandhi-change-formulas {
+  min-height: 123px;
+}
+
+.custom-main-card .neutral-tone-icon {
+  display: grid;
+  flex: 0 0 52px;
+  width: 52px;
+  place-items: center;
+  color: #61758c;
+}
+
+.custom-main-card .neutral-tone-icon svg {
+  width: 31px;
+  height: 31px;
+}
+
+.custom-main-card .neutral-tone-icon circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+}
+
+.custom-main-card .neutral-tone-icon circle:first-child {
+  fill: currentColor;
+}
+
+.custom-main-card .neutral-tone-icon small {
+  margin-top: -2px;
+  color: #6e8094;
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.custom-main-card .yi-sandhi-tip {
+  max-width: 760px;
+  margin: 13px auto 0;
+  padding: 9px 13px;
+  border-left: 4px solid #7da6c2;
+  border-radius: 6px;
+  background: #f1f7fb;
+  color: #61738a;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.45;
+  text-align: center;
+  white-space: pre-line;
+}
+
+.custom-main-card .yi-sandhi-tip strong {
+  display: inline-block;
+  margin-right: 8px;
+  color: #4c85aa;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.custom-main-card .yi-sandhi-example-overview {
+  margin-top: 13px;
+}
+
+.custom-main-card .yi-sandhi-example-list.changed article {
+  border-top-color: #d89a26;
+  background: #fffdf7;
+}
+
+.custom-main-card .yi-sandhi-example-list.stable article {
+  border-top-color: #cf705b;
+}
+
+.custom-main-card .yi-sandhi-example-list.changed p > strong {
+  color: #c57b05;
+}
+
+.custom-main-card .yi-sandhi-example-list.stable p > strong {
+  color: #bf5a44;
+}
+
+.custom-main-card .yi-sandhi-example-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.custom-main-card .yi-sandhi-example-actions button {
+  display: inline-flex;
+  width: auto;
+  min-height: 38px;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid #b9cfe1;
+  border-radius: 8px;
+  background: #f5faff;
+  color: #3d6687;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.custom-main-card .yi-sandhi-example-actions button:hover {
+  border-color: #7eafd0;
+  background: #eaf6ff;
+}
+
+.custom-main-card .yi-sandhi-example-actions button img {
+  width: 18px;
+  height: 18px;
+}
+
+.custom-main-card .yi-sandhi-visual-topic .bu-sandhi-example-toggles button.stable {
+  border-color: #dfaa9c;
+  color: #aa5946;
+}
+
 @media (max-width: 1040px) {
   .custom-main-card .sandhi-word-rule-formula.three-rules,
   .custom-main-card .sandhi-example-grid {
@@ -10388,6 +10603,119 @@ body {
   align-content: center;
   justify-self: stretch;
   padding: 28px;
+}
+
+/* Third-tone practice is the classroom focal point, not a small inset card. */
+.custom-main-card .sandhi-third-practice {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-heading {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-heading h3 {
+  font-size: clamp(36px, 4vw, 42px);
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-heading p {
+  font-size: clamp(20px, 2.2vw, 24px);
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-heading > strong {
+  font-size: 18px;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-grid.lesson-single-question {
+  width: min(100%, 1180px);
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-card {
+  min-height: 500px;
+  align-content: start;
+  padding: 36px 42px;
+  border-width: 2px;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-question-number {
+  top: 18px;
+  left: 20px;
+  font-size: 18px;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-word-line {
+  padding-left: 0;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-word-line h4 {
+  font-size: clamp(44px, 5.2vw, 52px);
+  line-height: 1.05;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-word-line small {
+  margin-top: 6px;
+  font-size: clamp(20px, 2.1vw, 22px);
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-word-line button {
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-word-line button img {
+  width: 36px;
+  height: 36px;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-card > p {
+  gap: 14px;
+  margin-top: 20px;
+  padding: 13px 16px;
+  font-size: clamp(28px, 3vw, 34px);
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-card > p span:first-child {
+  font-size: 16px;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-card > strong {
+  display: block;
+  margin: 26px 0 14px;
+  color: #30475e;
+  font-size: clamp(28px, 3vw, 34px);
+  text-align: center;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-choice-row {
+  gap: 16px;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-choice-row button {
+  min-height: 72px;
+  font-size: clamp(30px, 3.4vw, 36px);
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-answer-feedback {
+  min-height: 34px;
+  padding-top: 10px;
+  font-size: clamp(20px, 2.2vw, 24px);
+  text-align: center;
+}
+
+.custom-main-card .sandhi-third-practice .lesson-slide-nav {
+  width: min(100%, 760px);
+}
+
+.custom-main-card .sandhi-third-practice .lesson-slide-nav button {
+  min-height: 56px;
+  font-size: clamp(20px, 2.1vw, 24px);
+}
+
+.custom-main-card .sandhi-third-practice .lesson-slide-nav > span {
+  font-size: 20px;
 }
 
 .custom-main-card .lesson-single-rule {
