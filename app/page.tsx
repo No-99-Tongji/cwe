@@ -652,6 +652,15 @@ type RuleDetail = {
   examples: string[];
 };
 
+type RuleId = RuleDetail["id"];
+type RuleCheck = {
+  prompt: Record<Language, string>;
+  options: string[];
+  correct: string;
+  correctFeedback?: Record<Language, string>;
+};
+type RuleCheckResult = { answer: string; correct: boolean };
+
 const ruleCopy: Record<Language, RuleDetail[]> = {
   zh: [
     { id: "i-y", title: "i → y", body: "i 开头的韵母前没有声母时，根据拼音规则改写为 y 开头。", examples: ["i → yi", "ia → ya", "ie → ye", "iao → yao", "iou → you", "ian → yan", "iang → yang", "iong → yong"] },
@@ -674,6 +683,43 @@ const ruleCopy: Record<Language, RuleDetail[]> = {
     { id: "tone-mark", title: "Tone marks", body: "Mark a first; without a, mark o/e. With i and u together, mark the later vowel. Neutral tone has no mark.", examples: ["duō", "yào", "shuǐ", "liù"] },
     { id: "third-tone", title: "Two third tones", body: "With two third tones together, the first is usually pronounced close to Tone 2.", examples: ["nǐ hǎo", "→ ní hǎo"] },
   ],
+};
+
+const ruleChecks: Record<RuleId, RuleCheck[]> = {
+  "i-y": [
+    { prompt: localized("iao → ?", "iao → ?", "iao → ?"), options: ["yao", "yiao", "iao"], correct: "yao" },
+    { prompt: localized("ie → ?", "ie → ?", "ie → ?"), options: ["ye", "yie", "ie"], correct: "ye" },
+    { prompt: localized("iong → ?", "iong → ?", "iong → ?"), options: ["yong", "yiong", "iong"], correct: "yong" },
+  ],
+  "u-w": [
+    { prompt: localized("uei → ?", "uei → ?", "uei → ?"), options: ["wei", "wuei", "uei"], correct: "wei" },
+    { prompt: localized("uo → ?", "uo → ?", "uo → ?"), options: ["wo", "wuo", "uo"], correct: "wo" },
+    { prompt: localized("uan → ?", "uan → ?", "uan → ?"), options: ["wan", "wuan", "uan"], correct: "wan" },
+  ],
+  umlaut: [
+    { prompt: localized("q + ü → ?", "q + ü → ?", "q + ü → ?"), options: ["qu", "qü", "qyu"], correct: "qu" },
+    { prompt: localized("x + ü → ?", "x + ü → ?", "x + ü → ?"), options: ["xu", "xü", "xyu"], correct: "xu" },
+    { prompt: localized("ü 单独成音节 → ?", "ü 단독 음절 → ?", "ü as a syllable → ?"), options: ["yu", "yü", "ü"], correct: "yu" },
+  ],
+  "tone-mark": [
+    { prompt: localized("shui + 3声 → ?", "shui + 3성 → ?", "shui + Tone 3 → ?"), options: ["shuǐ", "shǔi", "shùi"], correct: "shuǐ" },
+    { prompt: localized("liu + 4声 → ?", "liu + 4성 → ?", "liu + Tone 4 → ?"), options: ["liù", "lìu", "lǐu"], correct: "liù" },
+    { prompt: localized("duo + 1声 → ?", "duo + 1성 → ?", "duo + Tone 1 → ?"), options: ["duō", "dúo", "dūo"], correct: "duō" },
+  ],
+  "third-tone": [
+    {
+      prompt: localized("nǐ hǎo 实际读音更接近哪一个？", "nǐ hǎo 실제 발음은 어느 것에 더 가까울까요?", "Which pronunciation is nǐ hǎo closer to?"),
+      options: ["ní hǎo", "nǐ hǎo", "nì hǎo"],
+      correct: "ní hǎo",
+      correctFeedback: localized("两个三声相连时，前一个三声通常读得接近二声。", "두 3성이 이어지면 앞의 3성은 보통 2성에 가깝게 읽습니다.", "With two third tones, the first is usually pronounced close to Tone 2."),
+    },
+  ],
+};
+
+const miniRuleCheckUi: Record<Language, { title: string; correct: string; wrong: string; another: string }> = {
+  zh: { title: "快速检查", correct: "✓ 答对了！", wrong: "再想一想", another: "换一题 →" },
+  ko: { title: "간단 연습", correct: "✓ 정답!", wrong: "다시 생각해 보세요", another: "다른 문제 →" },
+  en: { title: "Quick check", correct: "✓ Correct!", wrong: "Try again", another: "Another question →" },
 };
 
 const loanwordItems: Array<{
@@ -2095,6 +2141,8 @@ export default function Home() {
   const [section, setSection] = useState<Section>("learn");
   const [pinyinZoom, setPinyinZoom] = useState<PinyinZoomState | null>(null);
   const [selectedRuleId, setSelectedRuleId] = useState<RuleDetail["id"]>("i-y");
+  const [ruleQuestionIndexes, setRuleQuestionIndexes] = useState<Partial<Record<RuleId, number>>>({});
+  const [ruleCheckResults, setRuleCheckResults] = useState<Partial<Record<RuleId, RuleCheckResult>>>({});
   const [focusedSyllable, setFocusedSyllable] = useState("ba");
   const [activeComparisonPinyin, setActiveComparisonPinyin] = useState("");
   const [isPresenting, setIsPresenting] = useState(false);
@@ -2672,6 +2720,40 @@ export default function Home() {
     setLearned((prev) => (prev.includes(id) ? prev : [...prev, id]));
   }
 
+  function activateRule(ruleId: RuleId) {
+    setSelectedRuleId(ruleId);
+    setRuleQuestionIndexes((previous) => (
+      previous[ruleId] === undefined
+        ? { ...previous, [ruleId]: Math.floor(Math.random() * ruleChecks[ruleId].length) }
+        : previous
+    ));
+  }
+
+  function answerRuleCheck(ruleId: RuleId, answer: string) {
+    const questionIndex = ruleQuestionIndexes[ruleId] ?? 0;
+    const question = ruleChecks[ruleId][questionIndex];
+    const correct = question.correct === answer;
+    setRuleCheckResults((previous) => ({ ...previous, [ruleId]: { answer, correct } }));
+
+    if (!correct) return;
+    markLearned(`rule-${ruleId}`);
+    const recording = pinyinRecordingPath(question.correct);
+    if (recording) playRecordedAudio(recording);
+  }
+
+  function showAnotherRuleQuestion(ruleId: RuleId) {
+    const questionCount = ruleChecks[ruleId].length;
+    setRuleQuestionIndexes((previous) => {
+      const current = previous[ruleId] ?? 0;
+      const next = questionCount <= 1 ? current : (current + 1 + Math.floor(Math.random() * (questionCount - 1))) % questionCount;
+      return { ...previous, [ruleId]: next };
+    });
+    setRuleCheckResults((previous) => {
+      const { [ruleId]: _cleared, ...remaining } = previous;
+      return remaining;
+    });
+  }
+
   async function uploadInitialImage(file: File | undefined) {
     if (!file || !file.type.startsWith("image/")) return;
     try {
@@ -2988,7 +3070,7 @@ export default function Home() {
     if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
     if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
     if (nextLesson === "overall") setSelectedOverall(overallSyllables[0]);
-    if (nextLesson === "rules") setSelectedRuleId("i-y");
+    if (nextLesson === "rules") activateRule("i-y");
     if (nextLesson === "syllableChart") setFocusedSyllable("ba");
     if (nextLesson === "spellLab") {
       setSelectedSpellInitial("b");
@@ -4564,6 +4646,10 @@ export default function Home() {
     if (lesson === "rules") {
       const rules = ruleCopy[language];
       const activeRule = rules.find((rule) => rule.id === selectedRuleId) ?? rules[0];
+      const activeQuestionIndex = ruleQuestionIndexes[activeRule.id] ?? 0;
+      const activeQuestion = ruleChecks[activeRule.id][activeQuestionIndex];
+      const activeResult = ruleCheckResults[activeRule.id];
+      const miniCheck = miniRuleCheckUi[language];
       return (
         <section className="rule-workspace">
           <div className="section-heading rule-page-heading"><h2>{t.rules}</h2></div>
@@ -4574,7 +4660,7 @@ export default function Home() {
                 <button
                   key={rule.id}
                   className={selectedRuleId === rule.id ? "active" : ""}
-                  onClick={() => setSelectedRuleId(rule.id)}
+                  onClick={() => activateRule(rule.id)}
                   role="tab"
                   aria-selected={selectedRuleId === rule.id}
                 >
@@ -4585,28 +4671,54 @@ export default function Home() {
             })}
           </div>
           <article className="rule-detail-panel">
-            <header>
-              <h3>{activeRule.title}</h3>
-              <p>{activeRule.body}</p>
-            </header>
-            <div className="rule-example-chips">
-              {activeRule.examples.map((example) => (
-                <button
-                  key={example}
-                  data-pinyin-zoom={ruleExampleSound(example)}
-                  data-pinyin-speech={ruleExampleSpeech(example)}
-                  data-pinyin-interaction="play"
-                >
-                  {example}
-                </button>
-              ))}
+            <div className="rule-teaching-area">
+              <header>
+                <h3>{activeRule.title}</h3>
+                <p>{activeRule.body}</p>
+              </header>
+              <div className="rule-example-chips">
+                {activeRule.examples.map((example) => (
+                  <button
+                    key={example}
+                    data-pinyin-zoom={ruleExampleSound(example)}
+                    data-pinyin-speech={ruleExampleSpeech(example)}
+                    data-pinyin-interaction="play"
+                  >
+                    {example}
+                  </button>
+                ))}
+              </div>
             </div>
-            <button
-              className={learned.includes(`rule-${activeRule.id}`) ? "rule-complete-button completed" : "rule-complete-button"}
-              onClick={() => markLearned(`rule-${activeRule.id}`)}
-            >
-              {learned.includes(`rule-${activeRule.id}`) ? t.completed : t.learned}
-            </button>
+            <section className="mini-rule-check" aria-labelledby={`mini-rule-check-${activeRule.id}`}>
+              <div className="mini-rule-check-heading">
+                <h4 id={`mini-rule-check-${activeRule.id}`}>{miniCheck.title}</h4>
+                {activeResult?.correct && (
+                  <button className="another-rule-question" onClick={() => showAnotherRuleQuestion(activeRule.id)}>
+                    {miniCheck.another}
+                  </button>
+                )}
+              </div>
+              <p className="mini-rule-question">{activeQuestion.prompt[language]}</p>
+              <div className="mini-rule-options" role="group" aria-label={activeQuestion.prompt[language]}>
+                {activeQuestion.options.map((option) => {
+                  const isSelected = activeResult?.answer === option;
+                  const stateClass = isSelected ? (activeResult?.correct ? "correct" : "wrong") : "";
+                  return (
+                    <button
+                      key={option}
+                      className={stateClass}
+                      onClick={() => answerRuleCheck(activeRule.id, option)}
+                      disabled={activeResult?.correct}
+                    >
+                      {renderPinyinText(option)}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className={`mini-rule-feedback ${activeResult ? (activeResult.correct ? "correct" : "wrong") : ""}`} aria-live="polite">
+                {activeResult?.correct ? activeQuestion.correctFeedback?.[language] ?? miniCheck.correct : activeResult ? miniCheck.wrong : "\u00a0"}
+              </p>
+            </section>
           </article>
         </section>
       );

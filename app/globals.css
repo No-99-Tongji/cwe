@@ -8730,26 +8730,35 @@ body {
 
 .custom-main-card .rule-detail-panel {
   display: grid;
-  align-content: start;
-  gap: 20px;
-  min-height: 360px;
-  padding: 28px 32px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 400px;
+  min-height: 0;
+  padding: 20px 32px;
   border: 2px solid #d7e6f6;
   border-radius: 8px;
   background: #fbfdff;
   box-shadow: 0 12px 28px rgba(35, 83, 123, 0.1);
 }
 
+.custom-main-card .rule-teaching-area {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 0;
+}
+
 .custom-main-card .rule-detail-panel header {
   display: grid;
-  gap: 8px;
+  gap: 4px;
 }
 
 .custom-main-card .rule-detail-panel h3 {
   margin: 0;
   color: #26384f;
   font-family: var(--font-hand);
-  font-size: clamp(34px, 4vw, 54px);
+  font-size: clamp(30px, 3.5vw, 44px);
   font-weight: 400;
   line-height: 1;
 }
@@ -8758,26 +8767,26 @@ body {
   max-width: 760px;
   margin: 0;
   color: #52677d;
-  font-size: clamp(15px, 1.6vw, 19px);
+  font-size: clamp(14px, 1.45vw, 17px);
   font-weight: 700;
-  line-height: 1.55;
+  line-height: 1.4;
 }
 
 .custom-main-card .rule-example-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 6px;
 }
 
 .custom-main-card .rule-example-chips > button {
-  min-height: 50px;
-  padding: 8px 16px;
+  min-height: 38px;
+  padding: 6px 12px;
   border: 2px solid #b9dff0;
   border-radius: 8px;
   background: #edf9ff;
   color: #1278a6;
   font-family: var(--font-hand);
-  font-size: clamp(20px, 2.3vw, 30px);
+  font-size: clamp(18px, 2vw, 24px);
   font-weight: 400;
   line-height: 1;
   transition: background-color 160ms ease, border-color 160ms ease;
@@ -8788,23 +8797,117 @@ body {
   background: #dff5ff;
 }
 
-.custom-main-card .rule-complete-button {
-  justify-self: start;
-  min-height: 42px;
-  padding: 8px 18px;
-  border: 2px solid #ffd85a;
-  border-radius: 8px;
-  background: #fff4bd;
-  color: #735900;
-  box-shadow: 0 4px 0 #e7c74b;
+.custom-main-card .mini-rule-check {
+  display: grid;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #dceaf6;
+}
+
+.custom-main-card .mini-rule-check-heading {
+  display: flex;
+  min-height: 18px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.custom-main-card .mini-rule-check h4 {
+  margin: 0;
+  color: #52708b;
+  font-size: 13px;
   font-weight: 900;
 }
 
-.custom-main-card .rule-complete-button.completed {
-  border-color: #83c996;
+.custom-main-card .mini-rule-question {
+  max-width: none;
+  color: #26384f;
+  font-family: var(--font-hand);
+  font-size: clamp(20px, 2.2vw, 26px);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.custom-main-card .mini-rule-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.custom-main-card .mini-rule-options > button {
+  min-width: 104px;
+  min-height: 42px;
+  padding: 7px 16px;
+  border: 2px solid #a9d5ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #216c98;
+  font-family: var(--font-hand);
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 400;
+  line-height: 1;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.custom-main-card .mini-rule-options > button:hover:not(:disabled) {
+  border-color: #159ed5;
+  background: #edf9ff;
+}
+
+.custom-main-card .mini-rule-options > button.correct,
+.custom-main-card .mini-rule-options > button:disabled.correct {
+  border-color: #8bc99a;
   background: #e9f8ed;
   color: #28723c;
-  box-shadow: 0 4px 0 #abd8b7;
+  opacity: 1;
+}
+
+.custom-main-card .mini-rule-options > button.wrong {
+  border-color: #e7a4a4;
+  background: #fff0f0;
+  color: #a94343;
+}
+
+.custom-main-card .mini-rule-feedback {
+  min-height: 18px;
+  max-width: none;
+  color: transparent;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 18px;
+}
+
+.custom-main-card .mini-rule-feedback.correct {
+  color: #28723c;
+}
+
+.custom-main-card .mini-rule-feedback.wrong {
+  color: #a94343;
+}
+
+.custom-main-card .another-rule-question {
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #397da5;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.custom-main-card .another-rule-question:hover {
+  background: transparent;
+  color: #159ed5;
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .custom-main-card .rule-detail-panel {
+    height: auto;
+    min-height: 430px;
+    padding: 22px;
+  }
 }
 
 [data-pinyin-zoom]:focus-visible {
