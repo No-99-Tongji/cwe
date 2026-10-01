@@ -1652,14 +1652,20 @@ const toneSandhiUi: Record<Language, {
   score: string;
   buTitle: string;
   buBody: string;
+  buBase: string;
   buChange: string;
   buKeep: string;
   yiTitle: string;
   yiBody: string;
+  yiBaseTone: string;
   yiBeforeFourth: string;
   yiBeforeOthers: string;
   yiBase: string;
   yiTip: string;
+  ruleZone: string;
+  exampleZone: string;
+  playGroup: string;
+  practiceHint: string;
 }> = {
   zh: {
     title: "变调",
@@ -1684,14 +1690,20 @@ const toneSandhiUi: Record<Language, {
     score: "答对",
     buTitle: "“不”会避开连续的两个四声",
     buBody: "“不”的本调是四声 bù；后面接四声时，前面的“不”变成二声 bú。",
+    buBase: "“不”本调是第四声 bù",
     buChange: "四声前：bú",
     buKeep: "一、二、三声前：bù",
     yiTitle: "“一”会根据后面的声调改变",
     yiBody: "“一”的本调是一声 yī。连读时，先看后一个音节的声调。",
+    yiBaseTone: "“一”本调是第一声 yī",
     yiBeforeFourth: "四声（及相关轻声）前：yí",
     yiBeforeOthers: "一、二、三声前：yì",
     yiBase: "单念、序数、数列中：yī",
-    yiTip: "例如“第一”“一月”中的“一”保留一声；“看一看”中的“一”通常读轻声。",
+    yiTip: "单独念或数数时，仍读第一声 yī。",
+    ruleZone: "规则",
+    exampleZone: "示例",
+    playGroup: "播放这一组",
+    practiceHint: "选出自然的实际读音",
   },
   ko: {
     title: "성조 변화",
@@ -1716,14 +1728,20 @@ const toneSandhiUi: Record<Language, {
     score: "정답",
     buTitle: "‘不’는 4성이 연속되는 것을 피해요",
     buBody: "‘不’의 본래 성조는 4성 bù입니다. 뒤에 4성이 오면 2성 bú로 바뀝니다.",
+    buBase: "‘不’의 본래 성조는 4성 bù",
     buChange: "4성 앞: bú",
     buKeep: "1·2·3성 앞: bù",
     yiTitle: "‘一’는 뒤 음절의 성조에 따라 바뀌어요",
     yiBody: "‘一’의 본래 성조는 1성 yī입니다. 이어 읽을 때 뒤 음절의 성조를 먼저 보세요.",
+    yiBaseTone: "‘一’의 본래 성조는 1성 yī",
     yiBeforeFourth: "4성(및 관련 경성) 앞: yí",
     yiBeforeOthers: "1·2·3성 앞: yì",
     yiBase: "단독·서수·숫자열: yī",
-    yiTip: "예: ‘第一’, ‘一月’의 ‘一’는 1성입니다. ‘看一看’의 ‘一’는 보통 경성으로 읽어요.",
+    yiTip: "단독으로 읽거나 숫자를 셀 때는 1성 yī로 읽어요.",
+    ruleZone: "규칙",
+    exampleZone: "예시",
+    playGroup: "이 묶음 듣기",
+    practiceHint: "자연스러운 실제 발음을 고르세요",
   },
   en: {
     title: "Tone Sandhi",
@@ -1748,14 +1766,20 @@ const toneSandhiUi: Record<Language, {
     score: "Correct",
     buTitle: "不 avoids two falling tones in a row",
     buBody: "The base tone of 不 is Tone 4, bù. Before another Tone 4, it changes to Tone 2, bú.",
+    buBase: "The base tone of 不 is Tone 4, bù",
     buChange: "Before Tone 4: bú",
     buKeep: "Before Tones 1, 2, or 3: bù",
     yiTitle: "一 changes according to the tone after it",
     yiBody: "The base tone of 一 is Tone 1, yī. In connected speech, look at the next syllable.",
+    yiBaseTone: "The base tone of 一 is Tone 1, yī",
     yiBeforeFourth: "Before Tone 4 (and related neutral tone): yí",
     yiBeforeOthers: "Before Tones 1, 2, or 3: yì",
     yiBase: "Alone, in ordinals, and number sequences: yī",
-    yiTip: "For example, 一 stays Tone 1 in 第一 and 一月. In 看一看, it is usually neutral.",
+    yiTip: "When read alone or while counting, it stays Tone 1, yī.",
+    ruleZone: "Rule",
+    exampleZone: "Examples",
+    playGroup: "Play this group",
+    practiceHint: "Choose the natural spoken reading",
   },
 };
 
@@ -1769,6 +1793,7 @@ const thirdTonePracticeItems = [
 
 const buSandhiExamples = [
   { word: "不是", written: "bù shì", spoken: "bú shì", change: true, meaning: localized("不是", "아니다", "is not") },
+  { word: "不对", written: "bù duì", spoken: "bú duì", change: true, meaning: localized("不对", "맞지 않다", "not correct") },
   { word: "不要", written: "bù yào", spoken: "bú yào", change: true, meaning: localized("不要", "하지 마세요", "do not") },
   { word: "不去", written: "bù qù", spoken: "bú qù", change: true, meaning: localized("不去", "가지 않다", "not go") },
   { word: "不高", written: "bù gāo", spoken: "bù gāo", change: false, meaning: localized("不高", "높지 않다", "not tall") },
@@ -1778,12 +1803,25 @@ const buSandhiExamples = [
 
 const yiSandhiExamples = [
   { word: "一个", written: "yī ge", spoken: "yí ge", kind: "beforeFourth", meaning: localized("一个", "한 개", "one item") },
-  { word: "一件", written: "yī jiàn", spoken: "yí jiàn", kind: "beforeFourth", meaning: localized("一件", "한 벌/한 가지", "one piece") },
+  { word: "一月", written: "yī yuè", spoken: "yí yuè", kind: "beforeFourth", meaning: localized("一月", "1월", "January") },
+  { word: "一样", written: "yī yàng", spoken: "yí yàng", kind: "beforeFourth", meaning: localized("一样", "같다", "the same") },
+  { word: "一半", written: "yī bàn", spoken: "yí bàn", kind: "beforeFourth", meaning: localized("一半", "절반", "half") },
   { word: "一天", written: "yī tiān", spoken: "yì tiān", kind: "beforeOthers", meaning: localized("一天", "하루", "one day") },
   { word: "一年", written: "yī nián", spoken: "yì nián", kind: "beforeOthers", meaning: localized("一年", "일 년", "one year") },
   { word: "一起", written: "yī qǐ", spoken: "yì qǐ", kind: "beforeOthers", meaning: localized("一起", "함께", "together") },
-  { word: "第一", written: "dì yī", spoken: "dì yī", kind: "base", meaning: localized("第一", "첫 번째", "first") },
+  { word: "一条", written: "yī tiáo", spoken: "yì tiáo", kind: "beforeOthers", meaning: localized("一条", "한 개/마리", "one (measure word)") },
 ] as const;
+
+const wordSandhiPractice = {
+  bu: [
+    { id: "bu-dui", word: "不对", written: "bù duì", choices: ["bù duì", "bú duì"], correct: 1 },
+    { id: "bu-hao", word: "不好", written: "bù hǎo", choices: ["bú hǎo", "bù hǎo"], correct: 1 },
+  ],
+  yi: [
+    { id: "yi-ban", word: "一半", written: "yī bàn", choices: ["yí bàn", "yì bàn"], correct: 0 },
+    { id: "yi-tian", word: "一天", written: "yī tiān", choices: ["yí tiān", "yì tiān"], correct: 1 },
+  ],
+} as const;
 
 const neutralTonePatterns = [
   {
@@ -2256,6 +2294,170 @@ function LessonSlideNav({
         {copy.next} ›
       </button>
     </div>
+  );
+}
+
+function WordSandhiModule({
+  type,
+  copy,
+  slideCopy,
+  stage,
+  practiceIndex,
+  answers,
+  onStageChange,
+  onPracticeIndexChange,
+  onAnswer,
+  onSpeak,
+}: {
+  type: "bu" | "yi";
+  copy: (typeof toneSandhiUi)[Language];
+  slideCopy: (typeof lessonSlideUi)[Language];
+  stage: ToneSandhiStage;
+  practiceIndex: number;
+  answers: Record<string, number>;
+  onStageChange: (stage: ToneSandhiStage) => void;
+  onPracticeIndexChange: (index: number) => void;
+  onAnswer: (id: string, answer: number) => void;
+  onSpeak: (text: string) => void;
+}) {
+  const isBu = type === "bu";
+  const title = isBu ? copy.buTitle : copy.yiTitle;
+  const body = isBu ? copy.buBody : copy.yiBody;
+  const base = isBu ? "bù" : "yī";
+  const examples = isBu ? buSandhiExamples : yiSandhiExamples;
+  const groups = isBu
+    ? [
+        { key: "changed", label: copy.buChange, items: buSandhiExamples.filter((example) => example.change) },
+        { key: "kept", label: copy.buKeep, items: buSandhiExamples.filter((example) => !example.change) },
+      ]
+    : [
+        { key: "changed", label: copy.yiBeforeFourth, items: yiSandhiExamples.filter((example) => example.kind === "beforeFourth") },
+        { key: "kept", label: copy.yiBeforeOthers, items: yiSandhiExamples.filter((example) => example.kind === "beforeOthers") },
+      ];
+  const rules = isBu
+    ? [
+        { key: "changed", before: "bù", trigger: "4", after: "bú", label: copy.buChange },
+        { key: "kept", before: "bù", trigger: "1 / 2 / 3", after: "bù", label: copy.buKeep },
+      ]
+    : [
+        { key: "changed", before: "yī", trigger: "4 / 轻声", after: "yí", label: copy.yiBeforeFourth },
+        { key: "kept", before: "yī", trigger: "1 / 2 / 3", after: "yì", label: copy.yiBeforeOthers },
+      ];
+  const practiceItems = wordSandhiPractice[type];
+  const activePractice = practiceItems[Math.min(practiceIndex, practiceItems.length - 1)];
+  const selectedAnswer = answers[activePractice.id];
+  const answered = selectedAnswer !== undefined;
+  const correct = selectedAnswer === activePractice.correct;
+
+  return (
+    <section className={`sandhi-word-topic sandhi-${type}-topic`}>
+      <div className="sandhi-learn-practice-switch" role="tablist" aria-label={title}>
+        <button
+          className={stage === "learn" ? "active" : ""}
+          onClick={() => onStageChange("learn")}
+          role="tab"
+          aria-selected={stage === "learn"}
+        >
+          {copy.learn}
+        </button>
+        <button
+          className={stage === "practice" ? "active" : ""}
+          onClick={() => {
+            onPracticeIndexChange(0);
+            onStageChange("practice");
+          }}
+          role="tab"
+          aria-selected={stage === "practice"}
+        >
+          {copy.practice}
+        </button>
+      </div>
+
+      {stage === "learn" ? (
+        <>
+          <header className="sandhi-word-topic-heading">
+            <h3>{title}</h3>
+            <p>{body}</p>
+          </header>
+          <section className="sandhi-rule-zone" aria-label={copy.ruleZone}>
+            <div className="sandhi-zone-heading">
+              <span>{copy.ruleZone}</span>
+              <strong>{isBu ? copy.buBase : copy.yiBaseTone}</strong>
+            </div>
+            <div className="sandhi-rule-pair">
+              {rules.map((rule) => (
+                <article key={rule.key} className={rule.key}>
+                  <div className="sandhi-core-formula">
+                    <span data-pinyin-zoom={rule.before} data-pinyin-speech={isBu ? "不" : "一"} role="button" tabIndex={0}>{rule.before}</span>
+                    <b>→</b>
+                    <strong data-pinyin-zoom={rule.after} data-pinyin-speech={isBu ? "不" : "一"} role="button" tabIndex={0}>{rule.after}</strong>
+                  </div>
+                  <p>{rule.label}</p>
+                  <small>{rule.trigger}</small>
+                </article>
+              ))}
+            </div>
+            {!isBu && <p className="sandhi-base-tone-note"><strong data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</strong> · {copy.yiBase} · {copy.yiTip}</p>}
+          </section>
+
+          <section className="sandhi-example-zone" aria-label={copy.exampleZone}>
+            <div className="sandhi-zone-heading">
+              <span>{copy.exampleZone}</span>
+              <button onClick={() => onSpeak(examples.map((example) => example.word).join("，"))}>
+                <img src="/icons/listen.png" alt="" />
+                {copy.playGroup}
+              </button>
+            </div>
+            <div className="sandhi-example-groups">
+              {groups.map((group) => (
+                <section key={group.key} className={`sandhi-example-group ${group.key}`}>
+                  <h4>{group.label}</h4>
+                  <div>
+                    {group.items.map((example) => {
+                      const [changedSyllable, ...remainingSyllables] = example.spoken.split(" ");
+                      return (
+                        <article key={example.word}>
+                          <button onClick={() => onSpeak(example.word)} aria-label={`${copy.listen} ${example.word}`}>
+                            <img src="/icons/listen.png" alt="" />
+                          </button>
+                          <h5>{example.word}</h5>
+                          <p>
+                            <span data-pinyin-zoom={example.written} data-pinyin-speech={example.word} role="button" tabIndex={0}>{example.written}</span>
+                            <b>→</b>
+                            <strong data-pinyin-zoom={example.spoken} data-pinyin-speech={example.word} role="button" tabIndex={0}>
+                              {group.key === "changed" ? <em>{changedSyllable}</em> : changedSyllable}{remainingSyllables.length ? ` ${remainingSyllables.join(" ")}` : ""}
+                            </strong>
+                          </p>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </section>
+        </>
+      ) : (
+        <section className={`sandhi-word-practice ${answered ? (correct ? "correct" : "wrong") : ""}`}>
+          <span>{String(practiceIndex + 1).padStart(2, "0")}</span>
+          <h3>{copy.practice}</h3>
+          <p>{copy.practiceHint}</p>
+          <div className="sandhi-practice-word">
+            <strong>{activePractice.word}</strong>
+            <span data-pinyin-zoom={activePractice.written} data-pinyin-speech={activePractice.word} role="button" tabIndex={0}>{activePractice.written}</span>
+            <button onClick={() => onSpeak(activePractice.word)} aria-label={`${copy.listen} ${activePractice.word}`}><img src="/icons/listen.png" alt="" /></button>
+          </div>
+          <div className="sandhi-word-choice-row">
+            {activePractice.choices.map((choice, index) => {
+              const choiceState = answered && selectedAnswer === index ? (correct ? "correct" : "wrong") : "";
+              return <button key={choice} className={choiceState} onClick={() => onAnswer(activePractice.id, index)}>{choice}</button>;
+            })}
+          </div>
+          <div className="sandhi-word-feedback" aria-live="polite">{answered ? (correct ? copy.correct : copy.tryAgain) : ""}</div>
+          <LessonSlideNav index={practiceIndex} total={practiceItems.length} copy={slideCopy} onChange={onPracticeIndexChange} />
+        </section>
+      )}
+    </section>
   );
 }
 
@@ -4099,103 +4301,33 @@ export default function Home() {
           )}
 
           {toneSandhiTopic === "bu" && (
-            <section className="sandhi-word-rule-page sandhi-bu-page lesson-slide-stage">
-              <span className="lesson-slide-eyebrow">{slideCopy.progress} {toneSandhiSlide + 1} / {buSandhiExamples.length + 2}</span>
-              <div className="sandhi-stage-intro">
-                <h3>{sandhiCopy.buTitle}</h3>
-                {toneSandhiSlide < 2 && <p>{sandhiCopy.buBody}</p>}
-              </div>
-
-              {toneSandhiSlide === 0 && <div className="sandhi-word-rule-formula lesson-single-rule">
-                <article className="change">
-                  <span data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span><b>＋</b><span className="falling-mark">＼</span><b>→</b><strong data-pinyin-zoom="bú" data-pinyin-speech="不" role="button" tabIndex={0}>bú</strong><b>＋</b><span className="falling-mark">＼</span>
-                  <small>{sandhiCopy.buChange}</small>
-                </article>
-              </div>}
-
-              {toneSandhiSlide === 1 && <div className="sandhi-word-rule-formula lesson-single-rule">
-                <article>
-                  <span data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span><b>＋</b><span>— ／ ∨</span><b>→</b><strong data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</strong>
-                  <small>{sandhiCopy.buKeep}</small>
-                </article>
-              </div>}
-
-              {activeBuExample && <div className="sandhi-example-grid lesson-single-example">
-                  <article className={activeBuExample.change ? "changed" : "kept"}>
-                    <button onClick={() => speak(activeBuExample.word)} aria-label={`${sandhiCopy.listen} ${activeBuExample.word}`}>
-                      <img src="/icons/listen.png" alt="" />
-                    </button>
-                    <h4>{activeBuExample.word}</h4>
-                    <div className="sandhi-written-spoken">
-                      <span data-pinyin-zoom={activeBuExample.written} data-pinyin-speech={activeBuExample.word} role="button" tabIndex={0}><small>{sandhiCopy.writtenForm}</small>{activeBuExample.written}</span>
-                      <b>→</b>
-                      <span data-pinyin-zoom={activeBuExample.spoken} data-pinyin-speech={activeBuExample.word} role="button" tabIndex={0}><small>{sandhiCopy.actualSound}</small>{activeBuExample.spoken}</span>
-                    </div>
-                    {language !== "zh" && <p>{activeBuExample.meaning[language]}</p>}
-                  </article>
-                </div>}
-
-              <LessonSlideNav
-                index={toneSandhiSlide}
-                total={buSandhiExamples.length + 2}
-                copy={slideCopy}
-                onChange={setToneSandhiSlide}
-              />
-            </section>
+            <WordSandhiModule
+              type="bu"
+              copy={sandhiCopy}
+              slideCopy={slideCopy}
+              stage={toneSandhiStage}
+              practiceIndex={toneSandhiPracticeIndex}
+              answers={toneSandhiAnswers}
+              onStageChange={setToneSandhiStage}
+              onPracticeIndexChange={setToneSandhiPracticeIndex}
+              onAnswer={(id, answer) => setToneSandhiAnswers((answers) => ({ ...answers, [id]: answer }))}
+              onSpeak={speak}
+            />
           )}
 
           {toneSandhiTopic === "yi" && (
-            <section className="sandhi-word-rule-page sandhi-yi-page lesson-slide-stage">
-              <span className="lesson-slide-eyebrow">{slideCopy.progress} {toneSandhiSlide + 1} / {yiSandhiExamples.length + 3}</span>
-              <div className="sandhi-stage-intro">
-                <h3>{sandhiCopy.yiTitle}</h3>
-                {toneSandhiSlide < 3 && <p>{sandhiCopy.yiBody}</p>}
-              </div>
-
-              {toneSandhiSlide === 0 && <div className="sandhi-word-rule-formula lesson-single-rule">
-                <article className="before-fourth">
-                  <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>＋</b><span className="falling-mark">＼</span><b>→</b><strong data-pinyin-zoom="yí" data-pinyin-speech="一" role="button" tabIndex={0}>yí</strong>
-                  <small>{sandhiCopy.yiBeforeFourth}</small>
-                </article>
-              </div>}
-
-              {toneSandhiSlide === 1 && <div className="sandhi-word-rule-formula lesson-single-rule">
-                <article className="before-others">
-                  <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>＋</b><span>— ／ ∨</span><b>→</b><strong data-pinyin-zoom="yì" data-pinyin-speech="一" role="button" tabIndex={0}>yì</strong>
-                  <small>{sandhiCopy.yiBeforeOthers}</small>
-                </article>
-              </div>}
-
-              {toneSandhiSlide === 2 && <div className="sandhi-word-rule-formula lesson-single-rule">
-                <article className="base-tone">
-                  <span data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</span><b>→</b><strong data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</strong>
-                  <small>{sandhiCopy.yiBase}</small>
-                </article>
-                <p className="sandhi-yi-tip">{sandhiCopy.yiTip}</p>
-              </div>}
-
-              {activeYiExample && <div className="sandhi-example-grid lesson-single-example">
-                  <article className={activeYiExample.kind}>
-                    <button onClick={() => speak(activeYiExample.word)} aria-label={`${sandhiCopy.listen} ${activeYiExample.word}`}>
-                      <img src="/icons/listen.png" alt="" />
-                    </button>
-                    <h4>{activeYiExample.word}</h4>
-                    <div className="sandhi-written-spoken">
-                      <span data-pinyin-zoom={activeYiExample.written} data-pinyin-speech={activeYiExample.word} role="button" tabIndex={0}><small>{sandhiCopy.writtenForm}</small>{activeYiExample.written}</span>
-                      <b>→</b>
-                      <span data-pinyin-zoom={activeYiExample.spoken} data-pinyin-speech={activeYiExample.word} role="button" tabIndex={0}><small>{sandhiCopy.actualSound}</small>{activeYiExample.spoken}</span>
-                    </div>
-                    {language !== "zh" && <p>{activeYiExample.meaning[language]}</p>}
-                  </article>
-                </div>}
-
-              <LessonSlideNav
-                index={toneSandhiSlide}
-                total={yiSandhiExamples.length + 3}
-                copy={slideCopy}
-                onChange={setToneSandhiSlide}
-              />
-            </section>
+            <WordSandhiModule
+              type="yi"
+              copy={sandhiCopy}
+              slideCopy={slideCopy}
+              stage={toneSandhiStage}
+              practiceIndex={toneSandhiPracticeIndex}
+              answers={toneSandhiAnswers}
+              onStageChange={setToneSandhiStage}
+              onPracticeIndexChange={setToneSandhiPracticeIndex}
+              onAnswer={(id, answer) => setToneSandhiAnswers((answers) => ({ ...answers, [id]: answer }))}
+              onSpeak={speak}
+            />
           )}
         </>
       );
