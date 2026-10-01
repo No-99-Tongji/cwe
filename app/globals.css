@@ -3354,6 +3354,237 @@ body {
   }
 }
 
+/* Pinyin Poison: a turn-taking board. The board remains the teaching focus; art is secondary. */
+.custom-main-card .pinyin-potion-game {
+  width: min(100%, 1120px);
+  margin: 20px auto 0;
+}
+
+.custom-main-card .potion-setup {
+  grid-template-columns: minmax(0, 1.08fr) minmax(260px, 0.92fr);
+  min-height: 520px;
+}
+
+.custom-main-card .potion-setup-controls {
+  gap: 13px;
+}
+
+.custom-main-card .potion-segment {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.custom-main-card .potion-control-label {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  color: #587086;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.custom-main-card .potion-control-label select {
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid #cbddea;
+  border-radius: 7px;
+  background: #fff;
+  color: #3e5e75;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.custom-main-card .potion-count-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #587086;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.custom-main-card .potion-count-row span { margin-right: 4px; }
+
+.custom-main-card .potion-count-row button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #cbddea;
+  border-radius: 50%;
+  background: #fff;
+  color: #567187;
+  box-shadow: 0 3px 0 #e4edf4;
+  font-weight: 900;
+}
+
+.custom-main-card .potion-count-row button.active {
+  border-color: #8d72a1;
+  background: #f5effa;
+  color: #654574;
+}
+
+.custom-main-card .potion-reveal-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #5f7688;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.custom-main-card .potion-reveal-toggle input { width: 17px; height: 17px; accent-color: #5c9bc1; }
+
+.custom-main-card .potion-board-game {
+  display: grid;
+  min-height: 620px;
+  overflow: hidden;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  background: #fbfdff;
+}
+
+.custom-main-card .potion-game-header {
+  min-height: 72px;
+  padding: 10px 28px;
+}
+
+.custom-main-card .potion-game-header > div { align-items: center; }
+
+.custom-main-card .potion-game-header > .potion-character {
+  width: 88px;
+  height: 54px;
+  max-height: 54px;
+  object-fit: contain;
+}
+
+.custom-main-card .potion-board-instruction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 28px;
+  border-bottom: 1px solid #e2edf4;
+  background: #fffdf7;
+  color: #566e82;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.custom-main-card .potion-board-instruction p { margin: 0; }
+.custom-main-card .potion-board-instruction b { color: #654574; }
+.custom-main-card .potion-board-instruction span { color: #6d8798; font-size: 14px; }
+
+.custom-main-card .potion-board {
+  display: grid;
+  min-height: 430px;
+  gap: 10px;
+  padding: 22px 28px;
+  background: linear-gradient(135deg, #f6fcff, #ffffff 70%, #fffdf4);
+}
+
+.custom-main-card .potion-board-small { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.custom-main-card .potion-board-standard { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.custom-main-card .potion-board-large { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+
+.custom-main-card .potion-board-cell {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 70px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #c7dce9;
+  border-radius: 7px;
+  background: #fff;
+  color: #31526a;
+  box-shadow: 0 3px 0 #dfeaf2;
+  font-family: var(--font-hand);
+  font-size: clamp(21px, 2.5vw, 34px);
+  font-weight: 400;
+  line-height: 1;
+  transition: transform 120ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+.custom-main-card .potion-board-large .potion-board-cell { min-height: 54px; font-size: clamp(17px, 1.85vw, 26px); }
+.custom-main-card .potion-board-cell:not(:disabled):hover { border-color: #72b9dd; background: #edf9ff; transform: translateY(-2px); }
+.custom-main-card .potion-board-cell:disabled { cursor: default; }
+.custom-main-card .potion-board-cell.safe { border-color: #b3d884; background: #f2fbe8; color: #7c9d58; opacity: 0.58; box-shadow: none; }
+.custom-main-card .potion-board-cell.draft-poison { border-color: #876b9b; background: #f4edf8; color: #624172; }
+.custom-main-card .potion-board-cell.selected { border: 3px solid #67b8dc; background: #effaff; transform: scale(1.04); }
+.custom-main-card .potion-board-cell.poison { border-color: #624172; background: #eee5f3; color: #573768; animation: potion-poison-hit 420ms ease-in-out 2; }
+.custom-main-card .potion-board-cell i { position: absolute; right: 7px; bottom: 5px; color: #6a497c; font-family: inherit; font-size: 17px; font-style: normal; }
+.custom-main-card .potion-board-cell.safe i { color: #6c983a; }
+
+@keyframes potion-poison-hit {
+  50% { transform: translateX(-5px) rotate(-1deg); }
+}
+
+.custom-main-card .potion-player-header {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(250px, 1.2fr) minmax(140px, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 80px;
+  padding: 10px 28px;
+  border-bottom: 1px solid #dfebf3;
+  background: #fff;
+}
+
+.custom-main-card .potion-player-header > div:not(.potion-turn-title) {
+  display: grid;
+  gap: 2px;
+  color: #7d8d9a;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.custom-main-card .potion-player-header > div:last-child { text-align: right; }
+.custom-main-card .potion-player-header .current strong { color: #218abe; }
+.custom-main-card .potion-turn-title { display: grid; gap: 3px; justify-items: center; color: #5e7588; text-align: center; }
+.custom-main-card .potion-turn-title span { font-size: 12px; font-weight: 850; }
+.custom-main-card .potion-turn-title b { color: #334d63; font-size: 17px; }
+
+.custom-main-card .potion-play-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 118px;
+  min-height: 480px;
+}
+
+.custom-main-card .potion-play-area .potion-board { min-height: 480px; }
+.custom-main-card .potion-play-art { display: grid; align-content: end; justify-items: center; padding: 20px 12px; border-left: 1px solid #e1edf5; background: #f8fcff; }
+.custom-main-card .potion-play-art .potion-character { width: 100%; max-height: 180px; object-fit: contain; }
+
+.custom-main-card .potion-action-row { min-height: 84px; }
+.custom-main-card .potion-action-row > strong { display: inline-flex; align-items: center; gap: 6px; }
+.custom-main-card .potion-action-row > strong.safe { color: #66942f; }
+.custom-main-card .potion-action-row > strong.poison { color: #674475; }
+.custom-main-card .potion-board-hint { color: #7890a1; font-size: 14px; font-weight: 750; }
+
+.custom-main-card .potion-result { min-height: 460px; }
+.custom-main-card .potion-result-copy > p { line-height: 1.65; }
+.custom-main-card .potion-result > .potion-character { width: min(80%, 330px); }
+
+@media (max-width: 760px) {
+  .custom-main-card .potion-setup { grid-template-columns: 1fr; }
+  .custom-main-card .potion-setup-art { min-height: 210px; }
+  .custom-main-card .potion-setup-art .potion-character { max-height: 185px; }
+  .custom-main-card .potion-segment { grid-template-columns: 1fr; }
+  .custom-main-card .potion-board-game { min-height: 0; }
+  .custom-main-card .potion-game-header,
+  .custom-main-card .potion-board-instruction,
+  .custom-main-card .potion-player-header { padding-inline: 16px; }
+  .custom-main-card .potion-board { min-height: 0; padding: 14px; gap: 7px; }
+  .custom-main-card .potion-board-standard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .custom-main-card .potion-board-large { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .custom-main-card .potion-board-cell,
+  .custom-main-card .potion-board-large .potion-board-cell { min-height: 54px; font-size: 21px; }
+  .custom-main-card .potion-player-header { grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; }
+  .custom-main-card .potion-turn-title b { font-size: 13px; }
+  .custom-main-card .potion-play-area { grid-template-columns: 1fr; }
+  .custom-main-card .potion-play-art { display: none; }
+  .custom-main-card .potion-play-area .potion-board { min-height: 0; }
+}
+
 /* Initial lesson card redesign with handwriting-style pinyin and hanzi cards. */
 .custom-main-card .initial-detail-card {
   grid-template-columns: minmax(260px, 0.82fr) minmax(390px, 1.18fr);
@@ -11351,4 +11582,64 @@ body {
     min-height: 250px;
     padding: 20px;
   }
+}
+
+/* Final board-game overrides: this block deliberately follows legacy potion styles. */
+.custom-main-card .potion-setup { grid-template-columns: minmax(0, 1.08fr) minmax(260px, .92fr); min-height: 520px; }
+.custom-main-card .potion-setup-controls { gap: 13px; }
+.custom-main-card .potion-segment { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.custom-main-card .potion-setup-art .potion-character { position: relative; width: min(78%, 460px); max-height: 330px; object-fit: contain; }
+.custom-main-card .potion-board-game { display: grid; min-height: 620px; overflow: hidden; grid-template-rows: auto auto minmax(0, 1fr) auto; background: #fbfdff; }
+.custom-main-card .potion-board-game .potion-game-header { min-height: 72px; padding: 10px 28px; }
+.custom-main-card .potion-board-game .potion-game-header > .potion-character { width: 88px; height: 54px; max-height: 54px; object-fit: contain; }
+.custom-main-card .potion-board { display: grid; min-height: 430px; gap: 10px; padding: 22px 28px; background: linear-gradient(135deg, #f6fcff, #ffffff 70%, #fffdf4); }
+.custom-main-card .potion-board-small { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.custom-main-card .potion-board-standard { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.custom-main-card .potion-board-large { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+.custom-main-card .potion-board-cell { position: relative; display: grid; min-width: 0; min-height: 70px; place-items: center; overflow: hidden; border: 1px solid #c7dce9; border-radius: 7px; background: #fff; color: #31526a; box-shadow: 0 3px 0 #dfeaf2; font-family: var(--font-hand); font-size: clamp(21px, 2.5vw, 34px); font-weight: 400; line-height: 1; transition: transform 120ms ease, background 120ms ease, opacity 120ms ease; }
+.custom-main-card .potion-board-large .potion-board-cell { min-height: 54px; font-size: clamp(17px, 1.85vw, 26px); }
+.custom-main-card .potion-board-cell:not(:disabled):hover { border-color: #72b9dd; background: #edf9ff; transform: translateY(-2px); }
+.custom-main-card .potion-board-cell:disabled { cursor: default; }
+.custom-main-card .potion-board-cell.safe { border-color: #b3d884; background: #f2fbe8; color: #7c9d58; opacity: .58; box-shadow: none; }
+.custom-main-card .potion-board-cell.draft-poison { border-color: #876b9b; background: #f4edf8; color: #624172; }
+.custom-main-card .potion-board-cell.selected { border: 3px solid #67b8dc; background: #effaff; transform: scale(1.04); }
+.custom-main-card .potion-board-cell.poison { border-color: #624172; background: #eee5f3; color: #573768; animation: potion-poison-hit 420ms ease-in-out 2; }
+.custom-main-card .potion-board-cell i { position: absolute; right: 7px; bottom: 5px; color: #6a497c; font-family: inherit; font-size: 17px; font-style: normal; }
+.custom-main-card .potion-board-cell.safe i { color: #6c983a; }
+.custom-main-card .potion-player-header { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(250px, 1.2fr) minmax(140px, 1fr); align-items: center; gap: 14px; min-height: 80px; padding: 10px 28px; border-bottom: 1px solid #dfebf3; background: #fff; }
+.custom-main-card .potion-player-header > div:not(.potion-turn-title) { display: grid; gap: 2px; color: #7d8d9a; font-size: 13px; font-weight: 750; }
+.custom-main-card .potion-player-header > div:last-child { text-align: right; }
+.custom-main-card .potion-player-header .current strong { color: #218abe; }
+.custom-main-card .potion-turn-title { display: grid; gap: 3px; justify-items: center; color: #5e7588; text-align: center; }
+.custom-main-card .potion-turn-title span { font-size: 12px; font-weight: 850; }
+.custom-main-card .potion-turn-title b { color: #334d63; font-size: 17px; }
+.custom-main-card .potion-play-area { display: grid; grid-template-columns: minmax(0, 1fr) 118px; min-height: 480px; }
+.custom-main-card .potion-play-area .potion-board { min-height: 480px; }
+.custom-main-card .potion-play-art { display: grid; align-content: end; justify-items: center; padding: 20px 12px; border-left: 1px solid #e1edf5; background: #f8fcff; }
+.custom-main-card .potion-play-art .potion-character { position: relative; width: 100%; max-height: 180px; object-fit: contain; }
+.custom-main-card .potion-action-row { min-height: 84px; }
+.custom-main-card .potion-action-row > strong.safe { color: #66942f; }
+.custom-main-card .potion-action-row > strong.poison { color: #674475; }
+.custom-main-card .potion-result { min-height: 460px; }
+.custom-main-card .potion-result > .potion-character { position: relative; width: min(80%, 330px); max-height: 310px; object-fit: contain; }
+
+@media (max-width: 760px) {
+  .custom-main-card .potion-setup { grid-template-columns: 1fr; }
+  .custom-main-card .potion-setup-art { min-height: 210px; }
+  .custom-main-card .potion-setup-art .potion-character { max-height: 185px; }
+  .custom-main-card .potion-segment { grid-template-columns: 1fr; }
+  .custom-main-card .potion-board-game { min-height: 0; }
+  .custom-main-card .potion-board-game .potion-game-header,
+  .custom-main-card .potion-board-instruction,
+  .custom-main-card .potion-player-header { padding-inline: 16px; }
+  .custom-main-card .potion-board { min-height: 0; padding: 14px; gap: 7px; }
+  .custom-main-card .potion-board-standard,
+  .custom-main-card .potion-board-large { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .custom-main-card .potion-board-cell,
+  .custom-main-card .potion-board-large .potion-board-cell { min-height: 54px; font-size: 21px; }
+  .custom-main-card .potion-player-header { grid-template-columns: 1fr 1.2fr 1fr; gap: 6px; }
+  .custom-main-card .potion-turn-title b { font-size: 13px; }
+  .custom-main-card .potion-play-area { grid-template-columns: 1fr; }
+  .custom-main-card .potion-play-art { display: none; }
+  .custom-main-card .potion-play-area .potion-board { min-height: 0; }
 }
