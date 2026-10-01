@@ -5548,10 +5548,22 @@ body {
   --topic-line: #f7cbd3;
 }
 
+.custom-main-card .speak-topic-countries {
+  --topic-ink: #3f70bb;
+  --topic-soft: #edf3ff;
+  --topic-line: #cadcf7;
+}
+
 .custom-main-card .speak-topic-fruit {
   --topic-ink: #d69a00;
   --topic-soft: #fff8d9;
   --topic-line: #f3df8d;
+}
+
+.custom-main-card .speak-topic-drinks {
+  --topic-ink: #268ba4;
+  --topic-soft: #e8f9fb;
+  --topic-line: #bfe8ee;
 }
 
 .custom-main-card .speak-topic-animals {
@@ -5576,7 +5588,60 @@ body {
   --topic-ink: #218f8a;
   --topic-soft: #e9faf7;
   --topic-line: #bee9e1;
-  grid-column: 3 / span 2;
+}
+
+.custom-main-card .speak-self-intro-cta {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  width: min(100%, 980px);
+  min-height: 100px;
+  margin: 24px auto 0;
+  padding: 18px 24px;
+  border: 2px solid #d5e4f4;
+  border-radius: 18px;
+  background: #f8fcff;
+  color: #26364b;
+  text-align: left;
+  box-shadow: 0 8px 20px rgba(75, 105, 145, 0.08);
+}
+
+.custom-main-card .speak-self-intro-cta:hover {
+  border-color: #6aa9dc;
+  background: #f2f9ff;
+  color: #26364b;
+}
+
+.custom-main-card .speak-self-intro-cta > span {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff1a8;
+  color: #c58d00;
+  font-size: 21px;
+}
+
+.custom-main-card .speak-self-intro-cta > div {
+  display: grid;
+  gap: 4px;
+}
+
+.custom-main-card .speak-self-intro-cta strong {
+  font-size: 19px;
+}
+
+.custom-main-card .speak-self-intro-cta small {
+  color: #738198;
+  font-size: 13px;
+}
+
+.custom-main-card .speak-self-intro-cta b {
+  color: #2577ba;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
 .custom-main-card .speak-topic-count {
@@ -5697,7 +5762,9 @@ body {
 }
 
 .custom-main-card .speak-stage-family { --speak-ink: #d85f72; --speak-soft: #fff0f3; }
+.custom-main-card .speak-stage-countries { --speak-ink: #3f70bb; --speak-soft: #edf3ff; }
 .custom-main-card .speak-stage-fruit { --speak-ink: #b88100; --speak-soft: #fff8d9; }
+.custom-main-card .speak-stage-drinks { --speak-ink: #268ba4; --speak-soft: #e8f9fb; }
 .custom-main-card .speak-stage-animals { --speak-ink: #338d4b; --speak-soft: #ecf9e9; }
 .custom-main-card .speak-stage-hobbies { --speak-ink: #6952bd; --speak-soft: #f3efff; }
 .custom-main-card .speak-stage-verbs { --speak-ink: #c96d2e; --speak-soft: #fff1e7; }
@@ -5714,10 +5781,82 @@ body {
 }
 
 .custom-main-card .speak-word-card {
+  position: relative;
   display: grid;
   grid-template-rows: 178px auto auto;
   gap: 14px;
   padding: 22px;
+}
+
+.custom-main-card .speak-vocabulary-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--speak-ink);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.custom-main-card .speak-patterns {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  max-width: 980px;
+  margin: 0 auto 20px;
+  padding: 16px 0 0;
+  border-top: 1px solid #e0eaf4;
+}
+
+.custom-main-card .speak-patterns > span {
+  padding-top: 10px;
+  color: #708096;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.custom-main-card .speak-patterns > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.custom-main-card .speak-patterns button {
+  display: grid;
+  gap: 2px;
+  min-width: 130px;
+  padding: 9px 13px;
+  border: 1px solid #cfe0f2;
+  border-radius: 12px;
+  background: #fff;
+  color: #27374d;
+  text-align: left;
+}
+
+.custom-main-card .speak-patterns button:hover {
+  border-color: #7eb7e0;
+  background: #f5fbff;
+  color: #27374d;
+}
+
+.custom-main-card .speak-patterns button strong {
+  font-size: 15px;
+}
+
+.custom-main-card .speak-patterns button small {
+  color: #168fc6;
+  font-family: var(--font-hand);
+  font-size: 14px;
+}
+
+.custom-main-card .speak-patterns button em {
+  color: #7b8799;
+  font-size: 11px;
+  font-style: normal;
 }
 
 .custom-main-card .speak-word-visual {
@@ -5953,10 +6092,6 @@ body {
     grid-column: auto;
   }
 
-  .custom-main-card .speak-topic-daily {
-    grid-column: 1 / -1;
-  }
-
   .custom-main-card .speak-learning-stage {
     grid-template-columns: 1fr;
   }
@@ -5974,6 +6109,23 @@ body {
 
   .custom-main-card .speak-topic-daily {
     grid-column: auto;
+  }
+
+  .custom-main-card .speak-self-intro-cta {
+    grid-template-columns: 42px minmax(0, 1fr);
+  }
+
+  .custom-main-card .speak-self-intro-cta b {
+    grid-column: 2;
+  }
+
+  .custom-main-card .speak-patterns {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  .custom-main-card .speak-patterns > span {
+    padding-top: 0;
   }
 
   .custom-main-card .speak-topic-card {
@@ -6572,6 +6724,18 @@ body {
   gap: 14px;
 }
 
+.custom-main-card .daily-practice-groups {
+  display: grid;
+  gap: 22px;
+}
+
+.custom-main-card .daily-practice-group > h3 {
+  margin: 0 0 9px;
+  color: #61738c;
+  font-size: 14px;
+  font-weight: 900;
+}
+
 .custom-main-card .daily-practice-card {
   display: grid;
   min-width: 0;
@@ -6590,6 +6754,13 @@ body {
   color: #b9c7d8;
   font-size: 16px;
   font-weight: 900;
+}
+
+.custom-main-card .daily-practice-card strong {
+  display: block;
+  margin-top: 4px;
+  color: #268ba4;
+  font-size: 15px;
 }
 
 .custom-main-card .intro-practice-card {

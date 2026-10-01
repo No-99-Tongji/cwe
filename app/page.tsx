@@ -50,7 +50,7 @@ type ToneSandhiTopic = "third" | "bu" | "yi";
 type ToneSandhiStage = "learn" | "practice";
 type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
 type KnowPart = "initial" | "final" | "tone";
-type SpeakTopicKey = "numbers" | "family" | "fruit" | "animals" | "hobbies" | "verbs" | "daily";
+type SpeakTopicKey = "numbers" | "countries" | "family" | "animals" | "fruit" | "drinks" | "hobbies" | "verbs" | "daily";
 type SpeakRecordingTarget = "word" | "sentence";
 type PinyinZoomState = {
   display: string;
@@ -80,6 +80,8 @@ type SpeakingItem = {
   pinyin: string;
   icon: string;
   meaning: Record<Language, string>;
+  group?: "intro" | "class";
+  dialogueGroup?: "greeting" | "goodbye" | "thanks" | "sorry";
   sentence: {
     zh: string;
     pinyin: string;
@@ -87,11 +89,18 @@ type SpeakingItem = {
   };
 };
 
+type SpeakingPattern = {
+  zh: string;
+  pinyin: string;
+  meaning: Record<Language, string>;
+};
+
 type SpeakingTopic = {
   key: SpeakTopicKey;
   icon: string;
   label: Record<Language, string>;
   items: SpeakingItem[];
+  patterns: SpeakingPattern[];
 };
 
 const toneVowels = ["ā", "á", "ǎ", "à"];
@@ -847,12 +856,14 @@ function speakingItem(
   sentencePinyin: string,
   sentenceKo: string,
   sentenceEn: string,
+  options: Pick<SpeakingItem, "group" | "dialogueGroup"> = {},
 ): SpeakingItem {
   return {
     word,
     pinyin,
     icon,
     meaning: localized(word, meaningKo, meaningEn),
+    ...options,
     sentence: {
       zh: sentenceZh,
       pinyin: sentencePinyin,
@@ -900,31 +911,40 @@ const speakingTopics: SpeakingTopic[] = [
     icon: "123",
     label: localized("数字", "숫자", "Numbers"),
     items: speakingNumberItems,
+    patterns: [
+      { zh: "我____岁了", pinyin: "Wǒ ____ suì le", meaning: localized("我____岁了", "저는 ____살이에요", "I am ____ years old") },
+    ],
+  },
+  {
+    key: "countries",
+    icon: "🌏",
+    label: localized("国家", "나라", "Countries"),
+    items: [
+      speakingItem("中国", "Zhōngguó", "🇨🇳", "중국", "China", "我是中国人。", "Wǒ shì Zhōngguó rén.", "저는 중국 사람이에요.", "I am Chinese."),
+      speakingItem("韩国", "Hánguó", "🇰🇷", "한국", "Korea", "我是韩国人。", "Wǒ shì Hánguó rén.", "저는 한국 사람이에요.", "I am Korean."),
+      speakingItem("美国", "Měiguó", "🇺🇸", "미국", "the United States", "我是美国人。", "Wǒ shì Měiguó rén.", "저는 미국 사람이에요.", "I am American."),
+      speakingItem("日本", "Rìběn", "🇯🇵", "일본", "Japan", "我是日本人。", "Wǒ shì Rìběn rén.", "저는 일본 사람이에요.", "I am Japanese."),
+    ],
+    patterns: [
+      { zh: "我是____国人", pinyin: "Wǒ shì ____ guó rén", meaning: localized("我是____国人", "저는 ____ 사람이에요", "I am from ____." ) },
+    ],
   },
   {
     key: "family",
     icon: "👨‍👩‍👧‍👦",
     label: localized("家人", "가족", "Family"),
     items: [
-      speakingItem("爸爸", "bàba", "👨", "아빠", "father", "这是我爸爸。", "Zhè shì wǒ bàba.", "이분은 우리 아빠예요.", "This is my father."),
-      speakingItem("妈妈", "māma", "👩", "엄마", "mother", "这是我妈妈。", "Zhè shì wǒ māma.", "이분은 우리 엄마예요.", "This is my mother."),
-      speakingItem("哥哥", "gēge", "👦", "오빠 / 형", "older brother", "这是我哥哥。", "Zhè shì wǒ gēge.", "이 사람은 제 오빠/형이에요.", "This is my older brother."),
-      speakingItem("姐姐", "jiějie", "👧", "언니 / 누나", "older sister", "这是我姐姐。", "Zhè shì wǒ jiějie.", "이 사람은 제 언니/누나예요.", "This is my older sister."),
-      speakingItem("弟弟", "dìdi", "🧒", "남동생", "younger brother", "这是我弟弟。", "Zhè shì wǒ dìdi.", "이 아이는 제 남동생이에요.", "This is my younger brother."),
-      speakingItem("妹妹", "mèimei", "👧", "여동생", "younger sister", "这是我妹妹。", "Zhè shì wǒ mèimei.", "이 아이는 제 여동생이에요.", "This is my younger sister."),
+      speakingItem("爸爸", "bàba", "👨", "아빠", "father", "这是我的爸爸。", "Zhè shì wǒ de bàba.", "이분은 우리 아빠예요.", "This is my father."),
+      speakingItem("妈妈", "māma", "👩", "엄마", "mother", "这是我的妈妈。", "Zhè shì wǒ de māma.", "이분은 우리 엄마예요.", "This is my mother."),
+      speakingItem("哥哥", "gēge", "👦", "오빠 / 형", "older brother", "这是我的哥哥。", "Zhè shì wǒ de gēge.", "이 사람은 제 오빠/형이에요.", "This is my older brother."),
+      speakingItem("姐姐", "jiějie", "👧", "언니 / 누나", "older sister", "这是我的姐姐。", "Zhè shì wǒ de jiějie.", "이 사람은 제 언니/누나예요.", "This is my older sister."),
+      speakingItem("弟弟", "dìdi", "🧒", "남동생", "younger brother", "这是我的弟弟。", "Zhè shì wǒ de dìdi.", "이 아이는 제 남동생이에요.", "This is my younger brother."),
+      speakingItem("妹妹", "mèimei", "👧", "여동생", "younger sister", "这是我的妹妹。", "Zhè shì wǒ de mèimei.", "이 아이는 제 여동생이에요.", "This is my younger sister."),
     ],
-  },
-  {
-    key: "fruit",
-    icon: "🍎",
-    label: localized("水果", "과일", "Fruit"),
-    items: [
-      speakingItem("苹果", "píngguǒ", "🍎", "사과", "apple", "我喜欢吃苹果。", "Wǒ xǐhuan chī píngguǒ.", "저는 사과 먹는 것을 좋아해요.", "I like eating apples."),
-      speakingItem("香蕉", "xiāngjiāo", "🍌", "바나나", "banana", "我喜欢吃香蕉。", "Wǒ xǐhuan chī xiāngjiāo.", "저는 바나나 먹는 것을 좋아해요.", "I like eating bananas."),
-      speakingItem("西瓜", "xīguā", "🍉", "수박", "watermelon", "我喜欢吃西瓜。", "Wǒ xǐhuan chī xīguā.", "저는 수박 먹는 것을 좋아해요.", "I like eating watermelon."),
-      speakingItem("草莓", "cǎoméi", "🍓", "딸기", "strawberry", "我喜欢吃草莓。", "Wǒ xǐhuan chī cǎoméi.", "저는 딸기 먹는 것을 좋아해요.", "I like eating strawberries."),
-      speakingItem("葡萄", "pútao", "🍇", "포도", "grape", "我喜欢吃葡萄。", "Wǒ xǐhuan chī pútao.", "저는 포도 먹는 것을 좋아해요.", "I like eating grapes."),
-      speakingItem("芒果", "mángguǒ", "🥭", "망고", "mango", "我喜欢吃芒果。", "Wǒ xǐhuan chī mángguǒ.", "저는 망고 먹는 것을 좋아해요.", "I like eating mangoes."),
+    patterns: [
+      { zh: "我家有____口人", pinyin: "Wǒ jiā yǒu ____ kǒu rén", meaning: localized("我家有____口人", "우리 가족은 ____명이에요", "There are ____ people in my family.") },
+      { zh: "我家有四口人，爸爸、妈妈、姐姐和我", pinyin: "Wǒ jiā yǒu sì kǒu rén, bàba, māma, jiějie hé wǒ", meaning: localized("我家有四口人，爸爸、妈妈、姐姐和我", "우리 가족은 네 명이에요. 아빠, 엄마, 언니와 저예요.", "There are four people in my family: Dad, Mom, my sister, and me.") },
+      { zh: "这是我的____", pinyin: "Zhè shì wǒ de ____", meaning: localized("这是我的____", "이분은 제 ____예요", "This is my ____.") },
     ],
   },
   {
@@ -940,6 +960,43 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("鱼", "yú", "🐟", "물고기", "fish", "我喜欢鱼。", "Wǒ xǐhuan yú.", "저는 물고기를 좋아해요.", "I like fish."),
       speakingItem("小鸟", "xiǎoniǎo", "🐦", "새", "bird", "我喜欢小鸟。", "Wǒ xǐhuan xiǎoniǎo.", "저는 새를 좋아해요.", "I like birds."),
     ],
+    patterns: [
+      { zh: "我喜欢____", pinyin: "Wǒ xǐhuan ____", meaning: localized("我喜欢____", "저는 ____을/를 좋아해요", "I like ____.") },
+      { zh: "我不喜欢____", pinyin: "Wǒ bù xǐhuan ____", meaning: localized("我不喜欢____", "저는 ____을/를 좋아하지 않아요", "I do not like ____.") },
+    ],
+  },
+  {
+    key: "fruit",
+    icon: "🍎",
+    label: localized("水果", "과일", "Fruit"),
+    items: [
+      speakingItem("苹果", "píngguǒ", "🍎", "사과", "apple", "我喜欢吃苹果。", "Wǒ xǐhuan chī píngguǒ.", "저는 사과 먹는 것을 좋아해요.", "I like eating apples."),
+      speakingItem("香蕉", "xiāngjiāo", "🍌", "바나나", "banana", "我喜欢吃香蕉。", "Wǒ xǐhuan chī xiāngjiāo.", "저는 바나나 먹는 것을 좋아해요.", "I like eating bananas."),
+      speakingItem("西瓜", "xīguā", "🍉", "수박", "watermelon", "我喜欢吃西瓜。", "Wǒ xǐhuan chī xīguā.", "저는 수박 먹는 것을 좋아해요.", "I like eating watermelon."),
+      speakingItem("草莓", "cǎoméi", "🍓", "딸기", "strawberry", "我喜欢吃草莓。", "Wǒ xǐhuan chī cǎoméi.", "저는 딸기 먹는 것을 좋아해요.", "I like eating strawberries."),
+      speakingItem("葡萄", "pútao", "🍇", "포도", "grape", "我喜欢吃葡萄。", "Wǒ xǐhuan chī pútao.", "저는 포도 먹는 것을 좋아해요.", "I like eating grapes."),
+      speakingItem("芒果", "mángguǒ", "🥭", "망고", "mango", "我喜欢吃芒果。", "Wǒ xǐhuan chī mángguǒ.", "저는 망고 먹는 것을 좋아해요.", "I like eating mangoes."),
+    ],
+    patterns: [
+      { zh: "我喜欢吃____", pinyin: "Wǒ xǐhuan chī ____", meaning: localized("我喜欢吃____", "저는 ____ 먹는 것을 좋아해요", "I like eating ____.") },
+      { zh: "我不喜欢吃____", pinyin: "Wǒ bù xǐhuan chī ____", meaning: localized("我不喜欢吃____", "저는 ____ 먹는 것을 좋아하지 않아요", "I do not like eating ____.") },
+    ],
+  },
+  {
+    key: "drinks",
+    icon: "🥤",
+    label: localized("饮料", "음료", "Drinks"),
+    items: [
+      speakingItem("水", "shuǐ", "💧", "물", "water", "我喜欢喝水。", "Wǒ xǐhuan hē shuǐ.", "저는 물 마시는 것을 좋아해요.", "I like drinking water."),
+      speakingItem("咖啡", "kāfēi", "☕", "커피", "coffee", "我喜欢喝咖啡。", "Wǒ xǐhuan hē kāfēi.", "저는 커피 마시는 것을 좋아해요.", "I like drinking coffee."),
+      speakingItem("牛奶", "niúnǎi", "🥛", "우유", "milk", "我喜欢喝牛奶。", "Wǒ xǐhuan hē niúnǎi.", "저는 우유 마시는 것을 좋아해요.", "I like drinking milk."),
+      speakingItem("茶", "chá", "🍵", "차", "tea", "我喜欢喝茶。", "Wǒ xǐhuan hē chá.", "저는 차 마시는 것을 좋아해요.", "I like drinking tea."),
+      speakingItem("果汁", "guǒzhī", "🧃", "주스", "juice", "我喜欢喝果汁。", "Wǒ xǐhuan hē guǒzhī.", "저는 주스 마시는 것을 좋아해요.", "I like drinking juice."),
+    ],
+    patterns: [
+      { zh: "我喜欢喝____", pinyin: "Wǒ xǐhuan hē ____", meaning: localized("我喜欢喝____", "저는 ____ 마시는 것을 좋아해요", "I like drinking ____.") },
+      { zh: "我不喜欢喝____", pinyin: "Wǒ bù xǐhuan hē ____", meaning: localized("我不喜欢喝____", "저는 ____ 마시는 것을 좋아하지 않아요", "I do not like drinking ____.") },
+    ],
   },
   {
     key: "hobbies",
@@ -953,18 +1010,32 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("看视频", "kàn shìpín", "📺", "영상 보기", "watching videos", "我喜欢看视频。", "Wǒ xǐhuan kàn shìpín.", "저는 영상 보는 것을 좋아해요.", "I like watching videos."),
       speakingItem("旅行", "lǚxíng", "✈️", "여행", "traveling", "我喜欢旅行。", "Wǒ xǐhuan lǚxíng.", "저는 여행을 좋아해요.", "I like traveling."),
     ],
+    patterns: [
+      { zh: "我喜欢____", pinyin: "Wǒ xǐhuan ____", meaning: localized("我喜欢____", "저는 ____을/를 좋아해요", "I like ____.") },
+      { zh: "我不喜欢____", pinyin: "Wǒ bù xǐhuan ____", meaning: localized("我不喜欢____", "저는 ____을/를 좋아하지 않아요", "I do not like ____.") },
+    ],
   },
   {
     key: "verbs",
     icon: "🏃",
     label: localized("动词", "동사", "Verbs"),
     items: [
-      speakingItem("叫", "jiào", "🙋", "~라고 하다", "to be called", "我叫小明。", "Wǒ jiào Xiǎomíng.", "제 이름은 샤오밍이에요.", "My name is Xiaoming."),
-      speakingItem("喜欢", "xǐhuan", "❤️", "좋아하다", "to like", "我喜欢苹果。", "Wǒ xǐhuan píngguǒ.", "저는 사과를 좋아해요.", "I like apples."),
-      speakingItem("吃", "chī", "🥢", "먹다", "to eat", "我吃米饭。", "Wǒ chī mǐfàn.", "저는 밥을 먹어요.", "I eat rice."),
-      speakingItem("去", "qù", "➡️", "가다", "to go", "我去学校。", "Wǒ qù xuéxiào.", "저는 학교에 가요.", "I go to school."),
-      speakingItem("喝", "hē", "🥤", "마시다", "to drink", "我喝水。", "Wǒ hē shuǐ.", "저는 물을 마셔요.", "I drink water."),
-      speakingItem("说", "shuō", "💬", "말하다", "to speak", "我说中文。", "Wǒ shuō Zhōngwén.", "저는 중국어를 말해요.", "I speak Chinese."),
+      speakingItem("叫", "jiào", "🙋", "~라고 하다", "to be called", "我叫王明。", "Wǒ jiào Wáng Míng.", "제 이름은 왕밍이에요.", "My name is Wang Ming.", { group: "intro" }),
+      speakingItem("是", "shì", "🧩", "이다", "to be", "我是中国人。", "Wǒ shì Zhōngguó rén.", "저는 중국 사람이에요.", "I am Chinese.", { group: "intro" }),
+      speakingItem("喜欢", "xǐhuan", "❤️", "좋아하다", "to like", "我喜欢狗。", "Wǒ xǐhuan gǒu.", "저는 개를 좋아해요.", "I like dogs.", { group: "intro" }),
+      speakingItem("吃", "chī", "🥢", "먹다", "to eat", "我喜欢吃苹果。", "Wǒ xǐhuan chī píngguǒ.", "저는 사과 먹는 것을 좋아해요.", "I like eating apples.", { group: "intro" }),
+      speakingItem("喝", "hē", "🥤", "마시다", "to drink", "我喜欢喝水。", "Wǒ xǐhuan hē shuǐ.", "저는 물 마시는 것을 좋아해요.", "I like drinking water.", { group: "intro" }),
+      speakingItem("玩儿", "wánr", "🎮", "놀다", "to play", "我喜欢玩儿游戏。", "Wǒ xǐhuan wánr yóuxì.", "저는 게임하는 것을 좋아해요.", "I like playing games.", { group: "intro" }),
+      speakingItem("看", "kàn", "👀", "보다", "to look", "看一看。", "Kàn yí kàn.", "한번 보세요.", "Take a look.", { group: "class" }),
+      speakingItem("说", "shuō", "💬", "말하다", "to say", "说一说。", "Shuō yì shuō.", "말해 보세요.", "Say it.", { group: "class" }),
+      speakingItem("读", "dú", "📖", "읽다", "to read", "读一读。", "Dú yì dú.", "읽어 보세요.", "Read it.", { group: "class" }),
+      speakingItem("听", "tīng", "🎧", "듣다", "to listen", "听一听。", "Tīng yì tīng.", "들어 보세요.", "Listen.", { group: "class" }),
+    ],
+    patterns: [
+      { zh: "我叫____", pinyin: "Wǒ jiào ____", meaning: localized("我叫____", "제 이름은 ____이에요", "My name is ____.") },
+      { zh: "我是____国人", pinyin: "Wǒ shì ____ guó rén", meaning: localized("我是____国人", "저는 ____ 사람이에요", "I am from ____.") },
+      { zh: "我喜欢____ / 我喜欢吃____ / 我喜欢喝____", pinyin: "Wǒ xǐhuan ____", meaning: localized("我喜欢____ / 我喜欢吃____ / 我喜欢喝____", "저는 ____을/를 좋아해요", "I like ____.") },
+      { zh: "看一看 / 说一说 / 读一读 / 听一听", pinyin: "Kàn yí kàn / Shuō yì shuō / Dú yì dú / Tīng yì tīng", meaning: localized("看一看 / 说一说 / 读一读 / 听一听", "보고 / 말하고 / 읽고 / 들어 보세요", "Look, say, read, and listen.") },
     ],
   },
   {
@@ -972,12 +1043,20 @@ const speakingTopics: SpeakingTopic[] = [
     icon: "💬",
     label: localized("日常用语", "일상 표현", "Daily Phrases"),
     items: [
-      speakingItem("你好！", "Nǐ hǎo!", "👋", "안녕하세요!", "Hello!", "你好！", "Nǐ hǎo!", "안녕하세요!", "Hello!"),
-      speakingItem("再见！", "Zàijiàn!", "👋", "안녕히 가세요!", "Goodbye!", "再见！", "Zàijiàn!", "안녕히 가세요!", "Goodbye!"),
-      speakingItem("谢谢！", "Xièxie!", "🙏", "감사합니다!", "Thank you!", "谢谢！", "Xièxie!", "감사합니다!", "Thank you!"),
-      speakingItem("不客气。", "Bú kèqi.", "😊", "천만에요.", "You're welcome.", "不客气。", "Bú kèqi.", "천만에요.", "You're welcome."),
-      speakingItem("对不起！", "Duìbuqǐ!", "🙇", "미안합니다!", "I'm sorry!", "对不起！", "Duìbuqǐ!", "미안합니다!", "I'm sorry!"),
-      speakingItem("没关系。", "Méi guānxi.", "🤝", "괜찮아요.", "It's okay.", "没关系。", "Méi guānxi.", "괜찮아요.", "It's okay."),
+      speakingItem("你好！", "Nǐ hǎo!", "👋", "안녕하세요!", "Hello!", "你好！", "Nǐ hǎo!", "안녕하세요!", "Hello!", { dialogueGroup: "greeting" }),
+      speakingItem("您好！", "Nín hǎo!", "👋", "안녕하세요!", "Hello!", "您好！", "Nín hǎo!", "안녕하세요!", "Hello!", { dialogueGroup: "greeting" }),
+      speakingItem("大家好！", "Dàjiā hǎo!", "👋", "여러분, 안녕하세요!", "Hello, everyone!", "大家好！", "Dàjiā hǎo!", "여러분, 안녕하세요!", "Hello, everyone!", { dialogueGroup: "greeting" }),
+      speakingItem("再见！", "Zàijiàn!", "👋", "안녕히 가세요!", "Goodbye!", "再见！", "Zàijiàn!", "안녕히 가세요!", "Goodbye!", { dialogueGroup: "goodbye" }),
+      speakingItem("明天见！", "Míngtiān jiàn!", "👋", "내일 봐요!", "See you tomorrow!", "明天见！", "Míngtiān jiàn!", "내일 봐요!", "See you tomorrow!", { dialogueGroup: "goodbye" }),
+      speakingItem("谢谢！", "Xièxie!", "🙏", "감사합니다!", "Thank you!", "不客气。", "Bú kèqi.", "천만에요.", "You're welcome.", { dialogueGroup: "thanks" }),
+      speakingItem("对不起！", "Duìbuqǐ!", "🙇", "미안합니다!", "I'm sorry!", "没关系。", "Méi guānxi.", "괜찮아요.", "It's okay.", { dialogueGroup: "sorry" }),
+      speakingItem("不好意思", "Bù hǎoyìsi", "🙇", "미안합니다", "Excuse me", "没事儿。", "Méi shìr.", "괜찮아요.", "No problem.", { dialogueGroup: "sorry" }),
+    ],
+    patterns: [
+      { zh: "你好！ / 您好！ / 大家好！", pinyin: "Nǐ hǎo! / Nín hǎo! / Dàjiā hǎo!", meaning: localized("你好！ / 您好！ / 大家好！", "안녕하세요!", "Hello!") },
+      { zh: "再见！ / 明天见！", pinyin: "Zàijiàn! / Míngtiān jiàn!", meaning: localized("再见！ / 明天见！", "안녕! / 내일 봐요!", "Goodbye! / See you tomorrow!") },
+      { zh: "A：谢谢！  B：不客气。", pinyin: "A: Xièxie!  B: Bú kèqi.", meaning: localized("A：谢谢！  B：不客气。", "A: 감사합니다!  B: 천만에요.", "A: Thank you! B: You're welcome.") },
+      { zh: "A：对不起。  B：没关系。", pinyin: "A: Duìbuqǐ.  B: Méi guānxi.", meaning: localized("A：对不起。  B：没关系。", "A: 미안해요. B: 괜찮아요.", "A: Sorry. B: It's okay.") },
     ],
   },
 ];
@@ -986,6 +1065,12 @@ const speakingUi: Record<Language, {
   title: string;
   subtitle: string;
   progress: string;
+  vocabulary: string;
+  pattern: string;
+  sayIt: string;
+  selfIntro: string;
+  selfIntroHint: string;
+  startSelfIntro: string;
   sentence: string;
   listenWord: string;
   listenSentence: string;
@@ -1005,6 +1090,12 @@ const speakingUi: Record<Language, {
     title: "说一说",
     subtitle: "主题口语",
     progress: "学习进度",
+    vocabulary: "词语",
+    pattern: "句型",
+    sayIt: "说一说",
+    selfIntro: "我的自我介绍",
+    selfIntroHint: "把学过的词语组合成自己的介绍",
+    startSelfIntro: "开始自我介绍",
     sentence: "放进句子",
     listenWord: "听词语",
     listenSentence: "听句子",
@@ -1024,6 +1115,12 @@ const speakingUi: Record<Language, {
     title: "말해 봐요",
     subtitle: "주제별 말하기",
     progress: "학습 진도",
+    vocabulary: "단어",
+    pattern: "문장 패턴",
+    sayIt: "말해 봐요",
+    selfIntro: "나의 자기소개",
+    selfIntroHint: "배운 단어를 나만의 소개로 연결해 보세요",
+    startSelfIntro: "자기소개 시작",
     sentence: "문장으로 말하기",
     listenWord: "단어 듣기",
     listenSentence: "문장 듣기",
@@ -1043,6 +1140,12 @@ const speakingUi: Record<Language, {
     title: "Speak Out",
     subtitle: "Everyday topics",
     progress: "Progress",
+    vocabulary: "Vocabulary",
+    pattern: "Pattern",
+    sayIt: "Say it",
+    selfIntro: "My Self Introduction",
+    selfIntroHint: "Build your own introduction with the words you have learned",
+    startSelfIntro: "Start my introduction",
     sentence: "Use it in a sentence",
     listenWord: "Hear word",
     listenSentence: "Hear sentence",
@@ -1929,19 +2032,39 @@ const selfIntroductionLines = [
     meaning: localized("你好！", "안녕하세요!", "Hello!"),
   },
   {
-    zh: "我叫小明。",
-    pinyin: "Wǒ jiào Xiǎomíng.",
-    meaning: localized("我叫小明。", "저는 샤오밍이라고 해요.", "My name is Xiaoming."),
+    zh: "我叫____。",
+    pinyin: "Wǒ jiào ____.",
+    meaning: localized("我叫____。", "제 이름은 ____이에요.", "My name is ____."),
   },
   {
-    zh: "我是韩国人。",
-    pinyin: "Wǒ shì Hánguó rén.",
-    meaning: localized("我是韩国人。", "저는 한국 사람이에요.", "I am Korean."),
+    zh: "我是____国人。",
+    pinyin: "Wǒ shì ____ guó rén.",
+    meaning: localized("我是____国人。", "저는 ____ 사람이에요.", "I am from ____."),
   },
   {
-    zh: "我喜欢听音乐。",
-    pinyin: "Wǒ xǐhuan tīng yīnyuè.",
-    meaning: localized("我喜欢听音乐。", "저는 음악 듣는 것을 좋아해요.", "I like listening to music."),
+    zh: "我____岁了。",
+    pinyin: "Wǒ ____ suì le.",
+    meaning: localized("我____岁了。", "저는 ____살이에요.", "I am ____ years old."),
+  },
+  {
+    zh: "我家有____口人。",
+    pinyin: "Wǒ jiā yǒu ____ kǒu rén.",
+    meaning: localized("我家有____口人。", "우리 가족은 ____명이에요.", "There are ____ people in my family."),
+  },
+  {
+    zh: "我喜欢____。",
+    pinyin: "Wǒ xǐhuan ____.",
+    meaning: localized("我喜欢____。", "저는 ____을/를 좋아해요.", "I like ____."),
+  },
+  {
+    zh: "我喜欢吃____。",
+    pinyin: "Wǒ xǐhuan chī ____.",
+    meaning: localized("我喜欢吃____。", "저는 ____ 먹는 것을 좋아해요.", "I like eating ____."),
+  },
+  {
+    zh: "我喜欢喝____。",
+    pinyin: "Wǒ xǐhuan hē ____.",
+    meaning: localized("我喜欢喝____。", "저는 ____ 마시는 것을 좋아해요.", "I like drinking ____."),
   },
   {
     zh: "很高兴认识你！",
@@ -3355,23 +3478,45 @@ export default function Home() {
 
     if (practiceLesson === "dailySpeaking") {
       const dailyTopic = speakingTopics.find((topic) => topic.key === "daily") ?? speakingTopics[0];
+      const dialogueGroups = ["greeting", "goodbye", "thanks", "sorry"] as const;
+      const dialogueGroupLabels: Record<typeof dialogueGroups[number], Record<Language, string>> = {
+        greeting: localized("问候", "인사", "Greetings"),
+        goodbye: localized("告别", "작별 인사", "Goodbyes"),
+        thanks: localized("感谢", "감사", "Thanks"),
+        sorry: localized("道歉", "사과", "Apologies"),
+      };
       return (
         <>
           {panelHeading}
-          <div className="daily-practice-grid">
-            {dailyTopic.items.map((item, index) => (
-              <article key={`${item.word}-${index}`} className="daily-practice-card">
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <div>
-                  <p data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.word} role="button" tabIndex={0}>{renderPinyinText(item.pinyin)}</p>
-                  <h3>{item.word}</h3>
-                  {language !== "zh" && <small>{item.meaning[language]}</small>}
-                </div>
-                <button onClick={() => speak(item.word)} aria-label={ui.listen} title={ui.listen}>
-                  <img src="/icons/listen.png" alt="" />
-                </button>
-              </article>
-            ))}
+          <div className="daily-practice-groups">
+            {dialogueGroups.map((group) => {
+              const items = dailyTopic.items.filter((item) => item.dialogueGroup === group);
+              return (
+                <section key={group} className="daily-practice-group">
+                  <h3>{dialogueGroupLabels[group][language]}</h3>
+                  <div className="daily-practice-grid">
+                    {items.map((item, index) => {
+                      const itemNumber = dailyTopic.items.indexOf(item) + 1;
+                      const hasReply = item.sentence.zh !== item.word;
+                      return (
+                        <article key={`${item.word}-${index}`} className="daily-practice-card">
+                          <span>{String(itemNumber).padStart(2, "0")}</span>
+                          <div>
+                            <p data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.word} role="button" tabIndex={0}>{renderPinyinText(item.pinyin)}</p>
+                            <h3>{item.word}</h3>
+                            {hasReply && <strong>{item.sentence.zh}</strong>}
+                            {language !== "zh" && <small>{item.meaning[language]}</small>}
+                          </div>
+                          <button onClick={() => speak(hasReply ? `${item.word}${item.sentence.zh}` : item.word)} aria-label={ui.listen} title={ui.listen}>
+                            <img src="/icons/listen.png" alt="" />
+                          </button>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         </>
       );
@@ -4456,6 +4601,20 @@ export default function Home() {
                 );
               })}
             </div>
+            <button
+              className="speak-self-intro-cta"
+              onClick={() => {
+                setSection("practice");
+                choosePractice("selfIntroSpeaking");
+              }}
+            >
+              <span>✦</span>
+              <div>
+                <strong>{ui.selfIntro}</strong>
+                <small>{ui.selfIntroHint}</small>
+              </div>
+              <b>{ui.startSelfIntro} →</b>
+            </button>
           </>
         );
       }
@@ -4489,8 +4648,26 @@ export default function Home() {
             ))}
           </div>
 
+          <section className={`speak-patterns speak-patterns-${topic.key}`} aria-label={ui.pattern}>
+            <span>{ui.pattern}</span>
+            <div>
+              {topic.patterns.map((pattern) => (
+                <button
+                  key={pattern.zh}
+                  data-pinyin-zoom={pattern.pinyin}
+                  data-pinyin-speech={pattern.zh}
+                >
+                  <strong>{pattern.zh}</strong>
+                  <small>{renderPinyinText(pattern.pinyin)}</small>
+                  {language !== "zh" && <em>{pattern.meaning[language]}</em>}
+                </button>
+              ))}
+            </div>
+          </section>
+
           <div className={`speak-learning-stage speak-stage-${topic.key}`}>
             <article className="speak-word-card">
+              <span className="speak-vocabulary-label">{ui.vocabulary}</span>
               <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">
                 {activeItem.icon}
               </div>
@@ -4528,7 +4705,7 @@ export default function Home() {
             </article>
 
             <article className="speak-sentence-card">
-              <span className="speak-sentence-label">{ui.sentence}</span>
+              <span className="speak-sentence-label">{ui.sayIt}</span>
               <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeItem.sentence.pinyin)}</p>
               <h3>{activeItem.sentence.zh}</h3>
               {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
