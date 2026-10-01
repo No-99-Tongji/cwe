@@ -53,6 +53,25 @@ type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
 type KnowPart = "initial" | "final" | "tone";
 type SpeakTopicKey = "numbers" | "countries" | "family" | "animals" | "fruit" | "drinks" | "hobbies" | "verbs" | "daily";
 type SpeakRecordingTarget = "word" | "sentence";
+type PotionMode = "random" | "manual";
+type PotionDifficulty = "easy" | "medium" | "hard";
+type PotionPoisonTarget = "initial" | "final" | "tone" | null;
+type PotionGameStatus = "setup" | "playing" | "correct" | "wrong" | "result";
+type PinyinPotionQuestion = {
+  id: string;
+  initial: string;
+  final: string;
+  tone: 1 | 2 | 3 | 4;
+  syllable: string;
+  difficulty: PotionDifficulty;
+};
+type PinyinPotionRound = PinyinPotionQuestion & {
+  poisonTarget: PotionPoisonTarget;
+  poisonValue: string | number | null;
+  displayInitial: string;
+  displayFinal: string;
+  displayTone: 1 | 2 | 3 | 4;
+};
 const presentationLessonOrder: LessonKind[] = [
   "knowIntro",
   "toneIntro",
@@ -2062,6 +2081,114 @@ const neutralPracticePairs: NeutralPracticeItem[][] = [
   ],
 ];
 
+const pinyinPotionQuestions: PinyinPotionQuestion[] = [
+  { id: "ba-1", initial: "b", final: "a", tone: 1, syllable: "ba", difficulty: "easy" },
+  { id: "mi-2", initial: "m", final: "i", tone: 2, syllable: "mi", difficulty: "easy" },
+  { id: "du-3", initial: "d", final: "u", tone: 3, syllable: "du", difficulty: "easy" },
+  { id: "hao-3", initial: "h", final: "ao", tone: 3, syllable: "hao", difficulty: "easy" },
+  { id: "pei-2", initial: "p", final: "ei", tone: 2, syllable: "pei", difficulty: "easy" },
+  { id: "lai-3", initial: "l", final: "ai", tone: 3, syllable: "lai", difficulty: "easy" },
+  { id: "ban-3", initial: "b", final: "an", tone: 3, syllable: "ban", difficulty: "medium" },
+  { id: "ming-2", initial: "m", final: "ing", tone: 2, syllable: "ming", difficulty: "medium" },
+  { id: "zhong-1", initial: "zh", final: "ong", tone: 1, syllable: "zhong", difficulty: "medium" },
+  { id: "shan-4", initial: "sh", final: "an", tone: 4, syllable: "shan", difficulty: "medium" },
+  { id: "cheng-2", initial: "ch", final: "eng", tone: 2, syllable: "cheng", difficulty: "medium" },
+  { id: "liu-3", initial: "l", final: "iu", tone: 3, syllable: "liu", difficulty: "medium" },
+  { id: "qiang-2", initial: "q", final: "iang", tone: 2, syllable: "qiang", difficulty: "hard" },
+  { id: "zhuang-4", initial: "zh", final: "uang", tone: 4, syllable: "zhuang", difficulty: "hard" },
+  { id: "xiong-1", initial: "x", final: "iong", tone: 1, syllable: "xiong", difficulty: "hard" },
+  { id: "shuang-4", initial: "sh", final: "uang", tone: 4, syllable: "shuang", difficulty: "hard" },
+  { id: "chuan-2", initial: "ch", final: "uan", tone: 2, syllable: "chuan", difficulty: "hard" },
+  { id: "jian-3", initial: "j", final: "ian", tone: 3, syllable: "jian", difficulty: "hard" },
+];
+
+const potionDifficultyOrder: PotionDifficulty[] = ["easy", "medium", "hard"];
+const potionPoisonTargets: Exclude<PotionPoisonTarget, null>[] = ["initial", "final", "tone"];
+const potionInitialConfusions: Record<string, string[]> = {
+  b: ["p", "m"], p: ["b", "m"], d: ["t", "l"], t: ["d", "l"],
+  z: ["zh", "c"], zh: ["z", "ch"], c: ["ch", "z"], ch: ["c", "zh"],
+  s: ["sh", "x"], sh: ["s", "x"], j: ["q", "x"], q: ["j", "x"], x: ["j", "q"],
+};
+const potionFinalConfusions: Record<string, string[]> = {
+  an: ["ang", "uan"], ang: ["an", "uang"], en: ["eng"], eng: ["en"],
+  in: ["ing", "ian"], ing: ["in", "iong"], ian: ["iang", "in"], iang: ["ian"],
+  uan: ["uang", "an"], uang: ["uan", "ang"], ao: ["ai", "ou"], ai: ["ao", "ei"],
+};
+const pinyinPotionArtwork: Record<PotionGameStatus, string> = {
+  setup: "/assets/games/pinyin-potion/witch-ingredients.png",
+  playing: "/assets/games/pinyin-potion/witch-mixing.png",
+  correct: "/assets/games/pinyin-potion/witch-success.png",
+  wrong: "/assets/games/pinyin-potion/witch-fail.png",
+  result: "/assets/games/pinyin-potion/witch-success.png",
+};
+
+function pinyinPotionSyllable(question: Pick<PinyinPotionQuestion, "syllable" | "tone">) {
+  return applyToneMark(question.syllable, question.tone);
+}
+
+function pinyinPotionIngredientOptions(
+  question: PinyinPotionQuestion,
+  target: Exclude<PotionPoisonTarget, null>,
+  difficulty: PotionDifficulty,
+) {
+  const maximum = difficulty === "hard" ? 6 : difficulty === "medium" ? 4 : 3;
+  if (target === "tone") return [question.tone, 1, 2, 3, 4].filter((tone, index, values) => values.indexOf(tone) === index).slice(0, 4);
+
+  const correct = target === "initial" ? question.initial : question.final;
+  const confusions = target === "initial"
+    ? potionInitialConfusions[question.initial] ?? []
+    : potionFinalConfusions[question.final] ?? [];
+  const compatible = target === "initial"
+    ? syllableInitials.filter((initial) => initial !== question.initial && Boolean(getSpellSyllable(initial, question.final)))
+    : spellFinals.map((item) => item.final).filter((final) => final !== question.final && Boolean(getSpellSyllable(question.initial, final)));
+  const validConfusions = confusions.filter((value) => target === "initial"
+    ? Boolean(getSpellSyllable(value, question.final))
+    : Boolean(getSpellSyllable(question.initial, value)));
+  return [correct, ...validConfusions, ...compatible]
+    .filter((value, index, values) => values.indexOf(value) === index)
+    .slice(0, maximum);
+}
+
+function makePinyinPotionRound(
+  question: PinyinPotionQuestion,
+  poisonTarget: PotionPoisonTarget,
+  poisonValue: string | number | null,
+): PinyinPotionRound {
+  const targetValue = poisonTarget === "initial" ? question.initial : poisonTarget === "final" ? question.final : question.tone;
+  const isUsablePoison = poisonTarget !== null && poisonValue !== null && poisonValue !== targetValue;
+  return {
+    ...question,
+    poisonTarget: isUsablePoison ? poisonTarget : null,
+    poisonValue: isUsablePoison ? poisonValue : null,
+    displayInitial: isUsablePoison && poisonTarget === "initial" ? String(poisonValue) : question.initial,
+    displayFinal: isUsablePoison && poisonTarget === "final" ? String(poisonValue) : question.final,
+    displayTone: (isUsablePoison && poisonTarget === "tone" ? poisonValue : question.tone) as 1 | 2 | 3 | 4,
+  };
+}
+
+function randomPinyinPotionRound(question: PinyinPotionQuestion, difficulty: PotionDifficulty) {
+  const possibleTargets: PotionPoisonTarget[] = [null, "initial", "final"];
+  if (difficulty !== "easy") possibleTargets.push("tone");
+  const viableTargets = possibleTargets.filter((target) => target === null || pinyinPotionIngredientOptions(question, target, difficulty).length > 1);
+  const poisonTarget = viableTargets[Math.floor(Math.random() * viableTargets.length)] ?? null;
+  if (!poisonTarget) return makePinyinPotionRound(question, null, null);
+  const correct = poisonTarget === "initial" ? question.initial : poisonTarget === "final" ? question.final : question.tone;
+  const distractors = pinyinPotionIngredientOptions(question, poisonTarget, difficulty).filter((value) => value !== correct);
+  return makePinyinPotionRound(question, poisonTarget, distractors[Math.floor(Math.random() * distractors.length)] ?? null);
+}
+
+function buildPinyinPotionRounds(
+  mode: PotionMode,
+  difficulty: PotionDifficulty,
+  manualQuestion: PinyinPotionQuestion,
+  manualTarget: Exclude<PotionPoisonTarget, null>,
+  manualPoisonValue: string | number | null,
+) {
+  if (mode === "manual") return Array.from({ length: 10 }, () => makePinyinPotionRound(manualQuestion, manualTarget, manualPoisonValue));
+  const pool = pinyinPotionQuestions.filter((question) => question.difficulty === difficulty);
+  return Array.from({ length: 10 }, (_, index) => randomPinyinPotionRound(shuffle([...pool])[index % pool.length], difficulty));
+}
+
 const practiceUi: Record<Language, {
   labels: Record<PracticeKind, string>;
   subtitles: Record<PracticeKind, string>;
@@ -2786,6 +2913,288 @@ function YiSandhiLearnModule({
         ))}
       </section>
     </section>
+  );
+}
+
+function PinyinPotionGame({ language }: { language: Language }) {
+  const copy = {
+    zh: {
+      title: "女巫的拼音毒药", subtitle: "Pinyin Potion", instruction: "帮女巫调出正确的拼音药水！",
+      random: "随机投毒", manual: "人工投毒", start: "开始游戏", difficulty: ["基础", "进阶", "挑战"],
+      initial: "声母药瓶", final: "韵母药瓶", tone: "声调药水", formula: "当前配方", cauldron: "投入药锅",
+      choose: "选择替换药材", correct: "配药成功！", wrong: "好像有一种药材不对……", retry: "再试一次",
+      next: "下一题", round: "回合", score: "得分", teacher: "教师设置", target: "投毒部位", replacement: "错误替换", syllable: "正确音节",
+      rePoison: "重新投毒", result: "本局完成！", accuracy: "正确率", replay: "再玩一次", back: "返回游戏区", hint: "再试一次后会提示有问题的药材",
+      noPoison: "本题没有毒药，确认配方后直接投入药锅。", poison: "有一味药材被投毒了，点击 ☠ 找出并替换它。",
+    },
+    ko: {
+      title: "마녀의 병음 독약", subtitle: "Pinyin Potion", instruction: "마녀가 올바른 병음 물약을 만들도록 도와주세요!",
+      random: "랜덤 독약", manual: "교사 설정", start: "게임 시작", difficulty: ["기초", "심화", "도전"],
+      initial: "성모 병", final: "운모 병", tone: "성조 물약", formula: "현재 레시피", cauldron: "가마에 넣기",
+      choose: "바꿀 재료 선택", correct: "물약 완성!", wrong: "재료 하나가 잘못된 것 같아요…", retry: "다시 시도",
+      next: "다음 문제", round: "문제", score: "점수", teacher: "교사 설정", target: "독약 위치", replacement: "잘못 넣을 재료", syllable: "정답 음절",
+      rePoison: "다시 독 넣기", result: "이번 게임 완료!", accuracy: "정확도", replay: "다시 하기", back: "게임 구역으로", hint: "두 번 틀리면 문제 재료를 알려 줍니다.",
+      noPoison: "이번에는 독약이 없어요. 레시피를 확인하고 가마에 넣으세요.", poison: "재료 하나에 독이 있어요. ☠을 눌러 찾아 바꾸세요.",
+    },
+    en: {
+      title: "Pinyin Potion", subtitle: "Pinyin Potion", instruction: "Help the witch mix the correct pinyin potion!",
+      random: "Random poison", manual: "Teacher poison", start: "Start game", difficulty: ["Easy", "Medium", "Hard"],
+      initial: "Initial vial", final: "Final vial", tone: "Tone potion", formula: "Current recipe", cauldron: "Pour into cauldron",
+      choose: "Choose a replacement", correct: "Potion complete!", wrong: "One ingredient seems wrong…", retry: "Try again",
+      next: "Next question", round: "Round", score: "Score", teacher: "Teacher setup", target: "Poison target", replacement: "Wrong replacement", syllable: "Correct syllable",
+      rePoison: "Re-poison", result: "Round complete!", accuracy: "Accuracy", replay: "Play again", back: "Back to game area", hint: "After another miss, the poisoned ingredient will be highlighted.",
+      noPoison: "There is no poison in this round. Confirm the recipe and pour it in.", poison: "One ingredient is poisoned. Select ☠ to find and replace it.",
+    },
+  }[language];
+  const [mode, setMode] = useState<PotionMode>("random");
+  const [difficulty, setDifficulty] = useState<PotionDifficulty>("easy");
+  const [status, setStatus] = useState<PotionGameStatus>("setup");
+  const [rounds, setRounds] = useState<PinyinPotionRound[]>([]);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [attempts, setAttempts] = useState(0);
+  const [editingTarget, setEditingTarget] = useState<Exclude<PotionPoisonTarget, null> | null>(null);
+  const [selectedInitial, setSelectedInitial] = useState("");
+  const [selectedFinal, setSelectedFinal] = useState("");
+  const [selectedTone, setSelectedTone] = useState<1 | 2 | 3 | 4>(1);
+  const [manualQuestionId, setManualQuestionId] = useState("ban-3");
+  const [manualTarget, setManualTarget] = useState<Exclude<PotionPoisonTarget, null>>("final");
+  const [manualPoisonValue, setManualPoisonValue] = useState<string | number | null>("ang");
+
+  const difficultyQuestions = useMemo(
+    () => pinyinPotionQuestions.filter((question) => question.difficulty === difficulty),
+    [difficulty],
+  );
+  const manualQuestion = difficultyQuestions.find((question) => question.id === manualQuestionId) ?? difficultyQuestions[0];
+  const currentRound = rounds[questionIndex];
+  const currentBase = selectedInitial && selectedFinal ? getSpellSyllable(selectedInitial, selectedFinal)?.syllable : undefined;
+  const currentSyllable = currentBase ? applyToneMark(currentBase, selectedTone) : "—";
+  const manualOptions = manualQuestion ? pinyinPotionIngredientOptions(manualQuestion, manualTarget, difficulty) : [];
+  const manualCorrectValue = manualTarget === "initial" ? manualQuestion?.initial : manualTarget === "final" ? manualQuestion?.final : manualQuestion?.tone;
+  const manualWrongOptions = manualOptions.filter((value) => value !== manualCorrectValue);
+  const ingredientLabels: Record<Exclude<PotionPoisonTarget, null>, string> = {
+    initial: copy.initial,
+    final: copy.final,
+    tone: copy.tone,
+  };
+
+  useEffect(() => {
+    if (difficultyQuestions.length && !difficultyQuestions.some((question) => question.id === manualQuestionId)) {
+      setManualQuestionId(difficultyQuestions[0].id);
+    }
+  }, [difficulty, difficultyQuestions, manualQuestionId]);
+
+  useEffect(() => {
+    if (manualWrongOptions.length && !manualWrongOptions.includes(manualPoisonValue ?? "")) {
+      setManualPoisonValue(manualWrongOptions[0]);
+    }
+  }, [manualQuestionId, manualTarget, difficulty, manualPoisonValue, manualWrongOptions]);
+
+  function loadRound(round: PinyinPotionRound) {
+    setSelectedInitial(round.displayInitial);
+    setSelectedFinal(round.displayFinal);
+    setSelectedTone(round.displayTone);
+    setAttempts(0);
+    setEditingTarget(null);
+    setStatus("playing");
+  }
+
+  function startGame() {
+    if (!manualQuestion) return;
+    const nextRounds = buildPinyinPotionRounds(mode, difficulty, manualQuestion, manualTarget, manualPoisonValue);
+    setRounds(nextRounds);
+    setQuestionIndex(0);
+    setScore(0);
+    setCombo(0);
+    loadRound(nextRounds[0]);
+  }
+
+  function chooseIngredient(target: Exclude<PotionPoisonTarget, null>, value: string | number) {
+    if (target === "initial") setSelectedInitial(String(value));
+    if (target === "final") setSelectedFinal(String(value));
+    if (target === "tone") setSelectedTone(Number(value) as 1 | 2 | 3 | 4);
+    setEditingTarget(target);
+    if (status === "wrong") setStatus("playing");
+  }
+
+  function submitPotion() {
+    if (!currentRound) return;
+    const correct = selectedInitial === currentRound.initial
+      && selectedFinal === currentRound.final
+      && selectedTone === currentRound.tone;
+    if (correct) {
+      setScore((value) => value + 1);
+      setCombo((value) => value + 1);
+      setStatus("correct");
+      return;
+    }
+    setCombo(0);
+    setAttempts((value) => value + 1);
+    setStatus("wrong");
+  }
+
+  function nextRound() {
+    if (questionIndex + 1 >= rounds.length) {
+      setStatus("result");
+      return;
+    }
+    setQuestionIndex((value) => value + 1);
+    loadRound(rounds[questionIndex + 1]);
+  }
+
+  function updateManualTarget(target: Exclude<PotionPoisonTarget, null>) {
+    if (!manualQuestion) return;
+    const options = pinyinPotionIngredientOptions(manualQuestion, target, difficulty);
+    const correct = target === "initial" ? manualQuestion.initial : target === "final" ? manualQuestion.final : manualQuestion.tone;
+    setManualTarget(target);
+    setManualPoisonValue(options.find((value) => value !== correct) ?? null);
+  }
+
+  function getRoundValue(target: Exclude<PotionPoisonTarget, null>) {
+    return target === "initial" ? selectedInitial : target === "final" ? selectedFinal : selectedTone;
+  }
+
+  const visualStatus = status === "result" && score < 7 ? "playing" : status;
+  const roundOptions = currentRound && editingTarget ? pinyinPotionIngredientOptions(currentRound, editingTarget, difficulty) : [];
+  const showPoisonHint = status === "wrong" && attempts >= 2 && currentRound?.poisonTarget;
+
+  if (status === "setup") {
+    return (
+      <section className="pinyin-potion-game potion-setup">
+        <div className="potion-setup-controls">
+          <p className="potion-kicker">{copy.subtitle}</p>
+          <h3>{copy.title}</h3>
+          <p className="potion-intro">{copy.instruction}</p>
+          <div className="potion-segment" role="group" aria-label={copy.title}>
+            <button className={mode === "random" ? "active" : ""} onClick={() => setMode("random")}>{copy.random}</button>
+            <button className={mode === "manual" ? "active" : ""} onClick={() => setMode("manual")}>{copy.manual}</button>
+          </div>
+          <div className="potion-difficulty" role="group" aria-label="Difficulty">
+            {potionDifficultyOrder.map((item, index) => (
+              <button key={item} className={difficulty === item ? "active" : ""} onClick={() => setDifficulty(item)}>
+                <span>{index + 1}</span>{copy.difficulty[index]}
+              </button>
+            ))}
+          </div>
+
+          {mode === "manual" && manualQuestion && (
+            <div className="potion-teacher-controls">
+              <strong>{copy.teacher}</strong>
+              <label>{copy.syllable}
+                <select value={manualQuestion.id} onChange={(event) => setManualQuestionId(event.target.value)}>
+                  {difficultyQuestions.map((question) => <option key={question.id} value={question.id}>{pinyinPotionSyllable(question)} ({question.initial} + {question.final} + {question.tone})</option>)}
+                </select>
+              </label>
+              <label>{copy.target}
+                <select value={manualTarget} onChange={(event) => updateManualTarget(event.target.value as Exclude<PotionPoisonTarget, null>)}>
+                  {potionPoisonTargets.map((target) => <option key={target} value={target}>{ingredientLabels[target]}</option>)}
+                </select>
+              </label>
+              <label>{copy.replacement}
+                <select value={String(manualPoisonValue ?? "")} onChange={(event) => setManualPoisonValue(manualTarget === "tone" ? Number(event.target.value) : event.target.value)}>
+                  {manualWrongOptions.map((value) => <option key={String(value)} value={String(value)}>{manualTarget === "tone" ? `第${value}声` : value}</option>)}
+                </select>
+              </label>
+              <button className="potion-repoison" onClick={startGame}>{copy.rePoison}</button>
+            </div>
+          )}
+          <button className="potion-start-button" onClick={startGame}>{copy.start}</button>
+        </div>
+        <div className="potion-setup-art">
+          <PotionCharacter status="setup" alt={copy.title} />
+          <div className="potion-ingredient-shelf" aria-hidden="true"><span>声</span><span>韵</span><span>调</span></div>
+        </div>
+      </section>
+    );
+  }
+
+  if (status === "result") {
+    const accuracy = rounds.length ? Math.round((score / rounds.length) * 100) : 0;
+    return (
+      <section className="pinyin-potion-game potion-result">
+        <div className="potion-result-copy">
+          <p className="potion-kicker">{copy.subtitle}</p>
+          <h3>{copy.result}</h3>
+          <strong>{score} / {rounds.length}</strong>
+          <p>{copy.accuracy} <b>{accuracy}%</b></p>
+          <div><button className="potion-start-button" onClick={startGame}>{copy.replay}</button><button className="potion-secondary-button" onClick={() => setStatus("setup")}>{copy.back}</button></div>
+        </div>
+        <PotionCharacter status={visualStatus} alt={copy.result} />
+      </section>
+    );
+  }
+
+  if (!currentRound) return null;
+  const ingredientParts: Exclude<PotionPoisonTarget, null>[] = ["initial", "final", "tone"];
+  return (
+    <section className={`pinyin-potion-game potion-playing status-${status}`}>
+      <header className="potion-game-header">
+        <div><span>{copy.round} {questionIndex + 1} / {rounds.length}</span><strong>{copy.score} {score}</strong></div>
+        {combo >= 3 && <small>🔥 ×{combo}</small>}
+      </header>
+      <div className="potion-game-arena">
+        <div className="potion-ingredient-column">
+          <p>{currentRound.poisonTarget ? copy.poison : copy.noPoison}</p>
+          <div className="potion-ingredient-cards">
+            {ingredientParts.map((part) => {
+              const poisoned = currentRound.poisonTarget === part && getRoundValue(part) === currentRound.poisonValue;
+              return (
+                <button
+                  key={part}
+                  className={`potion-ingredient-card ${editingTarget === part ? "active" : ""} ${poisoned ? "poisoned" : ""} ${showPoisonHint && currentRound.poisonTarget === part ? "hint" : ""}`}
+                  onClick={() => setEditingTarget(part)}
+                >
+                  <small>{ingredientLabels[part]}</small>
+                  <strong>{part === "tone" ? `第${getRoundValue(part)}声` : getRoundValue(part)}</strong>
+                  {poisoned && <i aria-label="poison">☠</i>}
+                </button>
+              );
+            })}
+          </div>
+          {editingTarget && (
+            <div className="potion-replacement-tray">
+              <span>{copy.choose} · {ingredientLabels[editingTarget]}</span>
+              <div>
+                {roundOptions.map((value) => {
+                  const selected = getRoundValue(editingTarget) === value;
+                  return <button key={String(value)} className={selected ? "selected" : ""} onClick={() => chooseIngredient(editingTarget, value)}>{editingTarget === "tone" ? `第${value}声` : value}</button>;
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="potion-cauldron-stage">
+          <PotionCharacter status={visualStatus} alt={copy.title} />
+          <div className={`potion-cauldron ${status}`}><span>{status === "correct" ? "✦" : status === "wrong" ? "☁" : "✧"}</span></div>
+          <div className="potion-formula">
+            <small>{copy.formula}</small>
+            <p>{selectedInitial} <b>+</b> {selectedFinal} <b>+</b> {(["①", "②", "③", "④"] as const)[selectedTone - 1]}</p>
+            <strong data-pinyin-zoom={currentSyllable} data-pinyin-speech={currentSyllable} role="button" tabIndex={0}>{renderPinyinText(currentSyllable)}</strong>
+          </div>
+        </div>
+      </div>
+      <footer className="potion-action-row">
+        {status === "correct" ? <><strong>{copy.correct}</strong><button className="potion-start-button" onClick={nextRound}>{copy.next}</button></> : <>
+          {status === "wrong" && <strong className="wrong">{copy.wrong} {attempts >= 2 ? copy.hint : ""}</strong>}
+          <button className="potion-start-button" onClick={submitPotion}>{status === "wrong" ? copy.retry : copy.cauldron}</button>
+        </>}
+      </footer>
+    </section>
+  );
+}
+
+function PotionCharacter({ status, alt }: { status: PotionGameStatus; alt: string }) {
+  return (
+    <img
+      className={`potion-character potion-character-${status}`}
+      src={pinyinPotionArtwork[status]}
+      alt={alt}
+      onError={(event) => {
+        event.currentTarget.onerror = null;
+        event.currentTarget.src = "/know/initial-final.png";
+      }}
+    />
   );
 }
 
@@ -4380,16 +4789,7 @@ export default function Home() {
       );
     }
 
-    return (
-      <>
-        {panelHeading}
-        <article className="play-coming-card">
-          <span aria-hidden="true">✦</span>
-          <h3>{ui.comingSoonTitle}</h3>
-          <p>{ui.comingSoonBody}</p>
-        </article>
-      </>
-    );
+    return <PinyinPotionGame language={language} />;
   }
 
   function renderLearningPanel() {

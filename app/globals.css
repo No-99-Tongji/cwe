@@ -7061,10 +7061,588 @@ body {
   line-height: 1.7;
 }
 
+/* Pinyin Potion stays inside the practice surface and borrows its existing pale palette. */
+.custom-main-card .pinyin-potion-game {
+  width: min(100%, 1120px);
+  margin: 20px auto 0;
+  border: 2px solid #dbe8f7;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 16px 34px rgba(62, 96, 143, 0.1);
+}
+
+.custom-main-card .potion-setup {
+  display: grid;
+  grid-template-columns: minmax(300px, 35fr) minmax(400px, 65fr);
+  min-height: 540px;
+  overflow: hidden;
+}
+
+.custom-main-card .potion-setup-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+  padding: 40px;
+  background: #fbfdff;
+}
+
+.custom-main-card .potion-kicker {
+  margin: 0;
+  color: #2498c8;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.custom-main-card .potion-setup h3,
+.custom-main-card .potion-result h3 {
+  margin: 0;
+  color: #26394e;
+  font-size: clamp(28px, 2.5vw, 34px);
+}
+
+.custom-main-card .potion-intro {
+  margin: -5px 0 3px;
+  color: #66778b;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.custom-main-card .potion-segment,
+.custom-main-card .potion-difficulty {
+  display: grid;
+  gap: 8px;
+}
+
+.custom-main-card .potion-segment {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.custom-main-card .potion-difficulty {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.custom-main-card .potion-segment button,
+.custom-main-card .potion-difficulty button,
+.custom-main-card .potion-replacement-tray button {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #cfdde9;
+  border-radius: 7px;
+  background: #fff;
+  color: #52697e;
+  box-shadow: 0 3px 0 #e5edf5;
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.custom-main-card .potion-segment button.active,
+.custom-main-card .potion-difficulty button.active {
+  border-color: #7ec6e5;
+  background: #ecf8fe;
+  color: #0879ae;
+}
+
+.custom-main-card .potion-difficulty button {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  min-height: 56px;
+}
+
+.custom-main-card .potion-difficulty button > span {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ecf5fb;
+  color: #5a8098;
+  font-size: 11px;
+}
+
+.custom-main-card .potion-difficulty button:nth-child(2).active {
+  border-color: #f0c260;
+  background: #fff8e6;
+  color: #ae6e00;
+}
+
+.custom-main-card .potion-difficulty button:nth-child(3).active {
+  border-color: #bd9bd7;
+  background: #faf3ff;
+  color: #6d4788;
+}
+
+.custom-main-card .potion-teacher-controls {
+  display: grid;
+  gap: 8px;
+  padding: 13px;
+  border: 1px solid #d8e6f0;
+  border-radius: 7px;
+  background: #f7fbfe;
+}
+
+.custom-main-card .potion-teacher-controls > strong {
+  color: #52748b;
+  font-size: 13px;
+}
+
+.custom-main-card .potion-teacher-controls label {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  color: #62758b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.custom-main-card .potion-teacher-controls select {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 8px;
+  border: 1px solid #c8dae7;
+  border-radius: 5px;
+  background: #fff;
+  color: #405b72;
+  font-family: inherit;
+}
+
+.custom-main-card .potion-repoison {
+  justify-self: start;
+  min-height: 30px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #527f9c;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.custom-main-card .potion-start-button,
+.custom-main-card .potion-secondary-button {
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.custom-main-card .potion-start-button {
+  background: #ffe170;
+  color: #654900;
+  box-shadow: 0 5px 0 #e5bf43;
+}
+
+.custom-main-card .potion-start-button:hover {
+  background: #ffeb96;
+}
+
+.custom-main-card .potion-secondary-button {
+  margin-left: 9px;
+  border: 1px solid #cfdfeb;
+  background: #fff;
+  color: #537188;
+  box-shadow: 0 3px 0 #e2ebf3;
+}
+
+.custom-main-card .potion-setup-art {
+  position: relative;
+  display: grid;
+  min-height: 400px;
+  place-items: center;
+  overflow: hidden;
+  background: #f2fbff;
+}
+
+.custom-main-card .potion-setup-art::before {
+  position: absolute;
+  inset: auto 12% 12%;
+  height: 35%;
+  border-radius: 50%;
+  background: #fff8e7;
+  content: "";
+}
+
+.custom-main-card .potion-character {
+  position: relative;
+  z-index: 1;
+  width: min(78%, 460px);
+  max-height: 330px;
+  object-fit: contain;
+}
+
+.custom-main-card .potion-ingredient-shelf {
+  position: absolute;
+  z-index: 2;
+  bottom: 34px;
+  display: flex;
+  gap: 18px;
+}
+
+.custom-main-card .potion-ingredient-shelf span {
+  display: grid;
+  width: 46px;
+  height: 52px;
+  place-items: center;
+  border: 2px solid #aed9eb;
+  border-radius: 8px 8px 14px 14px;
+  background: #fff;
+  color: #4a91b5;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.custom-main-card .potion-playing {
+  overflow: hidden;
+}
+
+.custom-main-card .potion-game-header {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 26px;
+  border-bottom: 1px solid #e0ecf4;
+  background: #fbfdff;
+}
+
+.custom-main-card .potion-game-header > div {
+  display: flex;
+  gap: 16px;
+  color: #62768b;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.custom-main-card .potion-game-header strong {
+  color: #1e8cbd;
+}
+
+.custom-main-card .potion-game-header small {
+  color: #ba7910;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.custom-main-card .potion-game-arena {
+  display: grid;
+  grid-template-columns: minmax(280px, 37fr) minmax(400px, 63fr);
+  min-height: 460px;
+}
+
+.custom-main-card .potion-ingredient-column {
+  padding: 30px 24px;
+  border-right: 1px solid #e1edf5;
+  background: #fbfdff;
+}
+
+.custom-main-card .potion-ingredient-column > p {
+  min-height: 44px;
+  margin: 0 0 16px;
+  color: #61778c;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
+}
+
+.custom-main-card .potion-ingredient-cards {
+  display: grid;
+  gap: 10px;
+}
+
+.custom-main-card .potion-ingredient-card {
+  position: relative;
+  display: grid;
+  min-height: 72px;
+  grid-template-columns: 86px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #cbddea;
+  border-radius: 7px;
+  background: #fff;
+  color: #506a80;
+  box-shadow: 0 3px 0 #e4edf4;
+  text-align: left;
+}
+
+.custom-main-card .potion-ingredient-card small {
+  color: #6a8397;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.custom-main-card .potion-ingredient-card strong {
+  color: #263d55;
+  font-family: var(--font-hand);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.custom-main-card .potion-ingredient-card.active {
+  border-color: #78c5e6;
+  background: #edf9ff;
+}
+
+.custom-main-card .potion-ingredient-card.poisoned {
+  border-color: #9d7aaf;
+  background: #f8f2fb;
+}
+
+.custom-main-card .potion-ingredient-card.hint {
+  animation: potion-hint 800ms ease-in-out infinite alternate;
+}
+
+.custom-main-card .potion-ingredient-card i {
+  color: #5d3d68;
+  font-size: 21px;
+  font-style: normal;
+}
+
+@keyframes potion-hint {
+  to { box-shadow: 0 0 0 4px rgba(151, 111, 172, 0.23); }
+}
+
+.custom-main-card .potion-replacement-tray {
+  min-height: 120px;
+  margin-top: 14px;
+  padding: 12px;
+  border-top: 1px solid #dce9f3;
+}
+
+.custom-main-card .potion-replacement-tray > span {
+  display: block;
+  margin-bottom: 8px;
+  color: #567186;
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.custom-main-card .potion-replacement-tray > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.custom-main-card .potion-replacement-tray button {
+  min-width: 48px;
+  min-height: 38px;
+  font-family: var(--font-hand);
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.custom-main-card .potion-replacement-tray button.selected {
+  border-color: #94d34a;
+  background: #f2fee3;
+  color: #4a7f13;
+}
+
+.custom-main-card .potion-cauldron-stage {
+  position: relative;
+  display: grid;
+  min-height: 460px;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  overflow: hidden;
+  background: #f4fbff;
+}
+
+.custom-main-card .potion-cauldron-stage::before {
+  position: absolute;
+  top: 12%;
+  width: min(70%, 390px);
+  height: 58%;
+  border-radius: 50%;
+  background: #fff9e9;
+  content: "";
+}
+
+.custom-main-card .potion-cauldron-stage .potion-character {
+  z-index: 2;
+  width: min(42%, 220px);
+  max-height: 180px;
+  margin-bottom: -12px;
+}
+
+.custom-main-card .potion-cauldron {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  width: 150px;
+  height: 84px;
+  place-items: center;
+  border: 8px solid #405869;
+  border-top-width: 11px;
+  border-radius: 18px 18px 52px 52px;
+  background: #b8ef77;
+  box-shadow: inset 0 12px 18px rgba(255, 255, 255, 0.42), 0 10px 0 #d9e7ee;
+}
+
+.custom-main-card .potion-cauldron::before,
+.custom-main-card .potion-cauldron::after {
+  position: absolute;
+  top: 15px;
+  width: 24px;
+  height: 38px;
+  border: 7px solid #405869;
+  border-radius: 50%;
+  content: "";
+}
+
+.custom-main-card .potion-cauldron::before { left: -30px; }
+.custom-main-card .potion-cauldron::after { right: -30px; }
+.custom-main-card .potion-cauldron span { color: #fff; font-size: 36px; }
+.custom-main-card .potion-cauldron.wrong { background: #8b9399; }
+.custom-main-card .potion-cauldron.correct { background: #9ee651; }
+
+.custom-main-card .potion-formula {
+  position: relative;
+  z-index: 3;
+  min-width: min(82%, 420px);
+  margin-top: 10px;
+  padding: 11px 18px 14px;
+  border: 1px solid #d3e4ef;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.92);
+  text-align: center;
+}
+
+.custom-main-card .potion-formula small {
+  display: block;
+  margin-bottom: 4px;
+  color: #6a8295;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.custom-main-card .potion-formula p {
+  margin: 0;
+  color: #526f86;
+  font-family: var(--font-hand);
+  font-size: 23px;
+}
+
+.custom-main-card .potion-formula p b {
+  color: #6aa4c2;
+  font-family: inherit;
+}
+
+.custom-main-card .potion-formula strong {
+  display: inline-block;
+  margin-top: 2px;
+  color: #538a17;
+  font-family: var(--font-hand);
+  font-size: 39px;
+  font-weight: 400;
+}
+
+.custom-main-card .potion-action-row {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 14px 24px;
+  border-top: 1px solid #e1edf5;
+  background: #fffdf6;
+}
+
+.custom-main-card .potion-action-row > strong {
+  color: #4f8c20;
+  font-size: 18px;
+}
+
+.custom-main-card .potion-action-row > strong.wrong { color: #74536f; }
+
+.custom-main-card .potion-result {
+  display: grid;
+  min-height: 430px;
+  grid-template-columns: minmax(300px, 1fr) minmax(280px, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 44px 10%;
+  background: #fffdf7;
+}
+
+.custom-main-card .potion-result-copy {
+  display: grid;
+  justify-items: start;
+  gap: 11px;
+}
+
+.custom-main-card .potion-result-copy > strong {
+  color: #2d8ebd;
+  font-family: var(--font-hand);
+  font-size: 56px;
+  font-weight: 400;
+}
+
+.custom-main-card .potion-result-copy > p {
+  margin: 0;
+  color: #66788b;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.custom-main-card .potion-result-copy > p b { color: #639d1d; }
+.custom-main-card .potion-result > .potion-character { justify-self: center; max-height: 310px; }
+
 @media (max-width: 760px) {
   .custom-main-card .practice-page-heading {
     display: grid;
     gap: 6px;
+  }
+
+  .custom-main-card .potion-setup,
+  .custom-main-card .potion-game-arena,
+  .custom-main-card .potion-result {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-main-card .potion-setup-controls {
+    padding: 26px 18px;
+  }
+
+  .custom-main-card .potion-setup-art {
+    min-height: 270px;
+  }
+
+  .custom-main-card .potion-game-header {
+    padding: 0 16px;
+  }
+
+  .custom-main-card .potion-ingredient-column {
+    border-right: 0;
+    border-bottom: 1px solid #e1edf5;
+    padding: 22px 16px;
+  }
+
+  .custom-main-card .potion-cauldron-stage {
+    min-height: 365px;
+  }
+
+  .custom-main-card .potion-result {
+    padding: 30px 22px;
+    text-align: center;
+  }
+
+  .custom-main-card .potion-result-copy {
+    justify-items: center;
+  }
+
+  .custom-main-card .potion-action-row {
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   .custom-main-card .practice-page-heading span {
