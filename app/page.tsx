@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { pinyinAudioManifest } from "./pinyin-audio-manifest";
 
 type Language = "zh" | "ko" | "en";
 type Section = "learn" | "practice" | "progress";
@@ -269,6 +270,11 @@ const copy = {
     chooseFinal: "选韵母",
     validSyllable: "可以拼读",
     invalidSyllable: "这个组合不成普通话音节",
+    spellPending: "请选择一个声母和一个韵母",
+    spellRare: "非常用音节",
+    spellRareHint: "这个组合不在基础拼读练习中。",
+    spellCorrection: "试试正确的韵母",
+    spellAudioUnavailable: "暂未收录录音",
     syllableTable: "拼音音节表",
     syllableAxis: "韵母 / 声母",
     finalCategories: "韵母",
@@ -338,6 +344,11 @@ const copy = {
     chooseFinal: "운모 선택",
     validSyllable: "읽을 수 있는 음절",
     invalidSyllable: "표준 중국어 음절 조합이 아닙니다",
+    spellPending: "성모와 운모를 하나씩 선택하세요",
+    spellRare: "드문 음절",
+    spellRareHint: "기초 병음 연습에서는 다루지 않습니다.",
+    spellCorrection: "알맞은 운모를 골라 보세요",
+    spellAudioUnavailable: "녹음이 아직 없습니다",
     syllableTable: "병음 음절표",
     syllableAxis: "운모 / 성모",
     finalCategories: "운모",
@@ -407,6 +418,11 @@ const copy = {
     chooseFinal: "Choose Final",
     validSyllable: "Valid syllable",
     invalidSyllable: "Not a Mandarin syllable",
+    spellPending: "Choose an initial and a final",
+    spellRare: "Rare syllable",
+    spellRareHint: "This combination is outside the core practice set.",
+    spellCorrection: "Try the correct final",
+    spellAudioUnavailable: "Recording unavailable",
     syllableTable: "Pinyin Syllable Table",
     syllableAxis: "Final / Initial",
     finalCategories: "Finals",
@@ -503,13 +519,6 @@ const compoundFinals = "ai ei ui ao ou iu ie üe".split(" ");
 const specialFinals = ["er"];
 const nasalFinals = "an en in un ün ang eng ing ong".split(" ");
 const overallSyllables = "zhi chi shi ri zi ci si yi wu yu ye yue yuan yin yun ying".split(" ");
-const recordedPinyinBases = new Set([
-  ...simpleFinals,
-  ...compoundFinals,
-  ...specialFinals,
-  ...nasalFinals,
-  ...overallSyllables,
-]);
 const overallGroups = [
   {
     key: "tongue",
@@ -597,7 +606,7 @@ const syllableRows: SyllableRow[] = [
   syllableRow("single", "i", ["b:bi", "p:pi", "m:mi", "d:di", "t:ti", "n:ni", "l:li", "j:ji", "q:qi", "x:xi", "zh:zhi", "ch:chi", "sh:shi", "r:ri", "z:zi", "c:ci", "s:si", "y:yi"]),
   syllableRow("single", "u", ["b:bu", "p:pu", "m:mu", "f:fu", "d:du", "t:tu", "n:nu", "l:lu", "g:gu", "k:ku", "h:hu", "zh:zhu", "ch:chu", "sh:shu", "r:ru", "z:zu", "c:cu", "s:su", "w:wu"]),
   syllableRow("single", "ü", ["n:nü", "l:lü", "j:ju", "q:qu", "x:xu", "y:yu"]),
-  syllableRow("compound", "ai", ["b:bai", "p:pai", "m:mai", "d:dai", "t:tai", "n:nai", "l:lai", "zh:zhai", "ch:chai", "sh:shai", "z:zai", "c:cai", "s:sai", "w:wai"]),
+  syllableRow("compound", "ai", ["b:bai", "p:pai", "m:mai", "d:dai", "t:tai", "n:nai", "l:lai", "g:gai", "k:kai", "h:hai", "zh:zhai", "ch:chai", "sh:shai", "z:zai", "c:cai", "s:sai", "w:wai"]),
   syllableRow("compound", "ei", ["b:bei", "p:pei", "m:mei", "f:fei", "d:dei", "n:nei", "l:lei", "g:gei", "k:kei", "h:hei", "zh:zhei", "sh:shei", "z:zei", "w:wei"]),
   syllableRow("compound", "ui", ["d:dui", "t:tui", "g:gui", "k:kui", "h:hui", "zh:zhui", "ch:chui", "sh:shui", "r:rui", "z:zui", "c:cui", "s:sui"]),
   syllableRow("compound", "ao", ["b:bao", "p:pao", "m:mao", "d:dao", "t:tao", "n:nao", "l:lao", "g:gao", "k:kao", "h:hao", "zh:zhao", "ch:chao", "sh:shao", "r:rao", "z:zao", "c:cao", "s:sao", "y:yao"]),
@@ -614,21 +623,55 @@ const syllableRows: SyllableRow[] = [
   syllableRow("backNasal", "ang", ["b:bang", "p:pang", "m:mang", "f:fang", "d:dang", "t:tang", "n:nang", "l:lang", "g:gang", "k:kang", "h:hang", "zh:zhang", "ch:chang", "sh:shang", "r:rang", "z:zang", "c:cang", "s:sang", "y:yang", "w:wang"]),
   syllableRow("backNasal", "eng", ["b:beng", "p:peng", "m:meng", "f:feng", "d:deng", "t:teng", "n:neng", "l:leng", "g:geng", "k:keng", "h:heng", "zh:zheng", "ch:cheng", "sh:sheng", "r:reng", "z:zeng", "c:ceng", "s:seng", "w:weng"]),
   syllableRow("backNasal", "ing", ["b:bing", "p:ping", "m:ming", "d:ding", "t:ting", "n:ning", "l:ling", "j:jing", "q:qing", "x:xing", "y:ying"]),
-  syllableRow("backNasal", "ong", ["d:dong", "t:tong", "n:nong", "l:long", "g:gong", "k:kong", "h:hong", "j:jiong", "q:qiong", "x:xiong", "zh:zhong", "ch:chong", "r:rong", "z:zong", "c:cong", "s:song", "y:yong"]),
-  syllableRow("triple", "i-a", ["d:dia", "l:lia", "j:jia", "q:qia", "x:xia"]),
-  syllableRow("triple", "i-an", ["b:bian", "p:pian", "m:mian", "d:dian", "t:tian", "n:nian", "l:lian", "j:jian", "q:qian", "x:xian"]),
-  syllableRow("triple", "i-ang", ["n:niang", "l:liang", "j:jiang", "q:qiang", "x:xiang"]),
-  syllableRow("triple", "i-ao", ["b:biao", "p:piao", "m:miao", "d:diao", "t:tiao", "n:niao", "l:liao", "j:jiao", "q:qiao", "x:xiao"]),
-  syllableRow("triple", "i-ong", ["j:jiong", "q:qiong", "x:xiong"]),
-  syllableRow("triple", "u-a", ["g:gua", "k:kua", "h:hua", "zh:zhua", "ch:chua", "sh:shua", "r:rua"]),
-  syllableRow("triple", "u-ai", ["g:guai", "k:kuai", "h:huai", "zh:zhuai", "ch:chuai", "sh:shuai"]),
-  syllableRow("triple", "u-an", ["d:duan", "t:tuan", "n:nuan", "l:luan", "g:guan", "k:kuan", "h:huan", "zh:zhuan", "ch:chuan", "sh:shuan", "r:ruan", "z:zuan", "c:cuan", "s:suan"]),
-  syllableRow("triple", "u-ang", ["g:guang", "k:kuang", "h:huang", "zh:zhuang", "ch:chuang", "sh:shuang"]),
-  syllableRow("triple", "u-o", ["d:duo", "t:tuo", "n:nuo", "l:luo", "g:guo", "k:kuo", "h:huo", "zh:zhuo", "ch:chuo", "sh:shuo", "r:ruo", "z:zuo", "c:cuo", "s:suo"]),
-  syllableRow("triple", "ü-an", ["j:juan", "q:quan", "x:xuan", "y:yuan"]),
+  syllableRow("backNasal", "ong", ["d:dong", "t:tong", "n:nong", "l:long", "g:gong", "k:kong", "h:hong", "zh:zhong", "ch:chong", "r:rong", "z:zong", "c:cong", "s:song", "y:yong"]),
+  syllableRow("triple", "ia", ["d:dia", "l:lia", "j:jia", "q:qia", "x:xia"]),
+  syllableRow("triple", "ian", ["b:bian", "p:pian", "m:mian", "d:dian", "t:tian", "n:nian", "l:lian", "j:jian", "q:qian", "x:xian"]),
+  syllableRow("triple", "iang", ["n:niang", "l:liang", "j:jiang", "q:qiang", "x:xiang"]),
+  syllableRow("triple", "iao", ["b:biao", "p:piao", "m:miao", "d:diao", "t:tiao", "n:niao", "l:liao", "j:jiao", "q:qiao", "x:xiao"]),
+  syllableRow("triple", "iong", ["j:jiong", "q:qiong", "x:xiong"]),
+  syllableRow("triple", "ua", ["g:gua", "k:kua", "h:hua", "zh:zhua", "ch:chua", "sh:shua", "r:rua"]),
+  syllableRow("triple", "uai", ["g:guai", "k:kuai", "h:huai", "zh:zhuai", "ch:chuai", "sh:shuai"]),
+  syllableRow("triple", "uan", ["d:duan", "t:tuan", "n:nuan", "l:luan", "g:guan", "k:kuan", "h:huan", "zh:zhuan", "ch:chuan", "sh:shuan", "r:ruan", "z:zuan", "c:cuan", "s:suan"]),
+  syllableRow("triple", "uang", ["g:guang", "k:kuang", "h:huang", "zh:zhuang", "ch:chuang", "sh:shuang"]),
+  syllableRow("triple", "uo", ["d:duo", "t:tuo", "n:nuo", "l:luo", "g:guo", "k:kuo", "h:huo", "zh:zhuo", "ch:chuo", "sh:shuo", "r:ruo", "z:zuo", "c:cuo", "s:suo"]),
+  syllableRow("triple", "üan", ["j:juan", "q:quan", "x:xuan", "y:yuan"]),
 ];
 
 const spellFinals = syllableRows.map((row) => ({ final: row.final, group: row.group }));
+type SpellSyllableStatus = "common" | "rare";
+type SpellSyllable = { syllable: string; status: SpellSyllableStatus };
+type SpellResultStatus = "pending" | SpellSyllableStatus | "invalid";
+
+const rareSpellCombinations = new Set(["zh+ei", "ch+ua", "r+ua"]);
+const spellFinalCorrections: Record<string, string> = {
+  "j+ong": "iong",
+  "q+ong": "iong",
+  "x+ong": "iong",
+};
+
+// This is the course's static pronunciation matrix. Every visible result is a listed entry.
+const initialFinalMatrix: Record<string, Record<string, SpellSyllable>> = Object.fromEntries(
+  syllableInitials.map((initial) => [
+    initial,
+    Object.fromEntries(
+      syllableRows.flatMap((row) => {
+        const syllable = row.cells[initial];
+        if (!syllable) return [];
+        const key = `${initial}+${row.final}`;
+        return [[row.final, { syllable, status: rareSpellCombinations.has(key) ? "rare" : "common" }]];
+      }),
+    ),
+  ]),
+);
+
+function getSpellSyllable(initial: string, final: string) {
+  return initialFinalMatrix[initial]?.[final];
+}
+
+function getSpellResultStatus(initial: string, final: string): SpellResultStatus {
+  if (!initial || !final) return "pending";
+  return getSpellSyllable(initial, final)?.status ?? "invalid";
+}
 
 const syllableGroupLabels: Record<Language, Record<SyllableGroupKey, string>> = {
   zh: {
@@ -2215,9 +2258,6 @@ const toneMarks: Record<string, string[]> = {
 
 function pinyinRecordingPath(value: string) {
   const normalized = value.trim().toLowerCase().normalize("NFC");
-  if (normalized === "dōngxī") return "/audio/pinyin/dongxi-direction.mp3";
-  if (normalized === "dōngxi") return "/audio/pinyin/dongxi-object.mp3";
-
   const decomposed = normalized.normalize("NFD");
   const toneMark = decomposed.match(/[\u0304\u0301\u030c\u0300]/u)?.[0];
   const tone = toneMark ? ({ "\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4 } as const)[toneMark as "\u0304" | "\u0301" | "\u030c" | "\u0300"] : undefined;
@@ -2225,11 +2265,7 @@ function pinyinRecordingPath(value: string) {
     .replace(/u\u0308/gu, "v")
     .replace(/[\u0300-\u036f]/gu, "")
     .replace(/[^a-zv]/gu, "");
-  const lookupBase = plain.replace(/v/gu, "ü");
-
-  if (plain === "bu" && (tone === 2 || tone === 4)) return `/audio/pinyin/bu-${tone}.mp3`;
-  if (!recordedPinyinBases.has(lookupBase)) return undefined;
-  return `/audio/pinyin/${plain}${tone ? `-${tone}` : ""}.mp3`;
+  return pinyinAudioManifest[`${plain}${tone ? `-${tone}` : ""}`];
 }
 
 function syllableToneCards(syllable: string) {
@@ -2260,7 +2296,7 @@ function chooseToneTarget(syllable: string) {
 }
 
 function spellFinalLabel(finalName: string) {
-  return finalName.replace(/-/g, "");
+  return finalName;
 }
 
 function splitPinyinForInitial(pinyin: string, initial: string) {
@@ -2501,8 +2537,8 @@ export default function Home() {
   const toneSequenceTimers = useRef<number[]>([]);
   const toneMascotRef = useRef<SVGGElement | null>(null);
   const toneAnimationFrame = useRef<number | null>(null);
-  const [selectedSpellInitial, setSelectedSpellInitial] = useState("b");
-  const [selectedSpellFinal, setSelectedSpellFinal] = useState("a");
+  const [selectedSpellInitial, setSelectedSpellInitial] = useState("");
+  const [selectedSpellFinal, setSelectedSpellFinal] = useState("");
   const [selectedSpeakTopic, setSelectedSpeakTopic] = useState<SpeakTopicKey | null>(null);
   const [selectedSpeakIndex, setSelectedSpeakIndex] = useState(0);
   const [speakCompleted, setSpeakCompleted] = useState<string[]>([]);
@@ -2683,6 +2719,27 @@ export default function Home() {
   useEffect(() => window.localStorage.setItem("pinyin-speak-completed", JSON.stringify(speakCompleted)), [speakCompleted]);
 
   useEffect(() => {
+    if (lesson !== "spellLab") return;
+    const entry = getSpellSyllable(selectedSpellInitial, selectedSpellFinal);
+    if (entry?.status !== "common") return;
+    const audioElements = syllableToneCards(entry.syllable)
+      .map((tone) => pinyinRecordingPath(tone))
+      .filter((source): source is string => Boolean(source))
+      .map((source) => {
+        const audio = new Audio(source);
+        audio.preload = "auto";
+        return audio;
+      });
+
+    return () => {
+      audioElements.forEach((audio) => {
+        audio.removeAttribute("src");
+        audio.load();
+      });
+    };
+  }, [lesson, selectedSpellInitial, selectedSpellFinal]);
+
+  useEffect(() => {
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) setIsPresenting(false);
     };
@@ -2759,7 +2816,10 @@ export default function Home() {
 
   function playRecordedAudio(source: string) {
     if (typeof window === "undefined") return;
-    initialAudioRef.current?.pause();
+    if (initialAudioRef.current) {
+      initialAudioRef.current.pause();
+      initialAudioRef.current.currentTime = 0;
+    }
     const audio = new Audio(source);
     audio.preload = "auto";
     initialAudioRef.current = audio;
@@ -2770,13 +2830,13 @@ export default function Home() {
     playRecordedAudio(`/audio/initials/${initial}.mp3`);
   }
 
-  function playPinyinAudio(pinyin: string, fallbackSpeech = pinyin) {
+  function playPinyinAudio(pinyin: string, _fallbackSpeech = pinyin) {
     const recording = pinyinRecordingPath(pinyin);
     if (recording) {
       playRecordedAudio(recording);
       return;
     }
-    speak(fallbackSpeech);
+    console.warn(`[pinyin-audio] Missing recording for ${pinyin}`);
   }
 
   function playPinyinTone(tone: string) {
@@ -2785,7 +2845,7 @@ export default function Home() {
       playRecordedAudio(recording);
       return;
     }
-    speak(tone);
+    console.warn(`[pinyin-audio] Missing recording for ${tone}`);
   }
 
   function playPinyinZoomAudio() {
@@ -2793,7 +2853,7 @@ export default function Home() {
       playRecordedAudio(pinyinZoom.audio);
       return;
     }
-    if (pinyinZoom) speak(pinyinZoom.speech);
+    if (pinyinZoom) console.warn(`[pinyin-audio] Missing recording for ${pinyinZoom.display}`);
   }
 
   function clearTwisterTimer() {
@@ -3398,8 +3458,8 @@ export default function Home() {
     if (nextLesson === "rules") activateRule("i-y");
     if (nextLesson === "syllableChart") setFocusedSyllable("ba");
     if (nextLesson === "spellLab") {
-      setSelectedSpellInitial("b");
-      setSelectedSpellFinal("a");
+      setSelectedSpellInitial("");
+      setSelectedSpellFinal("");
     }
     if (nextLesson === "speak") {
       setSelectedSpeakTopic(null);
@@ -4613,9 +4673,12 @@ export default function Home() {
     }
 
     if (lesson === "spellLab") {
-      const activeRow = syllableRows.find((row) => row.final === selectedSpellFinal);
-      const combinedSyllable = activeRow?.cells[selectedSpellInitial] ?? "";
+      const spellEntry = getSpellSyllable(selectedSpellInitial, selectedSpellFinal);
+      const spellStatus = getSpellResultStatus(selectedSpellInitial, selectedSpellFinal);
+      const combinedSyllable = spellEntry?.syllable ?? "";
       const tones = syllableToneCards(combinedSyllable);
+      const hasSyllableRecording = Boolean(pinyinRecordingPath(combinedSyllable));
+      const correctionFinal = spellFinalCorrections[`${selectedSpellInitial}+${selectedSpellFinal}`];
       const syllableLengthClass = combinedSyllable.length >= 6
         ? "extra-long"
         : combinedSyllable.length === 5
@@ -4644,11 +4707,21 @@ export default function Home() {
                 ))}
               </div>
             </section>
-            <section className={combinedSyllable ? "spell-result valid" : "spell-result invalid"}>
+            <section className={`spell-result ${spellStatus}`}>
               <div className="spell-formula">
-                <span data-pinyin-zoom={selectedSpellInitial} data-pinyin-speech={selectedSpellInitial} role="button" tabIndex={0}>{selectedSpellInitial}</span>
+                <span {...(selectedSpellInitial ? {
+                  "data-pinyin-zoom": selectedSpellInitial,
+                  "data-pinyin-speech": selectedSpellInitial,
+                  role: "button",
+                  tabIndex: 0,
+                } : {})}>{selectedSpellInitial || "—"}</span>
                 <b>+</b>
-                <span data-pinyin-zoom={spellFinalLabel(selectedSpellFinal)} data-pinyin-speech={spellFinalLabel(selectedSpellFinal)} role="button" tabIndex={0}>{spellFinalLabel(selectedSpellFinal)}</span>
+                <span {...(selectedSpellFinal ? {
+                  "data-pinyin-zoom": spellFinalLabel(selectedSpellFinal),
+                  "data-pinyin-speech": spellFinalLabel(selectedSpellFinal),
+                  role: "button",
+                  tabIndex: 0,
+                } : {})}>{spellFinalLabel(selectedSpellFinal) || "—"}</span>
               </div>
               <div className={`spell-syllable ${syllableLengthClass}`} {...(combinedSyllable ? {
                 "data-pinyin-zoom": combinedSyllable,
@@ -4656,9 +4729,29 @@ export default function Home() {
                 role: "button",
                 tabIndex: 0,
               } : {})}>{combinedSyllable || "—"}</div>
-              <p>{combinedSyllable ? t.validSyllable : t.invalidSyllable}</p>
-              {combinedSyllable && (
-                <button className="spell-main-listen" onClick={() => speak(combinedSyllable)}>
+              <div className="spell-result-copy">
+                <p>{spellStatus === "pending"
+                  ? t.spellPending
+                  : spellStatus === "common"
+                    ? t.validSyllable
+                    : spellStatus === "rare"
+                      ? t.spellRare
+                      : t.invalidSyllable}</p>
+                {spellStatus === "rare" && <small>{t.spellRareHint}</small>}
+                {spellStatus === "invalid" && correctionFinal && (
+                  <button className="spell-correction" onClick={() => setSelectedSpellFinal(correctionFinal)}>
+                    {t.spellCorrection}: {spellFinalLabel(correctionFinal)}
+                  </button>
+                )}
+              </div>
+              {spellStatus === "common" && (
+                <button
+                  className="spell-main-listen"
+                  onClick={() => playPinyinAudio(combinedSyllable)}
+                  disabled={!hasSyllableRecording}
+                  aria-label={hasSyllableRecording ? t.speak : t.spellAudioUnavailable}
+                  title={hasSyllableRecording ? t.speak : t.spellAudioUnavailable}
+                >
                   <img src="/icons/listen.png" alt="" />
                 </button>
               )}
@@ -4671,13 +4764,22 @@ export default function Home() {
                     <span>{syllableGroupLabels[language][groupKey]}</span>
                     <div className="spell-chip-grid">
                       {spellFinals.filter((item) => item.group === groupKey).map((item) => (
-                        <button
-                          key={item.final}
-                          className={selectedSpellFinal === item.final ? "active" : ""}
-                          onClick={() => setSelectedSpellFinal(item.final)}
-                        >
-                          {spellFinalLabel(item.final)}
-                        </button>
+                        (() => {
+                          const finalStatus = getSpellResultStatus(selectedSpellInitial, item.final);
+                          const isSelected = selectedSpellFinal === item.final;
+                          const isAvailable = !selectedSpellInitial || finalStatus === "common";
+                          return (
+                            <button
+                              key={item.final}
+                              className={`${isSelected ? "active" : ""} ${selectedSpellInitial ? `status-${finalStatus}` : ""}`}
+                              onClick={() => setSelectedSpellFinal(item.final)}
+                              disabled={!isAvailable && !isSelected}
+                              title={finalStatus === "rare" ? t.spellRare : finalStatus === "invalid" ? t.invalidSyllable : undefined}
+                            >
+                              {spellFinalLabel(item.final)}
+                            </button>
+                          );
+                        })()
                       ))}
                     </div>
                   </div>
@@ -4686,12 +4788,26 @@ export default function Home() {
             </section>
           </article>
           <div className="spell-tone-grid">
-            {combinedSyllable ? tones.map((tone, index) => (
-              <button key={tone} className={`spell-tone-card ${syllableLengthClass} ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-interaction="compare">
-                <strong>{renderPinyinText(tone)}</strong>
-                <span>{["1", "2", "3", "4"][index]}</span>
-              </button>
-            )) : [1, 2, 3, 4].map((tone) => (
+            {spellStatus === "common" ? tones.map((tone, index) => {
+              const audio = pinyinRecordingPath(tone);
+              return (
+                <button
+                  key={tone}
+                  className={`spell-tone-card ${syllableLengthClass} ${activeComparisonPinyin === tone ? "active" : ""} ${audio ? "" : "disabled"}`}
+                  disabled={!audio}
+                  {...(audio ? {
+                    "data-pinyin-zoom": tone,
+                    "data-pinyin-speech": tone,
+                    "data-pinyin-audio": audio,
+                    "data-pinyin-interaction": "compare",
+                  } : {})}
+                  title={audio ? tone : t.spellAudioUnavailable}
+                >
+                  <strong>{renderPinyinText(tone)}</strong>
+                  <span>{["1", "2", "3", "4"][index]}</span>
+                </button>
+              );
+            }) : [1, 2, 3, 4].map((tone) => (
               <button key={tone} className="spell-tone-card disabled" disabled>
                 <strong>—</strong>
                 <span>{tone}</span>

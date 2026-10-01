@@ -5061,6 +5061,38 @@ body {
   box-shadow: inset 0 -5px 0 rgba(171, 125, 0, 0.2), 0 8px 18px rgba(255, 205, 45, 0.26);
 }
 
+.custom-main-card .spell-chip-grid button:disabled {
+  cursor: not-allowed;
+}
+
+.custom-main-card .spell-chip-grid button.status-invalid:not(.active) {
+  border-color: #d7dee7;
+  background: #f5f7f9;
+  color: #9aa8b8;
+  box-shadow: none;
+  opacity: 0.35;
+}
+
+.custom-main-card .spell-chip-grid button.status-rare:not(.active) {
+  position: relative;
+  border-color: #d7c9ea;
+  background: #fbf8ff;
+  color: #9a82bd;
+  box-shadow: none;
+  opacity: 0.58;
+}
+
+.custom-main-card .spell-chip-grid button.status-rare:not(.active)::after {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #a182ca;
+  content: "";
+}
+
 .custom-main-card .spell-result {
   display: grid;
   grid-template-rows: auto 1fr auto auto;
@@ -5077,6 +5109,16 @@ body {
   background:
     radial-gradient(circle at 18% 12%, rgba(255, 226, 106, 0.22), transparent 42%),
     linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+}
+
+.custom-main-card .spell-result.pending {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+}
+
+.custom-main-card .spell-result.rare {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(203, 180, 238, 0.19), transparent 42%),
+    linear-gradient(180deg, #ffffff 0%, #fbf9ff 100%);
 }
 
 .custom-main-card .spell-formula {
@@ -5128,12 +5170,44 @@ body {
   color: #b9c6d3;
 }
 
-.custom-main-card .spell-result p {
+.custom-main-card .spell-result.pending .spell-syllable {
+  color: #cad6e2;
+}
+
+.custom-main-card .spell-result.rare .spell-syllable {
+  color: #a38dc2;
+}
+
+.custom-main-card .spell-result-copy {
+  min-height: 42px;
+  text-align: center;
+}
+
+.custom-main-card .spell-result-copy p {
   margin: 0;
   color: #62718a;
   font-size: 13px;
   font-weight: 850;
   text-align: center;
+}
+
+.custom-main-card .spell-result-copy small {
+  display: block;
+  margin-top: 4px;
+  color: #8e7ba9;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.custom-main-card .spell-correction {
+  min-height: 31px;
+  margin-top: 8px;
+  border: 1px solid #c9dcef;
+  border-radius: 999px;
+  background: #f6fbff;
+  color: #347cb1;
+  font-size: 12px;
+  font-weight: 900;
 }
 
 .custom-main-card .spell-main-listen {
@@ -5153,6 +5227,11 @@ body {
   width: 34px;
   height: 34px;
   object-fit: contain;
+}
+
+.custom-main-card .spell-main-listen:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
 }
 
 .custom-main-card .spell-final-bank {
