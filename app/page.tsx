@@ -58,6 +58,7 @@ type PinyinZoomState = {
   speech: string;
   tones?: string[];
   audio?: string;
+  speakWhenAudioMissing?: boolean;
 };
 type InitialExample = {
   pinyin: string;
@@ -1844,6 +1845,56 @@ const buSandhiExamples = [
   { word: "不好", written: "bù hǎo", spoken: "bù hǎo", change: false, meaning: localized("不好", "좋지 않다", "not good") },
 ] as const;
 
+const buSandhiVisualUi: Record<Language, {
+  title: string;
+  intro: string;
+  fourthTitle: string;
+  fourthBody: string;
+  otherTitle: string;
+  otherBody: string;
+  fourthExamples: string;
+  otherExamples: string;
+  collapse: string;
+  toneLabels: [string, string, string, string];
+}> = {
+  zh: {
+    title: "“不”在第四声前会变调",
+    intro: "“不”本来读 bù\n后面是第四声时，前面的“不”读成 bú",
+    fourthTitle: "第四声前",
+    fourthBody: "后面是第四声，“不”变成二声 bú",
+    otherTitle: "一、二、三声前",
+    otherBody: "后面是一、二、三声，“不”还是读 bù",
+    fourthExamples: "第四声例子 4个",
+    otherExamples: "一、二、三声例子 3个",
+    collapse: "收起例子",
+    toneLabels: ["高平", "上扬", "先降后升", "下降"],
+  },
+  ko: {
+    title: "‘不’는 4성 앞에서 성조가 바뀌어요",
+    intro: "‘不’는 원래 bù로 읽어요.\n뒤에 4성이 오면 앞의 ‘不’는 bú로 읽어요.",
+    fourthTitle: "4성 앞",
+    fourthBody: "뒤가 4성이면 ‘不’는 2성 bú로 바뀌어요.",
+    otherTitle: "1·2·3성 앞",
+    otherBody: "뒤가 1·2·3성이면 ‘不’는 bù로 읽어요.",
+    fourthExamples: "4성 예시 4개",
+    otherExamples: "1·2·3성 예시 3개",
+    collapse: "예시 접기",
+    toneLabels: ["높고 평평", "상승", "내렸다 상승", "하강"],
+  },
+  en: {
+    title: "不 changes before Tone 4",
+    intro: "不 is normally read bù.\nBefore Tone 4, the first 不 is read bú.",
+    fourthTitle: "Before Tone 4",
+    fourthBody: "Before Tone 4, 不 changes to Tone 2: bú.",
+    otherTitle: "Before Tones 1, 2, and 3",
+    otherBody: "Before Tones 1, 2, and 3, 不 stays bù.",
+    fourthExamples: "4 Tone-4 examples",
+    otherExamples: "3 other-tone examples",
+    collapse: "Hide examples",
+    toneLabels: ["level", "rising", "dip then rise", "falling"],
+  },
+};
+
 const yiSandhiExamples = [
   { word: "一个", written: "yī ge", spoken: "yí ge", kind: "beforeFourth", meaning: localized("一个", "한 개", "one item") },
   { word: "一月", written: "yī yuè", spoken: "yí yuè", kind: "beforeFourth", meaning: localized("一月", "1월", "January") },
@@ -2333,8 +2384,175 @@ function LessonSlideNav({
   );
 }
 
+function ToneShapeIcon({
+  tone,
+  label,
+  className = "",
+}: {
+  tone: 1 | 2 | 3 | 4;
+  label?: string;
+  className?: string;
+}) {
+  const shapes = {
+    1: { path: "M10 17 H86", arrow: "82,12 88,17 82,22" },
+    2: { path: "M10 37 L82 11", arrow: "76,10 84,10 81,18" },
+    3: { path: "M10 14 C28 38 48 42 62 29 C70 22 77 15 84 10", arrow: "77,11 85,9 83,18" },
+    4: { path: "M10 10 L82 36", arrow: "77,29 84,38 74,38" },
+  } as const;
+  const shape = shapes[tone];
+
+  return (
+    <span className={`tone-shape-icon tone-shape-icon-${tone} ${className}`.trim()} aria-label={label}>
+      <svg viewBox="0 0 96 48" aria-hidden="true" focusable="false">
+        <path d={shape.path} />
+        <polyline points={shape.arrow} />
+      </svg>
+      {label && <small>{label}</small>}
+    </span>
+  );
+}
+
+function SandhiFormulaArrow() {
+  return (
+    <svg className="bu-sandhi-formula-arrow" viewBox="0 0 50 28" aria-hidden="true" focusable="false">
+      <path d="M3 14 H42" />
+      <polyline points="32,5 42,14 32,23" />
+    </svg>
+  );
+}
+
+function BuSandhiLearnModule({
+  language,
+  copy,
+  onStageChange,
+  onPracticeIndexChange,
+  onSpeak,
+}: {
+  language: Language;
+  copy: (typeof toneSandhiUi)[Language];
+  onStageChange: (stage: ToneSandhiStage) => void;
+  onPracticeIndexChange: (index: number) => void;
+  onSpeak: (text: string) => void;
+}) {
+  const visualCopy = buSandhiVisualUi[language];
+  const [expandedGroup, setExpandedGroup] = useState<"fourth" | "other" | null>(null);
+  const exampleGroups = [
+    {
+      key: "fourth" as const,
+      title: visualCopy.fourthExamples,
+      items: buSandhiExamples.filter((example) => example.change),
+      changed: true,
+    },
+    {
+      key: "other" as const,
+      title: visualCopy.otherExamples,
+      items: buSandhiExamples.filter((example) => !example.change),
+      changed: false,
+    },
+  ];
+
+  return (
+    <section className="sandhi-word-topic bu-sandhi-visual-topic">
+      <div className="sandhi-learn-practice-switch" role="tablist" aria-label={visualCopy.title}>
+        <button className="active" onClick={() => onStageChange("learn")} role="tab" aria-selected="true">
+          {copy.learn}
+        </button>
+        <button
+          onClick={() => {
+            onPracticeIndexChange(0);
+            onStageChange("practice");
+          }}
+          role="tab"
+          aria-selected="false"
+        >
+          {copy.practice}
+        </button>
+      </div>
+
+      <header className="bu-sandhi-heading">
+        <h3>{visualCopy.title}</h3>
+        <p>{visualCopy.intro}</p>
+      </header>
+
+      <section className="bu-sandhi-rule-pair" aria-label={copy.ruleZone}>
+        <article className="bu-sandhi-rule-card bu-sandhi-rule-change">
+          <h4>{visualCopy.fourthTitle}</h4>
+          <div className="bu-sandhi-primary-formula">
+            <span className="bu-sandhi-pinyin bu-sandhi-base" data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span>
+            <span className="bu-sandhi-operator">+</span>
+            <ToneShapeIcon tone={4} label={visualCopy.toneLabels[3]} />
+            <SandhiFormulaArrow />
+            <span className="bu-sandhi-pinyin bu-sandhi-changed" data-pinyin-zoom="bú" data-pinyin-speech="不" data-pinyin-interaction="zoom" role="button" tabIndex={0}>bú</span>
+            <span className="bu-sandhi-operator">+</span>
+            <ToneShapeIcon tone={4} label={visualCopy.toneLabels[3]} />
+          </div>
+          <p>{visualCopy.fourthBody}</p>
+        </article>
+
+        <article className="bu-sandhi-rule-card bu-sandhi-rule-stable">
+          <h4>{visualCopy.otherTitle}</h4>
+          <div className="bu-sandhi-stable-formulas">
+            {([1, 2, 3] as const).map((tone) => (
+              <div key={tone}>
+                <span className="bu-sandhi-pinyin bu-sandhi-base" data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span>
+                <span className="bu-sandhi-operator">+</span>
+                <ToneShapeIcon tone={tone} label={visualCopy.toneLabels[tone - 1]} />
+                <SandhiFormulaArrow />
+                <span className="bu-sandhi-pinyin bu-sandhi-base" data-pinyin-zoom="bù" data-pinyin-speech="不" role="button" tabIndex={0}>bù</span>
+              </div>
+            ))}
+          </div>
+          <p>{visualCopy.otherBody}</p>
+        </article>
+      </section>
+
+      <section className="bu-sandhi-example-overview" aria-label={copy.exampleZone}>
+        <div className="bu-sandhi-example-toggles">
+          {exampleGroups.map((group) => {
+            const expanded = expandedGroup === group.key;
+            return (
+              <button
+                key={group.key}
+                className={group.changed ? "changed" : "stable"}
+                onClick={() => setExpandedGroup(expanded ? null : group.key)}
+                aria-expanded={expanded}
+              >
+                {expanded ? visualCopy.collapse : group.title}
+              </button>
+            );
+          })}
+        </div>
+
+        {exampleGroups.map((group) => expandedGroup === group.key && (
+          <div key={group.key} className={`bu-sandhi-example-list ${group.changed ? "changed" : "stable"}`}>
+            {group.items.map((example) => {
+              const [changedSyllable, ...remainingSyllables] = example.spoken.split(" ");
+              return (
+                <article key={example.word}>
+                  <button onClick={() => onSpeak(example.word)} aria-label={`${copy.listen} ${example.word}`}>
+                    <img src="/icons/listen.png" alt="" />
+                  </button>
+                  <h5>{example.word}</h5>
+                  <p>
+                    <span data-pinyin-zoom={example.written} data-pinyin-speech={example.word} role="button" tabIndex={0}>{example.written}</span>
+                    <b>→</b>
+                    <strong data-pinyin-zoom={example.spoken} data-pinyin-speech={example.word} data-pinyin-interaction="zoom" data-pinyin-speak-when-audio-missing="true" role="button" tabIndex={0}>
+                      <em>{changedSyllable}</em>{remainingSyllables.length ? ` ${remainingSyllables.join(" ")}` : ""}
+                    </strong>
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        ))}
+      </section>
+    </section>
+  );
+}
+
 function WordSandhiModule({
   type,
+  language,
   copy,
   slideCopy,
   stage,
@@ -2346,6 +2564,7 @@ function WordSandhiModule({
   onSpeak,
 }: {
   type: "bu" | "yi";
+  language: Language;
   copy: (typeof toneSandhiUi)[Language];
   slideCopy: (typeof lessonSlideUi)[Language];
   stage: ToneSandhiStage;
@@ -2356,6 +2575,18 @@ function WordSandhiModule({
   onAnswer: (id: string, answer: number) => void;
   onSpeak: (text: string) => void;
 }) {
+  if (type === "bu" && stage === "learn") {
+    return (
+      <BuSandhiLearnModule
+        language={language}
+        copy={copy}
+        onStageChange={onStageChange}
+        onPracticeIndexChange={onPracticeIndexChange}
+        onSpeak={onSpeak}
+      />
+    );
+  }
+
   const isBu = type === "bu";
   const title = isBu ? copy.buTitle : copy.yiTitle;
   const body = isBu ? copy.buBody : copy.yiBody;
@@ -2770,7 +3001,7 @@ export default function Home() {
     setPresentationScale((current) => Math.min(1.5, Math.max(0.8, Number((current + delta).toFixed(1)))));
   }
 
-  function openPinyinZoom(display: string, speech = display, showTones = false, audio?: string) {
+  function openPinyinZoom(display: string, speech = display, showTones = false, audio?: string, speakWhenAudioMissing = false) {
     const normalizedDisplay = display.trim();
     if (!normalizedDisplay) return;
     setPinyinZoom({
@@ -2778,6 +3009,7 @@ export default function Home() {
       speech: speech.trim() || normalizedDisplay,
       tones: showTones ? syllableToneCards(normalizedDisplay) : undefined,
       audio: audio ?? pinyinRecordingPath(normalizedDisplay),
+      speakWhenAudioMissing,
     });
   }
 
@@ -2851,6 +3083,10 @@ export default function Home() {
   function playPinyinZoomAudio() {
     if (pinyinZoom?.audio) {
       playRecordedAudio(pinyinZoom.audio);
+      return;
+    }
+    if (pinyinZoom?.speakWhenAudioMissing) {
+      speak(pinyinZoom.speech);
       return;
     }
     if (pinyinZoom) console.warn(`[pinyin-audio] Missing recording for ${pinyinZoom.display}`);
@@ -2984,7 +3220,13 @@ export default function Home() {
     const display = trigger.dataset.pinyinZoom || trigger.textContent || "";
     const speech = trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "";
     if (trigger.dataset.pinyinInteraction === "zoom") {
-      openPinyinZoom(display, speech, trigger.dataset.pinyinTones === "true", trigger.dataset.pinyinAudio);
+      openPinyinZoom(
+        display,
+        speech,
+        trigger.dataset.pinyinTones === "true",
+        trigger.dataset.pinyinAudio,
+        trigger.dataset.pinyinSpeakWhenAudioMissing === "true",
+      );
       return;
     }
     playPinyinInteraction(display, speech, trigger.dataset.pinyinAudio, trigger.dataset.pinyinInteraction === "compare");
@@ -3000,7 +3242,13 @@ export default function Home() {
     const display = trigger.dataset.pinyinZoom || trigger.textContent || "";
     const speech = trigger.dataset.pinyinSpeech || trigger.dataset.pinyinZoom || trigger.textContent || "";
     if (trigger.dataset.pinyinInteraction === "zoom") {
-      openPinyinZoom(display, speech, trigger.dataset.pinyinTones === "true", trigger.dataset.pinyinAudio);
+      openPinyinZoom(
+        display,
+        speech,
+        trigger.dataset.pinyinTones === "true",
+        trigger.dataset.pinyinAudio,
+        trigger.dataset.pinyinSpeakWhenAudioMissing === "true",
+      );
       return;
     }
     playPinyinInteraction(display, speech, trigger.dataset.pinyinAudio, trigger.dataset.pinyinInteraction === "compare");
@@ -4363,6 +4611,7 @@ export default function Home() {
           {toneSandhiTopic === "bu" && (
             <WordSandhiModule
               type="bu"
+              language={language}
               copy={sandhiCopy}
               slideCopy={slideCopy}
               stage={toneSandhiStage}
@@ -4378,6 +4627,7 @@ export default function Home() {
           {toneSandhiTopic === "yi" && (
             <WordSandhiModule
               type="yi"
+              language={language}
               copy={sandhiCopy}
               slideCopy={slideCopy}
               stage={toneSandhiStage}

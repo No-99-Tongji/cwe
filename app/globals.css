@@ -9276,6 +9276,326 @@ body {
   margin-top: 14px;
 }
 
+/* “不” tone-sandhi learn view: a compact, projection-first visual rule sheet. */
+.custom-main-card .bu-sandhi-visual-topic {
+  padding-bottom: 18px;
+}
+
+.custom-main-card .bu-sandhi-heading {
+  margin: 0 auto 18px;
+  text-align: center;
+}
+
+.custom-main-card .bu-sandhi-heading h3 {
+  margin: 0 0 8px;
+  color: #26394f;
+  font-size: clamp(36px, 4vw, 40px);
+  line-height: 1.22;
+}
+
+.custom-main-card .bu-sandhi-heading p {
+  margin: 0;
+  color: #5f7187;
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 750;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.custom-main-card .bu-sandhi-rule-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+.custom-main-card .bu-sandhi-rule-card {
+  display: grid;
+  min-width: 0;
+  min-height: 245px;
+  align-content: start;
+  padding: 18px 20px;
+  border: 2px solid #ceddea;
+  border-radius: 8px;
+  background: #fbfdff;
+}
+
+.custom-main-card .bu-sandhi-rule-change {
+  border-color: #eabe54;
+  background: #fff9e8;
+}
+
+.custom-main-card .bu-sandhi-rule-card h4 {
+  margin: 0 0 14px;
+  color: #425970;
+  font-size: clamp(26px, 2.8vw, 32px);
+  text-align: center;
+}
+
+.custom-main-card .bu-sandhi-primary-formula,
+.custom-main-card .bu-sandhi-stable-formulas > div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.custom-main-card .bu-sandhi-primary-formula {
+  min-height: 82px;
+}
+
+.custom-main-card .bu-sandhi-pinyin {
+  display: inline-block;
+  flex: 0 0 auto;
+  font-family: var(--font-hand);
+  font-size: clamp(40px, 4.6vw, 52px);
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.custom-main-card .bu-sandhi-base {
+  color: #425d75;
+}
+
+.custom-main-card .bu-sandhi-changed {
+  color: #d88908;
+}
+
+.custom-main-card .bu-sandhi-operator {
+  flex: 0 0 auto;
+  color: #91a0af;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.custom-main-card .tone-shape-icon {
+  display: grid;
+  flex: 0 0 67px;
+  width: 67px;
+  place-items: center;
+  color: #455e77;
+}
+
+.custom-main-card .tone-shape-icon svg {
+  display: block;
+  width: 64px;
+  height: 42px;
+  overflow: visible;
+}
+
+.custom-main-card .tone-shape-icon path,
+.custom-main-card .tone-shape-icon polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5;
+}
+
+.custom-main-card .tone-shape-icon small {
+  display: block;
+  margin-top: -2px;
+  color: #6e8094;
+  font-size: 11px;
+  font-weight: 850;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.custom-main-card .bu-sandhi-rule-change .tone-shape-icon-4 {
+  color: #405970;
+}
+
+.custom-main-card .bu-sandhi-formula-arrow {
+  display: block;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 25px;
+  color: #718499;
+}
+
+.custom-main-card .bu-sandhi-formula-arrow path,
+.custom-main-card .bu-sandhi-formula-arrow polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+
+.custom-main-card .bu-sandhi-rule-card > p {
+  margin: auto 0 0;
+  padding-top: 14px;
+  color: #526b83;
+  font-size: clamp(20px, 2.1vw, 24px);
+  font-weight: 850;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.custom-main-card .bu-sandhi-stable-formulas {
+  display: grid;
+  gap: 5px;
+  min-height: 123px;
+}
+
+.custom-main-card .bu-sandhi-stable-formulas > div {
+  gap: 8px;
+  min-height: 36px;
+}
+
+.custom-main-card .bu-sandhi-stable-formulas .bu-sandhi-pinyin {
+  font-size: clamp(30px, 3.3vw, 40px);
+}
+
+.custom-main-card .bu-sandhi-stable-formulas .tone-shape-icon {
+  flex-basis: 52px;
+  width: 52px;
+}
+
+.custom-main-card .bu-sandhi-stable-formulas .tone-shape-icon svg {
+  width: 49px;
+  height: 30px;
+}
+
+.custom-main-card .bu-sandhi-stable-formulas .tone-shape-icon small {
+  display: none;
+}
+
+.custom-main-card .bu-sandhi-stable-formulas .bu-sandhi-formula-arrow {
+  flex-basis: 30px;
+  width: 30px;
+  height: 20px;
+}
+
+.custom-main-card .bu-sandhi-stable-formulas .bu-sandhi-operator {
+  font-size: 19px;
+}
+
+.custom-main-card .bu-sandhi-example-overview {
+  max-width: 1040px;
+  min-height: 78px;
+  margin: 16px auto 0;
+  padding-top: 15px;
+  border-top: 1px solid #dce8f2;
+}
+
+.custom-main-card .bu-sandhi-example-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.custom-main-card .bu-sandhi-example-toggles button {
+  min-height: 42px;
+  padding: 8px 17px;
+  border: 1px solid #c9d9e7;
+  border-radius: 8px;
+  background: #fff;
+  color: #526d85;
+  box-shadow: 0 3px 0 #e2eaf1;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.custom-main-card .bu-sandhi-example-toggles button.changed {
+  border-color: #e6bd62;
+  background: #fff9e8;
+  color: #a86904;
+}
+
+.custom-main-card .bu-sandhi-example-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 14px;
+}
+
+.custom-main-card .bu-sandhi-example-list.stable {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.custom-main-card .bu-sandhi-example-list article {
+  position: relative;
+  min-width: 0;
+  padding: 10px 40px 10px 11px;
+  border: 1px solid #d9e4ed;
+  border-top: 4px solid #738ca3;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.custom-main-card .bu-sandhi-example-list.changed article {
+  border-top-color: #d99a24;
+  background: #fffdf7;
+}
+
+.custom-main-card .bu-sandhi-example-list article > button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 27px;
+  height: 27px;
+  min-height: 27px;
+  padding: 4px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #edf5fa;
+  box-shadow: none;
+}
+
+.custom-main-card .bu-sandhi-example-list article > button img {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+}
+
+.custom-main-card .bu-sandhi-example-list h5 {
+  margin: 0 0 4px;
+  color: #2d4159;
+  font-size: clamp(26px, 2.8vw, 32px);
+  line-height: 1;
+}
+
+.custom-main-card .bu-sandhi-example-list p {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin: 0;
+  color: #8492a1;
+  font-family: var(--font-hand);
+  font-size: clamp(20px, 2.1vw, 24px);
+  line-height: 1.15;
+}
+
+.custom-main-card .bu-sandhi-example-list p > span,
+.custom-main-card .bu-sandhi-example-list p > strong {
+  flex: 0 0 auto;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.custom-main-card .bu-sandhi-example-list p > strong {
+  color: #45627a;
+  font-weight: 400;
+}
+
+.custom-main-card .bu-sandhi-example-list.changed p > strong {
+  color: #c77e05;
+}
+
+.custom-main-card .bu-sandhi-example-list p em {
+  color: inherit;
+  font-style: normal;
+  font-weight: 800;
+}
+
 @media (max-width: 1040px) {
   .custom-main-card .sandhi-word-rule-formula.three-rules,
   .custom-main-card .sandhi-example-grid {
@@ -9329,7 +9649,8 @@ body {
   }
 
   .custom-main-card .sandhi-rule-pair,
-  .custom-main-card .sandhi-example-groups {
+  .custom-main-card .sandhi-example-groups,
+  .custom-main-card .bu-sandhi-rule-pair {
     grid-template-columns: 1fr;
   }
 
@@ -9345,6 +9666,15 @@ body {
     min-height: 34px;
     padding: 6px 9px;
     font-size: 12px;
+  }
+
+  .custom-main-card .bu-sandhi-rule-card {
+    min-height: 0;
+  }
+
+  .custom-main-card .bu-sandhi-example-list,
+  .custom-main-card .bu-sandhi-example-list.stable {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -9381,6 +9711,29 @@ body {
   }
 
   .custom-main-card .sandhi-word-choice-row {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-main-card .bu-sandhi-primary-formula {
+    gap: 6px;
+  }
+
+  .custom-main-card .bu-sandhi-primary-formula .tone-shape-icon {
+    flex-basis: 54px;
+    width: 54px;
+  }
+
+  .custom-main-card .bu-sandhi-primary-formula .tone-shape-icon svg {
+    width: 52px;
+  }
+
+  .custom-main-card .bu-sandhi-primary-formula .bu-sandhi-formula-arrow {
+    flex-basis: 28px;
+    width: 28px;
+  }
+
+  .custom-main-card .bu-sandhi-example-list,
+  .custom-main-card .bu-sandhi-example-list.stable {
     grid-template-columns: 1fr;
   }
 }
