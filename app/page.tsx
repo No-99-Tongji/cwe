@@ -601,12 +601,12 @@ const copy = {
 };
 
 const initialRows = [
-  ["b", "p", "m", "f", "d", "t"],
-  ["n", "l", "g", "k", "h", "j"],
-  ["q", "x", "zh", "ch", "sh", "r"],
-  ["z", "c", "s", "y", "w"],
+  ["b", "p", "m", "f", "d", "t", "n", "l"],
+  ["g", "k", "h", "j", "q", "x"],
+  ["zh", "ch", "sh", "r", "z", "c", "s"],
 ];
-const initials = initialRows.flat();
+const initialSideRows = [["y"], ["w"]];
+const initials = [...initialRows.flat(), ...initialSideRows.flat()];
 
 const initialPronunciation: Record<string, { en?: string; ko?: string; note?: string }> = {
   b: { en: 'as in "buddy"', ko: "뽀어" },
@@ -674,6 +674,7 @@ const initialMnemonicArt: Partial<Record<string, { src: string; alt: string; pos
 const languagePack = {
   initials: {
     rows: initialRows,
+    sideRows: initialSideRows,
     items: initials,
     pronunciation: initialPronunciation,
     examples: initialExamples,
@@ -6026,6 +6027,17 @@ export default function Home() {
             <div className="initial-row-grid">
               {languagePack.initials.rows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
+                  {row.map((item) => (
+                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => selectInitialCard(item)}>
+                      <strong>{item}</strong>
+                    </button>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="initial-side-grid">
+              {languagePack.initials.sideRows.map((row) => (
+                <div key={row.join("-")} className="initial-side-row">
                   {row.map((item) => (
                     <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => selectInitialCard(item)}>
                       <strong>{item}</strong>

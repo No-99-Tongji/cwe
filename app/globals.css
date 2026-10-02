@@ -2916,10 +2916,11 @@ body {
 
 .custom-main-card .initial-picker {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 640px) 72px;
+  gap: 54px;
   justify-content: center;
   align-items: center;
-  max-width: 720px;
+  max-width: 820px;
   margin: 0 auto;
 }
 
@@ -2928,7 +2929,7 @@ body {
 }
 
 .custom-main-card .initial-row-1 {
-  grid-template-columns: repeat(6, 58px);
+  grid-template-columns: repeat(8, 58px);
 }
 
 .custom-main-card .initial-row-2 {
@@ -2936,11 +2937,7 @@ body {
 }
 
 .custom-main-card .initial-row-3 {
-  grid-template-columns: repeat(6, 58px);
-}
-
-.custom-main-card .initial-row-4 {
-  grid-template-columns: repeat(5, 58px);
+  grid-template-columns: repeat(7, 58px);
 }
 
 .custom-main-card .initial-side-grid {
