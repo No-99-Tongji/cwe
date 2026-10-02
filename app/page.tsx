@@ -3536,7 +3536,6 @@ export default function Home() {
   const [neutralPracticeAnswers, setNeutralPracticeAnswers] = useState<Record<string, boolean>>({});
   const [toneSandhiTopic, setToneSandhiTopic] = useState<ToneSandhiTopic>("third");
   const [toneSandhiStage, setToneSandhiStage] = useState<ToneSandhiStage>("learn");
-  const [toneSandhiSlide, setToneSandhiSlide] = useState(0);
   const [toneSandhiPracticeIndex, setToneSandhiPracticeIndex] = useState(0);
   const [toneSandhiAnswers, setToneSandhiAnswers] = useState<Record<string, number>>({});
   const toneSequenceTimers = useRef<number[]>([]);
@@ -4691,7 +4690,6 @@ export default function Home() {
     if (nextLesson === "toneSandhi") {
       setToneSandhiTopic("third");
       setToneSandhiStage("learn");
-      setToneSandhiSlide(0);
       setToneSandhiPracticeIndex(0);
       setToneSandhiAnswers({});
     }
@@ -5648,7 +5646,6 @@ export default function Home() {
                 onClick={() => {
                   setToneSandhiTopic(topic);
                   setToneSandhiStage("learn");
-                  setToneSandhiSlide(0);
                   setToneSandhiPracticeIndex(0);
                 }}
                 role="tab"
@@ -5664,7 +5661,6 @@ export default function Home() {
               className={toneSandhiStage === "learn" ? "active" : ""}
               onClick={() => {
                 setToneSandhiStage("learn");
-                setToneSandhiSlide(0);
               }}
               role="tab"
               aria-selected={toneSandhiStage === "learn"}
@@ -5687,83 +5683,78 @@ export default function Home() {
           {toneSandhiTopic === "third" && (
             <section className="sandhi-third-section">
               {toneSandhiStage === "learn" && (
-                <div className="sandhi-third-learn lesson-slide-stage">
-                  <span className="lesson-slide-eyebrow">{slideCopy.progress} {toneSandhiSlide + 1} / 3</span>
-
-                  {toneSandhiSlide === 0 && (
-                    <div className="lesson-slide-content">
-                      <div className="sandhi-demo-grid">
-                        <article className="sandhi-pitch-demo written">
-                          <header>
-                            <span>{sandhiCopy.writtenForm}</span>
-                            <strong data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</strong>
-                          </header>
-                          <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.writtenForm}: nǐ hǎo`}>
-                            {[24, 54, 84, 114, 144].map((y, index) => (
-                              <g key={y} className="sandhi-pitch-gridline">
-                                <line x1="12" y1={y} x2="308" y2={y} />
-                                <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
-                              </g>
-                            ))}
-                            <path className="sandhi-pitch-path first" d="M22 84 C54 137 88 153 116 144 C135 137 146 82 151 30" />
-                            <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
-                            <text className="sandhi-syllable-label first" x="88" y="164" textAnchor="middle">nǐ</text>
-                            <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
-                          </svg>
-                        </article>
-                        <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
-                        <article className="sandhi-pitch-demo spoken">
-                          <header>
-                            <span>{sandhiCopy.actualSound}</span>
-                            <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</strong>
-                            <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
-                          </header>
-                          <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.actualSound}: ní hǎo`}>
-                            {[24, 54, 84, 114, 144].map((y, index) => (
-                              <g key={y} className="sandhi-pitch-gridline">
-                                <line x1="12" y1={y} x2="308" y2={y} />
-                                <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
-                              </g>
-                            ))}
-                            <path className="sandhi-pitch-path changed" d="M22 112 Q84 76 151 24" />
-                            <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
-                            <text className="sandhi-syllable-label changed" x="88" y="164" textAnchor="middle">ní</text>
-                            <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
-                          </svg>
-                        </article>
-                      </div>
-                    </div>
-                  )}
-
-                  {toneSandhiSlide === 1 && (
-                    <article className="sandhi-rule-card two-thirds lesson-focus-card">
-                      <div className="sandhi-rule-visual" aria-hidden="true">
-                        <span className="tone-shape third">∨</span><b>+</b><span className="tone-shape third">∨</span><b>→</b><span className="tone-shape second">／</span><b>+</b><span className="tone-shape third">∨</span>
-                      </div>
-                      <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /><span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好">nǐ hǎo</span></button>
-                    </article>
-                  )}
-
-                  {toneSandhiSlide === 2 && (
-                    <article className="sandhi-rule-card half-third lesson-focus-card">
-                      <div className="sandhi-half-third-visual" aria-hidden="true">
-                        <svg viewBox="0 0 250 90">
-                          <path className="full-third" d="M14 26 C52 76 89 78 123 24" />
-                          <path className="cut-third" d="M142 26 C174 72 205 74 232 68" />
-                          <line x1="126" y1="10" x2="126" y2="80" />
+                <div className="sandhi-third-learn">
+                  <div className="sandhi-third-main">
+                    <div className="sandhi-demo-grid">
+                      <article className="sandhi-pitch-demo written">
+                        <header>
+                          <span>{sandhiCopy.writtenForm}</span>
+                          <strong data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</strong>
+                        </header>
+                        <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.writtenForm}: nǐ hǎo`}>
+                          {[24, 54, 84, 114, 144].map((y, index) => (
+                            <g key={y} className="sandhi-pitch-gridline">
+                              <line x1="12" y1={y} x2="308" y2={y} />
+                              <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
+                            </g>
+                          ))}
+                          <path className="sandhi-pitch-path first" d="M22 84 C54 137 88 153 116 144 C135 137 146 82 151 30" />
+                          <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
+                          <text className="sandhi-syllable-label first" x="88" y="164" textAnchor="middle">nǐ</text>
+                          <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
                         </svg>
-                      </div>
-                      <button onClick={(event) => {
-                        if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
-                        speak("很忙");
-                      }} aria-label={`${sandhiCopy.listen} 很忙`}>
-                        <img src="/icons/listen.png" alt="" />
-                        <span data-pinyin-zoom="hěn máng" data-pinyin-speech="很忙">hěn máng</span>
-                      </button>
-                    </article>
-                  )}
+                      </article>
+                      <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
+                      <article className="sandhi-pitch-demo spoken">
+                        <header>
+                          <span>{sandhiCopy.actualSound}</span>
+                          <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</strong>
+                          <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
+                        </header>
+                        <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.actualSound}: ní hǎo`}>
+                          {[24, 54, 84, 114, 144].map((y, index) => (
+                            <g key={y} className="sandhi-pitch-gridline">
+                              <line x1="12" y1={y} x2="308" y2={y} />
+                              <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
+                            </g>
+                          ))}
+                          <path className="sandhi-pitch-path changed" d="M22 112 Q84 76 151 24" />
+                          <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
+                          <text className="sandhi-syllable-label changed" x="88" y="164" textAnchor="middle">ní</text>
+                          <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
+                        </svg>
+                      </article>
+                    </div>
+                  </div>
 
-                  <LessonSlideNav index={toneSandhiSlide} total={3} copy={slideCopy} onChange={setToneSandhiSlide} />
+                  <article className="sandhi-rule-card sandhi-third-supplement two-thirds">
+                    <div className="sandhi-rule-visual" aria-label={sandhiCopy.twoThirds}>
+                      <span className="tone-shape third">∨</span><b>+</b><span className="tone-shape third">∨</span><b>→</b><span className="tone-shape second">／</span><b>+</b><span className="tone-shape third">∨</span>
+                    </div>
+                    <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /><span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好">nǐ hǎo → ní hǎo</span></button>
+                  </article>
+
+                  <article className="sandhi-rule-card sandhi-third-supplement half-third">
+                    <div className="sandhi-half-third-visual" aria-label={sandhiCopy.halfThird}>
+                      <svg viewBox="0 0 250 90">
+                        <path className="full-third" d="M14 26 C52 76 89 78 123 24" />
+                        <path className="cut-third" d="M142 26 C174 72 205 74 232 68" />
+                        <line x1="126" y1="10" x2="126" y2="80" />
+                      </svg>
+                    </div>
+                    <div className="sandhi-half-third-copy">
+                      <strong>{sandhiCopy.halfThird}</strong>
+                      <span>→</span>
+                      <em>{language === "zh" ? "半三声" : language === "ko" ? "반3성" : "Half-third"}</em>
+                    </div>
+                    <button onClick={(event) => {
+                      if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
+                      speak("很忙");
+                    }} aria-label={`${sandhiCopy.listen} 很忙`}>
+                      <img src="/icons/listen.png" alt="" />
+                      <span data-pinyin-zoom="hěn máng" data-pinyin-speech="很忙">hěn máng</span>
+                    </button>
+                  </article>
                 </div>
               )}
 
@@ -6702,7 +6693,6 @@ export default function Home() {
                     onClick={() => {
                       setToneSandhiTopic(topic);
                       setToneSandhiStage("learn");
-                      setToneSandhiSlide(0);
                       setToneSandhiPracticeIndex(0);
                     }}
                     role="tab"

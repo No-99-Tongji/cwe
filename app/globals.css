@@ -13134,6 +13134,103 @@ body {
   object-fit: contain;
 }
 
+/* Third-tone recognition is one classroom page: a dominant comparison chart followed by two concise rule strips. */
+.custom-main-card .sandhi-third-learn {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 12px;
+}
+
+.custom-main-card .sandhi-third-main {
+  min-height: 0;
+}
+
+.custom-main-card .sandhi-third-main .sandhi-demo-grid {
+  height: 100%;
+}
+
+.custom-main-card .sandhi-third-supplement {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) minmax(230px, 0.9fr);
+  grid-template-areas: "visual example";
+  min-height: 108px;
+  padding: 10px 22px;
+  align-items: center;
+  border-color: #d6e5f1;
+  background: #fbfdff;
+}
+
+.custom-main-card .sandhi-third-supplement .sandhi-rule-visual,
+.custom-main-card .sandhi-third-supplement .sandhi-half-third-visual {
+  grid-area: visual;
+  margin: 0;
+}
+
+.custom-main-card .sandhi-third-supplement .sandhi-rule-visual {
+  min-height: 0;
+}
+
+.custom-main-card .sandhi-third-supplement .sandhi-rule-visual .tone-shape {
+  font-size: clamp(36px, 4vw, 48px);
+}
+
+.custom-main-card .sandhi-third-supplement > button {
+  grid-area: example;
+  justify-self: center;
+  margin: 0;
+}
+
+.custom-main-card .sandhi-third-supplement .sandhi-half-third-visual {
+  width: min(230px, 100%);
+  justify-self: center;
+}
+
+.custom-main-card .sandhi-third-supplement .sandhi-half-third-visual svg {
+  height: 66px;
+}
+
+.custom-main-card .sandhi-third-supplement.half-third {
+  grid-template-columns: minmax(190px, 0.7fr) minmax(210px, 0.9fr) minmax(180px, 0.6fr);
+  grid-template-areas: "visual label example";
+}
+
+.custom-main-card .sandhi-half-third-copy {
+  display: flex;
+  grid-area: label;
+  gap: 8px;
+  align-items: center;
+  justify-self: end;
+  color: #526981;
+  font-size: clamp(18px, 2vw, 22px);
+  white-space: nowrap;
+}
+
+.custom-main-card .sandhi-half-third-copy strong {
+  font-weight: 800;
+}
+
+.custom-main-card .sandhi-half-third-copy em {
+  color: #4aaa70;
+  font-style: normal;
+  font-weight: 900;
+}
+
+@media (max-width: 760px) {
+  .custom-main-card .sandhi-third-supplement {
+    grid-template-columns: 1fr;
+    grid-template-areas: "visual" "example";
+    gap: 6px;
+    padding: 12px;
+  }
+
+  .custom-main-card .sandhi-half-third-copy {
+    justify-self: center;
+  }
+
+  .custom-main-card .sandhi-third-supplement.half-third {
+    grid-template-areas: "visual" "label" "example";
+  }
+}
+
 /* Delta patch: stable transparent initial art and a compact, teacher-led speaking flow. */
 .custom-main-card .example-image-card {
   overflow: hidden;
