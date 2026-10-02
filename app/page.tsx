@@ -2008,7 +2008,7 @@ const toneSandhiUi: Record<Language, {
     spellingNote: "注意：正式拼音仍写作 nǐ hǎo，不改成 ní hǎo。",
     twoThirds: "三声 + 三声",
     twoThirdsRule: "前一个三声上扬，读成二声；后一个保持三声。",
-    halfThird: "三声 + 非三声",
+    halfThird: "三声 + 一 / 二 / 四声 / 轻声",
     halfThirdRule: "前一个三声只下降，不再升回来，这叫“半三声”。",
     tryIt: "听一听，再选出自然的实际读音",
     chooseReading: "应该怎样读？",
@@ -2046,7 +2046,7 @@ const toneSandhiUi: Record<Language, {
     spellingNote: "주의: 정식 병음은 ní hǎo가 아니라 nǐ hǎo로 씁니다.",
     twoThirds: "3성 + 3성",
     twoThirdsRule: "앞의 3성은 올라가는 2성으로, 뒤의 3성은 그대로 읽어요.",
-    halfThird: "3성 + 3성 이외",
+    halfThird: "3성 + 1 · 2 · 4성 · 경성",
     halfThirdRule: "앞의 3성은 낮게 내려가기만 하고 다시 올리지 않아요. 이를 반3성이라고 해요.",
     tryIt: "먼저 듣고 자연스러운 실제 발음을 고르세요",
     chooseReading: "어떻게 읽을까요?",
@@ -2084,7 +2084,7 @@ const toneSandhiUi: Record<Language, {
     spellingNote: "Official pinyin remains nǐ hǎo; do not respell it as ní hǎo.",
     twoThirds: "Tone 3 + Tone 3",
     twoThirdsRule: "The first third tone rises like Tone 2; the second remains Tone 3.",
-    halfThird: "Tone 3 + another tone",
+    halfThird: "Tone 3 + Tone 1 / 2 / 4 / neutral",
     halfThirdRule: "The first third tone stays low and does not rise again. This is the half-third tone.",
     tryIt: "Listen, then choose the natural spoken form",
     chooseReading: "How should it sound?",
@@ -5752,7 +5752,7 @@ export default function Home() {
                         </svg>
                         <div className="sandhi-pitch-example">
                           <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
-                          <span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>{renderPinyinText("nǐ hǎo")}</span>
+                          <small>{language === "zh" ? "书写" : language === "ko" ? "표기" : "Written"}</small>
                         </div>
                       </article>
                       <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
@@ -5775,24 +5775,28 @@ export default function Home() {
                         </svg>
                         <div className="sandhi-pitch-example">
                           <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
-                          <span data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>{renderPinyinText("ní hǎo")}</span>
+                          <small>{language === "zh" ? "实际读音" : language === "ko" ? "실제 발음" : "Actual sound"}</small>
                         </div>
                       </article>
                     </div>
                   </div>
 
+                  <div className="sandhi-third-formula" aria-label={sandhiCopy.twoThirds}>
+                    <span>3</span><b>+</b><span>3</span><b>→</b><em>2</em><b>+</b><span>3</span>
+                  </div>
+
                   <article className="sandhi-rule-card sandhi-third-supplement half-third sandhi-half-third-rule">
+                    <div className="sandhi-half-third-copy">
+                      <strong>{sandhiCopy.halfThird}</strong>
+                      <span>→</span>
+                      <em>{language === "zh" ? "半三声" : language === "ko" ? "반3성" : "Half-third"}</em>
+                    </div>
                     <div className="sandhi-half-third-visual" aria-label={sandhiCopy.halfThird}>
                       <svg viewBox="0 0 250 90">
                         <path className="full-third" d="M14 26 C52 76 89 78 123 24" />
                         <path className="cut-third" d="M142 26 C174 72 205 74 232 68" />
                         <line x1="126" y1="10" x2="126" y2="80" />
                       </svg>
-                    </div>
-                    <div className="sandhi-half-third-copy">
-                      <strong>{sandhiCopy.halfThird}</strong>
-                      <span>→</span>
-                      <em>{language === "zh" ? "半三声" : language === "ko" ? "반3성" : "Half-third"}</em>
                     </div>
                     <button onClick={(event) => {
                       if ((event.target as Element).closest("[data-pinyin-zoom]")) return;

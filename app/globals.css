@@ -13313,6 +13313,110 @@ body {
   font-weight: 900;
 }
 
+/* Keep the third-tone lesson as one projection-friendly comparison with one related supplement. */
+.custom-main-card .sandhi-third-learn {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  gap: 10px;
+}
+
+.custom-main-card .sandhi-third-main .sandhi-demo-grid {
+  align-items: stretch;
+}
+
+.custom-main-card .sandhi-third-main .sandhi-pitch-demo {
+  height: 100%;
+}
+
+.custom-main-card .sandhi-pitch-example {
+  min-height: 46px;
+  padding: 7px 12px 9px;
+  font-family: inherit;
+}
+
+.custom-main-card .sandhi-pitch-example small {
+  color: #6f8194;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.custom-main-card .sandhi-pitch-demo.spoken .sandhi-pitch-example small {
+  color: #9a7613;
+}
+
+.custom-main-card .sandhi-change-arrow span {
+  width: 42px;
+  height: 42px;
+  background: #ffeb9c;
+  color: #7d6927;
+  font-size: 24px;
+  box-shadow: 0 3px 0 #e8d278;
+}
+
+.custom-main-card .sandhi-third-formula {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #536a82;
+  font-family: var(--font-pinyin);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.custom-main-card .sandhi-third-formula b {
+  color: #91a3b5;
+  font-weight: 700;
+}
+
+.custom-main-card .sandhi-third-formula em {
+  color: #edaa1a;
+  font-style: normal;
+}
+
+.custom-main-card .sandhi-third-supplement.half-third.sandhi-half-third-rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "label"
+    "visual"
+    "example";
+  gap: 5px;
+  min-height: 0;
+  padding: 12px 20px 10px;
+  justify-items: center;
+  background: #fbfdff;
+}
+
+.custom-main-card .sandhi-third-supplement.half-third.sandhi-half-third-rule .sandhi-half-third-copy {
+  grid-area: label;
+  justify-self: center;
+  gap: 8px;
+  font-size: clamp(16px, 1.9vw, 21px);
+}
+
+.custom-main-card .sandhi-third-supplement.half-third.sandhi-half-third-rule .sandhi-half-third-visual {
+  grid-area: visual;
+  width: min(360px, 82%);
+  justify-self: center;
+}
+
+.custom-main-card .sandhi-third-supplement.half-third.sandhi-half-third-rule .sandhi-half-third-visual svg {
+  display: block;
+  width: 100%;
+  height: 98px;
+}
+
+.custom-main-card .sandhi-half-third-rule > button {
+  grid-area: example;
+  justify-self: center;
+  min-height: 38px;
+  padding: 4px 12px 6px;
+}
+
 @media (max-width: 760px) {
   .custom-main-card .sandhi-third-supplement {
     grid-template-columns: 1fr;
