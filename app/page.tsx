@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { chunkAudioManager } from "./audio-library";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
 
 type Language = "zh" | "ko" | "en";
@@ -2630,69 +2631,8 @@ function shuffle<T>(items: T[]) {
   return [...items].sort(() => Math.random() - 0.5);
 }
 
-const initialTtsText: Record<string, string> = {
-  b: "玻", p: "坡", m: "摸", f: "佛", d: "得", t: "特", n: "讷", l: "勒",
-  g: "哥", k: "科", h: "喝", j: "基", q: "欺", x: "希", zh: "知", ch: "吃",
-  sh: "诗", r: "日", z: "资", c: "雌", s: "思", y: "衣", w: "乌",
-};
-
-let speechRequestId = 0;
-
-function scoreMandarinVoice(voice: SpeechSynthesisVoice) {
-  const lang = voice.lang.toLowerCase().replace("_", "-");
-  const name = voice.name.toLowerCase();
-  if (!lang.startsWith("zh") && !lang.startsWith("cmn")) return -1;
-
-  let score = lang === "zh-cn" || lang === "cmn-cn" ? 120 : 45;
-  if (/xiaoxiao|yunxi|yunyang|xiaoyi/.test(name)) score += 100;
-  if (/ting-ting|tingting|普通话|mandarin/.test(name)) score += 75;
-  if (/natural|neural|online/.test(name)) score += 60;
-  if (/cantonese|hong kong|taiwan|sin-ji|mei-jia/.test(name)) score -= 70;
-  return score;
-}
-
-function naturalMandarinVoice() {
-  return window.speechSynthesis
-    .getVoices()
-    .map((voice) => ({ voice, score: scoreMandarinVoice(voice) }))
-    .filter(({ score }) => score >= 0)
-    .sort((a, b) => b.score - a.score)[0]?.voice ?? null;
-}
-
-function prepareTtsText(text: string) {
-  const normalized = text.trim().replace(/v/g, "ü");
-  if (initialTtsText[normalized]) return initialTtsText[normalized];
-  if (/^[a-zü]+$/i.test(normalized) && !/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(normalized)) {
-    return applyToneMark(normalized.toLowerCase(), 1);
-  }
-  return normalized;
-}
-
-function speakWhenReady(text: string, requestId: number, attempt = 0) {
-  if (requestId !== speechRequestId) return;
-  const synth = window.speechSynthesis;
-  const voices = synth.getVoices();
-  if (!voices.length && attempt < 5) {
-    window.setTimeout(() => speakWhenReady(text, requestId, attempt + 1), 120);
-    return;
-  }
-
-  const preparedText = prepareTtsText(text);
-  const utterance = new SpeechSynthesisUtterance(preparedText);
-  const voice = naturalMandarinVoice();
-  if (voice) utterance.voice = voice;
-  utterance.lang = voice?.lang ?? "zh-CN";
-  utterance.rate = initialTtsText[text.trim()] ? 0.82 : preparedText.length <= 2 ? 0.86 : 0.92;
-  utterance.pitch = 1;
-  utterance.volume = 1;
-  synth.speak(utterance);
-}
-
 function speak(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  const requestId = ++speechRequestId;
-  window.speechSynthesis.cancel();
-  window.setTimeout(() => speakWhenReady(text, requestId), 40);
+  void chunkAudioManager.playText(text);
 }
 
 function playCoinSound() {
@@ -3631,10 +3571,9 @@ export default function Home() {
   const recordingStreamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
   const recordingUrlRef = useRef("");
-  const initialAudioRef = useRef<HTMLAudioElement | null>(null);
-  const mediaAudioCacheRef = useRef<Map<string, HTMLAudioElement>>(new Map());
   const mediaPreloadRef = useRef<Set<string>>(new Set());
   const [audioRetrySource, setAudioRetrySource] = useState("");
+  const [audioUnavailable, setAudioUnavailable] = useState("");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
     know: true,
@@ -3822,21 +3761,7 @@ export default function Home() {
     if (lesson !== "spellLab") return;
     const entry = getSpellSyllable(selectedSpellInitial, selectedSpellFinal);
     if (entry?.status !== "common") return;
-    const audioElements = syllableToneCards(entry.syllable)
-      .map((tone) => pinyinRecordingPath(tone))
-      .filter((source): source is string => Boolean(source))
-      .map((source) => {
-        const audio = new Audio(source);
-        audio.preload = "auto";
-        return audio;
-      });
-
-    return () => {
-      audioElements.forEach((audio) => {
-        audio.removeAttribute("src");
-        audio.load();
-      });
-    };
+    void Promise.all(syllableToneCards(entry.syllable).map((tone) => chunkAudioManager.preloadText(tone)));
   }, [lesson, selectedSpellInitial, selectedSpellFinal]);
 
   useEffect(() => {
@@ -3867,14 +3792,7 @@ export default function Home() {
       const image = new Image();
       image.src = source;
     });
-    audioSources.forEach((source) => {
-      const key = `audio:${source}`;
-      if (mediaPreloadRef.current.has(key)) return;
-      mediaPreloadRef.current.add(key);
-      const audio = new Audio(source);
-      audio.preload = "auto";
-      mediaAudioCacheRef.current.set(source, audio);
-    });
+    void chunkAudioManager.preloadSources(audioSources);
   }, [lesson, practiceLesson, section, selectedCard, selectedFinal]);
 
   useEffect(() => {
@@ -3935,9 +3853,8 @@ export default function Home() {
 
   function selectFinalForStudy(final: string) {
     setSelectedFinal(final);
-    const source = finalRecordingPath(final);
-    setAudioRetrySource(source ? "" : final);
-    if (source) playRecordedAudio(source);
+    setAudioRetrySource("");
+    playPinyinAudio(final);
   }
 
   function selectOverallSyllable(syllable: string) {
@@ -3951,66 +3868,25 @@ export default function Home() {
   }
 
   function playRecordedAudio(source: string) {
-    if (typeof window === "undefined") return;
-    if (initialAudioRef.current) {
-      initialAudioRef.current.pause();
-      initialAudioRef.current.currentTime = 0;
-    }
-    const audio = mediaAudioCacheRef.current.get(source) ?? new Audio(source);
-    audio.preload = "auto";
-    mediaAudioCacheRef.current.set(source, audio);
-    audio.onerror = () => setAudioRetrySource(source);
-    audio.oncanplay = () => setAudioRetrySource((current) => current === source ? "" : current);
-    initialAudioRef.current = audio;
-    audio.currentTime = 0;
-    void audio.play().catch(() => undefined);
+    void chunkAudioManager.playSources([source]).then((played) => {
+      setAudioRetrySource(played ? "" : source);
+    });
   }
 
   function playPinyinSequence(pinyin: string) {
-    const sources = pinyin
-      .split(/\s+/u)
-      .map((syllable) => pinyinRecordingPath(syllable))
-      .filter((source): source is string => Boolean(source));
-    if (!sources.length || typeof window === "undefined") return;
-
-    let index = 0;
-    const playNext = () => {
-      const source = sources[index];
-      const audio = mediaAudioCacheRef.current.get(source) ?? new Audio(source);
-      audio.preload = "auto";
-      mediaAudioCacheRef.current.set(source, audio);
-      audio.onerror = () => setAudioRetrySource(source);
-      initialAudioRef.current = audio;
-      audio.addEventListener("ended", () => {
-        index += 1;
-        if (index < sources.length) playNext();
-      }, { once: true });
-      void audio.play().catch(() => undefined);
-    };
-    initialAudioRef.current?.pause();
-    playNext();
+    void chunkAudioManager.playText(pinyin);
   }
 
   function playInitialAudio(initial: string) {
-    playRecordedAudio(`/audio/initials/${initial}.mp3`);
+    void chunkAudioManager.playText(initial);
   }
 
-  function playPinyinAudio(pinyin: string, _fallbackSpeech = pinyin) {
-    const recording = pinyinRecordingPath(pinyin);
-    if (recording) {
-      playRecordedAudio(recording);
-      return;
-    }
-    console.warn(`[pinyin-audio] Missing recording for ${pinyin}`);
+  function playPinyinAudio(pinyin: string) {
+    void chunkAudioManager.playText(pinyin);
   }
 
   function playPinyinTone(tone: string) {
-    const recording = pinyinRecordingPath(tone);
-    if (recording) {
-      playRecordedAudio(recording);
-      return;
-    }
-    console.warn(`[pinyin-audio] Missing recording for ${tone}`);
+    void chunkAudioManager.playText(tone);
   }
 
   function playPinyinZoomAudio() {
@@ -4018,11 +3894,7 @@ export default function Home() {
       playRecordedAudio(pinyinZoom.audio);
       return;
     }
-    if (pinyinZoom?.speakWhenAudioMissing) {
-      speak(pinyinZoom.speech);
-      return;
-    }
-    if (pinyinZoom) console.warn(`[pinyin-audio] Missing recording for ${pinyinZoom.display}`);
+    if (pinyinZoom) void chunkAudioManager.playText(pinyinZoom.speech);
   }
 
   function clearTwisterTimer() {
@@ -4191,7 +4063,16 @@ export default function Home() {
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
     recordingStreamRef.current?.getTracks().forEach((track) => track.stop());
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
-    initialAudioRef.current?.pause();
+    chunkAudioManager.stop();
+  }, []);
+
+  useEffect(() => {
+    const handleMissingAudio = (event: Event) => {
+      const detail = (event as CustomEvent<{ text?: string }>).detail;
+      setAudioUnavailable(detail?.text || "audio unavailable");
+    };
+    window.addEventListener("chunk-audio-missing", handleMissingAudio);
+    return () => window.removeEventListener("chunk-audio-missing", handleMissingAudio);
   }, []);
 
   useEffect(() => {
@@ -4255,7 +4136,7 @@ export default function Home() {
     stopToneSequence();
     setToneLesson(nextTone);
     setToneAnimationKey((value) => value + 1);
-    playRecordedAudio(`/audio/finals/a-${nextTone}.mp3`);
+    playPinyinAudio(applyToneMark("a", nextTone));
   }
 
   function playToneSequence() {
@@ -4266,7 +4147,7 @@ export default function Home() {
       const timer = window.setTimeout(() => {
         setToneLesson(index + 1);
         setToneAnimationKey((value) => value + 1);
-        playRecordedAudio(`/audio/finals/a-${index + 1}.mp3`);
+        playPinyinAudio(applyToneMark("a", index + 1));
       }, delay);
       toneSequenceTimers.current.push(timer);
       delay += duration + 420;
@@ -6991,6 +6872,15 @@ export default function Home() {
                 : language === "ko"
                   ? "오디오를 불러오지 못했습니다. 다시 시도하세요."
                   : "Audio could not load. Click to retry."}
+            </button>
+          )}
+          {audioUnavailable && (
+            <button className="media-retry-banner audio-missing-banner" onClick={() => setAudioUnavailable("")}>
+              {language === "zh"
+                ? `audio unavailable: ${audioUnavailable}`
+                : language === "ko"
+                  ? `오디오를 찾을 수 없습니다: ${audioUnavailable}`
+                  : `audio unavailable: ${audioUnavailable}`}
             </button>
           )}
           <div
