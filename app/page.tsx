@@ -736,6 +736,15 @@ const finalCategoryData: Record<FinalCategoryKey, string[]> = {
   triple: tripleFinals,
 };
 
+const finalOverviewRows: Record<FinalCategoryKey, readonly (readonly string[])[]> = {
+  simple: [["a", "o", "e", "i", "u", "ü"]],
+  compound: [["ai", "ei", "ui", "ao"], ["ou", "iu", "ie", "üe"]],
+  special: [["er"]],
+  frontNasal: [["an", "en", "in"], ["un", "ün"]],
+  backNasal: [["ang", "eng"], ["ing", "ong"]],
+  triple: [["ia", "iao", "ian", "iang", "iong"], ["ua", "uo", "uai", "uan", "uang"], ["üe", "üan"]],
+};
+
 const toneForms: Record<string, string[]> = {
   a: ["ā", "á", "ǎ", "à"],
   o: ["ō", "ó", "ǒ", "ò"],
@@ -6622,12 +6631,7 @@ export default function Home() {
                     <span className="final-count">{items.length}</span>
                     <strong>{finalCategoryTitle(key)}</strong>
                     <span className={`final-items final-items-${key}`}>
-                      {(key === "compound"
-                        ? [["ai", "ei", "ui", "ao"], ["ou", "iu", "ie", "üe"]]
-                        : key === "triple"
-                          ? [["ia", "iao", "ian", "iang", "iong"], ["ua", "uo", "uai", "uan", "uang"], ["üe", "üan"]]
-                          : [items]
-                      ).map((row, rowIndex) => (
+                      {finalOverviewRows[key].map((row, rowIndex) => (
                         <span className="final-items-row" key={`${key}-row-${rowIndex}`}>
                           {row.map((item) => <span key={item}>{renderPinyinText(item)}</span>)}
                         </span>
