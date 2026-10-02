@@ -13324,7 +13324,7 @@ body {
 
 .custom-main-card .typing-workspace {
   display: grid;
-  grid-template-columns: 164px minmax(0, 1fr);
+  grid-template-columns: 128px minmax(0, 1fr);
   width: 100%;
   min-height: 270px;
   overflow: hidden;
@@ -13339,7 +13339,7 @@ body {
   justify-items: center;
   gap: 18px;
   min-width: 0;
-  padding: 18px 14px;
+  padding: 18px 8px;
   border-right: 1px solid #e2edf6;
   background: #f8fcff;
 }
@@ -13348,7 +13348,7 @@ body {
   display: grid;
   align-content: center;
   min-width: 0;
-  padding: 18px 22px;
+  padding: 18px 10px;
 }
 
 .custom-main-card .typing-response-panel .typing-exercise-number {
@@ -13367,14 +13367,28 @@ body {
   flex-wrap: wrap;
   align-items: stretch;
   justify-content: center;
-  gap: 8px;
+  column-gap: 16px;
+  row-gap: 16px;
+}
+
+.custom-main-card .typing-syllable-group {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 16px;
 }
 
 .custom-main-card .typing-syllable-choice {
-  flex: 0 0 176px;
-  min-width: 176px;
-  gap: 8px;
-  padding: 12px 0;
+  box-sizing: border-box;
+  flex: 0 0 184px;
+  min-width: 184px;
+  min-height: 180px;
+  padding: 20px 4px 14px;
+  gap: 0;
+  grid-template-rows: auto auto 1fr;
+  align-items: center;
+  justify-items: center;
 }
 
 .custom-main-card .typing-sentence-stop {
@@ -13393,7 +13407,7 @@ body {
 }
 
 .custom-main-card .typing-syllable-choice button {
-  width: 32px;
+  width: 100%;
   min-width: 32px;
   height: 36px;
   min-height: 36px;
@@ -13402,9 +13416,46 @@ body {
 }
 
 .custom-main-card .typing-syllable-choice > div {
-  grid-template-columns: repeat(5, 32px);
-  justify-content: center;
-  gap: 4px;
+  align-self: end;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  gap: 6px;
+}
+
+.custom-main-card .typing-stage-progress button {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #6e8195;
+  box-shadow: none;
+  font: inherit;
+}
+
+.custom-main-card .typing-stage-progress button.active {
+  border-color: #cbe8f6;
+  background: #eaf7fd;
+  color: #1689b9;
+}
+
+.custom-main-card .typing-workspace.advanced {
+  grid-template-columns: 188px minmax(0, 1fr);
+}
+
+.custom-main-card .typing-workspace.advanced .typing-media-rail {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 16px;
+}
+
+.custom-main-card .typing-workspace.advanced .typing-timer,
+.custom-main-card .typing-workspace.advanced .typing-timer-tabs {
+  width: 100%;
+}
+
+.custom-main-card .typing-workspace.advanced .typing-response-panel {
+  align-content: center;
 }
 
 .custom-main-card .typing-result-bar {
@@ -13442,11 +13493,15 @@ body {
   }
 
   .custom-main-card .typing-syllables {
-    gap: 7px;
+    row-gap: 12px;
+  }
+
+  .custom-main-card .typing-syllable-group {
+    gap: 12px;
   }
 
   .custom-main-card .typing-syllable-choice {
-    flex-basis: 176px;
-    min-width: 176px;
+    flex-basis: 184px;
+    min-width: 184px;
   }
 }
