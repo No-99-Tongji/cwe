@@ -37,12 +37,16 @@ type TypingMode = "beginner" | "intermediate" | "advanced";
 type TypingTimerLevel = "easy" | "normal" | "challenge";
 type TypingResult = "" | "correct" | "wrong" | "timeout";
 type TypingRoundSize = 10 | 20 | "all";
+type TypingSyllable = {
+  hanzi: string;
+  base: string;
+  tone: number;
+};
 type TypingExercise = {
   id: string;
   zh: string;
   icon: string;
-  syllables: string[];
-  tones: number[];
+  syllables: TypingSyllable[];
   source: "word" | "sentence";
   meaning: Record<Language, string>;
 };
@@ -1307,43 +1311,47 @@ const speakingTopics: SpeakingTopic[] = [
   },
 ];
 
-function parsePinyinForTyping(pinyin: string) {
-  const markedSyllables = pinyin.match(/[A-Za-z\u00c0-\u024f\u1e00-\u1eff]+/gu) ?? [];
-  return markedSyllables.map((marked) => {
-    const decomposed = marked.toLowerCase().normalize("NFD");
-    const toneMark = decomposed.match(/[\u0304\u0301\u030c\u0300]/u)?.[0];
-    const tone = toneMark ? ({ "\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4 } as const)[toneMark as "\u0304" | "\u0301" | "\u030c" | "\u0300"] : 5;
-    const syllable = decomposed
-      .replace(/u\u0308/gu, "ü")
-      .replace(/[\u0300-\u036f]/gu, "")
-      .replace(/[^a-zü]/gu, "");
-    return { syllable, tone };
-  }).filter((part) => part.syllable.length > 0);
-}
-
-function createTypingExercise(
+function typingExercise(
   id: string,
   zh: string,
-  pinyin: string,
   icon: string,
   source: TypingExercise["source"],
   meaning: Record<Language, string>,
-): TypingExercise | null {
-  const parts = parsePinyinForTyping(pinyin);
-  if (parts.length === 0 || /[_/]/u.test(zh)) return null;
-  return { id, zh, icon, source, meaning, syllables: parts.map((part) => part.syllable), tones: parts.map((part) => part.tone) };
+  syllables: TypingSyllable[],
+): TypingExercise {
+  return { id, zh, icon, source, meaning, syllables };
 }
 
-// The typing pool stays in sync with the words and sentences already taught in speaking lessons.
-const learnedVocabulary = speakingTopics.flatMap((topic) => topic.items.map((item, index) => (
-  createTypingExercise(`${topic.key}-word-${index}`, item.word, item.pinyin, item.icon, "word", item.meaning)
-))).filter((item): item is TypingExercise => Boolean(item));
-
-const learnedSentences = speakingTopics.flatMap((topic) => topic.items.map((item, index) => (
-  item.sentence.zh === item.word ? null : createTypingExercise(`${topic.key}-sentence-${index}`, item.sentence.zh, item.sentence.pinyin, topic.icon, "sentence", item.sentence.meaning)
-))).filter((item): item is TypingExercise => Boolean(item));
-
-const typingPool: TypingExercise[] = [...learnedVocabulary, ...learnedSentences];
+const typingPool: TypingExercise[] = [
+  typingExercise("word-swimming", "游泳", "🏊", "word", localized("swimming", "수영", "swimming"), [{ hanzi: "游", base: "you", tone: 2 }, { hanzi: "泳", base: "yong", tone: 3 }]),
+  typingExercise("word-apple", "苹果", "🍎", "word", localized("apple", "사과", "apple"), [{ hanzi: "苹", base: "ping", tone: 2 }, { hanzi: "果", base: "guo", tone: 3 }]),
+  typingExercise("word-dad", "爸爸", "👨", "word", localized("dad", "아빠", "dad"), [{ hanzi: "爸", base: "ba", tone: 4 }, { hanzi: "爸", base: "ba", tone: 5 }]),
+  typingExercise("word-hamburger", "汉堡包", "🍔", "word", localized("hamburger", "햄버거", "hamburger"), [{ hanzi: "汉", base: "han", tone: 4 }, { hanzi: "堡", base: "bao", tone: 3 }, { hanzi: "包", base: "bao", tone: 1 }]),
+  typingExercise("word-chinese-person", "中国人", "🌏", "word", localized("Chinese person", "중국 사람", "Chinese person"), [{ hanzi: "中", base: "zhong", tone: 1 }, { hanzi: "国", base: "guo", tone: 2 }, { hanzi: "人", base: "ren", tone: 2 }]),
+  typingExercise("word-like", "喜欢", "❤️", "word", localized("to like", "좋아하다", "to like"), [{ hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }]),
+  typingExercise("word-coffee", "咖啡", "☕", "word", localized("coffee", "커피", "coffee"), [{ hanzi: "咖", base: "ka", tone: 1 }, { hanzi: "啡", base: "fei", tone: 1 }]),
+  typingExercise("word-mom", "妈妈", "👩", "word", localized("mom", "엄마", "mom"), [{ hanzi: "妈", base: "ma", tone: 1 }, { hanzi: "妈", base: "ma", tone: 5 }]),
+  typingExercise("word-teacher", "老师", "👩‍🏫", "word", localized("teacher", "선생님", "teacher"), [{ hanzi: "老", base: "lao", tone: 3 }, { hanzi: "师", base: "shi", tone: 1 }]),
+  typingExercise("word-student", "学生", "🧑‍🎓", "word", localized("student", "학생", "student"), [{ hanzi: "学", base: "xue", tone: 2 }, { hanzi: "生", base: "sheng", tone: 1 }]),
+  typingExercise("word-friend", "朋友", "🧑‍🤝‍🧑", "word", localized("friend", "친구", "friend"), [{ hanzi: "朋", base: "peng", tone: 2 }, { hanzi: "友", base: "you", tone: 3 }]),
+  typingExercise("word-hello", "你好", "👋", "word", localized("hello", "안녕하세요", "hello"), [{ hanzi: "你", base: "ni", tone: 3 }, { hanzi: "好", base: "hao", tone: 3 }]),
+  typingExercise("word-thanks", "谢谢", "🙏", "word", localized("thank you", "감사합니다", "thank you"), [{ hanzi: "谢", base: "xie", tone: 4 }, { hanzi: "谢", base: "xie", tone: 5 }]),
+  typingExercise("word-goodbye", "再见", "👋", "word", localized("goodbye", "안녕히 가세요", "goodbye"), [{ hanzi: "再", base: "zai", tone: 4 }, { hanzi: "见", base: "jian", tone: 4 }]),
+  typingExercise("word-fruit", "水果", "🍐", "word", localized("fruit", "과일", "fruit"), [{ hanzi: "水", base: "shui", tone: 3 }, { hanzi: "果", base: "guo", tone: 3 }]),
+  typingExercise("word-watermelon", "西瓜", "🍉", "word", localized("watermelon", "수박", "watermelon"), [{ hanzi: "西", base: "xi", tone: 1 }, { hanzi: "瓜", base: "gua", tone: 1 }]),
+  typingExercise("word-banana", "香蕉", "🍌", "word", localized("banana", "바나나", "banana"), [{ hanzi: "香", base: "xiang", tone: 1 }, { hanzi: "蕉", base: "jiao", tone: 1 }]),
+  typingExercise("word-panda", "熊猫", "🐼", "word", localized("panda", "판다", "panda"), [{ hanzi: "熊", base: "xiong", tone: 2 }, { hanzi: "猫", base: "mao", tone: 1 }]),
+  typingExercise("word-travel", "旅行", "✈️", "word", localized("travel", "여행", "travel"), [{ hanzi: "旅", base: "lü", tone: 3 }, { hanzi: "行", base: "xing", tone: 2 }]),
+  typingExercise("word-music", "音乐", "🎵", "word", localized("music", "음악", "music"), [{ hanzi: "音", base: "yin", tone: 1 }, { hanzi: "乐", base: "yue", tone: 4 }]),
+  typingExercise("sentence-love-you", "我爱你。", "💛", "sentence", localized("I love you.", "나는 너를 사랑해.", "I love you."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "爱", base: "ai", tone: 4 }, { hanzi: "你", base: "ni", tone: 3 }]),
+  typingExercise("sentence-like-apples", "我喜欢苹果。", "🍎", "sentence", localized("I like apples.", "저는 사과를 좋아해요.", "I like apples."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "苹", base: "ping", tone: 2 }, { hanzi: "果", base: "guo", tone: 3 }]),
+  typingExercise("sentence-chinese-person", "我是中国人。", "🌏", "sentence", localized("I am Chinese.", "저는 중국 사람이에요.", "I am Chinese."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "是", base: "shi", tone: 4 }, { hanzi: "中", base: "zhong", tone: 1 }, { hanzi: "国", base: "guo", tone: 2 }, { hanzi: "人", base: "ren", tone: 2 }]),
+  typingExercise("sentence-like-coffee", "我喜欢喝咖啡。", "☕", "sentence", localized("I like drinking coffee.", "저는 커피 마시는 것을 좋아해요.", "I like drinking coffee."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "喝", base: "he", tone: 1 }, { hanzi: "咖", base: "ka", tone: 1 }, { hanzi: "啡", base: "fei", tone: 1 }]),
+  typingExercise("sentence-dad-swims", "爸爸喜欢游泳。", "🏊", "sentence", localized("Dad likes swimming.", "아빠는 수영을 좋아해요.", "Dad likes swimming."), [{ hanzi: "爸", base: "ba", tone: 4 }, { hanzi: "爸", base: "ba", tone: 5 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "游", base: "you", tone: 2 }, { hanzi: "泳", base: "yong", tone: 3 }]),
+  typingExercise("sentence-mom-fruit", "妈妈喜欢水果。", "🍐", "sentence", localized("Mom likes fruit.", "엄마는 과일을 좋아해요.", "Mom likes fruit."), [{ hanzi: "妈", base: "ma", tone: 1 }, { hanzi: "妈", base: "ma", tone: 5 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "水", base: "shui", tone: 3 }, { hanzi: "果", base: "guo", tone: 3 }]),
+  typingExercise("sentence-teacher-hello", "老师说你好。", "👩‍🏫", "sentence", localized("The teacher says hello.", "선생님이 안녕하세요라고 말해요.", "The teacher says hello."), [{ hanzi: "老", base: "lao", tone: 3 }, { hanzi: "师", base: "shi", tone: 1 }, { hanzi: "说", base: "shuo", tone: 1 }, { hanzi: "你", base: "ni", tone: 3 }, { hanzi: "好", base: "hao", tone: 3 }]),
+  typingExercise("sentence-listen-music", "我喜欢听音乐。", "🎵", "sentence", localized("I like listening to music.", "저는 음악 듣는 것을 좋아해요.", "I like listening to music."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "听", base: "ting", tone: 1 }, { hanzi: "音", base: "yin", tone: 1 }, { hanzi: "乐", base: "yue", tone: 4 }]),
+];
 const typingTimerSeconds: Record<TypingTimerLevel, number> = { easy: 30, normal: 20, challenge: 10 };
 
 const speakingUi: Record<Language, {
@@ -2796,11 +2804,11 @@ function applyToneMark(syllable: string, tone: number) {
 }
 
 function typingAnswer(exercise: TypingExercise) {
-  return exercise.syllables.map((syllable, index) => applyToneMark(syllable, exercise.tones[index])).join("");
+  return exercise.syllables.map((syllable) => applyToneMark(syllable.base, syllable.tone)).join("");
 }
 
 function typingNumericAnswer(exercise: TypingExercise) {
-  return exercise.syllables.map((syllable, index) => `${syllable}${exercise.tones[index] === 5 ? 0 : exercise.tones[index]}`).join("");
+  return exercise.syllables.map((syllable) => `${syllable.base}${syllable.tone === 5 ? 0 : syllable.tone}`).join("");
 }
 
 function normalizeTypingInput(value: string) {
@@ -4544,10 +4552,17 @@ export default function Home() {
   }, [loanwordResultOpen, loanwordAnswered]);
 
   const typingRound = useMemo(() => {
-    const shuffled = shuffle(typingPool);
-    return typingRoundSize === "all" ? shuffled : shuffled.slice(0, Math.min(typingRoundSize, shuffled.length));
+    const words = shuffle(typingPool.filter((exercise) => exercise.source === "word"));
+    const sentences = shuffle(typingPool.filter((exercise) => exercise.source === "sentence"));
+    const wordCount = typingRoundSize === "all" ? words.length : Math.min(typingRoundSize, words.length);
+    const sentenceCount = typingRoundSize === "all"
+      ? sentences.length
+      : Math.min(Math.max(3, Math.ceil(wordCount / 2)), sentences.length);
+    const wordRound = words.slice(0, wordCount);
+    const sentenceRound = sentences.slice(0, sentenceCount);
+    return { exercises: [...wordRound, ...sentenceRound], wordCount: wordRound.length, sentenceCount: sentenceRound.length };
   }, [typingRoundSeed, typingRoundSize]);
-  const typingExercise = typingRound[typingExerciseIndex % typingRound.length] ?? typingPool[0];
+  const typingExercise = typingRound.exercises[typingExerciseIndex % typingRound.exercises.length] ?? typingPool[0];
 
   function resetTypingAttempt(mode = typingMode) {
     setTypingInput("");
@@ -4558,7 +4573,7 @@ export default function Home() {
   }
 
   function nextTypingExercise() {
-    setTypingExerciseIndex((typingExerciseIndex + 1) % typingRound.length);
+    setTypingExerciseIndex((typingExerciseIndex + 1) % typingRound.exercises.length);
     resetTypingAttempt();
   }
 
@@ -4592,7 +4607,7 @@ export default function Home() {
 
   function submitTypingExercise() {
     const correct = typingMode === "beginner"
-      ? typingExercise.tones.every((tone, index) => typingToneSelections[typingExercise.id]?.[index] === tone)
+      ? typingExercise.syllables.every((syllable, index) => typingToneSelections[typingExercise.id]?.[index] === syllable.tone)
       : normalizeTypingInput(typingInput) === typingNumericAnswer(typingExercise);
     setTypingTimerRunning(false);
     setTypingResult(correct ? "correct" : "wrong");
@@ -4841,6 +4856,13 @@ export default function Home() {
   function renderFinalStudy(category: FinalCategoryKey) {
     const finals = finalCategoryData[category];
     const activeFinal = finals.includes(selectedFinal) ? selectedFinal : finals[0];
+    const renderFinalButton = (item: string) => (
+      <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => selectFinalForStudy(item)}>
+        {item}
+      </button>
+    );
+    const tripleMainFinals = ["ia", "iao", "ian", "iang", "iong", "ua", "uo", "uai", "uan", "uang"];
+    const tripleUmlautFinals = ["üe", "üan"];
     return (
       <>
         <div className="section-heading final-detail-heading">
@@ -4848,13 +4870,20 @@ export default function Home() {
           <h2>{finalCategoryTitle(category)}</h2>
           <span>{finals.length}</span>
         </div>
-        <div className={`final-selector final-study-selector final-study-selector-${category}`}>
-          {finals.map((item) => (
-            <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => selectFinalForStudy(item)}>
-              {item}
-            </button>
-          ))}
-        </div>
+        {category === "triple" ? (
+          <div className="tripartite-finals-layout">
+            <div className="main-finals-group">
+              {tripleMainFinals.map(renderFinalButton)}
+            </div>
+            <div className="umlaut-finals-group">
+              {tripleUmlautFinals.map(renderFinalButton)}
+            </div>
+          </div>
+        ) : (
+          <div className={`final-selector final-study-selector final-study-selector-${category}`}>
+            {finals.map(renderFinalButton)}
+          </div>
+        )}
         <article className={`final-study-card final-study-${category}`}>
           <div className={`final-letter-panel final-letter-panel-${category}`}>
             <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} role="button" tabIndex={0}>{activeFinal}</h3>
@@ -5275,8 +5304,26 @@ export default function Home() {
       const answer = typingAnswer(typingExercise);
       const showResult = Boolean(typingResult);
       const isCorrect = typingResult === "correct";
+      const isWordStage = typingExercise.source === "word";
+      const wordProgress = isWordStage ? typingExerciseIndex + 1 : typingRound.wordCount;
+      const sentenceProgress = isWordStage ? 0 : typingExerciseIndex - typingRound.wordCount + 1;
+      const stageLabels = language === "zh"
+        ? { words: "词语", sentences: "句子" }
+        : language === "ko"
+          ? { words: "단어", sentences: "문장" }
+          : { words: "Words", sentences: "Sentences" };
       return (
         <>
+          <div className="typing-practice-toolbar">
+            <button
+              className="typing-return-button"
+              onClick={() => { setTypingStarted(false); setTypingTimerRunning(false); setTypingResult(""); }}
+              aria-label={language === "zh" ? "返回打字练习首页" : language === "ko" ? "타자 연습 홈으로" : "Back to typing practice"}
+              title={language === "zh" ? "返回" : language === "ko" ? "돌아가기" : "Back"}
+            >
+              <img src="/icons/arrow-back.png" alt="" />
+            </button>
+          </div>
           {panelHeading}
           <article className="typing-practice-card">
             <div className="typing-mode-tabs" role="tablist" aria-label={ui.pinyinPrompt}>
@@ -5292,6 +5339,11 @@ export default function Home() {
                 </button>
               ))}
             </div>
+            <div className="typing-stage-progress" aria-label={language === "zh" ? "练习进度" : language === "ko" ? "연습 진행" : "Practice progress"}>
+              <span className={isWordStage ? "active" : "complete"}>{stageLabels.words} {Math.min(wordProgress, typingRound.wordCount)}/{typingRound.wordCount}</span>
+              <i>→</i>
+              <span className={!isWordStage ? "active" : ""}>{stageLabels.sentences} {Math.min(sentenceProgress, typingRound.sentenceCount)}/{typingRound.sentenceCount}</span>
+            </div>
             <div className="typing-exercise-number">{String(typingExerciseIndex + 1).padStart(2, "0")}</div>
             {typingMode !== "advanced" && <div className="typing-visual">{typingExercise.icon}</div>}
             <button className="typing-listen-button" onClick={() => speak(typingExercise.zh)} aria-label={ui.listen} title={ui.listen}>
@@ -5303,8 +5355,9 @@ export default function Home() {
                 <div className="typing-syllables">
                   {typingExercise.syllables.map((syllable, syllableIndex) => (
                     <div key={`${typingExercise.id}-${syllableIndex}`} className="typing-syllable-choice">
-                      <strong>{syllable}</strong>
-                      <div role="group" aria-label={syllable}>
+                      <strong>{syllable.hanzi}</strong>
+                      <span>{syllable.base}</span>
+                      <div role="group" aria-label={syllable.base}>
                         {[1, 2, 3, 4, 5].map((tone) => (
                           <button
                             key={tone}
@@ -5319,7 +5372,7 @@ export default function Home() {
                               }));
                               setTypingResult("");
                             }}
-                            aria-label={`${syllable} ${tone === 5 ? "轻声" : tone}`}
+                            aria-label={`${syllable.base} ${tone === 5 ? "轻声" : tone}`}
                           >
                             {tone === 5 ? "0" : tone}
                           </button>
