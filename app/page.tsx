@@ -158,6 +158,8 @@ type SpeakingTopic = {
   patterns: SpeakingPattern[];
 };
 
+type SpeakView = "vocabulary" | "pattern" | "sentence";
+
 type SpeakingScore = {
   total: number | null;
   clarity?: number;
@@ -1041,36 +1043,38 @@ function speakingItem(
   };
 }
 
-const numberMeaningsKo = [
-  "하나", "둘", "셋", "넷", "다섯", "여섯", "일곱", "여덟", "아홉", "열",
-  "열하나", "열둘", "열셋", "열넷", "열다섯", "열여섯", "열일곱", "열여덟", "열아홉", "스물",
-];
-const numberMeaningsEn = [
-  "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
-  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
-];
+const speakingNumberData = [
+  ["1", "一", "yī", "하나", "one", "一", "Wǒ yí suì le"],
+  ["2", "二", "èr", "둘", "two", "两", "Wǒ liǎng suì le"],
+  ["3", "三", "sān", "셋", "three", "三", "Wǒ sān suì le"],
+  ["4", "四", "sì", "넷", "four", "四", "Wǒ sì suì le"],
+  ["5", "五", "wǔ", "다섯", "five", "五", "Wǒ wǔ suì le"],
+  ["6", "六", "liù", "여섯", "six", "六", "Wǒ liù suì le"],
+  ["7", "七", "qī", "일곱", "seven", "七", "Wǒ qī suì le"],
+  ["8", "八", "bā", "여덟", "eight", "八", "Wǒ bā suì le"],
+  ["9", "九", "jiǔ", "아홉", "nine", "九", "Wǒ jiǔ suì le"],
+  ["10", "十", "shí", "열", "ten", "十", "Wǒ shí suì le"],
+  ["11", "十一", "shíyī", "열하나", "eleven", "十一", "Wǒ shí'ī suì le"],
+  ["20", "二十", "èrshí", "스물", "twenty", "二十", "Wǒ èrshí suì le"],
+  ["30", "三十", "sānshí", "서른", "thirty", "三十", "Wǒ sānshí suì le"],
+  ["23", "二十三", "èrshísān", "스물셋", "twenty-three", "二十三", "Wǒ èrshísān suì le"],
+  ["34", "三十四", "sānshísì", "서른넷", "thirty-four", "三十四", "Wǒ sānshísì suì le"],
+  ["45", "四十五", "sìshíwǔ", "마흔다섯", "forty-five", "四十五", "Wǒ sìshíwǔ suì le"],
+  ["56", "五十六", "wǔshíliù", "쉰여섯", "fifty-six", "五十六", "Wǒ wǔshíliù suì le"],
+  ["67", "六十七", "liùshíqī", "예순일곱", "sixty-seven", "六十七", "Wǒ liùshíqī suì le"],
+  ["78", "七十八", "qīshíbā", "일흔여덟", "seventy-eight", "七十八", "Wǒ qīshíbā suì le"],
+  ["89", "八十九", "bāshíjiǔ", "여든아홉", "eighty-nine", "八十九", "Wǒ bāshíjiǔ suì le"],
+] as const;
 
-const numberAgePinyin = [
-  "Wǒ yí suì le", "Wǒ liǎng suì le", "Wǒ sān suì le", "Wǒ sì suì le", "Wǒ wǔ suì le",
-  "Wǒ liù suì le", "Wǒ qī suì le", "Wǒ bā suì le", "Wǒ jiǔ suì le", "Wǒ shí suì le",
-  "Wǒ shí'ī suì le", "Wǒ shí'èr suì le", "Wǒ shísān suì le", "Wǒ shísì suì le", "Wǒ shíwǔ suì le",
-  "Wǒ shíliù suì le", "Wǒ shíqī suì le", "Wǒ shíbā suì le", "Wǒ shíjiǔ suì le", "Wǒ èrshí suì le",
-];
-const numberAgeWords = ["一", "两", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十"];
-
-const speakingNumberItems: SpeakingItem[] = numberWords.slice(0, 20).map(([, word, pinyin], index) => ({
+const speakingNumberItems: SpeakingItem[] = speakingNumberData.map(([number, word, pinyin, meaningKo, meaningEn, ageWord, agePinyin]) => ({
   word,
   pinyin,
-  icon: String(index + 1),
-  meaning: localized(word, numberMeaningsKo[index], numberMeaningsEn[index]),
+  icon: number,
+  meaning: localized(word, meaningKo, meaningEn),
   sentence: {
-    zh: `我${numberAgeWords[index]}岁了。`,
-    pinyin: `${numberAgePinyin[index]}.`,
-    meaning: localized(
-      `我${numberAgeWords[index]}岁了。`,
-      `저는 ${index + 1}살이에요.`,
-      `I am ${index + 1} years old.`,
-    ),
+    zh: `我${ageWord}岁了。`,
+    pinyin: `${agePinyin}.`,
+    meaning: localized(`我${ageWord}岁了。`, `저는 ${number}살이에요.`, `I am ${number} years old.`),
   },
 }));
 
@@ -1091,8 +1095,14 @@ const speakingTopics: SpeakingTopic[] = [
     items: [
       speakingItem("中国", "Zhōngguó", "🇨🇳", "중국", "China", "我是中国人。", "Wǒ shì Zhōngguó rén.", "저는 중국 사람이에요.", "I am Chinese."),
       speakingItem("韩国", "Hánguó", "🇰🇷", "한국", "Korea", "我是韩国人。", "Wǒ shì Hánguó rén.", "저는 한국 사람이에요.", "I am Korean."),
-      speakingItem("美国", "Měiguó", "🇺🇸", "미국", "the United States", "我是美国人。", "Wǒ shì Měiguó rén.", "저는 미국 사람이에요.", "I am American."),
       speakingItem("日本", "Rìběn", "🇯🇵", "일본", "Japan", "我是日本人。", "Wǒ shì Rìběn rén.", "저는 일본 사람이에요.", "I am Japanese."),
+      speakingItem("美国", "Měiguó", "🇺🇸", "미국", "the United States", "我是美国人。", "Wǒ shì Měiguó rén.", "저는 미국 사람이에요.", "I am American."),
+      speakingItem("法国", "Fàguó", "🇫🇷", "프랑스", "France", "我是法国人。", "Wǒ shì Fàguó rén.", "저는 프랑스 사람이에요.", "I am French."),
+      speakingItem("德国", "Déguó", "🇩🇪", "독일", "Germany", "我是德国人。", "Wǒ shì Déguó rén.", "저는 독일 사람이에요.", "I am German."),
+      speakingItem("意大利", "Yìdàlì", "🇮🇹", "이탈리아", "Italy", "我是意大利人。", "Wǒ shì Yìdàlì rén.", "저는 이탈리아 사람이에요.", "I am Italian."),
+      speakingItem("泰国", "Tàiguó", "🇹🇭", "태국", "Thailand", "我是泰国人。", "Wǒ shì Tàiguó rén.", "저는 태국 사람이에요.", "I am Thai."),
+      speakingItem("越南", "Yuènán", "🇻🇳", "베트남", "Vietnam", "我是越南人。", "Wǒ shì Yuènán rén.", "저는 베트남 사람이에요.", "I am Vietnamese."),
+      speakingItem("澳大利亚", "Àodàlìyà", "🇦🇺", "호주", "Australia", "我是澳大利亚人。", "Wǒ shì Àodàlìyà rén.", "저는 호주 사람이에요.", "I am Australian."),
     ],
     patterns: [
       { zh: "我是____国人", pinyin: "Wǒ shì ____ guó rén", meaning: localized("我是____国人", "저는 ____ 사람이에요", "I am from ____." ) },
@@ -1109,6 +1119,10 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("姐姐", "jiějie", "👧", "언니 / 누나", "older sister", "这是我的姐姐。", "Zhè shì wǒ de jiějie.", "이 사람은 제 언니/누나예요.", "This is my older sister."),
       speakingItem("弟弟", "dìdi", "🧒", "남동생", "younger brother", "这是我的弟弟。", "Zhè shì wǒ de dìdi.", "이 아이는 제 남동생이에요.", "This is my younger brother."),
       speakingItem("妹妹", "mèimei", "👧", "여동생", "younger sister", "这是我的妹妹。", "Zhè shì wǒ de mèimei.", "이 아이는 제 여동생이에요.", "This is my younger sister."),
+      speakingItem("爷爷", "yéye", "👴", "할아버지", "grandfather", "这是我的爷爷。", "Zhè shì wǒ de yéye.", "이분은 제 할아버지예요.", "This is my grandfather."),
+      speakingItem("奶奶", "nǎinai", "👵", "할머니", "grandmother", "这是我的奶奶。", "Zhè shì wǒ de nǎinai.", "이분은 제 할머니예요.", "This is my grandmother."),
+      speakingItem("姥姥", "lǎolao", "👵", "외할머니", "maternal grandmother", "这是我的姥姥。", "Zhè shì wǒ de lǎolao.", "이분은 제 외할머니예요.", "This is my maternal grandmother."),
+      speakingItem("姥爷", "lǎoye", "👴", "외할아버지", "maternal grandfather", "这是我的姥爷。", "Zhè shì wǒ de lǎoye.", "이분은 제 외할아버지예요.", "This is my maternal grandfather."),
     ],
     patterns: [
       { zh: "我家有____口人", pinyin: "Wǒ jiā yǒu ____ kǒu rén", meaning: localized("我家有____口人", "우리 가족은 ____명이에요", "There are ____ people in my family.") },
@@ -1126,8 +1140,11 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("熊猫", "xióngmāo", "🐼", "판다", "panda", "我喜欢熊猫。", "Wǒ xǐhuan xióngmāo.", "저는 판다를 좋아해요.", "I like pandas."),
       speakingItem("老虎", "lǎohǔ", "🐯", "호랑이", "tiger", "我喜欢老虎。", "Wǒ xǐhuan lǎohǔ.", "저는 호랑이를 좋아해요.", "I like tigers."),
       speakingItem("狮子", "shīzi", "🦁", "사자", "lion", "我喜欢狮子。", "Wǒ xǐhuan shīzi.", "저는 사자를 좋아해요.", "I like lions."),
+      speakingItem("兔子", "tùzi", "🐰", "토끼", "rabbit", "我喜欢兔子。", "Wǒ xǐhuan tùzi.", "저는 토끼를 좋아해요.", "I like rabbits."),
+      speakingItem("鸟", "niǎo", "🐦", "새", "bird", "我喜欢鸟。", "Wǒ xǐhuan niǎo.", "저는 새를 좋아해요.", "I like birds."),
       speakingItem("鱼", "yú", "🐟", "물고기", "fish", "我喜欢鱼。", "Wǒ xǐhuan yú.", "저는 물고기를 좋아해요.", "I like fish."),
-      speakingItem("小鸟", "xiǎoniǎo", "🐦", "새", "bird", "我喜欢小鸟。", "Wǒ xǐhuan xiǎoniǎo.", "저는 새를 좋아해요.", "I like birds."),
+      speakingItem("马", "mǎ", "🐴", "말", "horse", "我喜欢马。", "Wǒ xǐhuan mǎ.", "저는 말을 좋아해요.", "I like horses."),
+      speakingItem("猴子", "hóuzi", "🐒", "원숭이", "monkey", "我喜欢猴子。", "Wǒ xǐhuan hóuzi.", "저는 원숭이를 좋아해요.", "I like monkeys."),
     ],
     patterns: [
       { zh: "我喜欢____", pinyin: "Wǒ xǐhuan ____", meaning: localized("我喜欢____", "저는 ____을/를 좋아해요", "I like ____.") },
@@ -1144,7 +1161,11 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("西瓜", "xīguā", "🍉", "수박", "watermelon", "我喜欢吃西瓜。", "Wǒ xǐhuan chī xīguā.", "저는 수박 먹는 것을 좋아해요.", "I like eating watermelon."),
       speakingItem("草莓", "cǎoméi", "🍓", "딸기", "strawberry", "我喜欢吃草莓。", "Wǒ xǐhuan chī cǎoméi.", "저는 딸기 먹는 것을 좋아해요.", "I like eating strawberries."),
       speakingItem("葡萄", "pútao", "🍇", "포도", "grape", "我喜欢吃葡萄。", "Wǒ xǐhuan chī pútao.", "저는 포도 먹는 것을 좋아해요.", "I like eating grapes."),
+      speakingItem("橙子", "chéngzi", "🍊", "오렌지", "orange", "我喜欢吃橙子。", "Wǒ xǐhuan chī chéngzi.", "저는 오렌지 먹는 것을 좋아해요.", "I like eating oranges."),
+      speakingItem("梨", "lí", "🍐", "배", "pear", "我喜欢吃梨。", "Wǒ xǐhuan chī lí.", "저는 배 먹는 것을 좋아해요.", "I like eating pears."),
+      speakingItem("桃子", "táozi", "🍑", "복숭아", "peach", "我喜欢吃桃子。", "Wǒ xǐhuan chī táozi.", "저는 복숭아 먹는 것을 좋아해요.", "I like eating peaches."),
       speakingItem("芒果", "mángguǒ", "🥭", "망고", "mango", "我喜欢吃芒果。", "Wǒ xǐhuan chī mángguǒ.", "저는 망고 먹는 것을 좋아해요.", "I like eating mangoes."),
+      speakingItem("菠萝", "bōluó", "🍍", "파인애플", "pineapple", "我喜欢吃菠萝。", "Wǒ xǐhuan chī bōluó.", "저는 파인애플 먹는 것을 좋아해요.", "I like eating pineapple."),
     ],
     patterns: [
       { zh: "我喜欢吃____", pinyin: "Wǒ xǐhuan chī ____", meaning: localized("我喜欢吃____", "저는 ____ 먹는 것을 좋아해요", "I like eating ____.") },
@@ -1161,6 +1182,11 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("牛奶", "niúnǎi", "🥛", "우유", "milk", "我喜欢喝牛奶。", "Wǒ xǐhuan hē niúnǎi.", "저는 우유 마시는 것을 좋아해요.", "I like drinking milk."),
       speakingItem("茶", "chá", "🍵", "차", "tea", "我喜欢喝茶。", "Wǒ xǐhuan hē chá.", "저는 차 마시는 것을 좋아해요.", "I like drinking tea."),
       speakingItem("果汁", "guǒzhī", "🧃", "주스", "juice", "我喜欢喝果汁。", "Wǒ xǐhuan hē guǒzhī.", "저는 주스 마시는 것을 좋아해요.", "I like drinking juice."),
+      speakingItem("可乐", "kělè", "🥤", "콜라", "cola", "我喜欢喝可乐。", "Wǒ xǐhuan hē kělè.", "저는 콜라 마시는 것을 좋아해요.", "I like drinking cola."),
+      speakingItem("豆浆", "dòujiāng", "🥛", "두유", "soy milk", "我喜欢喝豆浆。", "Wǒ xǐhuan hē dòujiāng.", "저는 두유 마시는 것을 좋아해요.", "I like drinking soy milk."),
+      speakingItem("酸奶", "suānnǎi", "🥣", "요구르트", "yogurt", "我喜欢喝酸奶。", "Wǒ xǐhuan hē suānnǎi.", "저는 요구르트 마시는 것을 좋아해요.", "I like drinking yogurt."),
+      speakingItem("红茶", "hóngchá", "🫖", "홍차", "black tea", "我喜欢喝红茶。", "Wǒ xǐhuan hē hóngchá.", "저는 홍차 마시는 것을 좋아해요.", "I like drinking black tea."),
+      speakingItem("绿茶", "lǜchá", "🍵", "녹차", "green tea", "我喜欢喝绿茶。", "Wǒ xǐhuan hē lǜchá.", "저는 녹차 마시는 것을 좋아해요.", "I like drinking green tea."),
     ],
     patterns: [
       { zh: "我喜欢喝____", pinyin: "Wǒ xǐhuan hē ____", meaning: localized("我喜欢喝____", "저는 ____ 마시는 것을 좋아해요", "I like drinking ____.") },
@@ -1174,10 +1200,14 @@ const speakingTopics: SpeakingTopic[] = [
     items: [
       speakingItem("运动", "yùndòng", "🏃", "운동", "exercise", "我喜欢运动。", "Wǒ xǐhuan yùndòng.", "저는 운동을 좋아해요.", "I like exercising."),
       speakingItem("游泳", "yóuyǒng", "🏊", "수영", "swimming", "我喜欢游泳。", "Wǒ xǐhuan yóuyǒng.", "저는 수영을 좋아해요.", "I like swimming."),
+      speakingItem("跑步", "pǎobù", "🏃", "달리기", "running", "我喜欢跑步。", "Wǒ xǐhuan pǎobù.", "저는 달리기를 좋아해요.", "I like running."),
+      speakingItem("唱歌", "chànggē", "🎤", "노래", "singing", "我喜欢唱歌。", "Wǒ xǐhuan chànggē.", "저는 노래하는 것을 좋아해요.", "I like singing."),
+      speakingItem("跳舞", "tiàowǔ", "💃", "춤", "dancing", "我喜欢跳舞。", "Wǒ xǐhuan tiàowǔ.", "저는 춤추는 것을 좋아해요.", "I like dancing."),
       speakingItem("听音乐", "tīng yīnyuè", "🎧", "음악 듣기", "listening to music", "我喜欢听音乐。", "Wǒ xǐhuan tīng yīnyuè.", "저는 음악 듣는 것을 좋아해요.", "I like listening to music."),
       speakingItem("看书", "kàn shū", "📖", "독서", "reading", "我喜欢看书。", "Wǒ xǐhuan kàn shū.", "저는 책 읽는 것을 좋아해요.", "I like reading."),
-      speakingItem("看视频", "kàn shìpín", "📺", "영상 보기", "watching videos", "我喜欢看视频。", "Wǒ xǐhuan kàn shìpín.", "저는 영상 보는 것을 좋아해요.", "I like watching videos."),
-      speakingItem("旅行", "lǚxíng", "✈️", "여행", "traveling", "我喜欢旅行。", "Wǒ xǐhuan lǚxíng.", "저는 여행을 좋아해요.", "I like traveling."),
+      speakingItem("看电影", "kàn diànyǐng", "🎬", "영화 보기", "watching films", "我喜欢看电影。", "Wǒ xǐhuan kàn diànyǐng.", "저는 영화 보는 것을 좋아해요.", "I like watching films."),
+      speakingItem("旅游", "lǚyóu", "✈️", "여행", "traveling", "我喜欢旅游。", "Wǒ xǐhuan lǚyóu.", "저는 여행을 좋아해요.", "I like traveling."),
+      speakingItem("打游戏", "dǎ yóuxì", "🎮", "게임", "playing games", "我喜欢打游戏。", "Wǒ xǐhuan dǎ yóuxì.", "저는 게임하는 것을 좋아해요.", "I like playing games."),
     ],
     patterns: [
       { zh: "我喜欢____", pinyin: "Wǒ xǐhuan ____", meaning: localized("我喜欢____", "저는 ____을/를 좋아해요", "I like ____.") },
@@ -1217,9 +1247,11 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("大家好！", "Dàjiā hǎo!", "👋", "여러분, 안녕하세요!", "Hello, everyone!", "大家好！", "Dàjiā hǎo!", "여러분, 안녕하세요!", "Hello, everyone!", { dialogueGroup: "greeting" }),
       speakingItem("再见！", "Zàijiàn!", "👋", "안녕히 가세요!", "Goodbye!", "再见！", "Zàijiàn!", "안녕히 가세요!", "Goodbye!", { dialogueGroup: "goodbye" }),
       speakingItem("明天见！", "Míngtiān jiàn!", "👋", "내일 봐요!", "See you tomorrow!", "明天见！", "Míngtiān jiàn!", "내일 봐요!", "See you tomorrow!", { dialogueGroup: "goodbye" }),
-      speakingItem("谢谢！", "Xièxie!", "🙏", "감사합니다!", "Thank you!", "不客气。", "Bú kèqi.", "천만에요.", "You're welcome.", { dialogueGroup: "thanks" }),
-      speakingItem("对不起！", "Duìbuqǐ!", "🙇", "미안합니다!", "I'm sorry!", "没关系。", "Méi guānxi.", "괜찮아요.", "It's okay.", { dialogueGroup: "sorry" }),
-      speakingItem("不好意思", "Bù hǎoyìsi", "🙇", "미안합니다", "Excuse me", "没事儿。", "Méi shìr.", "괜찮아요.", "No problem.", { dialogueGroup: "sorry" }),
+      speakingItem("谢谢！", "Xièxie!", "🙏", "감사합니다!", "Thank you!", "谢谢！", "Xièxie!", "감사합니다!", "Thank you!", { dialogueGroup: "thanks" }),
+      speakingItem("不客气。", "Bú kèqi.", "😊", "천만에요.", "You're welcome.", "不客气。", "Bú kèqi.", "천만에요.", "You're welcome.", { dialogueGroup: "thanks" }),
+      speakingItem("对不起。", "Duìbuqǐ.", "🙇", "미안합니다.", "I'm sorry.", "对不起。", "Duìbuqǐ.", "미안합니다.", "I'm sorry.", { dialogueGroup: "sorry" }),
+      speakingItem("不好意思。", "Bù hǎoyìsi.", "🙇", "미안합니다.", "Excuse me.", "不好意思。", "Bù hǎoyìsi.", "미안합니다.", "Excuse me.", { dialogueGroup: "sorry" }),
+      speakingItem("没关系。", "Méi guānxi.", "🙂", "괜찮아요.", "It's okay.", "没关系。", "Méi guānxi.", "괜찮아요.", "It's okay.", { dialogueGroup: "sorry" }),
     ],
     patterns: [
       { zh: "你好！ / 您好！ / 大家好！", pinyin: "Nǐ hǎo! / Nín hǎo! / Dàjiā hǎo!", meaning: localized("你好！ / 您好！ / 大家好！", "안녕하세요!", "Hello!") },
@@ -3545,8 +3577,8 @@ export default function Home() {
   const [selectedSpellFinal, setSelectedSpellFinal] = useState("");
   const [selectedSpeakTopic, setSelectedSpeakTopic] = useState<SpeakTopicKey | null>(null);
   const [selectedSpeakIndex, setSelectedSpeakIndex] = useState(0);
-  const [showSpeakPattern, setShowSpeakPattern] = useState(false);
-  const [showSpeakSentence, setShowSpeakSentence] = useState(false);
+  const [speakView, setSpeakView] = useState<SpeakView>("pattern");
+  const [selectedSpeakPatternIndex, setSelectedSpeakPatternIndex] = useState(0);
   const [speakCompleted, setSpeakCompleted] = useState<string[]>([]);
   const [recordingTarget, setRecordingTarget] = useState<SpeakRecordingTarget | null>(null);
   const [recordingUrl, setRecordingUrl] = useState("");
@@ -4653,20 +4685,15 @@ export default function Home() {
     clearSpeakingRecording();
     setSelectedSpeakTopic(key);
     setSelectedSpeakIndex(0);
-    setShowSpeakPattern(false);
-    setShowSpeakSentence(false);
+    setSelectedSpeakPatternIndex(0);
+    setSpeakView("pattern");
   }
 
   function selectSpeakingItem(index: number) {
     stopSpeakingRecording();
     clearSpeakingRecording();
     setSelectedSpeakIndex(index);
-    setShowSpeakPattern(false);
-    setShowSpeakSentence(false);
-  }
-
-  function toggleSpeakingComplete(id: string) {
-    setSpeakCompleted((items) => items.includes(id) ? items.filter((item) => item !== id) : [...items, id]);
+    setSpeakView("sentence");
   }
 
   function chooseLesson(nextLesson: LessonKind) {
@@ -4705,6 +4732,8 @@ export default function Home() {
     if (nextLesson === "speak") {
       setSelectedSpeakTopic(null);
       setSelectedSpeakIndex(0);
+      setSelectedSpeakPatternIndex(0);
+      setSpeakView("pattern");
       clearSpeakingRecording();
     }
   }
@@ -6320,9 +6349,9 @@ export default function Home() {
       const topic = speakingTopics.find((item) => item.key === selectedSpeakTopic) ?? speakingTopics[0];
       const itemIndex = Math.min(selectedSpeakIndex, topic.items.length - 1);
       const activeItem = topic.items[itemIndex];
-      const completionId = `${topic.key}-${itemIndex}`;
-      const isComplete = speakCompleted.includes(completionId);
-      const topicCompleted = topic.items.filter((_, index) => speakCompleted.includes(`${topic.key}-${index}`)).length;
+      const patternIndex = Math.min(selectedSpeakPatternIndex, topic.patterns.length - 1);
+      const activePattern = topic.patterns[patternIndex];
+      const audioText = speakView === "pattern" ? activePattern.zh : speakView === "sentence" ? activeItem.sentence.zh : activeItem.word;
 
       return (
         <>
@@ -6331,142 +6360,78 @@ export default function Home() {
               <button className="back-chip" onClick={() => { stopSpeakingRecording(); clearSpeakingRecording(); setSelectedSpeakTopic(null); }} aria-label={ui.back}>‹</button>
               <h2>{topic.label[language]}</h2>
             </div>
-            <span>{topicCompleted} / {topic.items.length}</span>
-          </div>
-
-          <div className="speak-detail-tools">
-            <button
-              className="secondary"
-              onClick={() => {
-                setShowSpeakPattern((value) => !value);
-                setShowSpeakSentence(false);
-              }}
-            >
-              {showSpeakPattern ? ui.hidePattern : ui.viewPattern}
-            </button>
-            <button
-              className="secondary"
-              onClick={() => {
-                setShowSpeakSentence((value) => !value);
-                setShowSpeakPattern(false);
-              }}
-            >
-              {showSpeakSentence ? ui.singleCard : ui.sayIt}
+            <button className="speak-global-audio" onClick={() => speak(audioText)} aria-label={t.speak} title={t.speak}>
+              <img src="/icons/listen.png" alt="" />
             </button>
           </div>
 
-          <div className={`speak-learning-stage speak-stage-${topic.key} ${(showSpeakPattern || showSpeakSentence) ? "show-detail" : ""}`}>
-            <article className="speak-word-card">
-              <span className="speak-vocabulary-label">{ui.vocabulary}</span>
-              <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">
-                {activeItem.icon}
-              </div>
-              <div className="speak-word-copy">
-                <p data-pinyin-zoom={activeItem.pinyin} data-pinyin-speech={activeItem.word} role="button" tabIndex={0}>{renderPinyinText(activeItem.pinyin)}</p>
-                <h3>{activeItem.word}</h3>
-                {language !== "zh" && <span>{activeItem.meaning[language]}</span>}
-              </div>
-              <div className="speak-command-row">
-                <button onClick={() => speak(activeItem.word)} aria-label={ui.listenWord} title={ui.listenWord}>
-                  <img src="/icons/listen.png" alt="" />
-                  <span>{ui.listenWord}</span>
-                </button>
-                <button
-                  className={recordingTarget === "word" ? "recording" : ""}
-                  onClick={() => toggleSpeakingRecording("word", activeItem.word)}
-                  disabled={Boolean(recordingTarget && recordingTarget !== "word")}
-                  aria-label={recordingTarget === "word" ? ui.stop : ui.recordWord}
-                  title={recordingTarget === "word" ? ui.stop : ui.recordWord}
-                >
-                  <i aria-hidden="true">{recordingTarget === "word" ? "■" : "●"}</i>
-                  <span>{recordingTarget === "word" ? ui.stop : ui.recordWord}</span>
-                </button>
-              </div>
-            </article>
+          <div className="speak-view-tabs" role="tablist" aria-label={topic.label[language]}>
+            <button className={speakView === "vocabulary" ? "active" : ""} onClick={() => setSpeakView("vocabulary")} role="tab" aria-selected={speakView === "vocabulary"}>{ui.vocabulary}</button>
+            <button className={speakView === "pattern" ? "active" : ""} onClick={() => setSpeakView("pattern")} role="tab" aria-selected={speakView === "pattern"}>{ui.pattern}</button>
+            <button className={speakView === "sentence" ? "active" : ""} onClick={() => setSpeakView("sentence")} role="tab" aria-selected={speakView === "sentence"}>{ui.sayIt}</button>
+          </div>
 
-            {showSpeakPattern && (
-              <article className={`speak-pattern-card speak-patterns-${topic.key}`} aria-label={ui.pattern}>
-                <span className="speak-sentence-label">{ui.pattern}</span>
-                <div className="speak-pattern-list">
-                  {topic.patterns.map((pattern) => {
-                    const patternZh = withTerminalPunctuation(pattern.zh, "。");
-                    const patternPinyin = withTerminalPunctuation(pattern.pinyin, ".");
-                    return (
-                      <button
-                        key={pattern.zh}
-                        className={patternPinyin.length > 34 ? "long" : undefined}
-                        data-pinyin-zoom={patternPinyin}
-                        data-pinyin-speech={pattern.zh}
-                      >
-                        <strong>{patternZh}</strong>
-                        <small>{renderPinyinText(patternPinyin)}</small>
-                        {language !== "zh" && <em>{pattern.meaning[language]}</em>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </article>
-            )}
-
-            {showSpeakSentence && (
-              <article className="speak-sentence-card">
-                <span className="speak-sentence-label">{ui.sayIt}</span>
-                <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeItem.sentence.pinyin)}</p>
-                <h3>{activeItem.sentence.zh}</h3>
-                {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
-                <div className="speak-command-row sentence-actions">
-                  <button onClick={() => speak(activeItem.sentence.zh)} aria-label={ui.listenSentence} title={ui.listenSentence}>
-                    <img src="/icons/listen.png" alt="" />
-                    <span>{ui.listenSentence}</span>
-                  </button>
+          <div className={`speak-topic-layout speak-stage-${topic.key}`}>
+            <aside className="speak-vocabulary-panel" aria-label={ui.vocabulary}>
+              <div className={`speak-vocabulary-grid ${topic.items.length > 10 ? "dense" : ""}`}>
+                {topic.items.map((item, index) => (
                   <button
-                    className={recordingTarget === "sentence" ? "recording" : ""}
-                    onClick={() => toggleSpeakingRecording("sentence", activeItem.sentence.zh, completionId)}
-                    disabled={Boolean(recordingTarget && recordingTarget !== "sentence")}
-                    aria-label={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
-                    title={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
+                    key={`${item.word}-${index}`}
+                    className={itemIndex === index ? "active" : ""}
+                    onClick={() => selectSpeakingItem(index)}
+                    aria-label={`${item.word} ${item.pinyin}`}
                   >
-                    <i aria-hidden="true">{recordingTarget === "sentence" ? "■" : "●"}</i>
-                    <span>{recordingTarget === "sentence" ? ui.stop : ui.recordSentence}</span>
+                    <span className={`speak-vocabulary-icon ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">{item.icon}</span>
+                    <small data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.word}>{renderPinyinText(item.pinyin)}</small>
+                    <strong>{item.word}</strong>
+                    {language !== "zh" && <em>{item.meaning[language]}</em>}
                   </button>
-                </div>
-              </article>
-            )}
-          </div>
+                ))}
+              </div>
+            </aside>
 
-          {(recordingUrl || recordingError || speakingScore) && (
-            <div className="speak-recording-strip" aria-live="polite">
-              {recordingUrl && (
-                <>
-                  <strong>{ui.yourRecording}</strong>
-                  <audio controls src={recordingUrl} />
-                </>
+            <section className="speak-main-panel">
+              {speakView === "vocabulary" && (
+                <article className="speak-word-focus">
+                  <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">{activeItem.icon}</div>
+                  <p data-pinyin-zoom={activeItem.pinyin} data-pinyin-speech={activeItem.word} role="button" tabIndex={0}>{renderPinyinText(activeItem.pinyin)}</p>
+                  <h3>{activeItem.word}</h3>
+                  {language !== "zh" && <strong>{activeItem.meaning[language]}</strong>}
+                </article>
               )}
-              {recordingError && <span>{recordingError}</span>}
-              {speakingScore && (
-                <div className="speaking-score-card">
-                  <span>{ui.pronunciationScore}</span>
-                  {speakingScore.total === null ? <strong>{speakingScore.message}</strong> : <>
-                    <strong>{speakingScore.total}</strong>
-                    <small>{ui.clarity} {speakingScore.clarity} · {ui.tones} {speakingScore.tones} · {ui.fluency} {speakingScore.fluency}</small>
-                    <em>{speakingScore.message}</em>
-                  </>}
-                </div>
-              )}
-            </div>
-          )}
 
-          <div className="speak-pager">
-            <button
-              className="secondary"
-              onClick={() => selectSpeakingItem((itemIndex - 1 + topic.items.length) % topic.items.length)}
-            >
-              ‹ {ui.previous}
-            </button>
-            <span>{itemIndex + 1} / {topic.items.length}</span>
-            <button onClick={() => selectSpeakingItem((itemIndex + 1) % topic.items.length)}>
-              {ui.next} ›
-            </button>
+              {speakView === "pattern" && (
+                <article className="speak-pattern-card speak-pattern-focus" aria-label={ui.pattern}>
+                  <div className="speak-pattern-list">
+                    {topic.patterns.map((pattern, index) => {
+                      const patternZh = withTerminalPunctuation(pattern.zh, "。");
+                      const patternPinyin = withTerminalPunctuation(pattern.pinyin, ".");
+                      return (
+                        <button
+                          key={pattern.zh}
+                          className={`${patternPinyin.length > 34 ? "long " : ""}${patternIndex === index ? "active" : ""}`.trim()}
+                          onClick={() => setSelectedSpeakPatternIndex(index)}
+                          data-pinyin-zoom={patternPinyin}
+                          data-pinyin-speech={pattern.zh}
+                        >
+                          <strong>{patternZh}</strong>
+                          <small>{renderPinyinText(patternPinyin)}</small>
+                          {language !== "zh" && <em>{pattern.meaning[language]}</em>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </article>
+              )}
+
+              {speakView === "sentence" && (
+                <article className="speak-sentence-card speak-sentence-focus">
+                  <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeItem.sentence.pinyin)}</p>
+                  <h3>{activeItem.sentence.zh}</h3>
+                  {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
+                </article>
+              )}
+            </section>
           </div>
         </>
       );
