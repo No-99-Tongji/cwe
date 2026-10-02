@@ -5551,15 +5551,10 @@ export default function Home() {
           ) : (
             <article className="intro-practice-card intro-single-card">
               <span className="intro-single-index">{String(selfIntroIndex + 1).padStart(2, "0")}</span>
+              <button className="intro-single-audio" onClick={() => speak(activeLine.zh)} aria-label={ui.listenSentence} title={ui.listenSentence}><img src="/icons/listen.png" alt="" /></button>
               <p data-pinyin-zoom={activeLine.pinyin} data-pinyin-speech={activeLine.zh} role="button" tabIndex={0}>{renderPinyinText(activeLine.pinyin)}</p>
               <h3>{activeLine.zh}</h3>
               {language !== "zh" && <small>{activeLine.meaning[language]}</small>}
-              <div className="intro-single-actions">
-                <button onClick={() => speak(activeLine.zh)} aria-label={ui.listenSentence}><img src="/icons/listen.png" alt="" />{ui.listenSentence}</button>
-                <button className={recordingTarget === "sentence" ? "recording" : ""} onClick={() => toggleSpeakingRecording("sentence", activeLine.zh)} aria-label={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}>
-                  <i aria-hidden="true">{recordingTarget === "sentence" ? "■" : "●"}</i>{recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
-                </button>
-              </div>
             </article>
           )}
           {!showSelfIntroAll && <div className="intro-single-pager">
