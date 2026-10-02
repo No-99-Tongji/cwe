@@ -25,6 +25,7 @@ type PracticeKind =
   | "dailySpeaking"
   | "selfIntroSpeaking"
   | "typingWriting"
+  | "playGameList"
   | "playComingSoon";
 type LoanwordLevel = 1 | 2 | 3;
 type LoanwordMode = "levels" | "all";
@@ -50,7 +51,7 @@ type PronunciationMode = "ko" | "en" | null;
 type NeutralToneStage = "meaning" | "pattern" | "practice";
 type ToneSandhiTopic = "third" | "bu" | "yi";
 type ToneSandhiStage = "learn" | "practice";
-type FinalCategoryKey = "simple" | "compound" | "special" | "nasal";
+type FinalCategoryKey = "simple" | "compound" | "special" | "frontNasal" | "backNasal" | "triple";
 type KnowPart = "initial" | "final" | "tone";
 type SpeakTopicKey = "numbers" | "countries" | "family" | "animals" | "fruit" | "drinks" | "hobbies" | "verbs" | "daily";
 type SpeakRecordingTarget = "word" | "sentence";
@@ -83,6 +84,7 @@ const presentationPracticeOrder: PracticeKind[] = [
   "dailySpeaking",
   "selfIntroSpeaking",
   "typingWriting",
+  "playGameList",
   "playComingSoon",
 ];
 type PinyinZoomState = {
@@ -162,6 +164,46 @@ function renderPinyinText(text: string) {
       ? <span className="pinyin-umlaut-glyph" key={`${part}-${index}`}>{part}</span>
       : part
   ));
+}
+
+function CourseImage({
+  src,
+  alt,
+  className = "",
+  loading = "lazy",
+  priority = false,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  loading?: "eager" | "lazy";
+  priority?: boolean;
+}) {
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const source = failed ? "/icons/book.png" : `${src}${attempt ? `${src.includes("?") ? "&" : "?"}retry=${attempt}` : ""}`;
+
+  useEffect(() => {
+    setAttempt(0);
+    setFailed(false);
+  }, [src]);
+
+  return (
+    <img
+      className={`${className} course-image ${failed ? "course-image-fallback" : ""}`.trim()}
+      src={source}
+      alt={alt}
+      loading={priority ? "eager" : loading}
+      fetchPriority={priority ? "high" : "auto"}
+      title={failed ? "图片加载失败，点击重试" : undefined}
+      onClick={() => {
+        if (!failed) return;
+        setAttempt((value) => value + 1);
+        setFailed(false);
+      }}
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 type TonePoint = { x: number; y: number };
@@ -547,11 +589,33 @@ const initialExamples: Record<string, InitialExample> = {
   y: { pinyin: "yī", word: "一", meaning: { zh: "一", ko: "일", en: "one" } },
   w: { pinyin: "wǔ", word: "五", meaning: { zh: "五", ko: "오", en: "five" } },
 };
-const simpleFinals = "a o e i u ü".split(" ");
-const compoundFinals = "ai ei ui ao ou iu ie üe".split(" ");
-const specialFinals = ["er"];
-const nasalFinals = "an en in un ün ang eng ing ong".split(" ");
-const overallSyllables = "zhi chi shi ri zi ci si yi wu yu ye yue yuan yin yun ying".split(" ");
+const languagePack = {
+  initials: {
+    rows: initialRows,
+    sideRows: initialSideRows,
+    items: initials,
+    pronunciation: initialPronunciation,
+    examples: initialExamples,
+  },
+  finals: {
+    simple: ["a", "o", "e", "i", "u", "ü"],
+    compound: ["ai", "ei", "ui", "ao", "ou", "iu", "ie", "üe"],
+    special: ["er"],
+    frontNasal: ["an", "en", "in", "un", "ün"],
+    backNasal: ["ang", "eng", "ing", "ong"],
+    triple: ["ia", "iao", "ian", "iang", "iong", "ua", "uo", "uai", "uan", "uang", "üe", "üan"],
+  },
+  specialReadings: ["zhi", "chi", "shi", "ri", "zi", "ci", "si", "yi", "wu", "yu", "ye", "yue", "yuan", "yin", "yun", "ying"],
+} as const;
+
+const simpleFinals = [...languagePack.finals.simple];
+const compoundFinals = [...languagePack.finals.compound];
+const specialFinals = [...languagePack.finals.special];
+const frontNasalFinals = [...languagePack.finals.frontNasal];
+const backNasalFinals = [...languagePack.finals.backNasal];
+const tripleFinals = [...languagePack.finals.triple];
+const nasalFinals = [...frontNasalFinals, ...backNasalFinals];
+const overallSyllables = [...languagePack.specialReadings];
 const overallGroups = [
   {
     key: "tongue",
@@ -567,7 +631,9 @@ const finalCategoryData: Record<FinalCategoryKey, string[]> = {
   simple: simpleFinals,
   compound: compoundFinals,
   special: specialFinals,
-  nasal: nasalFinals,
+  frontNasal: frontNasalFinals,
+  backNasal: backNasalFinals,
+  triple: tripleFinals,
 };
 
 const toneForms: Record<string, string[]> = {
@@ -1991,7 +2057,7 @@ const yiSandhiVisualUi: Record<Language, {
 };
 
 const yiSandhiExamples = [
-  { word: "一个", written: "yī ge", spoken: "yí ge", kind: "beforeFourth", meaning: localized("一个", "한 개", "one item") },
+  { word: "一个", written: "yī ge", spoken: "yí gè", kind: "beforeFourth", meaning: localized("一个", "한 개", "one item") },
   { word: "一月", written: "yī yuè", spoken: "yí yuè", kind: "beforeFourth", meaning: localized("一月", "1월", "January") },
   { word: "一样", written: "yī yàng", spoken: "yí yàng", kind: "beforeFourth", meaning: localized("一样", "같다", "the same") },
   { word: "一半", written: "yī bàn", spoken: "yí bàn", kind: "beforeFourth", meaning: localized("一半", "절반", "half") },
@@ -2098,8 +2164,8 @@ function potionBoardPool(category: PotionContentCategory): PotionBoardCell[] {
     label: item.audioText ?? item.label,
   }));
 
-  if (category === "initials") return syllableInitials.map((initial) => ({ id: `initial-${initial}`, label: initial, audioText: initial }));
-  if (category === "finals") return spellFinals.map(({ final }) => ({ id: `final-${final}`, label: final, audioText: final }));
+  if (category === "initials") return languagePack.initials.items.map((initial) => ({ id: `initial-${initial}`, label: initial, audioText: initial }));
+  if (category === "finals") return Object.values(languagePack.finals).flat().map((final) => ({ id: `final-${final}`, label: final, audioText: final }));
   if (category === "pairs") return pairs;
   if (category === "tones") return syllables.map((item, index) => {
     const tone = ((index % 4) + 1) as 1 | 2 | 3 | 4;
@@ -2139,7 +2205,8 @@ const practiceUi: Record<Language, {
       dailySpeaking: "日常用语",
       selfIntroSpeaking: "自我介绍",
       typingWriting: "打字练习",
-      playComingSoon: "玩",
+      playGameList: "游戏区",
+      playComingSoon: "女巫的拼音毒药",
     },
     subtitles: {
       loanwordListening: "听主题音乐，寻找对应的中文拼音，再大声读出来。",
@@ -2147,7 +2214,8 @@ const practiceUi: Record<Language, {
       dailySpeaking: "听一句、跟读一句，把表达用于真实对话。",
       selfIntroSpeaking: "按顺序练习一段完整的中文自我介绍。",
       typingWriting: "根据汉字输入带声调的完整拼音。",
-      playComingSoon: "新的拼音小游戏将在这里加入。",
+      playGameList: "选择一个游戏开始。",
+      playComingSoon: "读出拼音，轮流避开对方藏起来的毒药。",
     },
     listen: "听发音",
     choose: "选择答案",
@@ -2167,7 +2235,8 @@ const practiceUi: Record<Language, {
       dailySpeaking: "일상 표현",
       selfIntroSpeaking: "자기소개",
       typingWriting: "타이핑 연습",
-      playComingSoon: "놀이",
+      playGameList: "게임 목록",
+      playComingSoon: "마녀의 병음 독약",
     },
     subtitles: {
       loanwordListening: "테마 음악을 듣고 알맞은 중국어 병음을 찾은 뒤 소리 내어 읽어 보세요.",
@@ -2175,7 +2244,8 @@ const practiceUi: Record<Language, {
       dailySpeaking: "한 문장씩 듣고 따라 말하며 실제 대화에 활용해 보세요.",
       selfIntroSpeaking: "완전한 중국어 자기소개를 순서대로 연습해 보세요.",
       typingWriting: "한자를 보고 성조가 있는 병음을 입력하세요.",
-      playComingSoon: "새로운 병음 게임이 이곳에 추가될 예정입니다.",
+      playGameList: "게임을 선택하세요.",
+      playComingSoon: "병음을 읽고 번갈아 독약을 피해 보세요.",
     },
     listen: "발음 듣기",
     choose: "정답 선택",
@@ -2195,7 +2265,8 @@ const practiceUi: Record<Language, {
       dailySpeaking: "Daily Phrases",
       selfIntroSpeaking: "Self Introduction",
       typingWriting: "Typing Practice",
-      playComingSoon: "Play",
+      playGameList: "Games",
+      playComingSoon: "Pinyin Poison",
     },
     subtitles: {
       loanwordListening: "Hear the theme, find its Chinese pinyin, then read it aloud.",
@@ -2203,7 +2274,8 @@ const practiceUi: Record<Language, {
       dailySpeaking: "Listen and repeat one useful phrase at a time.",
       selfIntroSpeaking: "Practise a complete Chinese self-introduction in order.",
       typingWriting: "Type the complete pinyin with tone marks for each word.",
-      playComingSoon: "A new pinyin game will be added here.",
+      playGameList: "Choose a game to begin.",
+      playComingSoon: "Read the pinyin and take turns avoiding hidden poison.",
     },
     listen: "Listen",
     choose: "Choose an answer",
@@ -2442,7 +2514,7 @@ function playCoinSound() {
 }
 
 function toneCards(finalName: string) {
-  return toneForms[finalName] ?? [`${finalName}1`, `${finalName}2`, `${finalName}3`, `${finalName}4`];
+  return toneForms[finalName] ?? [1, 2, 3, 4].map((tone) => applyToneMark(finalName, tone));
 }
 
 const toneMarks: Record<string, string[]> = {
@@ -2937,21 +3009,21 @@ function usePotionSounds(status: PotionGameStatus) {
   return { muted, setMuted, play, playHover, stopBubbles };
 }
 
-function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPlayPinyin: (pinyin: string) => void }) {
+function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Language; onPlayPinyin: (pinyin: string) => void; onExit: () => void }) {
   const copy = {
     zh: {
       title: "女巫的拼音毒药", subtitle: "Pinyin Poison", instruction: "读出格子里的拼音，轮流选择；别吃到对方藏起来的毒药。",
-      versus: "双人对战", classroom: "课堂模式", random: "随机模式", start: "开始布置", category: "棋盘内容", boardSize: "棋盘大小", poisons: "毒药数量", reveal: "点击后立刻揭晓", teacher: "教师", choosePoison: "偷偷选择你的毒药", confirmPoison: "确认毒药", playerA: "玩家 A", playerB: "玩家 B", turn: "你的回合", waiting: "等待中", selected: "你选了：", listen: "听一听", eat: "吃掉", safe: "安全！", nextTurn: "轮到下一位", poisoned: "中毒了！", viewResult: "查看结果", replay: "再玩一次", back: "返回游戏区", draw: "平局！", winner: "获胜", backToSetup: "重新设置", soundOn: "声音开", soundOff: "声音关",
+      versus: "双人对战", classroom: "课堂模式", random: "随机模式", start: "开始布置", category: "棋盘内容", boardSize: "棋盘大小", poisons: "毒药数量", reveal: "点击后立刻揭晓", teacher: "教师", choosePoison: "偷偷选择你的毒药", confirmPoison: "确认毒药", playerA: "玩家 A", playerB: "玩家 B", turn: "你的回合", waiting: "等待中", selected: "你选了：", listen: "听一听", eat: "吃掉", safe: "安全！", nextTurn: "轮到下一位", poisoned: "中毒了！", viewResult: "查看结果", replay: "再玩一次", back: "返回游戏区", exit: "返回游戏列表", exitPrompt: "确定结束本局游戏吗？", continueGame: "继续游戏", endAndReturn: "结束并返回", draw: "平局！", winner: "获胜", backToSetup: "重新设置", soundOn: "声音开", soundOff: "声音关",
       categories: ["声母", "韵母", "声母 + 韵母", "拼音音节", "声调挑战"], sizes: ["小型 4 × 4", "标准 6 × 5", "大型 8 × 6"],
     },
     ko: {
       title: "마녀의 병음 독약", subtitle: "Pinyin Poison", instruction: "병음을 읽고 번갈아 고르세요. 상대가 숨긴 독약은 피해야 합니다.",
-      versus: "2인 대결", classroom: "수업 모드", random: "랜덤 모드", start: "배치 시작", category: "보드 내용", boardSize: "보드 크기", poisons: "독약 수", reveal: "클릭하면 바로 공개", teacher: "선생님", choosePoison: "독약을 몰래 고르세요", confirmPoison: "독약 확인", playerA: "플레이어 A", playerB: "플레이어 B", turn: "내 차례", waiting: "대기 중", selected: "선택한 것:", listen: "듣기", eat: "먹기", safe: "안전!", nextTurn: "다음 사람 차례", poisoned: "독에 걸렸어요!", viewResult: "결과 보기", replay: "다시 하기", back: "게임으로 돌아가기", draw: "무승부!", winner: "승리", backToSetup: "다시 설정", soundOn: "소리 켜짐", soundOff: "소리 꺼짐",
+      versus: "2인 대결", classroom: "수업 모드", random: "랜덤 모드", start: "배치 시작", category: "보드 내용", boardSize: "보드 크기", poisons: "독약 수", reveal: "클릭하면 바로 공개", teacher: "선생님", choosePoison: "독약을 몰래 고르세요", confirmPoison: "독약 확인", playerA: "플레이어 A", playerB: "플레이어 B", turn: "내 차례", waiting: "대기 중", selected: "선택한 것:", listen: "듣기", eat: "먹기", safe: "안전!", nextTurn: "다음 사람 차례", poisoned: "독에 걸렸어요!", viewResult: "결과 보기", replay: "다시 하기", back: "게임으로 돌아가기", exit: "게임 목록으로", exitPrompt: "이번 게임을 끝낼까요?", continueGame: "계속하기", endAndReturn: "끝내고 돌아가기", draw: "무승부!", winner: "승리", backToSetup: "다시 설정", soundOn: "소리 켜짐", soundOff: "소리 꺼짐",
       categories: ["성모", "운모", "성모 + 운모", "병음 음절", "성조 도전"], sizes: ["소형 4 × 4", "표준 6 × 5", "대형 8 × 6"],
     },
     en: {
       title: "Pinyin Poison", subtitle: "Pinyin Poison", instruction: "Read each pinyin item and take turns. Avoid the poison your opponent hid.",
-      versus: "Two players", classroom: "Classroom", random: "Random", start: "Set up board", category: "Board content", boardSize: "Board size", poisons: "Poison count", reveal: "Reveal on click", teacher: "Teacher", choosePoison: "Secretly choose your poison", confirmPoison: "Confirm poison", playerA: "Player A", playerB: "Player B", turn: "Your turn", waiting: "Waiting", selected: "You selected:", listen: "Listen", eat: "Eat it", safe: "Safe!", nextTurn: "Next turn", poisoned: "Poisoned!", viewResult: "See result", replay: "Play again", back: "Back to game area", draw: "Draw!", winner: "wins", backToSetup: "Set up again", soundOn: "Sound on", soundOff: "Sound off",
+      versus: "Two players", classroom: "Classroom", random: "Random", start: "Set up board", category: "Board content", boardSize: "Board size", poisons: "Poison count", reveal: "Reveal on click", teacher: "Teacher", choosePoison: "Secretly choose your poison", confirmPoison: "Confirm poison", playerA: "Player A", playerB: "Player B", turn: "Your turn", waiting: "Waiting", selected: "You selected:", listen: "Listen", eat: "Eat it", safe: "Safe!", nextTurn: "Next turn", poisoned: "Poisoned!", viewResult: "See result", replay: "Play again", back: "Back to game area", exit: "Back to games", exitPrompt: "End this game?", continueGame: "Continue", endAndReturn: "End and return", draw: "Draw!", winner: "wins", backToSetup: "Set up again", soundOn: "Sound on", soundOff: "Sound off",
       categories: ["Initials", "Finals", "Initial + final", "Pinyin syllables", "Tone challenge"], sizes: ["Small 4 × 4", "Standard 6 × 5", "Large 8 × 6"],
     },
   }[language];
@@ -2970,6 +3042,7 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
   const [selectedCellId, setSelectedCellId] = useState<string | null>(null);
   const [lastSafeCellId, setLastSafeCellId] = useState<string | null>(null);
   const [loser, setLoser] = useState<PotionPlayer | null>(null);
+  const [exitConfirm, setExitConfirm] = useState(false);
   const sound = usePotionSounds(status);
   const resultSoundRef = useRef<string | null>(null);
 
@@ -3089,6 +3162,18 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
     return <button className="potion-sound-toggle" onClick={() => sound.setMuted((value) => !value)} aria-label={sound.muted ? copy.soundOff : copy.soundOn} title={sound.muted ? copy.soundOff : copy.soundOn}>{sound.muted ? "🔇" : "🔊"}</button>;
   }
 
+  function renderExitControl() {
+    return <>
+      <button className="potion-exit-button" onClick={() => setExitConfirm(true)}>← {copy.exit}</button>
+      {exitConfirm && (
+        <div className="potion-exit-confirm" role="dialog" aria-modal="true" aria-label={copy.exitPrompt}>
+          <p>{copy.exitPrompt}</p>
+          <div><button className="potion-secondary-button" onClick={() => setExitConfirm(false)}>{copy.continueGame}</button><button className="potion-start-button" onClick={onExit}>{copy.endAndReturn}</button></div>
+        </div>
+      )}
+    </>;
+  }
+
   function renderBoard(setup = false) {
     return (
       <div className={`potion-board potion-board-${boardSize}`} role="grid" aria-label={labels[category]}>
@@ -3107,7 +3192,7 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
               onMouseEnter={() => sound.playHover()}
             >
               <span>{renderPinyinText(cell.label)}</span>
-              {setup && draft && <img className="potion-cell-poison-indicator" src="/assets/games/pinyin-poison/poison-skull.png" alt="" />}
+              {setup && draft && <CourseImage className="potion-cell-poison-indicator" src="/assets/games/pinyin-poison/poison-skull.png" alt="" />}
               {used && <i aria-label="safe">✓</i>}
               {hit && <i aria-label="poison">☠</i>}
             </button>
@@ -3120,9 +3205,10 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
   if (status === "setup") {
     return (
       <section className="pinyin-potion-game potion-setup" {...gameSoundProps}>
+        {renderExitControl()}
         {renderSoundToggle()}
         <div className="potion-setup-controls">
-          <p className="potion-kicker"><img src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />{copy.subtitle}</p>
+          <p className="potion-kicker"><CourseImage src="/assets/games/pinyin-poison/poison-bottle.png" alt="" priority />{copy.subtitle}</p>
           <h3>{copy.title}</h3>
           <p className="potion-intro">{copy.instruction}</p>
           <div className="potion-segment" role="group" aria-label={copy.title}>
@@ -3134,7 +3220,7 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
           {mode === "classroom" && <label className="potion-reveal-toggle"><input type="checkbox" checked={instantReveal} onChange={(event) => setInstantReveal(event.target.checked)} />{copy.reveal}</label>}
           <button className="potion-start-button" onClick={startGame}>{copy.start}</button>
         </div>
-        <div className="potion-setup-art"><PotionCharacter status="setup" alt={copy.title} /><img className="potion-setup-cauldron" src="/assets/games/pinyin-poison/poison-cauldron.png" alt="" /></div>
+        <div className="potion-setup-art"><PotionCharacter status="setup" alt={copy.title} /><CourseImage className="potion-setup-cauldron" src="/assets/games/pinyin-poison/poison-cauldron.png" alt="" priority /></div>
       </section>
     );
   }
@@ -3143,11 +3229,12 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
     const setupLabel = setupPlayer === "teacher" ? copy.teacher : setupPlayer === "a" ? copy.playerA : copy.playerB;
     return (
       <section className="pinyin-potion-game potion-board-game potion-poison-setup" {...gameSoundProps}>
+        {renderExitControl()}
         {renderSoundToggle()}
         <header className="potion-game-header"><div><span>{copy.title}</span><strong>{labels[category]}</strong></div><PotionCharacter status="poisonSetup" alt={copy.title} className="potion-poison-setup-witch" /></header>
         <div className="potion-board-instruction"><p><b>{setupLabel}</b> · {copy.choosePoison}</p><span>{draftPoisons.length} / {poisonCount}</span></div>
         {renderBoard(true)}
-        <footer className="potion-action-row"><button className="potion-start-button potion-confirm-button" disabled={!draftPoisons.length} onClick={confirmPoisons}><img src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />{copy.confirmPoison}</button></footer>
+        <footer className="potion-action-row"><button className="potion-start-button potion-confirm-button" disabled={!draftPoisons.length} onClick={confirmPoisons}><CourseImage src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />{copy.confirmPoison}</button></footer>
       </section>
     );
   }
@@ -3156,13 +3243,14 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
     const winner = loser ? (loser === "a" ? "b" : "a") : null;
     return (
       <section className={`pinyin-potion-game potion-result ${winner ? "potion-result-poisoned" : "potion-result-draw"}`} {...gameSoundProps}>
+        {renderExitControl()}
         {renderSoundToggle()}
         <div className="potion-result-copy"><p className="potion-kicker">{copy.subtitle}</p><h3>{winner ? `${playerName(winner)} ${copy.winner}` : copy.draw}</h3><p>{winner ? `${playerName(loser!)} ${copy.poisoned}` : "所有拼音都安全地被吃掉了。"}</p><div><button className="potion-start-button" onClick={startGame}>{copy.replay}</button><button className="potion-secondary-button" onClick={() => setStatus("setup")}>{copy.back}</button></div></div>
         <div className="potion-result-art">
-          {winner && <><img className="potion-result-cloud" src="/assets/games/pinyin-poison/poison-cloud.png" alt="" /><img className="potion-result-skull" src="/assets/games/pinyin-poison/poison-skull.png" alt="" /></>}
+          {winner && <><CourseImage className="potion-result-cloud" src="/assets/games/pinyin-poison/poison-cloud.png" alt="" priority /><CourseImage className="potion-result-skull" src="/assets/games/pinyin-poison/poison-skull.png" alt="" priority /></>}
           <PotionCharacter status="result" alt={copy.title} className={winner ? "potion-result-witch-small" : ""} />
-          <img className="potion-result-cauldron" src="/assets/games/pinyin-poison/poison-cauldron.png" alt="" />
-          {!winner && <img className="potion-result-bottle" src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />}
+          <CourseImage className="potion-result-cauldron" src="/assets/games/pinyin-poison/poison-cauldron.png" alt="" priority />
+          {!winner && <CourseImage className="potion-result-bottle" src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />}
         </div>
       </section>
     );
@@ -3170,6 +3258,7 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
 
   return (
     <section className={`pinyin-potion-game potion-board-game potion-status-${status}`} {...gameSoundProps}>
+      {renderExitControl()}
       {renderSoundToggle()}
       <header className="potion-player-header">
         <div className={currentPlayer === "a" ? "current" : ""}><small>{copy.playerA}</small><strong>{currentPlayer === "a" ? copy.turn : copy.waiting}</strong></div>
@@ -3178,8 +3267,8 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
       </header>
       <div className="potion-play-area">
         {renderBoard()}
-        <aside className="potion-play-art"><PotionCharacter status="play" alt={copy.title} className="potion-play-witch" /><img className="potion-play-cauldron" src="/assets/games/pinyin-poison/poison-cauldron.png" alt="" /></aside>
-        {status === "poison" && <div className="potion-poison-overlay" role="status"><img className="potion-poison-cloud" src="/assets/games/pinyin-poison/poison-cloud.png" alt="" /><img className="potion-poison-skull" src="/assets/games/pinyin-poison/poison-skull.png" alt="" /><strong>☠ {copy.poisoned}</strong></div>}
+        <aside className="potion-play-art"><PotionCharacter status="play" alt={copy.title} className="potion-play-witch" /><CourseImage className="potion-play-cauldron" src="/assets/games/pinyin-poison/poison-cauldron.png" alt="" /></aside>
+        {status === "poison" && <div className="potion-poison-overlay" role="status"><CourseImage className="potion-poison-cloud" src="/assets/games/pinyin-poison/poison-cloud.png" alt="" priority /><CourseImage className="potion-poison-skull" src="/assets/games/pinyin-poison/poison-skull.png" alt="" priority /><strong>☠ {copy.poisoned}</strong></div>}
       </div>
       <footer className="potion-action-row">
         {status === "selected" && selectedCell && <><strong>{copy.selected} <b>{renderPinyinText(selectedCell.label)}</b></strong><button className="potion-secondary-button" onClick={() => selectedCell.audioText && onPlayPinyin(selectedCell.audioText)}>{copy.listen}</button><button className="potion-start-button" onClick={() => consumeCell(selectedCell.id)}>{copy.eat}</button></>}
@@ -3193,14 +3282,11 @@ function PinyinPotionGame({ language, onPlayPinyin }: { language: Language; onPl
 
 function PotionCharacter({ status, alt, className = "" }: { status: PotionGameStatus; alt: string; className?: string }) {
   return (
-    <img
+    <CourseImage
       className={`potion-character potion-character-${status} ${className}`}
       src={pinyinPotionArtwork[status]}
       alt={alt}
-      onError={(event) => {
-        event.currentTarget.onerror = null;
-        event.currentTarget.src = "/know/initial-final.png";
-      }}
+      priority={status === "setup" || status === "result"}
     />
   );
 }
@@ -3450,6 +3536,9 @@ export default function Home() {
   const recordingChunksRef = useRef<Blob[]>([]);
   const recordingUrlRef = useRef("");
   const initialAudioRef = useRef<HTMLAudioElement | null>(null);
+  const mediaAudioCacheRef = useRef<Map<string, HTMLAudioElement>>(new Map());
+  const mediaPreloadRef = useRef<Set<string>>(new Set());
+  const [audioRetrySource, setAudioRetrySource] = useState("");
   const [learned, setLearned] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
     know: true,
@@ -3463,7 +3552,7 @@ export default function Home() {
     practiceRead: true,
     practiceSpeak: true,
     practiceWrite: true,
-    practicePlay: true,
+    practicePlay: false,
   });
   const [practiceLesson, setPracticeLesson] = useState<PracticeKind>("loanwordListening");
   const [loanwordAudience, setLoanwordAudience] = useState<LoanwordAudience>("kids");
@@ -3508,7 +3597,7 @@ export default function Home() {
 
   const t = copy[language];
   const n = navText[language];
-  const totalCards = initials.length + simpleFinals.length + compoundFinals.length + specialFinals.length + nasalFinals.length + overallSyllables.length;
+  const totalCards = languagePack.initials.items.length + Object.values(languagePack.finals).reduce((sum, finals) => sum + finals.length, 0) + languagePack.specialReadings.length;
   const progressPct = Math.round((learned.length / totalCards) * 100);
   const bestScores = useMemo(
     () => [...history].sort((a, b) => a.seconds - b.seconds || a.errors - b.errors).slice(0, 5),
@@ -3644,6 +3733,41 @@ export default function Home() {
   }, [lesson, selectedSpellInitial, selectedSpellFinal]);
 
   useEffect(() => {
+    const imageSources = [
+      "/know/tone-eagle.png",
+      "/know/tone-bird.png",
+      "/assets/games/pinyin-poison/witch-pig.png",
+      "/assets/games/pinyin-poison/poison-cauldron.png",
+      "/assets/games/pinyin-poison/poison-skull.png",
+      "/assets/games/pinyin-poison/poison-cloud.png",
+      "/assets/games/pinyin-poison/poison-bottle.png",
+      lesson === "initials" ? (languagePack.initials.examples[selectedCard] ?? languagePack.initials.examples.b).image : undefined,
+      ...(section === "practice" && practiceLesson === "loanwordListening" ? loanwordItems.map((item) => item.image) : []),
+    ].filter((source): source is string => Boolean(source));
+    const audioSources = [
+      lesson === "initials" ? `/audio/initials/${selectedCard}.mp3` : undefined,
+      ...toneCards(selectedFinal).map(pinyinRecordingPath),
+      ...(section === "practice" && practiceLesson === "loanwordListening" ? loanwordItems.map((item) => item.audio) : []),
+    ].filter((source): source is string => Boolean(source));
+
+    imageSources.forEach((source) => {
+      const key = `image:${source}`;
+      if (mediaPreloadRef.current.has(key)) return;
+      mediaPreloadRef.current.add(key);
+      const image = new Image();
+      image.src = source;
+    });
+    audioSources.forEach((source) => {
+      const key = `audio:${source}`;
+      if (mediaPreloadRef.current.has(key)) return;
+      mediaPreloadRef.current.add(key);
+      const audio = new Audio(source);
+      audio.preload = "auto";
+      mediaAudioCacheRef.current.set(source, audio);
+    });
+  }, [lesson, practiceLesson, section, selectedCard, selectedFinal]);
+
+  useEffect(() => {
     const handleFullscreenChange = () => {
       if (!document.fullscreenElement) setIsPresenting(false);
     };
@@ -3720,9 +3844,13 @@ export default function Home() {
       initialAudioRef.current.pause();
       initialAudioRef.current.currentTime = 0;
     }
-    const audio = new Audio(source);
+    const audio = mediaAudioCacheRef.current.get(source) ?? new Audio(source);
     audio.preload = "auto";
+    mediaAudioCacheRef.current.set(source, audio);
+    audio.onerror = () => setAudioRetrySource(source);
+    audio.oncanplay = () => setAudioRetrySource((current) => current === source ? "" : current);
     initialAudioRef.current = audio;
+    audio.currentTime = 0;
     void audio.play().catch(() => undefined);
   }
 
@@ -3735,8 +3863,11 @@ export default function Home() {
 
     let index = 0;
     const playNext = () => {
-      const audio = new Audio(sources[index]);
+      const source = sources[index];
+      const audio = mediaAudioCacheRef.current.get(source) ?? new Audio(source);
       audio.preload = "auto";
+      mediaAudioCacheRef.current.set(source, audio);
+      audio.onerror = () => setAudioRetrySource(source);
       initialAudioRef.current = audio;
       audio.addEventListener("ended", () => {
         index += 1;
@@ -4282,7 +4413,9 @@ export default function Home() {
       simple: t.spellingSingle,
       compound: t.spellingCompound,
       special: t.specialFinals,
-      nasal: t.nasalFinals,
+      frontNasal: language === "zh" ? "前鼻韵母" : language === "ko" ? "전비음 운모" : "Front Nasal Finals",
+      backNasal: language === "zh" ? "后鼻韵母" : language === "ko" ? "후비음 운모" : "Back Nasal Finals",
+      triple: language === "zh" ? "三拼音节韵母" : language === "ko" ? "삼중 결합 운모" : "Three-Part Finals",
     };
     return labels[key];
   }
@@ -4423,9 +4556,9 @@ export default function Home() {
       setToneSandhiPracticeIndex(0);
       setToneSandhiAnswers({});
     }
-    if (nextLesson === "spellingSingle") setSelectedFinal(simpleFinals[0]);
-    if (nextLesson === "spellingCompound") setSelectedFinal(compoundFinals[0]);
-    if (nextLesson === "overall") setSelectedOverall(overallSyllables[0]);
+    if (nextLesson === "spellingSingle") setSelectedFinal(languagePack.finals.simple[0]);
+    if (nextLesson === "spellingCompound") setSelectedFinal(languagePack.finals.compound[0]);
+    if (nextLesson === "overall") setSelectedOverall(languagePack.specialReadings[0]);
     if (nextLesson === "rules") activateRule("i-y");
     if (nextLesson === "syllableChart") setFocusedSyllable("ba");
     if (nextLesson === "spellLab") {
@@ -4578,7 +4711,7 @@ export default function Home() {
                   disabled={loanwordAnswered}
                 >
                   <span className="loanword-choice-number">{String(index + 1).padStart(2, "0")}</span>
-                  <img className="loanword-choice-image" src={item.image} alt="" loading="lazy" />
+                  <CourseImage className="loanword-choice-image" src={item.image} alt="" loading="lazy" />
                   <strong>{renderPinyinText(item.pinyin)}</strong>
                 </button>
               );
@@ -4846,7 +4979,21 @@ export default function Home() {
       );
     }
 
-    return <PinyinPotionGame language={language} onPlayPinyin={playPinyinSequence} />;
+    if (practiceLesson === "playGameList") {
+      return (
+        <>
+          {panelHeading}
+          <div className="game-list-grid">
+            <button className="game-list-card" onClick={() => setPracticeLesson("playComingSoon")}>
+              <CourseImage src="/assets/games/pinyin-poison/witch-pig.png" alt="" priority />
+              <span><strong>{practiceUi[language].labels.playComingSoon}</strong><small>{practiceUi[language].subtitles.playComingSoon}</small></span>
+            </button>
+          </div>
+        </>
+      );
+    }
+
+    return <PinyinPotionGame language={language} onPlayPinyin={playPinyinSequence} onExit={() => setPracticeLesson("playGameList")} />;
   }
 
   function renderLearningPanel() {
@@ -5500,8 +5647,8 @@ export default function Home() {
     }
 
     if (lesson === "initials") {
-      const pronunciation = initialPronunciation[selectedCard] ?? {};
-      const example = initialExamples[selectedCard] ?? initialExamples.b;
+      const pronunciation = languagePack.initials.pronunciation[selectedCard] ?? {};
+      const example = languagePack.initials.examples[selectedCard] ?? languagePack.initials.examples.b;
       const pinyinParts = splitPinyinForInitial(example.pinyin, selectedCard);
       const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? (pronunciationMode === "en" ? "No exact sound" : "같은 발음 없음") : "";
       const selectedImage = !selectedInitialImageFailed && selectedInitialImageUrl
@@ -5515,7 +5662,7 @@ export default function Home() {
           <div className="section-heading"><h2>{t.initials}</h2><span>23</span></div>
           <div className="initial-picker">
             <div className="initial-row-grid">
-              {initialRows.map((row, rowIndex) => (
+              {languagePack.initials.rows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-row initial-row-${rowIndex + 1}`}>
                   {row.map((item) => (
                     <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => selectInitialCard(item)}>
@@ -5526,7 +5673,7 @@ export default function Home() {
               ))}
             </div>
             <div className="initial-side-grid">
-              {initialSideRows.map((row, rowIndex) => (
+              {languagePack.initials.sideRows.map((row, rowIndex) => (
                 <div key={row.join("-")} className={`initial-side-row initial-side-row-${rowIndex + 1}`}>
                   {row.map((item) => (
                     <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => selectInitialCard(item)}>
@@ -5570,13 +5717,12 @@ export default function Home() {
                 <label className={showImageCue ? "example-image-card show-cue" : "example-image-card"} aria-label="上传补充图片">
                   <input type="file" accept="image/*" onChange={(event) => uploadInitialImage(event.target.files?.[0])} />
                   {selectedImage ? (
-                    <img
+                    <CourseImage
                       className="uploaded-initial-image"
                       src={selectedImage}
                       alt={`${selectedCard} 补充图片`}
                       loading="eager"
-                      fetchPriority="high"
-                      onError={() => setSelectedInitialImageFailed(true)}
+                      priority
                     />
                   ) : (
                     <div className="picture-placeholder" aria-hidden="true"><div className="art-bubble">🖼</div></div>
@@ -6148,7 +6294,7 @@ export default function Home() {
       <>
         {selectedFinalCategory ? renderFinalStudy(selectedFinalCategory) : (
           <>
-            <div className="section-heading"><h2>{t.finalCategories}</h2><span>24</span></div>
+            <div className="section-heading"><h2>{t.finalCategories}</h2><span>{Object.values(finalCategoryData).reduce((sum, finals) => sum + finals.length, 0)}</span></div>
             <p className="final-category-prompt">{t.chooseFinalCategory}</p>
             <div className="final-category-list final-category-cards">
               {(Object.keys(finalCategoryData) as FinalCategoryKey[]).map((key) => {
@@ -6394,6 +6540,15 @@ export default function Home() {
         </aside>
 
         <section className="custom-main-card">
+          {audioRetrySource && (
+            <button className="media-retry-banner" onClick={() => playRecordedAudio(audioRetrySource)}>
+              {language === "zh"
+                ? "音频加载失败，点击重试"
+                : language === "ko"
+                  ? "오디오를 불러오지 못했습니다. 다시 시도하세요."
+                  : "Audio could not load. Click to retry."}
+            </button>
+          )}
           <div
             className="presentation-content"
             style={isPresenting ? ({ width: `${100 / presentationScale}%`, zoom: presentationScale } as React.CSSProperties) : undefined}
