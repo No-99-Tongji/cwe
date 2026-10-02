@@ -2899,20 +2899,21 @@ function ToneShapeIcon({
   );
 }
 
-type ToneGraphKind = "tone1_55" | "tone2_35" | "tone3_full_214" | "tone3_half_21" | "tone4_51";
+type ToneValue = 55 | 35 | 214 | 51 | 21;
+type TonePitch = 1 | 2 | 3 | 4 | 5;
 
 type TonePath = {
   solid: string;
   dashed?: string;
 };
 
-const toneGraphLevels = {
-  5: 24,
-  4: 54,
-  3: 84,
-  2: 114,
-  1: 144,
-} as const;
+const toneGraphTop = 24;
+const toneGraphBottom = 144;
+const toneGraphScale: TonePitch[] = [5, 4, 3, 2, 1];
+
+function toneGraphY(pitch: TonePitch) {
+  return toneGraphBottom - ((pitch - 1) / 4) * (toneGraphBottom - toneGraphTop);
+}
 
 function toneGraphSlot(slot: number, mode: "single" | "pair") {
   if (mode === "pair") {
@@ -2924,45 +2925,44 @@ function toneGraphSlot(slot: number, mode: "single" | "pair") {
   return { start: 24, end: 296, middle: 160 };
 }
 
-function getTonePath(toneType: ToneGraphKind, slot = 0, mode: "single" | "pair" = "single"): TonePath {
+function getTonePath(tone: ToneValue, slot = 0, mode: "single" | "pair" = "single"): TonePath {
   const { start, end, middle } = toneGraphSlot(slot, mode);
-  const descent = `M${start} ${toneGraphLevels[2]} C${start + (middle - start) * 0.34} ${toneGraphLevels[2] + 16} ${start + (middle - start) * 0.7} ${toneGraphLevels[1]} ${middle} ${toneGraphLevels[1]}`;
-  const rise = `M${middle} ${toneGraphLevels[1]} C${middle + (end - middle) * 0.32} ${toneGraphLevels[1]} ${middle + (end - middle) * 0.7} ${toneGraphLevels[4]} ${end} ${toneGraphLevels[4]}`;
+  const descent = `M${start} ${toneGraphY(2)} C${start + (middle - start) * 0.34} ${toneGraphY(2) + 16} ${start + (middle - start) * 0.7} ${toneGraphY(1)} ${middle} ${toneGraphY(1)}`;
+  const rise = `M${middle} ${toneGraphY(1)} C${middle + (end - middle) * 0.32} ${toneGraphY(1)} ${middle + (end - middle) * 0.7} ${toneGraphY(4)} ${end} ${toneGraphY(4)}`;
 
-  switch (toneType) {
-    case "tone1_55":
-      return { solid: `M${start} ${toneGraphLevels[5]} H${end}` };
-    case "tone2_35":
-      return { solid: `M${start} ${toneGraphLevels[3]} Q${middle} ${toneGraphLevels[4]} ${end} ${toneGraphLevels[5]}` };
-    case "tone3_full_214":
+  switch (tone) {
+    case 55:
+      return { solid: `M${start} ${toneGraphY(5)} H${end}` };
+    case 35:
+      return { solid: `M${start} ${toneGraphY(3)} Q${middle} ${toneGraphY(4)} ${end} ${toneGraphY(5)}` };
+    case 214:
       return { solid: `${descent} ${rise.replace(/^M[^ ]+ [^ ]+ /, "")}` };
-    case "tone3_half_21":
+    case 21:
       return { solid: descent, dashed: rise };
-    case "tone4_51":
-      return { solid: `M${start} ${toneGraphLevels[5]} L${end} ${toneGraphLevels[1]}` };
+    case 51:
+      return { solid: `M${start} ${toneGraphY(5)} L${end} ${toneGraphY(1)}` };
   }
 }
 
 function ToneGraph({
-  kind,
+  tones,
   mode = "single",
   labels = [],
   ariaLabel,
 }: {
-  kind: ToneGraphKind | ToneGraphKind[];
+  tones: ToneValue[];
   mode?: "single" | "pair";
   labels?: string[];
   ariaLabel: string;
 }) {
-  const tones = Array.isArray(kind) ? kind : [kind];
-  const gridlines = Object.values(toneGraphLevels);
-
   return (
     <svg className={`tone-graph tone-graph-${mode}`} viewBox="0 0 320 170" role="img" aria-label={ariaLabel}>
-      {gridlines.map((y, index) => (
-        <g key={y} className="tone-graph-gridline">
-          <line x1="12" y1={y} x2="308" y2={y} />
-          <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
+      {toneGraphScale.map((pitch) => (
+        <g key={pitch} className="tone-graph-gridline">
+          {(() => {
+            const y = toneGraphY(pitch);
+            return <><line x1="12" y1={y} x2="308" y2={y} /><text x="304" y={y - 5} textAnchor="end">{pitch}</text></>;
+          })()}
         </g>
       ))}
       {tones.map((tone, index) => {
@@ -6138,7 +6138,7 @@ export default function Home() {
                       <ToneComparisonCard
                         title={sandhiCopy.writtenForm}
                         pinyin={<span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</span>}
-                        graph={<ToneGraph kind={["tone3_full_214", "tone3_full_214"]} mode="pair" labels={["nǐ", "hǎo"]} ariaLabel={`${sandhiCopy.writtenForm}: nǐ hǎo`} />}
+                        graph={<ToneGraph tones={[214, 214]} mode="pair" labels={["nǐ", "hǎo"]} ariaLabel={`${sandhiCopy.writtenForm}: nǐ hǎo`} />}
                         onPlay={() => speak("你好")}
                         listenLabel={`${sandhiCopy.listen} 你好`}
                       />
@@ -6146,7 +6146,7 @@ export default function Home() {
                       <ToneComparisonCard
                         title={sandhiCopy.actualSound}
                         pinyin={<span data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</span>}
-                        graph={<ToneGraph kind={["tone2_35", "tone3_full_214"]} mode="pair" labels={["ní", "hǎo"]} ariaLabel={`${sandhiCopy.actualSound}: ní hǎo`} />}
+                        graph={<ToneGraph tones={[35, 214]} mode="pair" labels={["ní", "hǎo"]} ariaLabel={`${sandhiCopy.actualSound}: ní hǎo`} />}
                         accent="spoken"
                         onPlay={() => speak("你好")}
                         listenLabel={`${sandhiCopy.listen} 你好`}
@@ -6172,7 +6172,7 @@ export default function Home() {
                           <ToneComparisonCard
                             title={language === "zh" ? "完整三声" : language === "ko" ? "완전한 3성" : "Full third tone"}
                             pinyin="hěn"
-                            graph={<ToneGraph kind="tone3_full_214" labels={["hěn"]} ariaLabel={language === "zh" ? "完整三声曲线" : "Full third-tone curve"} />}
+                            graph={<ToneGraph tones={[214]} labels={["hěn"]} ariaLabel={language === "zh" ? "完整三声曲线" : "Full third-tone curve"} />}
                             onPlay={() => speak("很")}
                             listenLabel={`${sandhiCopy.listen} 很`}
                           />
@@ -6180,7 +6180,7 @@ export default function Home() {
                           <ToneComparisonCard
                             title={language === "zh" ? "半三声" : language === "ko" ? "반3성" : "Half-third"}
                             pinyin={<em>hěn</em>}
-                            graph={<ToneGraph kind="tone3_half_21" labels={["hěn"]} ariaLabel={language === "zh" ? "半三声曲线" : "Half-third curve"} />}
+                            graph={<ToneGraph tones={[21]} labels={["hěn"]} ariaLabel={language === "zh" ? "半三声曲线" : "Half-third curve"} />}
                             accent="spoken"
                             onPlay={() => speak("很")}
                             listenLabel={`${sandhiCopy.listen} 很`}
