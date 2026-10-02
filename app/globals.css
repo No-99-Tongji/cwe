@@ -11974,6 +11974,219 @@ body {
   grid-column: 3 / 5;
 }
 
+/* Loanword answers are kept above the exercise, so feedback never lengthens the lesson page. */
+.custom-main-card .potion-icon-button {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #d3e0eb;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 0 #dbe6ef;
+}
+
+.custom-main-card .potion-icon-button img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.custom-main-card .potion-icon-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: #f5fbff;
+}
+
+.custom-main-card .potion-icon-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #dbe6ef;
+}
+
+.custom-main-card .potion-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.custom-main-card .potion-exit-button.potion-icon-button {
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border-color: #f0d379;
+  background: #fffdf5;
+}
+
+.custom-main-card .loanword-result-modal {
+  position: fixed;
+  z-index: 150;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(22, 40, 65, .36);
+  backdrop-filter: blur(3px);
+}
+
+.custom-main-card .loanword-result-dialog {
+  position: relative;
+  display: grid;
+  width: min(100%, 720px);
+  min-height: 280px;
+  grid-template-columns: minmax(180px, 250px) minmax(0, 1fr);
+  gap: 22px 28px;
+  align-items: center;
+  padding: 34px 58px 30px 34px;
+  border: 2px solid #b9dec5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(24, 45, 75, .28);
+}
+
+.custom-main-card .loanword-result-dialog.wrong {
+  border-color: #f0c5c0;
+}
+
+.custom-main-card .loanword-modal-close {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  border-color: #f0d379;
+  background: #fffdf5;
+}
+
+.custom-main-card .loanword-modal-close img {
+  width: 24px;
+  height: 24px;
+}
+
+.custom-main-card .loanword-result-image {
+  width: 100%;
+  height: 200px;
+  object-fit: contain;
+  filter: drop-shadow(0 9px 12px rgba(32, 50, 72, .14));
+}
+
+.custom-main-card .loanword-result-copy {
+  min-width: 0;
+  text-align: center;
+}
+
+.custom-main-card .loanword-result-copy > span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  background: #e9f8ee;
+  color: #28804a;
+  font-size: 18px;
+  font-weight: 950;
+}
+
+.custom-main-card .loanword-result-dialog.wrong .loanword-result-copy > span {
+  background: #fff0ef;
+  color: #c35951;
+}
+
+.custom-main-card .loanword-result-copy p {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: #1597c7;
+  font-family: var(--font-hand);
+  font-size: clamp(29px, 4vw, 43px);
+  line-height: 1.2;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+.custom-main-card .loanword-result-copy h3 {
+  margin: 7px 0 0;
+  color: #1f3045;
+  font-size: clamp(28px, 3.3vw, 38px);
+}
+
+.custom-main-card .loanword-result-copy small {
+  display: block;
+  margin-top: 4px;
+  color: #718096;
+}
+
+.custom-main-card .loanword-result-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.custom-main-card .loanword-listen-button,
+.custom-main-card .loanword-next-button {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.custom-main-card .loanword-listen-button {
+  border: 1px solid #c8deee;
+  background: #f3fbff;
+  box-shadow: 0 3px 0 #d7e5ef;
+}
+
+.custom-main-card .loanword-listen-button img {
+  width: 29px;
+  height: 29px;
+  object-fit: contain;
+}
+
+.custom-main-card .loanword-next-button {
+  width: 58px;
+  height: 58px;
+  min-height: 58px;
+  border-color: #9ed1ea;
+  background: #f3fbff;
+}
+
+.custom-main-card .loanword-next-button img {
+  width: 36px;
+  height: 36px;
+}
+
+.custom-main-card .loanword-relisten-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #e6c2bd;
+  background: #fff8f7;
+  color: #a2514b;
+  box-shadow: 0 3px 0 #f1dbd8;
+}
+
+@media (max-width: 620px) {
+  .custom-main-card .loanword-result-modal {
+    padding: 14px;
+  }
+
+  .custom-main-card .loanword-result-dialog {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 54px 24px 24px;
+  }
+
+  .custom-main-card .loanword-result-image {
+    height: 150px;
+  }
+}
+
 .custom-main-card .speak-detail-tools,
 .custom-main-card .intro-practice-mode-row {
   display: flex;

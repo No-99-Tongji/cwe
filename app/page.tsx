@@ -890,18 +890,18 @@ const loanwordItems: Array<{
   levels: Partial<Record<LoanwordAudience, LoanwordLevel>>;
   meaning: Record<Language, string>;
 }> = [
-  { id: "pikachu", zh: "皮卡丘", pinyin: "Píkǎqiū", audio: "/audio/loanwords/pikachu.mp3", image: "/assets/loanwords/pikachu.png", levels: { kids: 1 }, meaning: localized("皮卡丘", "피카츄", "Pikachu") },
-  { id: "mario", zh: "玛丽奥", pinyin: "Mǎlì'ào", audio: "/audio/loanwords/mario.mp3", image: "/assets/loanwords/mario.png", levels: { kids: 2, adult: 1 }, meaning: localized("玛丽奥", "마리오", "Mario") },
-  { id: "conan", zh: "柯南", pinyin: "Kēnán", audio: "/audio/loanwords/conan-bgm.mp3", image: "/assets/loanwords/conan.png", levels: { kids: 1, adult: 1 }, meaning: localized("柯南", "코난", "Conan") },
-  { id: "elsa", zh: "艾莎公主", pinyin: "Àishā Gōngzhǔ", audio: "/audio/loanwords/elsa-princess.mp3", image: "/assets/loanwords/elsa.png", levels: { kids: 1 }, meaning: localized("艾莎公主", "엘사 공주", "Princess Elsa") },
-  { id: "disney", zh: "迪士尼", pinyin: "Díshìní", audio: "/audio/loanwords/disney-intro.mp3", image: "/assets/loanwords/disney.png", levels: { kids: 2, adult: 1 }, meaning: localized("迪士尼", "디즈니", "Disney") },
-  { id: "doraemon", zh: "哆啦A梦", pinyin: "Duōlā A Mèng", audio: "/audio/loanwords/doraemon.mp3", image: "/assets/loanwords/doraemon.png", levels: { kids: 2 }, meaning: localized("哆啦A梦", "도라에몽", "Doraemon") },
-  { id: "harry-potter", zh: "哈利·波特", pinyin: "Hālì Bōtè", audio: "/audio/loanwords/harry-potter.mp3", image: "/assets/loanwords/harry-potter.png", levels: { kids: 3, adult: 2 }, meaning: localized("哈利·波特", "해리 포터", "Harry Potter") },
-  { id: "judy-nick", zh: "疯狂动物城", pinyin: "Fēngkuáng Dòngwùchéng", audio: "/audio/loanwords/judy-nick.mp3", image: "/assets/loanwords/judy-nick.png", levels: { kids: 3 }, meaning: localized("疯狂动物城", "주토피아", "Zootopia") },
-  { id: "mgm", zh: "米高梅", pinyin: "Mǐgāoméi", audio: "/audio/loanwords/mgm-lion-intro.mp3", image: "/assets/loanwords/mgm.png", levels: { adult: 3 }, meaning: localized("米高梅", "MGM", "MGM") },
-  { id: "fox", zh: "二十世纪福克斯", pinyin: "Èrshí Shìjì Fúkèsī", audio: "/audio/loanwords/fox-intro.mp3", image: "/assets/loanwords/fox.png", levels: { adult: 3 }, meaning: localized("二十世纪福克斯", "20세기 폭스", "20th Century Fox") },
-  { id: "titanic", zh: "泰坦尼克号", pinyin: "Tàitǎnníkèhào", audio: "/audio/loanwords/titanic.mp3", image: "/assets/loanwords/titanic.png", levels: { adult: 3 }, meaning: localized("泰坦尼克号", "타이타닉", "Titanic") },
-  { id: "jurassic-park", zh: "侏罗纪公园", pinyin: "Zhūluójì Gōngyuán", audio: "/audio/loanwords/jurassic-park.mp3", image: "/assets/loanwords/jurassic-park.png", levels: { adult: 2 }, meaning: localized("侏罗纪公园", "쥬라기 공원", "Jurassic Park") },
+  { id: "pikachu", zh: "皮卡丘", pinyin: "Píkǎqiū", audio: "/audio/loanwords/pikachu.mp3", image: "/assets/loanwords/cutouts/pikachu.png", levels: { kids: 1 }, meaning: localized("皮卡丘", "피카츄", "Pikachu") },
+  { id: "mario", zh: "玛丽奥", pinyin: "Mǎlì'ào", audio: "/audio/loanwords/mario.mp3", image: "/assets/loanwords/cutouts/mario.png", levels: { kids: 2, adult: 1 }, meaning: localized("玛丽奥", "마리오", "Mario") },
+  { id: "conan", zh: "柯南", pinyin: "Kē'nán", audio: "/audio/loanwords/conan-bgm.mp3", image: "/assets/loanwords/cutouts/conan.png", levels: { kids: 1, adult: 1 }, meaning: localized("柯南", "코난", "Conan") },
+  { id: "elsa", zh: "艾莎公主", pinyin: "Àishā Gōngzhǔ", audio: "/audio/loanwords/elsa-princess.mp3", image: "/assets/loanwords/cutouts/elsa.png", levels: { kids: 1 }, meaning: localized("艾莎公主", "엘사 공주", "Princess Elsa") },
+  { id: "disney", zh: "迪士尼", pinyin: "Díshìní", audio: "/audio/loanwords/disney-intro.mp3", image: "/assets/loanwords/cutouts/disney.png", levels: { kids: 2, adult: 1 }, meaning: localized("迪士尼", "디즈니", "Disney") },
+  { id: "doraemon", zh: "哆啦A梦", pinyin: "Duōlā A Mèng", audio: "/audio/loanwords/doraemon.mp3", image: "/assets/loanwords/cutouts/doraemon.png", levels: { kids: 2 }, meaning: localized("哆啦A梦", "도라에몽", "Doraemon") },
+  { id: "harry-potter", zh: "哈利·波特", pinyin: "Hālì Bōtè", audio: "/audio/loanwords/harry-potter.mp3", image: "/assets/loanwords/cutouts/harry-potter.png", levels: { kids: 3, adult: 2 }, meaning: localized("哈利·波特", "해리 포터", "Harry Potter") },
+  { id: "judy-nick", zh: "疯狂动物城", pinyin: "Fēngkuáng Dòngwùchéng", audio: "/audio/loanwords/judy-nick.mp3", image: "/assets/loanwords/cutouts/judy-nick.png", levels: { kids: 3 }, meaning: localized("疯狂动物城", "주토피아", "Zootopia") },
+  { id: "mgm", zh: "米高梅", pinyin: "Mǐgāoméi", audio: "/audio/loanwords/mgm-lion-intro.mp3", image: "/assets/loanwords/cutouts/mgm.png", levels: { adult: 3 }, meaning: localized("米高梅", "MGM", "MGM") },
+  { id: "fox", zh: "二十世纪福克斯", pinyin: "Èrshí Shìjì Fúkèsī", audio: "/audio/loanwords/fox-intro.mp3", image: "/assets/loanwords/cutouts/fox.png", levels: { adult: 3 }, meaning: localized("二十世纪福克斯", "20세기 폭스", "20th Century Fox") },
+  { id: "titanic", zh: "泰坦尼克号", pinyin: "Tàitǎnníkèhào", audio: "/audio/loanwords/titanic.mp3", image: "/assets/loanwords/cutouts/titanic.png", levels: { adult: 3 }, meaning: localized("泰坦尼克号", "타이타닉", "Titanic") },
+  { id: "jurassic-park", zh: "侏罗纪公园", pinyin: "Zhūluójì Gōngyuán", audio: "/audio/loanwords/jurassic-park.mp3", image: "/assets/loanwords/cutouts/jurassic-park.png", levels: { adult: 2 }, meaning: localized("侏罗纪公园", "쥬라기 공원", "Jurassic Park") },
 ];
 
 const loanwordPinyinLines: Partial<Record<(typeof loanwordItems)[number]["id"], string[]>> = {
@@ -3213,7 +3213,9 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
 
   function renderExitControl() {
     return <>
-      <button className="potion-exit-button" onClick={() => setExitConfirm(true)}>← {copy.exit}</button>
+      <button className="potion-exit-button potion-icon-button" onClick={() => setExitConfirm(true)} aria-label={copy.exit} title={copy.exit}>
+        <img src="/icons/arrow-back.svg" alt="" />
+      </button>
       {exitConfirm && (
         <div className="potion-exit-confirm" role="dialog" aria-modal="true" aria-label={copy.exitPrompt}>
           <p>{copy.exitPrompt}</p>
@@ -3622,6 +3624,7 @@ export default function Home() {
   const [loanwordQuestionIndex, setLoanwordQuestionIndex] = useState(0);
   const [loanwordSelectedId, setLoanwordSelectedId] = useState("");
   const [loanwordAnswered, setLoanwordAnswered] = useState(false);
+  const [loanwordResultOpen, setLoanwordResultOpen] = useState(false);
   const [loanwordScore, setLoanwordScore] = useState(0);
   const [loanwordPlaying, setLoanwordPlaying] = useState(false);
   const [loanwordProgress, setLoanwordProgress] = useState(0);
@@ -4395,6 +4398,7 @@ export default function Home() {
     setLoanwordQuestionIndex(0);
     setLoanwordSelectedId("");
     setLoanwordAnswered(false);
+    setLoanwordResultOpen(false);
     setLoanwordScore(0);
     setLoanwordPlaying(false);
     setLoanwordProgress(0);
@@ -4438,8 +4442,9 @@ export default function Home() {
   }
 
   function selectLoanwordAnswer(id: string, answerId: string) {
-    if (loanwordAnswered) return;
+    if (loanwordResultOpen || loanwordAnswered) return;
     setLoanwordSelectedId(id);
+    setLoanwordResultOpen(true);
     if (id === answerId) {
       setLoanwordAnswered(true);
       setLoanwordScore((value) => value + 1);
@@ -4454,6 +4459,7 @@ export default function Home() {
     setLoanwordOptionOrder(loanwordOptions(nextId));
     setLoanwordSelectedId("");
     setLoanwordAnswered(false);
+    setLoanwordResultOpen(false);
     setLoanwordPlaying(false);
     setLoanwordProgress(0);
     if (loanwordAudioRef.current) {
@@ -4461,6 +4467,20 @@ export default function Home() {
       loanwordAudioRef.current.currentTime = 0;
     }
   }
+
+  function closeLoanwordResult() {
+    setLoanwordResultOpen(false);
+    if (!loanwordAnswered) setLoanwordSelectedId("");
+  }
+
+  useEffect(() => {
+    if (!loanwordResultOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeLoanwordResult();
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [loanwordResultOpen, loanwordAnswered]);
 
   function nextTypingExercise() {
     setTypingExerciseIndex((typingExerciseIndex + 1) % typingExercises.length);
@@ -4827,28 +4847,33 @@ export default function Home() {
             })}
           </div>
 
-          {loanwordSelectedId && (
-            <article className={`loanword-reveal-card ${loanwordAnswered ? "correct" : "wrong"}`}>
-              <span>{challengeUi.revealLabel}</span>
-              <CourseImage className="loanword-reveal-image" src={currentItem.image} alt={currentItem.zh} loading="eager" priority />
-              <div>
-                <p data-pinyin-zoom={currentItem.pinyin} data-pinyin-speech={currentItem.zh} role="button" tabIndex={0}>{renderLoanwordPinyin(currentItem)}</p>
-                <h3>{currentItem.zh}</h3>
-                {language !== "zh" && <small>{currentItem.meaning[language]}</small>}
-              </div>
-              <strong>{loanwordAnswered ? challengeUi.correct : challengeUi.tryAgain}</strong>
-              <div className="loanword-reveal-actions">
-                <button onClick={() => speak(currentItem.zh)}>
-                  <img src="/icons/listen.png" alt="" />
-                  <span>{challengeUi.readAloud}</span>
+          {loanwordResultOpen && loanwordSelectedId && (
+            <div className="loanword-result-modal" role="dialog" aria-modal="true" aria-labelledby="loanword-result-title" onPointerDown={(event) => { if (event.target === event.currentTarget) closeLoanwordResult(); }}>
+              <article className={`loanword-result-dialog ${loanwordAnswered ? "correct" : "wrong"}`}>
+                <button type="button" className="loanword-modal-close potion-icon-button" onClick={() => { setLoanwordResultOpen(false); setLoanwordSelectedId(""); }} aria-label={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"} title={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"}>
+                  <img src="/icons/arrow-back.svg" alt="" />
                 </button>
-                {loanwordAnswered ? (
-                  <button className="secondary" onClick={nextLoanwordQuestion}>{challengeUi.next}</button>
-                ) : (
-                  <button className="secondary" onClick={() => { setLoanwordSelectedId(""); replayLoanwordAudio(); }}>{challengeUi.replayAudio}</button>
-                )}
-              </div>
-            </article>
+                <CourseImage className="loanword-result-image" src={currentItem.image} alt={currentItem.zh} loading="eager" priority />
+                <div className="loanword-result-copy">
+                  <span aria-hidden="true">{loanwordAnswered ? "✓" : "!"}</span>
+                  <p id="loanword-result-title" data-pinyin-zoom={currentItem.pinyin} data-pinyin-speech={currentItem.zh} role="button" tabIndex={0}>{renderLoanwordPinyin(currentItem)}</p>
+                  <h3>{currentItem.zh}</h3>
+                  {language !== "zh" && <small>{currentItem.meaning[language]}</small>}
+                </div>
+                <div className="loanword-result-actions">
+                  <button className="loanword-listen-button" onClick={() => speak(currentItem.zh)} aria-label={challengeUi.readAloud} title={challengeUi.readAloud}>
+                    <img src="/icons/listen.png" alt="" />
+                  </button>
+                  {loanwordAnswered ? (
+                    <button className="loanword-next-button potion-icon-button" onClick={nextLoanwordQuestion} aria-label={challengeUi.next} title={challengeUi.next}>
+                      <img src="/icons/arrow-next.svg" alt="" />
+                    </button>
+                  ) : (
+                    <button className="loanword-relisten-button" onClick={replayLoanwordAudio}>{challengeUi.replayAudio}</button>
+                  )}
+                </div>
+              </article>
+            </div>
           )}
 
           <button className="loanword-shuffle-button" onClick={() => resetLoanwordChallenge()}>{challengeUi.shuffle}</button>
