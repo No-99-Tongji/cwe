@@ -230,9 +230,21 @@ function renderPinyinLines(lines: readonly string[]) {
   ));
 }
 
+function renderPinyinParagraphs(paragraphs: readonly string[]) {
+  return paragraphs.map((paragraph, index) => (
+    <span className="pinyin-paragraph" key={`${paragraph}-${index}`}>{renderPinyinText(paragraph)}</span>
+  ));
+}
+
 function renderHanziLines(lines: readonly string[]) {
   return lines.map((line, index) => (
     <span className="twister-hanzi-line" key={`${line}-${index}`}>{line}</span>
+  ));
+}
+
+function renderHanziParagraphs(paragraphs: readonly string[]) {
+  return paragraphs.map((paragraph, index) => (
+    <span className="twister-hanzi-paragraph" key={`${paragraph}-${index}`}>{paragraph}</span>
   ));
 }
 
@@ -1533,15 +1545,15 @@ const twisters = [
     difficulty: "hard",
     zh: "牛郎恋刘娘，刘娘念牛郎。\n牛郎连连恋刘娘，刘娘连连恋牛娘。\n牛郎年年念刘娘，刘娘年年念牛郎。",
     pinyin: "Niúláng liàn Liúniáng, Liúniáng niàn Niúláng.\nNiúláng liánlián liàn Liúniáng, Liúniáng liánlián liàn Niúniáng.\nNiúláng niánnián niàn Liúniáng, Liúniáng niánnián niàn Niúláng.",
-    pinyinLines: [
-      "Niúláng liàn Liúniáng,", "Liúniáng niàn Niúláng.",
-      "Niúláng liánlián liàn Liúniáng,", "Liúniáng liánlián liàn Niúniáng.",
-      "Niúláng niánnián niàn Liúniáng,", "Liúniáng niánnián niàn Niúláng.",
+    pinyinParagraphs: [
+      "Niúláng liàn Liúniáng, Liúniáng niàn Niúláng.",
+      "Niúláng liánlián liàn Liúniáng, Liúniáng liánlián liàn Niúniáng.",
+      "Niúláng niánnián niàn Liúniáng, Liúniáng niánnián niàn Niúláng.",
     ],
-    hanziLines: [
-      "牛郎恋刘娘，", "刘娘念牛郎。",
-      "牛郎连连恋刘娘，", "刘娘连连恋牛娘。",
-      "牛郎年年念刘娘，", "刘娘年年念牛郎。",
+    hanziParagraphs: [
+      "牛郎恋刘娘，刘娘念牛郎。",
+      "牛郎连连恋刘娘，刘娘连连恋牛娘。",
+      "牛郎年年念刘娘，刘娘年年念牛郎。",
     ],
     focus: "n / l",
     seconds: { slow: 29, normal: 22, fast: 17 },
@@ -1560,21 +1572,19 @@ const twisters = [
     difficulty: "expert",
     zh: "七巷一个漆匠，西巷一个锡匠，七巷漆匠偷了西巷锡匠的锡，西巷锡匠拿了七巷漆匠的漆，七巷漆匠气西巷锡匠偷了漆，西巷锡匠讥七巷漆匠拿了锡。请问锡匠和漆匠，谁拿谁的锡？谁偷谁的漆？",
     pinyin: "Qī Xiàng yī gè qījiàng, Xī Xiàng yī gè xījiàng.\nQī Xiàng qījiàng tōule Xī Xiàng xījiàng de xī, Xī Xiàng xījiàng nále Qī Xiàng qījiàng de qī.\nQī Xiàng qījiàng qì Xī Xiàng xījiàng tōule qī, Xī Xiàng xījiàng jī Qī Xiàng qījiàng nále xī.\nQǐngwèn xījiàng hé qījiàng, shéi ná shéi de xī? Shéi tōu shéi de qī?",
-    pinyinLines: [
-      "Qī Xiàng yī gè qījiàng,", "Xī Xiàng yī gè xījiàng.",
-      "Qī Xiàng qījiàng tōule", "Xī Xiàng xījiàng de xī,",
-      "Xī Xiàng xījiàng nále", "Qī Xiàng qījiàng de qī.",
-      "Qī Xiàng qījiàng qì", "Xī Xiàng xījiàng tōule qī,",
-      "Xī Xiàng xījiàng jī", "Qī Xiàng qījiàng nále xī.",
-      "Qǐngwèn xījiàng hé qījiàng,", "shéi ná shéi de xī?", "Shéi tōu shéi de qī?",
+    pinyinParagraphs: [
+      "Qī Xiàng yī gè qījiàng, Xī Xiàng yī gè xījiàng.",
+      "Qī Xiàng qījiàng tōule Xī Xiàng xījiàng de xī,",
+      "Xī Xiàng xījiàng nále Qī Xiàng qījiàng de qī.",
+      "Qī Xiàng qījiàng qì Xī Xiàng xījiàng tōule qī,",
+      "Xī Xiàng xījiàng jī Qī Xiàng qījiàng nále xī.",
+      "Qǐngwèn xījiàng hé qījiàng, shéi ná shéi de xī? Shéi tōu shéi de qī?",
     ],
-    hanziLines: [
-      "七巷一个漆匠，", "西巷一个锡匠。",
-      "七巷漆匠偷了", "西巷锡匠的锡，",
-      "西巷锡匠拿了", "七巷漆匠的漆。",
-      "七巷漆匠气", "西巷锡匠偷了漆，",
-      "西巷锡匠讥", "七巷漆匠拿了锡。",
-      "请问锡匠和漆匠，", "谁拿谁的锡？", "谁偷谁的漆？",
+    hanziParagraphs: [
+      "七巷一个漆匠，西巷一个锡匠。",
+      "七巷漆匠偷了西巷锡匠的锡，西巷锡匠拿了七巷漆匠的漆。",
+      "七巷漆匠气西巷锡匠偷了漆，西巷锡匠讥七巷漆匠拿了锡。",
+      "请问锡匠和漆匠，谁拿谁的锡？谁偷谁的漆？",
     ],
     focus: "q / x / j",
     seconds: { slow: 42, normal: 32, fast: 25 },
@@ -1586,6 +1596,8 @@ const twisters = [
   pinyin: string;
   pinyinLines?: readonly string[];
   hanziLines?: readonly string[];
+  pinyinParagraphs?: readonly string[];
+  hanziParagraphs?: readonly string[];
   focus: string;
   seconds: Record<TwisterSpeed, number>;
 }>;
@@ -1595,22 +1607,9 @@ const twisterPinyinGroups: Partial<Record<number, readonly string[]>> = {
     "Biǎndan cháng,", "bǎndèng kuān,",
     "biǎndan méiyǒu bǎndèng kuān,", "bǎndèng méiyǒu biǎndan cháng.",
   ],
-  8: [
-    "Niúláng liàn Liúniáng,", "Liúniáng niàn Niúláng.",
-    "Niúláng liánlián liàn Liúniáng,", "Liúniáng liánlián liàn Niúniáng.",
-    "Niúláng niánnián niàn Liúniáng,", "Liúniáng niánnián niàn Niúláng.",
-  ],
   9: [
     "Shíshī Sì qián yǒu", "sìshísì zhī shí shīzi,",
     "Sì qián shù shàng yǒu", "sìshísì zhī sè shìzi.",
-  ],
-  10: [
-    "Qī Xiàng yī gè qījiàng,", "Xī Xiàng yī gè xījiàng.",
-    "Qī Xiàng qījiàng tōule", "Xī Xiàng xījiàng de xī,",
-    "Xī Xiàng xījiàng nále", "Qī Xiàng qījiàng de qī.",
-    "Qī Xiàng qījiàng qì", "Xī Xiàng xījiàng tōule qī,",
-    "Xī Xiàng xījiàng jī", "Qī Xiàng qījiàng nále xī.",
-    "Qǐngwèn xījiàng hé qījiàng,", "shéi ná shéi de xī?", "Shéi tōu shéi de qī?",
   ],
 };
 
@@ -5072,17 +5071,23 @@ export default function Home() {
 
               <div className="twister-reading-copy">
                 <p
-                  className={pinyinLengthClass}
+                  className={activeTwister.pinyinParagraphs
+                    ? `twister-pinyin-paragraphs twister-pinyin-paragraphs-${activeTwister.id}`
+                    : pinyinLengthClass}
                   data-pinyin-zoom={activeTwister.pinyin}
                   data-pinyin-speech={activeTwister.zh}
                   role="button"
                   tabIndex={0}
                 >
-                  {activeTwister.pinyinLines
+                  {activeTwister.pinyinParagraphs
+                    ? renderPinyinParagraphs(activeTwister.pinyinParagraphs)
+                    : activeTwister.pinyinLines
                     ? renderPinyinLines(activeTwister.pinyinLines)
                     : renderPinyinPhraseGroups(activeTwister.pinyin, twisterPinyinGroups[activeTwister.id])}
                 </p>
-                {activeTwister.hanziLines
+                {activeTwister.hanziParagraphs
+                  ? <h3 className={`twister-hanzi-paragraphs twister-hanzi-paragraphs-${activeTwister.id}`}>{renderHanziParagraphs(activeTwister.hanziParagraphs)}</h3>
+                  : activeTwister.hanziLines
                   ? <h3 className="twister-hanzi-lines">{renderHanziLines(activeTwister.hanziLines)}</h3>
                   : <h3>{activeTwister.zh}</h3>}
                 <small>{ui.focus}: {activeTwister.focus}</small>

@@ -7032,6 +7032,28 @@ body {
   white-space: nowrap;
 }
 
+.custom-main-card .twister-reading-copy p.twister-pinyin-paragraphs {
+  display: grid;
+  justify-items: center;
+  gap: 1em;
+  max-width: none;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.custom-main-card .twister-reading-copy p.twister-pinyin-paragraphs-8 {
+  font-size: clamp(18px, 1.7vw, 22px);
+}
+
+.custom-main-card .twister-reading-copy p.twister-pinyin-paragraphs-10 {
+  font-size: clamp(16px, 1.6vw, 20px);
+}
+
+.custom-main-card .pinyin-paragraph {
+  display: block;
+  white-space: nowrap;
+}
+
 .custom-main-card .twister-reading-copy p.long {
   font-size: 36px;
 }
@@ -7050,6 +7072,26 @@ body {
   line-height: 1.65;
   letter-spacing: 0;
   white-space: pre-line;
+}
+
+.custom-main-card .twister-hanzi-paragraphs {
+  display: grid;
+  justify-items: center;
+  gap: 1em;
+  white-space: nowrap;
+}
+
+.custom-main-card .twister-hanzi-paragraph {
+  display: block;
+  white-space: nowrap;
+}
+
+.custom-main-card .twister-reading-copy h3.twister-hanzi-paragraphs-8 {
+  font-size: clamp(22px, 2vw, 28px);
+}
+
+.custom-main-card .twister-reading-copy h3.twister-hanzi-paragraphs-10 {
+  font-size: clamp(22px, 1.85vw, 26px);
 }
 
 .custom-main-card .twister-reading-copy small {
@@ -13137,6 +13179,22 @@ body {
 
   .custom-main-card .twister-reading-copy .pinyin-line {
     white-space: normal;
+  }
+
+  .custom-main-card .twister-reading-copy p.twister-pinyin-paragraphs {
+    gap: .9em;
+  }
+
+  .custom-main-card .twister-reading-copy p.twister-pinyin-paragraphs-8 {
+    font-size: clamp(17px, 4.2vw, 28px);
+  }
+
+  .custom-main-card .twister-reading-copy p.twister-pinyin-paragraphs-10 {
+    font-size: clamp(15px, 3.65vw, 26px);
+  }
+
+  .custom-main-card .twister-hanzi-paragraphs {
+    gap: .9em;
   }
 
   .custom-main-card .sandhi-rule-trigger,
