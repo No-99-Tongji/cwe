@@ -3374,6 +3374,9 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     },
   }[language];
   const bpmByDifficulty: Record<BeatDifficulty, number> = { easy: 96, normal: 126, hard: 152 };
+  const referenceBpm = 96;
+  const cuesPerRound = 5;
+  const leadInBeats = 2;
   const categoryKeys: BeatContentCategory[] = ["initials", "simpleFinals", "compoundFinals", "frontNasal", "backNasal", "overall", "tones", "mixed"];
   const [mode, setMode] = useState<BeatMode>("classroom");
   const [category, setCategory] = useState<BeatContentCategory>("initials");
@@ -3389,8 +3392,10 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const [recorded, setRecorded] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState("");
   const trackRef = useRef<HTMLAudioElement | null>(null);
-  const timerRef = useRef<ReturnType<typeof window.setInterval> | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
   const beatOrderRef = useRef<number[]>([]);
+  const beatIndexRef = useRef(-1);
+  const beatOriginRef = useRef(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
@@ -3400,9 +3405,14 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const roundBpm = bpm + (round >= 4 ? 12 : 0);
   const activeTileIndex = beatIndex >= 0 ? beatOrder[beatIndex] : -1;
 
-  function clearTimer() {
-    if (timerRef.current) window.clearInterval(timerRef.current);
-    timerRef.current = null;
+  function clearBeatClock() {
+    if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
+    animationFrameRef.current = null;
+  }
+
+  function updateBeatIndex(nextIndex: number) {
+    beatIndexRef.current = nextIndex;
+    setBeatIndex(nextIndex);
   }
 
   function stopRecording() {
@@ -3413,75 +3423,80 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   }
 
   function createRound(nextRound: number) {
-    const counts: Record<BeatDifficulty, number> = {
-      easy: 4 + ((nextRound - 1) % 3),
-      normal: 6 + ((nextRound - 1) % 3),
-      hard: 8 + ((nextRound - 1) % 5),
-    };
-    const basePool = beatPool(category, initialGroup);
-    const pool = nextRound === 1 ? basePool : shuffle(basePool);
-    const nextTiles = Array.from({ length: counts[difficulty] }, (_, index) => pool[index % pool.length]);
-    if ((difficulty === "hard" || nextRound >= 4) && nextTiles.length > 4) nextTiles[nextTiles.length - 1] = "×";
-    const naturalOrder = nextTiles.map((_, index) => index);
-    const nextOrder = nextRound === 1
-      ? naturalOrder
-      : nextRound === 2
-        ? [...naturalOrder.slice(1), naturalOrder[0]]
-        : shuffle(naturalOrder);
+    const basePool = nextRound === 1 ? beatPool(category, initialGroup) : shuffle(beatPool(category, initialGroup));
+    const source = Array.from({ length: 4 }, (_, index) => basePool[index % basePool.length]);
+    let nextTiles = source.flatMap((item) => [item, item]);
+    if (nextRound > 1) nextTiles = shuffle(nextTiles);
+    if ((difficulty === "hard" || nextRound >= 4) && nextTiles.length === 8) nextTiles[nextTiles.length - 1] = "×";
+    const cueCandidates = nextTiles.map((tile, index) => tile === "×" ? -1 : index).filter((index) => index >= 0);
+    const nextOrder = shuffle(cueCandidates).slice(0, cuesPerRound);
+    while (nextOrder.length < cuesPerRound) nextOrder.push(cueCandidates[nextOrder.length % cueCandidates.length]);
     setTiles(nextTiles);
     beatOrderRef.current = nextOrder;
     setBeatOrder(nextOrder);
-    setBeatIndex(-1);
+    updateBeatIndex(-1);
     setRecorded(false);
   }
 
   function finishRound() {
-    clearTimer();
+    clearBeatClock();
     trackRef.current?.pause();
     stopRecording();
-    if (round === 5) {
-      setStatus("done");
-      return;
-    }
-    const nextRound = round + 1;
-    setRound(nextRound);
-    createRound(nextRound);
-    setStatus("ready");
+    updateBeatIndex(-1);
+    setStatus("done");
   }
 
-  function runBeats() {
-    clearTimer();
-    const interval = Math.round(60000 / roundBpm);
-    timerRef.current = window.setInterval(() => {
-      setBeatIndex((current) => {
-        const next = current + 1;
-        if (next >= beatOrderRef.current.length) {
-          window.setTimeout(finishRound, 0);
-          return current;
-        }
-        return next;
-      });
-    }, interval);
+  function runBeatClock() {
+    clearBeatClock();
+    const sourceBeatDuration = 60 / referenceBpm;
+    const syncBeat = () => {
+      const track = trackRef.current;
+      if (!track || track.paused) return;
+      const elapsedBeats = Math.floor((track.currentTime - beatOriginRef.current) / sourceBeatDuration);
+      const nextIndex = elapsedBeats - leadInBeats;
+      if (nextIndex >= beatOrderRef.current.length) {
+        finishRound();
+        return;
+      }
+      if (nextIndex !== beatIndexRef.current) updateBeatIndex(nextIndex >= 0 ? nextIndex : -1);
+      animationFrameRef.current = window.requestAnimationFrame(syncBeat);
+    };
+    animationFrameRef.current = window.requestAnimationFrame(syncBeat);
   }
 
   function startRound(fromBeginning = true) {
-    if (!tiles.length || fromBeginning) createRound(round);
-    window.setTimeout(() => {
-      setBeatIndex(0);
+    if (!tiles.length) createRound(round);
+    const track = trackRef.current;
+    if (!track) return;
+    if (fromBeginning) {
+      clearBeatClock();
+      track.currentTime = 0;
+      updateBeatIndex(-1);
+      beatOriginRef.current = 0;
+    }
+    track.playbackRate = roundBpm / referenceBpm;
+    void track.play().then(() => {
+      if (fromBeginning) beatOriginRef.current = track.currentTime;
       setStatus("running");
-      const track = trackRef.current;
-      if (track) {
-        if (fromBeginning) track.currentTime = 0;
-        void track.play().catch(() => undefined);
-      }
-      runBeats();
-    }, fromBeginning ? 0 : 0);
+      runBeatClock();
+    }).catch(() => undefined);
   }
 
   function pauseRound() {
-    clearTimer();
+    clearBeatClock();
     trackRef.current?.pause();
     setStatus("paused");
+  }
+
+  function nextRound() {
+    if (round >= 5) {
+      setStatus("setup");
+      return;
+    }
+    const next = round + 1;
+    setRound(next);
+    createRound(next);
+    setStatus("ready");
   }
 
   async function toggleRecording() {
@@ -3516,32 +3531,27 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   }
 
   useEffect(() => () => {
-    clearTimer();
+    clearBeatClock();
     trackRef.current?.pause();
     stopRecording();
     if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
   }, []);
 
   useEffect(() => {
-    if (status === "running") runBeats();
+    const track = trackRef.current;
+    if (track) track.playbackRate = roundBpm / referenceBpm;
   }, [roundBpm]);
 
   const beginSetup = () => {
     setRound(1);
     createRound(1);
-    setBeatIndex(0);
-    setStatus("running");
-    const track = trackRef.current;
-    if (track) {
-      track.currentTime = 0;
-      void track.play().catch(() => undefined);
-    }
-    runBeats();
+    setStatus("ready");
+    window.requestAnimationFrame(() => startRound(true));
   };
 
   return (
     <section className="pinyin-beat-game">
-      <audio ref={trackRef} src="/audio/games/pinyin-beat-challenge.mp3" preload="auto" />
+      <audio ref={trackRef} src="/audio/games/pinyin-beat-challenge.mp3" preload="auto" loop />
       <header className="beat-game-toolbar">
         <button className="beat-back-button" onClick={onExit} aria-label={copy.back} title={copy.back}><img src="/icons/arrow-back.png" alt="" /></button>
         <div><h3>{copy.title}</h3><span>{copy.round} {round} / 5</span></div>
@@ -3557,8 +3567,11 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
       </div>}
 
       {status !== "setup" && <>
-        <div className={`beat-grid beat-grid-${difficulty}`} role="grid" aria-label={copy.title}>
-          {tiles.map((tile, index) => <div key={`${tile}-${index}`} role="gridcell" className={`beat-tile ${activeTileIndex === index ? "active" : ""} ${tile === "×" ? "stop" : ""}`}>{tile === "×" ? <><b>×</b><small>{copy.stop}</small></> : renderPinyinText(tile)}</div>)}
+        <div className="beat-cue-counter" aria-label={`${copy.round} ${round} / 5`}>{beatIndex >= 0 ? beatIndex + 1 : 0} / {cuesPerRound}</div>
+        <div className="beat-board-frame">
+          <div className="beat-grid" role="grid" aria-label={copy.title}>
+            {tiles.map((tile, index) => <div key={`${tile}-${index}`} role="gridcell" className={`beat-tile ${activeTileIndex === index ? "active" : ""} ${tile === "×" ? "stop" : ""}`}>{activeTileIndex === index && <span className="beat-cue-ring" key={`cue-${beatIndex}`} aria-hidden="true" />}{tile === "×" ? <><b>×</b><small>{copy.stop}</small></> : renderPinyinText(tile)}</div>)}
+          </div>
         </div>
         <footer className="beat-controls">
           {status === "ready" && <button className="beat-start-button" onClick={() => startRound(true)}>{copy.start}</button>}
@@ -3569,7 +3582,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
           {mode === "solo" && <button onClick={toggleRecording}>{recording ? copy.stop : copy.record}</button>}
           {recorded && <small className="beat-recorded">✓ {copy.recorded}</small>}
           {recordingUrl && <label className="beat-playback">{copy.playback}<audio controls src={recordingUrl} /></label>}
-          {status === "done" && <strong className="beat-finish">✓ {copy.complete}</strong>}
+          {status === "done" && <><strong className="beat-finish">✓ {copy.complete}</strong><button className="beat-start-button" onClick={nextRound}>{round < 5 ? copy.next : copy.start}</button></>}
         </footer>
       </>}
     </section>
