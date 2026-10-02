@@ -3214,7 +3214,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
   function renderExitControl() {
     return <>
       <button className="potion-exit-button potion-icon-button" onClick={() => setExitConfirm(true)} aria-label={copy.exit} title={copy.exit}>
-        <img src="/icons/arrow-back.svg" alt="" />
+        <img src="/icons/arrow-back.png" alt="" />
       </button>
       {exitConfirm && (
         <div className="potion-exit-confirm" role="dialog" aria-modal="true" aria-label={copy.exitPrompt}>
@@ -4851,7 +4851,7 @@ export default function Home() {
             <div className="loanword-result-modal" role="dialog" aria-modal="true" aria-labelledby="loanword-result-title" onPointerDown={(event) => { if (event.target === event.currentTarget) closeLoanwordResult(); }}>
               <article className={`loanword-result-dialog ${loanwordAnswered ? "correct" : "wrong"}`}>
                 <button type="button" className="loanword-modal-close potion-icon-button" onClick={() => { setLoanwordResultOpen(false); setLoanwordSelectedId(""); }} aria-label={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"} title={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"}>
-                  <img src="/icons/arrow-back.svg" alt="" />
+                  <img src="/icons/arrow-back.png" alt="" />
                 </button>
                 <CourseImage className="loanword-result-image" src={currentItem.image} alt={currentItem.zh} loading="eager" priority />
                 <div className="loanword-result-copy">
@@ -4866,7 +4866,7 @@ export default function Home() {
                   </button>
                   {loanwordAnswered ? (
                     <button className="loanword-next-button potion-icon-button" onClick={nextLoanwordQuestion} aria-label={challengeUi.next} title={challengeUi.next}>
-                      <img src="/icons/arrow-next.svg" alt="" />
+                      <img src="/icons/arrow-next.png" alt="" />
                     </button>
                   ) : (
                     <button className="loanword-relisten-button" onClick={replayLoanwordAudio}>{challengeUi.replayAudio}</button>
