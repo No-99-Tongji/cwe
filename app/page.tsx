@@ -2887,6 +2887,57 @@ function ToneShapeIcon({
   );
 }
 
+type ToneGraphKind = "second" | "third" | "halfThird";
+
+function toneGraphPairPath(tone: "second" | "third", slot: number) {
+  const start = slot === 0 ? 22 : 170;
+  const end = slot === 0 ? 151 : 299;
+  if (tone === "second") {
+    return `M${start} 112 Q${start + 62} 76 ${end} 24`;
+  }
+  return `M${start} 84 C${start + 32} 137 ${start + 66} 153 ${start + 94} 144 C${start + 113} 137 ${start + 124} 82 ${end} 30`;
+}
+
+const fullThirdTonePath = "M24 84 C72 137 112 153 160 144 C205 137 250 82 296 30";
+const fullThirdToneDescendingPath = "M24 84 C72 137 112 153 160 144";
+const fullThirdToneRisingPath = "M160 144 C205 137 250 82 296 30";
+
+function ToneGraph({
+  kind,
+  mode = "single",
+  labels = [],
+  ariaLabel,
+}: {
+  kind: ToneGraphKind | ToneGraphKind[];
+  mode?: "single" | "pair";
+  labels?: string[];
+  ariaLabel: string;
+}) {
+  const tones = Array.isArray(kind) ? kind : [kind];
+  const gridlines = [24, 54, 84, 114, 144];
+
+  return (
+    <svg className={`tone-graph tone-graph-${mode}`} viewBox="0 0 320 170" role="img" aria-label={ariaLabel}>
+      {gridlines.map((y, index) => (
+        <g key={y} className="tone-graph-gridline">
+          <line x1="12" y1={y} x2="308" y2={y} />
+          <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
+        </g>
+      ))}
+      {mode === "pair" && tones.map((tone, index) => {
+        const path = toneGraphPairPath(tone === "second" ? "second" : "third", index);
+        return <path key={`${tone}-${index}`} className={`tone-graph-curve tone-graph-${tone}`} d={path} />;
+      })}
+      {mode === "single" && tones[0] === "third" && <path className="tone-graph-curve tone-graph-third" d={fullThirdTonePath} />}
+      {mode === "single" && tones[0] === "halfThird" && <>
+        <path className="tone-graph-curve tone-graph-half-third-solid" d={fullThirdToneDescendingPath} />
+        <path className="tone-graph-curve tone-graph-half-third-dashed" d={fullThirdToneRisingPath} />
+      </>}
+      {labels.map((label, index) => <text key={`${label}-${index}`} className={`tone-graph-label tone-graph-label-${tones[index] ?? tones[0]}`} x={mode === "pair" ? (index === 0 ? 88 : 235) : 160} y="164" textAnchor="middle">{label}</text>)}
+    </svg>
+  );
+}
+
 function SandhiFormulaArrow() {
   return (
     <svg className="bu-sandhi-formula-arrow" viewBox="0 0 50 28" aria-hidden="true" focusable="false">
@@ -5767,18 +5818,7 @@ export default function Home() {
                           <span>{sandhiCopy.writtenForm}</span>
                           <strong data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</strong>
                         </header>
-                        <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.writtenForm}: nǐ hǎo`}>
-                          {[24, 54, 84, 114, 144].map((y, index) => (
-                            <g key={y} className="sandhi-pitch-gridline">
-                              <line x1="12" y1={y} x2="308" y2={y} />
-                              <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
-                            </g>
-                          ))}
-                          <path className="sandhi-pitch-path first" d="M22 84 C54 137 88 153 116 144 C135 137 146 82 151 30" />
-                          <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
-                          <text className="sandhi-syllable-label first" x="88" y="164" textAnchor="middle">nǐ</text>
-                          <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
-                        </svg>
+                        <ToneGraph kind={["third", "third"]} mode="pair" labels={["nǐ", "hǎo"]} ariaLabel={`${sandhiCopy.writtenForm}: nǐ hǎo`} />
                       </article>
                       <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
                       <article className="sandhi-pitch-demo spoken">
@@ -5786,18 +5826,7 @@ export default function Home() {
                           <span>{sandhiCopy.actualSound}</span>
                           <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</strong>
                         </header>
-                        <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.actualSound}: ní hǎo`}>
-                          {[24, 54, 84, 114, 144].map((y, index) => (
-                            <g key={y} className="sandhi-pitch-gridline">
-                              <line x1="12" y1={y} x2="308" y2={y} />
-                              <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
-                            </g>
-                          ))}
-                          <path className="sandhi-pitch-path changed" d="M22 112 Q84 76 151 24" />
-                          <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
-                          <text className="sandhi-syllable-label changed" x="88" y="164" textAnchor="middle">ní</text>
-                          <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
-                        </svg>
+                        <ToneGraph kind={["second", "third"]} mode="pair" labels={["ní", "hǎo"]} ariaLabel={`${sandhiCopy.actualSound}: ní hǎo`} />
                       </article>
                     </div>
                   </div>
@@ -5823,7 +5852,7 @@ export default function Home() {
                               <strong>hěn</strong>
                             </header>
                             <div className="sandhi-half-third-visual" aria-label={language === "zh" ? "完整三声曲线" : "Full third-tone curve"}>
-                              <svg viewBox="0 0 250 90"><path className="full-third" d="M14 26 C52 76 89 78 123 24" /></svg>
+                              <ToneGraph kind="third" labels={["hěn"]} ariaLabel={language === "zh" ? "完整三声曲线" : "Full third-tone curve"} />
                             </div>
                           </article>
                           <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
@@ -5833,7 +5862,7 @@ export default function Home() {
                               <strong><em>hěn</em></strong>
                             </header>
                             <div className="sandhi-half-third-visual" aria-label={language === "zh" ? "半三声曲线" : "Half-third curve"}>
-                              <svg viewBox="0 0 250 90"><path className="cut-third" d="M14 26 C52 76 89 78 123 68" /></svg>
+                              <ToneGraph kind="halfThird" labels={["hěn"]} ariaLabel={language === "zh" ? "半三声曲线" : "Half-third curve"} />
                             </div>
                           </article>
                         </div>
