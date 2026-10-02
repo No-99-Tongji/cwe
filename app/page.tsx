@@ -2136,6 +2136,13 @@ const thirdTonePracticeItems = [
   { id: "laohu", word: "老虎", written: "lǎo hǔ", choices: ["lǎo hǔ", "láo hǔ"], correct: 1, meaning: localized("老虎", "호랑이", "tiger") },
 ] as const;
 
+const halfThirdExamples = [
+  { word: "老师", pinyin: "lǎoshī" },
+  { word: "可能", pinyin: "kěnéng" },
+  { word: "很大", pinyin: "hěn dà" },
+  { word: "姐姐", pinyin: "jiějie" },
+] as const;
+
 const buSandhiExamples = [
   { word: "不是", written: "bù shì", spoken: "bú shì", change: true, meaning: localized("不是", "아니다", "is not") },
   { word: "不对", written: "bù duì", spoken: "bú duì", change: true, meaning: localized("不对", "맞지 않다", "not correct") },
@@ -3601,6 +3608,7 @@ export default function Home() {
   const [neutralPracticeAnswers, setNeutralPracticeAnswers] = useState<Record<string, boolean>>({});
   const [toneSandhiTopic, setToneSandhiTopic] = useState<ToneSandhiTopic>("third");
   const [toneSandhiStage, setToneSandhiStage] = useState<ToneSandhiStage>("learn");
+  const [thirdToneLearnIndex, setThirdToneLearnIndex] = useState(0);
   const [toneSandhiPracticeIndex, setToneSandhiPracticeIndex] = useState(0);
   const [toneSandhiAnswers, setToneSandhiAnswers] = useState<Record<string, number>>({});
   const toneSequenceTimers = useRef<number[]>([]);
@@ -5710,6 +5718,7 @@ export default function Home() {
                 onClick={() => {
                   setToneSandhiTopic(topic);
                   setToneSandhiStage("learn");
+                  setThirdToneLearnIndex(0);
                   setToneSandhiPracticeIndex(0);
                 }}
                 role="tab"
@@ -5725,6 +5734,7 @@ export default function Home() {
               className={toneSandhiStage === "learn" ? "active" : ""}
               onClick={() => {
                 setToneSandhiStage("learn");
+                setThirdToneLearnIndex(0);
               }}
               role="tab"
               aria-selected={toneSandhiStage === "learn"}
@@ -5748,6 +5758,8 @@ export default function Home() {
             <section className="sandhi-third-section">
               {toneSandhiStage === "learn" && (
                 <div className="sandhi-third-learn">
+                  {thirdToneLearnIndex === 0 ? (
+                    <>
                   <div className="sandhi-third-main">
                     <div className="sandhi-demo-grid">
                       <article className="sandhi-pitch-demo written">
@@ -5767,10 +5779,6 @@ export default function Home() {
                           <text className="sandhi-syllable-label first" x="88" y="164" textAnchor="middle">nǐ</text>
                           <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
                         </svg>
-                        <div className="sandhi-pitch-example">
-                          <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
-                          <small>{language === "zh" ? "书写" : language === "ko" ? "표기" : "Written"}</small>
-                        </div>
                       </article>
                       <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
                       <article className="sandhi-pitch-demo spoken">
@@ -5790,10 +5798,6 @@ export default function Home() {
                           <text className="sandhi-syllable-label changed" x="88" y="164" textAnchor="middle">ní</text>
                           <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
                         </svg>
-                        <div className="sandhi-pitch-example">
-                          <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
-                          <small>{language === "zh" ? "实际读音" : language === "ko" ? "실제 발음" : "Actual sound"}</small>
-                        </div>
                       </article>
                     </div>
                   </div>
@@ -5801,28 +5805,55 @@ export default function Home() {
                   <div className="sandhi-third-formula" aria-label={sandhiCopy.twoThirds}>
                     <span>3</span><b>+</b><span>3</span><b>→</b><em>2</em><b>+</b><span>3</span>
                   </div>
-
-                  <article className="sandhi-rule-card sandhi-third-supplement half-third sandhi-half-third-rule">
-                    <div className="sandhi-half-third-copy">
-                      <strong>{sandhiCopy.halfThird}</strong>
-                      <span>→</span>
-                      <em>{language === "zh" ? "半三声" : language === "ko" ? "반3성" : "Half-third"}</em>
-                    </div>
-                    <div className="sandhi-half-third-visual" aria-label={sandhiCopy.halfThird}>
-                      <svg viewBox="0 0 250 90">
-                        <path className="full-third" d="M14 26 C52 76 89 78 123 24" />
-                        <path className="cut-third" d="M142 26 C174 72 205 74 232 68" />
-                        <line x1="126" y1="10" x2="126" y2="80" />
-                      </svg>
-                    </div>
-                    <button onClick={(event) => {
-                      if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
-                      speak("很忙");
-                    }} aria-label={`${sandhiCopy.listen} 很忙`}>
-                      <img src="/icons/listen.png" alt="" />
-                      <span data-pinyin-zoom="hěn máng" data-pinyin-speech="很忙">{renderPinyinText("hěn máng")}</span>
-                    </button>
-                  </article>
+                  <div className="sandhi-third-page-example">
+                    <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
+                    <span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</span>
+                    <b>→</b>
+                    <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>ní hǎo</strong>
+                  </div>
+                  <p className="sandhi-third-page-note">{language === "zh" ? "两个三声连在一起时，前一个三声读成二声。" : sandhiCopy.twoThirdsRule}</p>
+                    </>
+                  ) : (
+                    <>
+                      <div className="sandhi-half-third-page">
+                        <div className="sandhi-demo-grid">
+                          <article className="sandhi-pitch-demo written">
+                            <header>
+                              <span>{language === "zh" ? "完整三声" : language === "ko" ? "완전한 3성" : "Full third tone"}</span>
+                              <strong>hěn</strong>
+                            </header>
+                            <div className="sandhi-half-third-visual" aria-label={language === "zh" ? "完整三声曲线" : "Full third-tone curve"}>
+                              <svg viewBox="0 0 250 90"><path className="full-third" d="M14 26 C52 76 89 78 123 24" /></svg>
+                            </div>
+                          </article>
+                          <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
+                          <article className="sandhi-pitch-demo spoken">
+                            <header>
+                              <span>{language === "zh" ? "半三声" : language === "ko" ? "반3성" : "Half-third"}</span>
+                              <strong><em>hěn</em></strong>
+                            </header>
+                            <div className="sandhi-half-third-visual" aria-label={language === "zh" ? "半三声曲线" : "Half-third curve"}>
+                              <svg viewBox="0 0 250 90"><path className="cut-third" d="M14 26 C52 76 89 78 123 68" /></svg>
+                            </div>
+                          </article>
+                        </div>
+                      </div>
+                      <div className="sandhi-third-formula sandhi-half-third-formula" aria-label={sandhiCopy.halfThird}>
+                        <span>{sandhiCopy.halfThird}</span><b>→</b><em>{language === "zh" ? "半三声" : language === "ko" ? "반3성" : "Half-third"}</em>
+                      </div>
+                      <div className="sandhi-half-third-examples">
+                        {halfThirdExamples.map((example) => (
+                          <article key={example.word}>
+                            <button onClick={() => speak(example.word)} aria-label={`${sandhiCopy.listen} ${example.word}`}><img src="/icons/listen.png" alt="" /></button>
+                            <strong data-pinyin-zoom={example.pinyin} data-pinyin-speech={example.word} role="button" tabIndex={0}>{renderPinyinText(example.pinyin)}</strong>
+                            <small>{example.word}</small>
+                          </article>
+                        ))}
+                      </div>
+                      <p className="sandhi-third-page-note">{language === "zh" ? "三声后面如果接一声、二声、四声或轻声，前面的三声通常读成半三声（只降不升）。" : sandhiCopy.halfThirdRule}</p>
+                    </>
+                  )}
+                  <LessonSlideNav index={thirdToneLearnIndex} total={2} copy={slideCopy} onChange={setThirdToneLearnIndex} />
                 </div>
               )}
 

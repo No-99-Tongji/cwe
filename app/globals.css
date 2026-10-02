@@ -13323,10 +13323,10 @@ body {
   font-weight: 900;
 }
 
-/* Keep the third-tone lesson as one projection-friendly comparison with one related supplement. */
+/* Third-tone recognition uses two focused slides: third + third, then half-third. */
 .custom-main-card .sandhi-third-learn {
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  gap: 10px;
+  display: grid;
+  gap: 14px;
 }
 
 .custom-main-card .sandhi-third-main .sandhi-demo-grid {
@@ -13335,6 +13335,136 @@ body {
 
 .custom-main-card .sandhi-third-main .sandhi-pitch-demo {
   height: 100%;
+}
+
+.custom-main-card .sandhi-third-page-example {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  color: #2e83b2;
+  font-family: var(--font-hand);
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1;
+}
+
+.custom-main-card .sandhi-third-page-example button,
+.custom-main-card .sandhi-half-third-examples button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 6px;
+  place-items: center;
+  border: 1px solid #d6e1ec;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 0 #dfe7ef;
+}
+
+.custom-main-card .sandhi-third-page-example img,
+.custom-main-card .sandhi-half-third-examples img {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+
+.custom-main-card .sandhi-third-page-example b {
+  color: #95a6b7;
+}
+
+.custom-main-card .sandhi-third-page-example strong {
+  color: #d99100;
+  font-weight: 400;
+}
+
+.custom-main-card .sandhi-third-page-note {
+  max-width: 720px;
+  margin: -3px auto 0;
+  color: #687d94;
+  font-size: clamp(16px, 1.7vw, 20px);
+  line-height: 1.45;
+  text-align: center;
+}
+
+.custom-main-card .sandhi-half-third-page .sandhi-pitch-demo {
+  min-height: 268px;
+}
+
+.custom-main-card .sandhi-half-third-page .sandhi-half-third-visual {
+  display: grid;
+  width: min(250px, calc(100% - 36px));
+  min-height: 130px;
+  margin: 20px auto;
+  place-items: center;
+}
+
+.custom-main-card .sandhi-half-third-page .sandhi-half-third-visual svg {
+  display: block;
+  width: 100%;
+  height: 112px;
+}
+
+.custom-main-card .sandhi-half-third-page .sandhi-half-third-visual path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 9;
+}
+
+.custom-main-card .sandhi-half-third-page .sandhi-half-third-visual .full-third {
+  stroke: #6e65d8;
+}
+
+.custom-main-card .sandhi-half-third-page .sandhi-half-third-visual .cut-third {
+  stroke: #4aaa70;
+}
+
+.custom-main-card .sandhi-half-third-formula {
+  flex-wrap: wrap;
+  min-height: 46px;
+}
+
+.custom-main-card .sandhi-half-third-formula span {
+  text-align: center;
+}
+
+.custom-main-card .sandhi-half-third-formula em {
+  color: #4aaa70;
+}
+
+.custom-main-card .sandhi-half-third-examples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.custom-main-card .sandhi-half-third-examples article {
+  display: grid;
+  min-width: 0;
+  min-height: 116px;
+  padding: 12px 8px;
+  place-items: center;
+  border: 1px solid #d9e6ef;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.custom-main-card .sandhi-half-third-examples strong {
+  color: #2e83b2;
+  font-family: var(--font-hand);
+  font-size: clamp(20px, 2.1vw, 27px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.custom-main-card .sandhi-half-third-examples small {
+  color: #627890;
+  font-size: 15px;
+  font-weight: 800;
 }
 
 .custom-main-card .sandhi-pitch-example {
@@ -13428,6 +13558,15 @@ body {
 }
 
 @media (max-width: 760px) {
+  .custom-main-card .sandhi-half-third-examples {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .custom-main-card .sandhi-third-page-example {
+    gap: 8px;
+    font-size: 22px;
+  }
+
   .custom-main-card .sandhi-third-supplement {
     grid-template-columns: 1fr;
     grid-template-areas: "visual" "example";
