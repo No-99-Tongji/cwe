@@ -7439,6 +7439,13 @@ body {
   min-height: 460px;
 }
 
+@media (min-width: 761px) {
+  .custom-main-card .typing-practice-card {
+    min-height: 680px;
+    align-content: start;
+  }
+}
+
 .custom-main-card .typing-practice-toolbar {
   display: flex;
   width: min(100%, 720px);
@@ -7676,32 +7683,62 @@ body {
   object-fit: contain;
 }
 
-.custom-main-card .typing-practice-card .practice-result {
+.custom-main-card .typing-result-bar {
   display: grid;
-  justify-items: center;
-  gap: 4px;
-  min-height: 78px;
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+  width: min(100%, 580px);
+  min-height: 64px;
   margin: 0;
-  padding: 8px 16px;
+  padding: 8px 14px;
+  gap: 10px;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
   box-shadow: none;
 }
 
-.custom-main-card .typing-practice-card .practice-result strong {
+.custom-main-card .typing-result-bar.correct {
+  border-color: #b9e2c7;
+  background: #effaf2;
+  color: #287849;
+}
+
+.custom-main-card .typing-result-bar.wrong {
+  border-color: #f0c5c0;
+  background: #fff5f3;
+  color: #a14a43;
+}
+
+.custom-main-card .typing-result-bar > strong {
+  font-size: 24px;
+}
+
+.custom-main-card .typing-result-icon {
   font-size: 26px;
+  line-height: 1;
 }
 
 .custom-main-card .typing-result-word {
   color: #34485f;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 900;
+  white-space: nowrap;
 }
 
-.custom-main-card .typing-practice-card .practice-result > span:last-child {
+.custom-main-card .typing-result-pinyin {
   color: #2784b4;
   font-family: var(--font-hand);
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 400;
+  white-space: nowrap;
+}
+
+.custom-main-card .typing-result-meaning {
+  color: #718096;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 .custom-main-card .play-coming-card {
@@ -12076,6 +12113,25 @@ body {
   padding-top: 10px;
   font-size: clamp(20px, 2.2vw, 24px);
   text-align: center;
+}
+
+.custom-main-card .sandhi-pronunciation-note {
+  display: grid;
+  min-height: 52px;
+  justify-items: center;
+  gap: 2px;
+  padding-top: 8px;
+}
+
+.custom-main-card .sandhi-pronunciation-note strong {
+  color: #317952;
+  font-size: clamp(18px, 2vw, 22px);
+}
+
+.custom-main-card .sandhi-pronunciation-note small {
+  color: #77869a;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .custom-main-card .sandhi-third-practice .lesson-slide-nav {

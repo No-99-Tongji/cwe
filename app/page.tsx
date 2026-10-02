@@ -1321,7 +1321,7 @@ const typingPool: TypingExercise[] = [
   typingExercise("word-mom", "妈妈", "👩", "word", localized("mom", "엄마", "mom"), [{ hanzi: "妈", base: "ma", tone: 1 }, { hanzi: "妈", base: "ma", tone: 5 }]),
   typingExercise("word-teacher", "老师", "👩‍🏫", "word", localized("teacher", "선생님", "teacher"), [{ hanzi: "老", base: "lao", tone: 3 }, { hanzi: "师", base: "shi", tone: 1 }]),
   typingExercise("word-student", "学生", "🧑‍🎓", "word", localized("student", "학생", "student"), [{ hanzi: "学", base: "xue", tone: 2 }, { hanzi: "生", base: "sheng", tone: 1 }]),
-  typingExercise("word-friend", "朋友", "🧑‍🤝‍🧑", "word", localized("friend", "친구", "friend"), [{ hanzi: "朋", base: "peng", tone: 2 }, { hanzi: "友", base: "you", tone: 3 }]),
+  typingExercise("word-friend", "朋友", "🧑‍🤝‍🧑", "word", localized("friend", "친구", "friend"), [{ hanzi: "朋", base: "peng", tone: 2 }, { hanzi: "友", base: "you", tone: 5 }]),
   typingExercise("word-hello", "你好", "👋", "word", localized("hello", "안녕하세요", "hello"), [{ hanzi: "你", base: "ni", tone: 3 }, { hanzi: "好", base: "hao", tone: 3 }]),
   typingExercise("word-thanks", "谢谢", "🙏", "word", localized("thank you", "감사합니다", "thank you"), [{ hanzi: "谢", base: "xie", tone: 4 }, { hanzi: "谢", base: "xie", tone: 5 }]),
   typingExercise("word-goodbye", "再见", "👋", "word", localized("goodbye", "안녕히 가세요", "goodbye"), [{ hanzi: "再", base: "zai", tone: 4 }, { hanzi: "见", base: "jian", tone: 4 }]),
@@ -3556,7 +3556,16 @@ function WordSandhiModule({
               return <button key={choice} className={choiceState} onClick={() => onAnswer(activePractice.id, index)}>{choice}</button>;
             })}
           </div>
-          <div className="sandhi-word-feedback" aria-live="polite">{answered ? (correct ? copy.correct : copy.tryAgain) : ""}</div>
+          <div className="sandhi-word-feedback sandhi-pronunciation-note" aria-live="polite">
+            {answered ? (
+              correct ? (
+                <>
+                  <strong>✓ {copy.actualSound}: {activePractice.choices[activePractice.correct]}</strong>
+                  <small>{language === "zh" ? "书写" : copy.writtenForm}: {activePractice.written}</small>
+                </>
+              ) : copy.tryAgain
+            ) : ""}
+          </div>
           <LessonSlideNav index={practiceIndex} total={practiceItems.length} copy={slideCopy} onChange={onPracticeIndexChange} />
         </section>
       )}
@@ -5395,14 +5404,15 @@ export default function Home() {
               <button className="typing-icon-action" onClick={submitTypingExercise} aria-label={t.checkAnswer} title={t.checkAnswer}>✓</button>
               <button className="typing-next-action" onClick={nextTypingExercise} aria-label={ui.next} title={ui.next}><img src="/icons/arrow-next.png" alt="" /></button>
             </div>
-            {showResult && (
-              <div className={`practice-result ${isCorrect ? "correct" : "wrong"}`}>
+            <div className={`typing-result-bar ${showResult ? (isCorrect ? "correct" : "wrong") : ""}`} aria-live="polite">
+              {showResult && <>
                 <strong>{isCorrect ? "✓" : "×"}</strong>
-                {(typingMode === "advanced" || typingMode === "intermediate" || !isCorrect) && <span className="typing-result-word">{typingExercise.icon} {typingExercise.zh}</span>}
-                <span data-pinyin-zoom={answer} data-pinyin-speech={typingExercise.zh} role="button" tabIndex={0}>{answer}</span>
-                {language !== "zh" && <small className="typing-result-meaning">{typingExercise.meaning[language]}</small>}
-              </div>
-            )}
+                <span className="typing-result-icon" aria-hidden="true">{typingExercise.icon}</span>
+                <span className="typing-result-word">{typingExercise.zh}</span>
+                <span className="typing-result-pinyin" data-pinyin-zoom={answer} data-pinyin-speech={typingExercise.zh} role="button" tabIndex={0}>{answer}</span>
+                <small className="typing-result-meaning">{typingExercise.meaning[language]}</small>
+              </>}
+            </div>
           </article>
         </>
       );
@@ -5886,8 +5896,15 @@ export default function Home() {
                           </button>
                         ))}
                       </div>
-                      <div className="sandhi-answer-feedback" aria-live="polite">
-                        {thirdPracticeAnswered ? (thirdPracticeCorrect ? sandhiCopy.correct : sandhiCopy.tryAgain) : ""}
+                      <div className="sandhi-answer-feedback sandhi-pronunciation-note" aria-live="polite">
+                        {thirdPracticeAnswered ? (
+                          thirdPracticeCorrect ? (
+                            <>
+                              <strong>✓ {sandhiCopy.actualSound}: {thirdPracticeItem.choices[thirdPracticeItem.correct]}</strong>
+                              <small>{language === "zh" ? "书写" : sandhiCopy.writtenForm}: {thirdPracticeItem.written}</small>
+                            </>
+                          ) : sandhiCopy.tryAgain
+                        ) : ""}
                       </div>
                     </article>
                   </div>
