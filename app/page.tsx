@@ -148,6 +148,11 @@ type SpeakingPattern = {
   zh: string;
   pinyin: string;
   meaning: Record<Language, string>;
+  displayLines?: {
+    zh: string[];
+    pinyin: string[];
+  };
+  preservePunctuation?: boolean;
 };
 
 type SpeakingTopic = {
@@ -1131,7 +1136,15 @@ const speakingTopics: SpeakingTopic[] = [
     ],
     patterns: [
       { zh: "我家有____口人", pinyin: "Wǒ jiā yǒu ____ kǒu rén", meaning: localized("我家有____口人", "우리 가족은 ____명이에요", "There are ____ people in my family.") },
-      { zh: "我家有四口人，爸爸、妈妈、姐姐和我", pinyin: "Wǒ jiā yǒu sì kǒu rén, bàba, māma, jiějie hé wǒ", meaning: localized("我家有四口人，爸爸、妈妈、姐姐和我", "우리 가족은 네 명이에요. 아빠, 엄마, 언니와 저예요.", "There are four people in my family: Dad, Mom, my sister, and me.") },
+      {
+        zh: "我家有四口人，爸爸、妈妈、姐姐和我",
+        pinyin: "Wǒ jiā yǒu sì kǒu rén, bàba, māma, jiějie hé wǒ",
+        meaning: localized("我家有四口人，爸爸、妈妈、姐姐和我", "우리 가족은 네 명이에요. 아빠, 엄마, 언니와 저예요.", "There are four people in my family: Dad, Mom, my sister, and me."),
+        displayLines: {
+          zh: ["我家有四口人，", "爸爸、妈妈、姐姐和我。"],
+          pinyin: ["Wǒ jiā yǒu sì kǒu rén,", "bàba, māma, jiějie hé wǒ."],
+        },
+      },
       { zh: "这是我的____", pinyin: "Zhè shì wǒ de ____", meaning: localized("这是我的____", "이분은 제 ____예요", "This is my ____.") },
     ],
   },
@@ -1236,10 +1249,8 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("听", "tīng", "🎧", "듣다", "to listen", "听一听。", "Tīng yì tīng.", "들어 보세요.", "Listen.", { group: "class" }),
     ],
     patterns: [
-      { zh: "我叫____", pinyin: "Wǒ jiào ____", meaning: localized("我叫____", "제 이름은 ____이에요", "My name is ____.") },
-      { zh: "我是____国人", pinyin: "Wǒ shì ____ guó rén", meaning: localized("我是____国人", "저는 ____ 사람이에요", "I am from ____.") },
-      { zh: "我喜欢____ / 我喜欢吃____ / 我喜欢喝____", pinyin: "Wǒ xǐhuan ____", meaning: localized("我喜欢____ / 我喜欢吃____ / 我喜欢喝____", "저는 ____을/를 좋아해요", "I like ____.") },
-      { zh: "看一看 / 说一说 / 读一读 / 听一听", pinyin: "Kàn yí kàn / Shuō yì shuō / Dú yì dú / Tīng yì tīng", meaning: localized("看一看 / 说一说 / 读一读 / 听一听", "보고 / 말하고 / 읽고 / 들어 보세요", "Look, say, read, and listen.") },
+      { zh: "我喜欢______。", pinyin: "Wǒ xǐhuan ______.", meaning: localized("我喜欢______。", "저는 ______을/를 좋아해요.", "I like ______.") },
+      { zh: "V 一 V", pinyin: "V yī V", meaning: localized("V 一 V", "동사를 가볍게 반복하는 표현", "Verb reduplication"), preservePunctuation: true },
     ],
   },
   {
@@ -6413,18 +6424,20 @@ export default function Home() {
                 <article className="speak-pattern-card speak-pattern-focus" aria-label={ui.pattern}>
                   <div className="speak-pattern-list">
                     {topic.patterns.map((pattern, index) => {
-                      const patternZh = withTerminalPunctuation(pattern.zh, "。");
-                      const patternPinyin = withTerminalPunctuation(pattern.pinyin, ".");
+                      const patternZh = pattern.preservePunctuation ? pattern.zh : withTerminalPunctuation(pattern.zh, "。");
+                      const patternPinyin = pattern.preservePunctuation ? pattern.pinyin : withTerminalPunctuation(pattern.pinyin, ".");
+                      const patternZhLines = pattern.displayLines?.zh ?? [patternZh];
+                      const patternPinyinLines = pattern.displayLines?.pinyin ?? [patternPinyin];
                       return (
                         <button
                           key={pattern.zh}
-                          className={`${patternPinyin.length > 34 ? "long " : ""}${patternIndex === index ? "active" : ""}`.trim()}
+                          className={`${patternPinyin.length > 34 ? "long " : ""}${pattern.displayLines ? "has-display-lines " : ""}${patternIndex === index ? "active" : ""}`.trim()}
                           onClick={() => setSelectedSpeakPatternIndices((items) => ({ ...items, [topic.key]: index }))}
                           data-pinyin-zoom={patternPinyin}
-                          data-pinyin-speech={pattern.zh}
-                        >
-                          <strong>{patternZh}</strong>
-                          <small>{renderPinyinText(patternPinyin)}</small>
+                        data-pinyin-speech={pattern.zh}
+                      >
+                          <strong>{patternZhLines.map((line, lineIndex) => <span key={`${pattern.zh}-zh-${lineIndex}`}>{line}</span>)}</strong>
+                          <small>{patternPinyinLines.map((line, lineIndex) => <span key={`${pattern.zh}-pinyin-${lineIndex}`}>{renderPinyinText(line)}</span>)}</small>
                           {language !== "zh" && <em>{pattern.meaning[language]}</em>}
                         </button>
                       );
