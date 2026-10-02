@@ -177,6 +177,38 @@ function renderPinyinText(text: string) {
   ));
 }
 
+function renderPinyinPhraseGroups(text: string, phraseGroups?: readonly string[]) {
+  const groups: string[] = phraseGroups ? [...phraseGroups] : [];
+  let currentGroup = "";
+
+  if (phraseGroups) {
+    return groups.map((group, index) => (
+      <span className="pinyin-phrase-group" key={`${group}-${index}`}>{renderPinyinText(group)}</span>
+    ));
+  }
+
+  text.split(/(\n|[,.!?，。！？；;]\s*)/gu).forEach((part) => {
+    if (!part) return;
+    if (part === "\n") {
+      if (currentGroup.trim()) groups.push(currentGroup.trim());
+      currentGroup = "";
+      return;
+    }
+
+    currentGroup += part;
+    if (/^[,.!?，。！？；;]/u.test(part)) {
+      groups.push(currentGroup.trim());
+      currentGroup = "";
+    }
+  });
+
+  if (currentGroup.trim()) groups.push(currentGroup.trim());
+
+  return groups.map((group, index) => (
+    <span className="pinyin-phrase-group" key={`${group}-${index}`}>{renderPinyinText(group)}</span>
+  ));
+}
+
 function CourseImage({
   src,
   alt,
@@ -599,6 +631,18 @@ const initialExamples: Record<string, InitialExample> = {
   s: { pinyin: "sì", word: "四", meaning: { zh: "四", ko: "사", en: "four" } },
   y: { pinyin: "yī", word: "一", meaning: { zh: "一", ko: "일", en: "one" } },
   w: { pinyin: "wǔ", word: "五", meaning: { zh: "五", ko: "오", en: "five" } },
+};
+
+const initialMnemonicArt: Partial<Record<string, { src: string; alt: string; position: string }>> = {
+  p: { src: "/assets/initial-memory/sheet-2.png", alt: "跑步图像提示", position: "33% 17%" },
+  f: { src: "/assets/initial-memory/sheet-2.png", alt: "米饭图像提示", position: "46% 83%" },
+  q: { src: "/assets/initial-memory/sheet-3.png", alt: "七图像提示", position: "3% 86%" },
+  x: { src: "/assets/initial-memory/sheet-3.png", alt: "谢谢图像提示", position: "37% 75%" },
+  zh: { src: "/assets/initial-memory/sheet-3.png", alt: "中国图像提示", position: "60% 79%" },
+  sh: { src: "/assets/initial-memory/sheet-4.png", alt: "十图像提示", position: "11% 17%" },
+  s: { src: "/assets/initial-memory/sheet-4.png", alt: "四图像提示", position: "51% 80%" },
+  y: { src: "/assets/initial-memory/sheet-4.png", alt: "一图像提示", position: "91% 17%" },
+  w: { src: "/assets/initial-memory/sheet-4.png", alt: "五图像提示", position: "88% 80%" },
 };
 const languagePack = {
   initials: {
@@ -1461,6 +1505,30 @@ const twisters = [
   focus: string;
   seconds: Record<TwisterSpeed, number>;
 }>;
+
+const twisterPinyinGroups: Partial<Record<number, readonly string[]>> = {
+  7: [
+    "Biǎndan cháng,", "bǎndèng kuān,",
+    "biǎndan méiyǒu bǎndèng kuān,", "bǎndèng méiyǒu biǎndan cháng.",
+  ],
+  8: [
+    "Niúláng liàn Liúniáng,", "Liúniáng niàn Niúláng.",
+    "Niúláng liánlián liàn Liúniáng,", "Liúniáng liánlián liàn Niúniáng.",
+    "Niúláng niánnián niàn Liúniáng,", "Liúniáng niánnián niàn Niúláng.",
+  ],
+  9: [
+    "Shíshī Sì qián yǒu", "sìshísì zhī shí shīzi,",
+    "Sì qián shù shàng yǒu", "sìshísì zhī sè shìzi.",
+  ],
+  10: [
+    "Qī Xiàng yí ge qījiàng,", "Xī Xiàng yí ge xījiàng.",
+    "Qī Xiàng qījiàng tōule", "Xī Xiàng xījiàng de xī,",
+    "Xī Xiàng xījiàng nále", "Qī Xiàng qījiàng de qī.",
+    "Qī Xiàng qījiàng qì", "Xī Xiàng xījiàng tōule qī,",
+    "Xī Xiàng xījiàng jī", "Qī Xiàng qījiàng nále xī.",
+    "Qǐngwèn xījiàng hé qījiàng,", "shéi ná shéi de xī?", "Shéi tōu shéi de qī?",
+  ],
+};
 
 const twisterDifficultyOrder: TwisterDifficulty[] = ["easy", "medium", "hard", "expert"];
 
@@ -3182,9 +3250,11 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
 
   function renderExitControl() {
     return <>
-      <button className="potion-exit-button potion-icon-button" onClick={() => setExitConfirm(true)} aria-label={copy.exit} title={copy.exit}>
-        <img src="/icons/arrow-back.png" alt="" />
-      </button>
+      <div className="potion-game-toolbar">
+        <button className="potion-exit-button potion-icon-button" onClick={() => setExitConfirm(true)} aria-label={copy.exit} title={copy.exit}>
+          <img src="/icons/arrow-back.png" alt="" />
+        </button>
+      </div>
       {exitConfirm && (
         <div className="potion-exit-confirm" role="dialog" aria-modal="true" aria-label={copy.exitPrompt}>
           <p>{copy.exitPrompt}</p>
@@ -4752,9 +4822,11 @@ export default function Home() {
           {loanwordResultOpen && loanwordSelectedId && (
             <div className="loanword-result-modal" role="dialog" aria-modal="true" aria-labelledby="loanword-result-title" onPointerDown={(event) => { if (event.target === event.currentTarget) closeLoanwordResult(); }}>
               <article className={`loanword-result-dialog ${loanwordAnswered ? "correct" : "wrong"}`}>
-                <button type="button" className="loanword-modal-close potion-icon-button" onClick={() => { setLoanwordResultOpen(false); setLoanwordSelectedId(""); }} aria-label={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"} title={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"}>
-                  <img src="/icons/arrow-back.png" alt="" />
-                </button>
+                <header className="loanword-result-toolbar">
+                  <button type="button" className="loanword-modal-close potion-icon-button" onClick={() => { setLoanwordResultOpen(false); setLoanwordSelectedId(""); }} aria-label={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"} title={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"}>
+                    <img src="/icons/arrow-back.png" alt="" />
+                  </button>
+                </header>
                 <CourseImage className="loanword-result-image" src={currentItem.image} alt={currentItem.zh} loading="eager" priority />
                 <div className="loanword-result-copy">
                   <span aria-hidden="true">{loanwordAnswered ? "✓" : "!"}</span>
@@ -4858,7 +4930,7 @@ export default function Home() {
                   role="button"
                   tabIndex={0}
                 >
-                  {renderPinyinText(activeTwister.pinyin)}
+                  {renderPinyinPhraseGroups(activeTwister.pinyin, twisterPinyinGroups[activeTwister.id])}
                 </p>
                 <h3>{activeTwister.zh}</h3>
                 <small>{ui.focus}: {activeTwister.focus}</small>
@@ -5762,6 +5834,7 @@ export default function Home() {
       const pinyinClassName = example.pinyin.length > 7 ? "example-pinyin long" : "example-pinyin";
       const wordClassName = example.word.length > 3 ? "example-word long" : "example-word";
       const exampleMeaning = example.meaning[language] === example.word ? example.meaning.en : example.meaning[language];
+      const mnemonicArt = initialMnemonicArt[selectedCard];
       return (
         <>
           <div className="section-heading"><h2>{t.initials}</h2><span>23</span></div>
@@ -5828,6 +5901,13 @@ export default function Home() {
                       alt={`${selectedCard} 补充图片`}
                       loading="eager"
                       priority
+                    />
+                  ) : mnemonicArt ? (
+                    <div
+                      className="initial-mnemonic-art"
+                      role="img"
+                      aria-label={mnemonicArt.alt}
+                      style={{ backgroundImage: `url(${mnemonicArt.src})`, backgroundPosition: mnemonicArt.position }}
                     />
                   ) : (
                     <div className="picture-placeholder" aria-hidden="true"><div className="art-bubble">🖼</div></div>

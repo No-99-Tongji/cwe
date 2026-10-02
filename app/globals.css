@@ -4073,6 +4073,15 @@ body {
   background: linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
 }
 
+.custom-main-card .initial-mnemonic-art {
+  width: 100%;
+  height: 100%;
+  min-height: inherit;
+  background-color: #fff;
+  background-repeat: no-repeat;
+  background-size: 400% auto;
+}
+
 .custom-main-card .picture-placeholder {
   align-content: center;
   justify-content: center;
@@ -6993,12 +7002,22 @@ body {
 }
 
 .custom-main-card .twister-reading-copy p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: .38em;
+  row-gap: .08em;
   margin: 0;
   color: #0a9ed3;
   font-family: var(--font-hand);
   font-size: 46px;
   line-height: 1.32;
-  white-space: pre-line;
+  white-space: normal;
+}
+
+.custom-main-card .pinyin-phrase-group {
+  display: inline-block;
+  white-space: nowrap;
 }
 
 .custom-main-card .twister-reading-copy p.long {
@@ -12669,5 +12688,73 @@ body {
     grid-template-columns: 1fr;
     gap: 10px;
     padding: 12px;
+  }
+}
+
+/* Keep arrow controls in a dedicated tool row so they never cover lesson content. */
+.custom-main-card .potion-game-toolbar {
+  display: flex;
+  grid-column: 1 / -1;
+  min-height: 58px;
+  align-items: center;
+  padding: 8px 18px;
+  border-bottom: 1px solid #e0ecf4;
+  background: #fbfdff;
+}
+
+.custom-main-card .potion-exit-button.potion-icon-button {
+  position: static;
+  width: 60px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.custom-main-card .potion-poison-setup {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+}
+
+.custom-main-card .loanword-result-dialog {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 16px 34px 30px;
+}
+
+.custom-main-card .loanword-result-toolbar {
+  display: flex;
+  min-height: 42px;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.custom-main-card .loanword-modal-close {
+  position: static;
+  width: 52px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.custom-main-card .loanword-modal-close img {
+  width: 100%;
+  height: 100%;
+}
+
+.custom-main-card .loanword-result-copy p {
+  font-family: "Noto Sans", "Arial Unicode MS", Arial, sans-serif;
+  font-weight: 700;
+}
+
+@media (max-width: 620px) {
+  .custom-main-card .loanword-result-dialog {
+    padding: 14px 22px 24px;
+  }
+
+  .custom-main-card .potion-game-toolbar {
+    min-height: 52px;
+    padding-inline: 12px;
   }
 }
