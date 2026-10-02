@@ -1276,7 +1276,6 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("你好！", "Nǐ hǎo!", "👋", "안녕하세요!", "Hello!", "你好！", "Nǐ hǎo!", "안녕하세요!", "Hello!", { dialogueGroup: "greeting" }),
       speakingItem("您好！", "Nín hǎo!", "👋", "안녕하세요!", "Hello!", "您好！", "Nín hǎo!", "안녕하세요!", "Hello!", { dialogueGroup: "greeting" }),
       speakingItem("大家好！", "Dàjiā hǎo!", "👋", "여러분, 안녕하세요!", "Hello, everyone!", "大家好！", "Dàjiā hǎo!", "여러분, 안녕하세요!", "Hello, everyone!", { dialogueGroup: "greeting" }),
-      speakingItem("很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "🤝", "만나서 반가워요.", "Nice to meet you.", "很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "만나서 반가워요.", "Nice to meet you.", { dialogueGroup: "greeting", audioPinyin: "Hěn gāoxìng rèn shi nǐ" }),
       speakingItem("再见！", "Zàijiàn!", "👋", "안녕히 가세요!", "Goodbye!", "再见！", "Zàijiàn!", "안녕히 가세요!", "Goodbye!", { dialogueGroup: "goodbye" }),
       speakingItem("明天见！", "Míngtiān jiàn!", "👋", "내일 봐요!", "See you tomorrow!", "明天见！", "Míngtiān jiàn!", "내일 봐요!", "See you tomorrow!", { dialogueGroup: "goodbye" }),
       speakingItem("谢谢！", "Xièxie!", "🙏", "감사합니다!", "Thank you!", "谢谢！", "Xièxie!", "감사합니다!", "Thank you!", { dialogueGroup: "thanks" }),
@@ -1284,6 +1283,7 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("对不起。", "Duìbuqǐ.", "🙇", "미안합니다.", "I'm sorry.", "对不起。", "Duìbuqǐ.", "미안합니다.", "I'm sorry.", { dialogueGroup: "sorry" }),
       speakingItem("不好意思。", "Bù hǎoyìsi.", "🙇", "미안합니다.", "Excuse me.", "不好意思。", "Bù hǎoyìsi.", "미안합니다.", "Excuse me.", { dialogueGroup: "sorry" }),
       speakingItem("没关系。", "Méi guānxi.", "🙂", "괜찮아요.", "It's okay.", "没关系。", "Méi guānxi.", "괜찮아요.", "It's okay.", { dialogueGroup: "sorry" }),
+      speakingItem("很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "🤝", "만나서 반가워요.", "Nice to meet you.", "很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "만나서 반가워요.", "Nice to meet you.", { dialogueGroup: "greeting", audioPinyin: "Hěn gāoxìng rèn shi nǐ" }),
     ],
     patterns: [
       { zh: "很高兴认识你。", pinyin: "Hěn gāoxìng rènshi nǐ.", audioPinyin: "Hěn gāoxìng rèn shi nǐ", meaning: localized("很高兴认识你。", "만나서 반가워요.", "Nice to meet you.") },
@@ -6450,7 +6450,7 @@ export default function Home() {
 
           <div className={`speak-topic-layout speak-stage-${topic.key}`}>
             <aside className="speak-vocabulary-panel" aria-label={ui.vocabulary}>
-              <div className={`speak-vocabulary-grid ${topic.items.length > 10 ? "dense" : ""}`}>
+              <div className={`speak-vocabulary-grid ${topic.items.length > 10 && topic.key !== "daily" ? "dense" : ""} ${topic.key === "daily" ? "daily" : ""}`}>
                 {topic.items.map((item, index) => (
                   <button
                     key={`${item.word}-${index}`}
@@ -6471,7 +6471,7 @@ export default function Home() {
               {activeSpeakTab === "vocabulary" && (
                 <article className="speak-word-focus">
                   <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">{activeWord.icon}</div>
-                  <p data-pinyin-zoom={activeWord.pinyin} data-pinyin-speech={activeWord.word} role="button" tabIndex={0}>{renderPinyinText(activeWord.pinyin)}</p>
+                  <p className={activeWord.pinyin.length > 18 ? "long-pinyin" : ""} data-pinyin-zoom={activeWord.pinyin} data-pinyin-speech={activeWord.word} role="button" tabIndex={0}>{renderPinyinText(activeWord.pinyin)}</p>
                   <h3>{activeWord.word}</h3>
                   {language !== "zh" && <strong>{activeWord.meaning[language]}</strong>}
                 </article>
