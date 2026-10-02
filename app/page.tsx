@@ -33,6 +33,9 @@ type LoanwordAudience = "kids" | "adult";
 type TwisterDifficulty = "easy" | "medium" | "hard" | "expert";
 type TwisterSpeed = "slow" | "normal" | "fast";
 type TwisterTimerStatus = "idle" | "running" | "paused" | "done";
+type TypingMode = "beginner" | "intermediate" | "advanced";
+type TypingTimerLevel = "easy" | "normal" | "challenge";
+type TypingResult = "" | "correct" | "wrong" | "timeout";
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey =
   | "know"
@@ -897,7 +900,7 @@ const loanwordItems: Array<{
   { id: "disney", zh: "迪士尼", pinyin: "Díshìní", audio: "/audio/loanwords/disney-intro.mp3", image: "/assets/loanwords/cutouts/disney.png", levels: { kids: 2, adult: 1 }, meaning: localized("迪士尼", "디즈니", "Disney") },
   { id: "doraemon", zh: "哆啦A梦", pinyin: "Duōlā A Mèng", audio: "/audio/loanwords/doraemon.mp3", image: "/assets/loanwords/cutouts/doraemon.png", levels: { kids: 2 }, meaning: localized("哆啦A梦", "도라에몽", "Doraemon") },
   { id: "harry-potter", zh: "哈利·波特", pinyin: "Hālì Bōtè", audio: "/audio/loanwords/harry-potter.mp3", image: "/assets/loanwords/cutouts/harry-potter.png", levels: { kids: 3, adult: 2 }, meaning: localized("哈利·波特", "해리 포터", "Harry Potter") },
-  { id: "judy-nick", zh: "疯狂动物城", pinyin: "Fēngkuáng Dòngwùchéng", audio: "/audio/loanwords/judy-nick.mp3", image: "/assets/loanwords/cutouts/judy-nick.png", levels: { kids: 3 }, meaning: localized("疯狂动物城", "주토피아", "Zootopia") },
+  { id: "judy-nick", zh: "朱迪 & 尼克", pinyin: "Zhūdí & Níkè", audio: "/audio/loanwords/judy-nick.mp3", image: "/assets/loanwords/cutouts/judy-nick.png", levels: { kids: 3 }, meaning: localized("朱迪 & 尼克", "주디 & 닉", "Judy & Nick") },
   { id: "mgm", zh: "米高梅", pinyin: "Mǐgāoméi", audio: "/audio/loanwords/mgm-lion-intro.mp3", image: "/assets/loanwords/cutouts/mgm.png", levels: { adult: 3 }, meaning: localized("米高梅", "MGM", "MGM") },
   { id: "fox", zh: "二十世纪福克斯", pinyin: "Èrshí Shìjì Fúkèsī", audio: "/audio/loanwords/fox-intro.mp3", image: "/assets/loanwords/cutouts/fox.png", levels: { adult: 3 }, meaning: localized("二十世纪福克斯", "20세기 폭스", "20th Century Fox") },
   { id: "titanic", zh: "泰坦尼克号", pinyin: "Tàitǎnníkèhào", audio: "/audio/loanwords/titanic.mp3", image: "/assets/loanwords/cutouts/titanic.png", levels: { adult: 3 }, meaning: localized("泰坦尼克号", "타이타닉", "Titanic") },
@@ -908,7 +911,7 @@ const loanwordPinyinLines: Partial<Record<(typeof loanwordItems)[number]["id"], 
   fox: ["Èrshí Shìjì", "Fúkèsī"],
   titanic: ["Tàitǎnní", "kèhào"],
   "jurassic-park": ["Zhūluójì", "Gōngyuán"],
-  "judy-nick": ["Fēngkuáng", "Dòngwùchéng"],
+  "judy-nick": ["Zhūdí & Níkè"],
 };
 
 const numberWords = [
@@ -1221,6 +1224,20 @@ const speakingTopics: SpeakingTopic[] = [
   },
 ];
 
+// Keep typing practice tied to vocabulary already introduced in the speaking lessons.
+const learnedVocabulary = [
+  { id: "baba", zh: "爸爸", icon: "👨", syllables: ["ba", "ba"], tones: [4, 5] },
+  { id: "mama", zh: "妈妈", icon: "👩", syllables: ["ma", "ma"], tones: [1, 5] },
+  { id: "pingguo", zh: "苹果", icon: "🍎", syllables: ["ping", "guo"], tones: [2, 3] },
+  { id: "xiangjiao", zh: "香蕉", icon: "🍌", syllables: ["xiang", "jiao"], tones: [1, 1] },
+  { id: "xiongmao", zh: "熊猫", icon: "🐼", syllables: ["xiong", "mao"], tones: [2, 1] },
+  { id: "niunai", zh: "牛奶", icon: "🥛", syllables: ["niu", "nai"], tones: [2, 3] },
+  { id: "xiexie", zh: "谢谢", icon: "🙏", syllables: ["xie", "xie"], tones: [4, 5] },
+] as const;
+
+const typingPool = learnedVocabulary;
+const typingTimerSeconds: Record<TypingTimerLevel, number> = { easy: 30, normal: 20, challenge: 10 };
+
 const speakingUi: Record<Language, {
   title: string;
   subtitle: string;
@@ -1504,13 +1521,6 @@ const twisterUi: Record<Language, {
     exercise: "No.",
   },
 };
-
-const typingExercises = [
-  { zh: "汉堡包", answer: "hànbǎobāo", hint: "han4 bao3 bao1" },
-  { zh: "麦当劳", answer: "màidāngláo", hint: "mai4 dang1 lao2" },
-  { zh: "谢谢", answer: "xièxie", hint: "xie4 xie" },
-  { zh: "中国", answer: "zhōngguó", hint: "zhong1 guo2" },
-];
 
 const learnMenu = [
   {
@@ -2069,7 +2079,7 @@ const yiSandhiVisualUi: Record<Language, {
     stableExamples: "一、二、三声前",
     collapse: "收起例子",
     playGroup: "播放这一组",
-    tip: "单独念、数数或表示序数时，“一”通常读本调 yī\n例如：一、二、三；第一",
+    tip: "单独读 / 数数 / 序数：yī",
     toneLabels: ["高平", "上扬", "先降后升", "下降"],
     neutralLabel: "轻声",
   },
@@ -2084,7 +2094,7 @@ const yiSandhiVisualUi: Record<Language, {
     stableExamples: "1·2·3성 앞",
     collapse: "예시 접기",
     playGroup: "이 그룹 듣기",
-    tip: "단독으로 읽거나 숫자를 세고 서수를 말할 때는 ‘一’를 보통 yī로 읽어요.\n예: 一、二、三；第一",
+    tip: "단독 읽기 / 숫자 세기 / 서수: yī",
     toneLabels: ["높고 평평", "상승", "내렸다 상승", "하강"],
     neutralLabel: "경성",
   },
@@ -2099,7 +2109,7 @@ const yiSandhiVisualUi: Record<Language, {
     stableExamples: "Before Tones 1, 2, and 3",
     collapse: "Hide examples",
     playGroup: "Play this group",
-    tip: "When read alone, while counting, or in ordinals, 一 is usually read yī.\nFor example: 一、二、三；第一",
+    tip: "Alone / counting / ordinals: yī",
     toneLabels: ["level", "rising", "dip then rise", "falling"],
     neutralLabel: "neutral tone",
   },
@@ -2593,10 +2603,23 @@ function syllableToneCards(syllable: string) {
 }
 
 function applyToneMark(syllable: string, tone: number) {
+  if (tone === 5) return syllable;
   const target = chooseToneTarget(syllable);
   if (target === -1) return `${syllable}${tone}`;
   const vowel = syllable[target];
   return `${syllable.slice(0, target)}${toneMarks[vowel]?.[tone - 1] ?? vowel}${syllable.slice(target + 1)}`;
+}
+
+function typingAnswer(exercise: (typeof typingPool)[number]) {
+  return exercise.syllables.map((syllable, index) => applyToneMark(syllable, exercise.tones[index])).join("");
+}
+
+function typingNumericAnswer(exercise: (typeof typingPool)[number]) {
+  return exercise.syllables.map((syllable, index) => `${syllable}${exercise.tones[index]}`).join("");
+}
+
+function normalizeTypingInput(value: string) {
+  return value.toLowerCase().replace(/[\s'’]/g, "");
 }
 
 function chooseToneTarget(syllable: string) {
@@ -2692,14 +2715,10 @@ function SandhiFormulaArrow() {
 function BuSandhiLearnModule({
   language,
   copy,
-  onStageChange,
-  onPracticeIndexChange,
   onSpeak,
 }: {
   language: Language;
   copy: (typeof toneSandhiUi)[Language];
-  onStageChange: (stage: ToneSandhiStage) => void;
-  onPracticeIndexChange: (index: number) => void;
   onSpeak: (text: string) => void;
 }) {
   const visualCopy = buSandhiVisualUi[language];
@@ -2721,27 +2740,6 @@ function BuSandhiLearnModule({
 
   return (
     <section className="sandhi-word-topic bu-sandhi-visual-topic">
-      <div className="sandhi-learn-practice-switch" role="tablist" aria-label={visualCopy.title}>
-        <button className="active" onClick={() => onStageChange("learn")} role="tab" aria-selected="true">
-          {copy.learn}
-        </button>
-        <button
-          onClick={() => {
-            onPracticeIndexChange(0);
-            onStageChange("practice");
-          }}
-          role="tab"
-          aria-selected="false"
-        >
-          {copy.practice}
-        </button>
-      </div>
-
-      <header className="bu-sandhi-heading">
-        <h3>{visualCopy.title}</h3>
-        <p>{visualCopy.intro}</p>
-      </header>
-
       <section className="bu-sandhi-rule-pair" aria-label={copy.ruleZone}>
         <article className="bu-sandhi-rule-card bu-sandhi-rule-change">
           <h4>{visualCopy.fourthTitle}</h4>
@@ -2754,7 +2752,6 @@ function BuSandhiLearnModule({
             <span className="bu-sandhi-operator">+</span>
             <ToneShapeIcon tone={4} label={visualCopy.toneLabels[3]} />
           </div>
-          <p>{visualCopy.fourthBody}</p>
         </article>
 
         <article className="bu-sandhi-rule-card bu-sandhi-rule-stable">
@@ -2770,7 +2767,6 @@ function BuSandhiLearnModule({
               </div>
             ))}
           </div>
-          <p>{visualCopy.otherBody}</p>
         </article>
       </section>
 
@@ -2833,14 +2829,10 @@ function NeutralToneIcon({ label }: { label: string }) {
 function YiSandhiLearnModule({
   language,
   copy,
-  onStageChange,
-  onPracticeIndexChange,
   onPlayPinyinSequence,
 }: {
   language: Language;
   copy: (typeof toneSandhiUi)[Language];
-  onStageChange: (stage: ToneSandhiStage) => void;
-  onPracticeIndexChange: (index: number) => void;
   onPlayPinyinSequence: (pinyin: string) => void;
 }) {
   const visualCopy = yiSandhiVisualUi[language];
@@ -2862,27 +2854,6 @@ function YiSandhiLearnModule({
 
   return (
     <section className="sandhi-word-topic bu-sandhi-visual-topic yi-sandhi-visual-topic">
-      <div className="sandhi-learn-practice-switch" role="tablist" aria-label={visualCopy.title}>
-        <button className="active" onClick={() => onStageChange("learn")} role="tab" aria-selected="true">
-          {copy.learn}
-        </button>
-        <button
-          onClick={() => {
-            onPracticeIndexChange(0);
-            onStageChange("practice");
-          }}
-          role="tab"
-          aria-selected="false"
-        >
-          {copy.practice}
-        </button>
-      </div>
-
-      <header className="bu-sandhi-heading">
-        <h3>{visualCopy.title}</h3>
-        <p>{visualCopy.intro}</p>
-      </header>
-
       <section className="bu-sandhi-rule-pair" aria-label={copy.ruleZone}>
         <article className="bu-sandhi-rule-card yi-sandhi-rule-change">
           <h4>{visualCopy.changedTitle}</h4>
@@ -2902,7 +2873,6 @@ function YiSandhiLearnModule({
               <span className="bu-sandhi-pinyin yi-sandhi-second" data-pinyin-zoom="yí" data-pinyin-speech="一" data-pinyin-interaction="zoom" role="button" tabIndex={0}>yí</span>
             </div>
           </div>
-          <p>{visualCopy.changedBody}</p>
         </article>
 
         <article className="bu-sandhi-rule-card yi-sandhi-rule-stable">
@@ -2918,11 +2888,10 @@ function YiSandhiLearnModule({
               </div>
             ))}
           </div>
-          <p>{visualCopy.stableBody}</p>
         </article>
       </section>
 
-      <p className="yi-sandhi-tip"><strong>TIP</strong>{visualCopy.tip}</p>
+      <p className="yi-sandhi-tip">{visualCopy.tip}</p>
 
       <section className="bu-sandhi-example-overview yi-sandhi-example-overview" aria-label={copy.exampleZone}>
         <div className="bu-sandhi-example-toggles">
@@ -3350,7 +3319,6 @@ function WordSandhiModule({
   stage,
   practiceIndex,
   answers,
-  onStageChange,
   onPracticeIndexChange,
   onAnswer,
   onSpeak,
@@ -3363,7 +3331,6 @@ function WordSandhiModule({
   stage: ToneSandhiStage;
   practiceIndex: number;
   answers: Record<string, number>;
-  onStageChange: (stage: ToneSandhiStage) => void;
   onPracticeIndexChange: (index: number) => void;
   onAnswer: (id: string, answer: number) => void;
   onSpeak: (text: string) => void;
@@ -3374,8 +3341,6 @@ function WordSandhiModule({
       <BuSandhiLearnModule
         language={language}
         copy={copy}
-        onStageChange={onStageChange}
-        onPracticeIndexChange={onPracticeIndexChange}
         onSpeak={onSpeak}
       />
     );
@@ -3386,36 +3351,11 @@ function WordSandhiModule({
       <YiSandhiLearnModule
         language={language}
         copy={copy}
-        onStageChange={onStageChange}
-        onPracticeIndexChange={onPracticeIndexChange}
         onPlayPinyinSequence={onPlayPinyinSequence}
       />
     );
   }
 
-  const isBu = type === "bu";
-  const title = isBu ? copy.buTitle : copy.yiTitle;
-  const body = isBu ? copy.buBody : copy.yiBody;
-  const base = isBu ? "bù" : "yī";
-  const examples = isBu ? buSandhiExamples : yiSandhiExamples;
-  const groups = isBu
-    ? [
-        { key: "changed", label: copy.buChange, items: buSandhiExamples.filter((example) => example.change) },
-        { key: "kept", label: copy.buKeep, items: buSandhiExamples.filter((example) => !example.change) },
-      ]
-    : [
-        { key: "changed", label: copy.yiBeforeFourth, items: yiSandhiExamples.filter((example) => example.kind === "beforeFourth") },
-        { key: "kept", label: copy.yiBeforeOthers, items: yiSandhiExamples.filter((example) => example.kind === "beforeOthers") },
-      ];
-  const rules = isBu
-    ? [
-        { key: "changed", before: "bù", trigger: "4", after: "bú", label: copy.buChange },
-        { key: "kept", before: "bù", trigger: "1 / 2 / 3", after: "bù", label: copy.buKeep },
-      ]
-    : [
-        { key: "changed", before: "yī", trigger: "4 / 轻声", after: "yí", label: copy.yiBeforeFourth },
-        { key: "kept", before: "yī", trigger: "1 / 2 / 3", after: "yì", label: copy.yiBeforeOthers },
-      ];
   const practiceItems = wordSandhiPractice[type];
   const activePractice = practiceItems[Math.min(practiceIndex, practiceItems.length - 1)];
   const selectedAnswer = answers[activePractice.id];
@@ -3424,97 +3364,9 @@ function WordSandhiModule({
 
   return (
     <section className={`sandhi-word-topic sandhi-${type}-topic`}>
-      <div className="sandhi-learn-practice-switch" role="tablist" aria-label={title}>
-        <button
-          className={stage === "learn" ? "active" : ""}
-          onClick={() => onStageChange("learn")}
-          role="tab"
-          aria-selected={stage === "learn"}
-        >
-          {copy.learn}
-        </button>
-        <button
-          className={stage === "practice" ? "active" : ""}
-          onClick={() => {
-            onPracticeIndexChange(0);
-            onStageChange("practice");
-          }}
-          role="tab"
-          aria-selected={stage === "practice"}
-        >
-          {copy.practice}
-        </button>
-      </div>
-
-      {stage === "learn" ? (
-        <>
-          <header className="sandhi-word-topic-heading">
-            <h3>{title}</h3>
-            <p>{body}</p>
-          </header>
-          <section className="sandhi-rule-zone" aria-label={copy.ruleZone}>
-            <div className="sandhi-zone-heading">
-              <span>{copy.ruleZone}</span>
-              <strong>{isBu ? copy.buBase : copy.yiBaseTone}</strong>
-            </div>
-            <div className="sandhi-rule-pair">
-              {rules.map((rule) => (
-                <article key={rule.key} className={rule.key}>
-                  <div className="sandhi-core-formula">
-                    <span data-pinyin-zoom={rule.before} data-pinyin-speech={isBu ? "不" : "一"} role="button" tabIndex={0}>{rule.before}</span>
-                    <b>→</b>
-                    <strong data-pinyin-zoom={rule.after} data-pinyin-speech={isBu ? "不" : "一"} role="button" tabIndex={0}>{rule.after}</strong>
-                  </div>
-                  <p>{rule.label}</p>
-                  <small>{rule.trigger}</small>
-                </article>
-              ))}
-            </div>
-            {!isBu && <p className="sandhi-base-tone-note"><strong data-pinyin-zoom="yī" data-pinyin-speech="一" role="button" tabIndex={0}>yī</strong> · {copy.yiBase} · {copy.yiTip}</p>}
-          </section>
-
-          <section className="sandhi-example-zone" aria-label={copy.exampleZone}>
-            <div className="sandhi-zone-heading">
-              <span>{copy.exampleZone}</span>
-              <button onClick={() => onSpeak(examples.map((example) => example.word).join("，"))}>
-                <img src="/icons/listen.png" alt="" />
-                {copy.playGroup}
-              </button>
-            </div>
-            <div className="sandhi-example-groups">
-              {groups.map((group) => (
-                <section key={group.key} className={`sandhi-example-group ${group.key}`}>
-                  <h4>{group.label}</h4>
-                  <div>
-                    {group.items.map((example) => {
-                      const [changedSyllable, ...remainingSyllables] = example.spoken.split(" ");
-                      return (
-                        <article key={example.word}>
-                          <button onClick={() => onSpeak(example.word)} aria-label={`${copy.listen} ${example.word}`}>
-                            <img src="/icons/listen.png" alt="" />
-                          </button>
-                          <h5>{example.word}</h5>
-                          <p>
-                            <span data-pinyin-zoom={example.written} data-pinyin-speech={example.word} role="button" tabIndex={0}>{example.written}</span>
-                            <b>→</b>
-                            <strong data-pinyin-zoom={example.spoken} data-pinyin-speech={example.word} role="button" tabIndex={0}>
-                              {group.key === "changed" ? <em>{changedSyllable}</em> : changedSyllable}{remainingSyllables.length ? ` ${remainingSyllables.join(" ")}` : ""}
-                            </strong>
-                          </p>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
-            </div>
-          </section>
-        </>
-      ) : (
+      {stage === "practice" && (
         <section className={`sandhi-word-practice ${answered ? (correct ? "correct" : "wrong") : ""}`}>
           <span>{String(practiceIndex + 1).padStart(2, "0")}</span>
-          <h3>{copy.practice}</h3>
-          <p>{copy.practiceHint}</p>
           <div className="sandhi-practice-word">
             <strong>{activePractice.word}</strong>
             <span data-pinyin-zoom={activePractice.written} data-pinyin-speech={activePractice.word} role="button" tabIndex={0}>{activePractice.written}</span>
@@ -3638,8 +3490,13 @@ export default function Home() {
   const twisterWarningSecondRef = useRef<number | null>(null);
   const twisterAudioContextRef = useRef<AudioContext | null>(null);
   const [typingExerciseIndex, setTypingExerciseIndex] = useState(0);
+  const [typingMode, setTypingMode] = useState<TypingMode>("beginner");
+  const [typingTimerLevel, setTypingTimerLevel] = useState<TypingTimerLevel>("normal");
+  const [typingToneSelections, setTypingToneSelections] = useState<number[]>([]);
+  const [typingSecondsLeft, setTypingSecondsLeft] = useState(typingTimerSeconds.normal);
+  const [typingTimerRunning, setTypingTimerRunning] = useState(false);
   const [typingInput, setTypingInput] = useState("");
-  const [typingResult, setTypingResult] = useState("");
+  const [typingResult, setTypingResult] = useState<TypingResult>("");
   const [gridSize, setGridSize] = useState(3);
   const [gridMode, setGridMode] = useState<GridMode>("mixed");
   const [cells, setCells] = useState<number[]>([]);
@@ -4482,11 +4339,56 @@ export default function Home() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [loanwordResultOpen, loanwordAnswered]);
 
-  function nextTypingExercise() {
-    setTypingExerciseIndex((typingExerciseIndex + 1) % typingExercises.length);
+  const typingExercise = typingPool[typingExerciseIndex % typingPool.length];
+
+  function resetTypingAttempt(mode = typingMode) {
     setTypingInput("");
     setTypingResult("");
+    setTypingToneSelections([]);
+    setTypingSecondsLeft(typingTimerSeconds[typingTimerLevel]);
+    setTypingTimerRunning(mode === "advanced");
   }
+
+  function nextTypingExercise() {
+    setTypingExerciseIndex((typingExerciseIndex + 1) % typingPool.length);
+    resetTypingAttempt();
+  }
+
+  function chooseTypingMode(mode: TypingMode) {
+    setTypingMode(mode);
+    setTypingInput("");
+    setTypingResult("");
+    setTypingToneSelections([]);
+    setTypingSecondsLeft(typingTimerSeconds[typingTimerLevel]);
+    setTypingTimerRunning(mode === "advanced");
+  }
+
+  function chooseTypingTimer(level: TypingTimerLevel) {
+    setTypingTimerLevel(level);
+    setTypingSecondsLeft(typingTimerSeconds[level]);
+    setTypingResult("");
+    setTypingInput("");
+    setTypingTimerRunning(typingMode === "advanced");
+  }
+
+  function submitTypingExercise() {
+    const correct = typingMode === "beginner"
+      ? typingExercise.tones.every((tone, index) => typingToneSelections[index] === tone)
+      : normalizeTypingInput(typingInput) === typingNumericAnswer(typingExercise);
+    setTypingTimerRunning(false);
+    setTypingResult(correct ? "correct" : "wrong");
+  }
+
+  useEffect(() => {
+    if (practiceLesson !== "typingWriting" || typingMode !== "advanced" || !typingTimerRunning || typingResult) return;
+    if (typingSecondsLeft <= 0) {
+      setTypingTimerRunning(false);
+      setTypingResult("timeout");
+      return;
+    }
+    const timer = window.setTimeout(() => setTypingSecondsLeft((seconds) => seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [practiceLesson, typingMode, typingTimerRunning, typingSecondsLeft, typingResult]);
 
   function finalCategoryTitle(key: FinalCategoryKey) {
     const labels: Record<FinalCategoryKey, string> = {
@@ -4763,7 +4665,7 @@ export default function Home() {
     const panelHeading = (
       <div className="section-heading practice-page-heading">
         <h2>{ui.labels[practiceLesson]}</h2>
-        <span>{ui.subtitles[practiceLesson]}</span>
+        {practiceLesson !== "typingWriting" && <span>{ui.subtitles[practiceLesson]}</span>}
       </div>
     );
 
@@ -5108,32 +5010,98 @@ export default function Home() {
     }
 
     if (practiceLesson === "typingWriting") {
-      const exercise = typingExercises[typingExerciseIndex];
-      const isCorrect = typingInput.trim().toLowerCase().replace(/\s+/g, "") === exercise.answer.toLowerCase();
+      const answer = typingAnswer(typingExercise);
+      const showResult = Boolean(typingResult);
+      const isCorrect = typingResult === "correct";
       return (
         <>
           {panelHeading}
           <article className="typing-practice-card">
-            <div className="typing-exercise-number">{String(typingExerciseIndex + 1).padStart(2, "0")}</div>
-            <h3>{exercise.zh}</h3>
-            <label htmlFor="pinyin-typing-input">{ui.pinyinPrompt}</label>
-            <input
-              id="pinyin-typing-input"
-              value={typingInput}
-              onChange={(event) => { setTypingInput(event.target.value); setTypingResult(""); }}
-              placeholder={ui.placeholder}
-              autoComplete="off"
-              spellCheck={false}
-            />
-            <p><span>{ui.typingHint}</span> <span data-pinyin-zoom={exercise.hint} data-pinyin-speech={exercise.zh} role="button" tabIndex={0}>{exercise.hint}</span></p>
-            <div className="practice-check-row">
-              <button onClick={() => setTypingResult(isCorrect ? t.correct : t.wrong)}>{t.checkAnswer}</button>
-              <button className="secondary" onClick={nextTypingExercise}>{ui.next}</button>
+            <div className="typing-mode-tabs" role="tablist" aria-label={ui.pinyinPrompt}>
+              {(["beginner", "intermediate", "advanced"] as TypingMode[]).map((mode, index) => (
+                <button
+                  key={mode}
+                  className={typingMode === mode ? "active" : ""}
+                  onClick={() => chooseTypingMode(mode)}
+                  role="tab"
+                  aria-selected={typingMode === mode}
+                >
+                  {language === "zh" ? ["初级", "中级", "高级"][index] : language === "ko" ? ["초급", "중급", "고급"][index] : ["Beginner", "Intermediate", "Advanced"][index]}
+                </button>
+              ))}
             </div>
-            {typingResult && (
+            <div className="typing-exercise-number">{String(typingExerciseIndex + 1).padStart(2, "0")}</div>
+            {typingMode !== "advanced" && <div className="typing-visual">{typingExercise.icon}</div>}
+            <button className="typing-listen-button" onClick={() => speak(typingExercise.zh)} aria-label={ui.listen} title={ui.listen}>
+              <img src="/icons/listen.png" alt="" />
+            </button>
+
+            {typingMode === "beginner" && (
+              <div className="typing-tone-editor">
+                <div className="typing-syllables">
+                  {typingExercise.syllables.map((syllable, syllableIndex) => (
+                    <div key={`${typingExercise.id}-${syllableIndex}`} className="typing-syllable-choice">
+                      <strong>{syllable}</strong>
+                      <div role="group" aria-label={syllable}>
+                        {[1, 2, 3, 4, 5].map((tone) => (
+                          <button
+                            key={tone}
+                            className={typingToneSelections[syllableIndex] === tone ? "active" : ""}
+                            onClick={() => {
+                              setTypingToneSelections((current) => {
+                                const next = [...current];
+                                next[syllableIndex] = tone;
+                                return next;
+                              });
+                              setTypingResult("");
+                            }}
+                            aria-label={`${syllable} ${tone === 5 ? "轻声" : tone}`}
+                          >
+                            {tone === 5 ? "轻" : tone}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {typingMode !== "beginner" && (
+              <input
+                id="pinyin-typing-input"
+                value={typingInput}
+                onChange={(event) => { setTypingInput(event.target.value); setTypingResult(""); }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") submitTypingExercise();
+                }}
+                placeholder="pinyin"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Pinyin"
+              />
+            )}
+
+            {typingMode === "advanced" && (
+              <div className="typing-timer" aria-label={`${typingSecondsLeft}s`}>
+                <div className="typing-timer-tabs" role="group" aria-label="Timer">
+                  {(["easy", "normal", "challenge"] as TypingTimerLevel[]).map((level) => (
+                    <button key={level} className={typingTimerLevel === level ? "active" : ""} onClick={() => chooseTypingTimer(level)}>{typingTimerSeconds[level]}</button>
+                  ))}
+                </div>
+                <strong>{typingSecondsLeft}</strong>
+              </div>
+            )}
+
+            <div className="typing-action-row">
+              <button className="typing-icon-action" onClick={submitTypingExercise} aria-label={t.checkAnswer} title={t.checkAnswer}>✓</button>
+              <button className="typing-next-action" onClick={nextTypingExercise} aria-label={ui.next} title={ui.next}><img src="/icons/arrow-next.png" alt="" /></button>
+            </div>
+            {showResult && (
               <div className={`practice-result ${isCorrect ? "correct" : "wrong"}`}>
-                <strong>{typingResult}</strong>
-                <span data-pinyin-zoom={exercise.answer} data-pinyin-speech={exercise.zh} role="button" tabIndex={0}>{isCorrect ? exercise.answer : `${exercise.zh} · ${exercise.answer}`}</span>
+                <strong>{isCorrect ? "✓" : "×"}</strong>
+                {(typingMode === "advanced" || typingMode === "intermediate" || !isCorrect) && <span className="typing-result-word">{typingExercise.icon} {typingExercise.zh}</span>}
+                <span data-pinyin-zoom={answer} data-pinyin-speech={typingExercise.zh} role="button" tabIndex={0}>{answer}</span>
               </div>
             )}
           </article>
@@ -5463,13 +5431,10 @@ export default function Home() {
       const thirdPracticeCorrect = thirdPracticeAnswered && thirdPracticeAnswer === thirdPracticeItem.correct;
       const activeBuExample = toneSandhiSlide >= 2 ? buSandhiExamples[toneSandhiSlide - 2] : null;
       const activeYiExample = toneSandhiSlide >= 3 ? yiSandhiExamples[toneSandhiSlide - 3] : null;
-      const correctCount = thirdTonePracticeItems.filter((item) => toneSandhiAnswers[item.id] === item.correct).length;
-
       return (
         <>
           <div className="section-heading sandhi-page-heading">
             <h2>{sandhiCopy.title}</h2>
-            <span>{sandhiCopy.subtitle}</span>
           </div>
 
           <div className="sandhi-topic-tabs" role="tablist" aria-label={sandhiCopy.title}>
@@ -5486,49 +5451,44 @@ export default function Home() {
                 role="tab"
                 aria-selected={toneSandhiTopic === topic}
               >
-                <span>{index + 1}</span>
                 <strong>{sandhiCopy.topics[index]}</strong>
               </button>
             ))}
           </div>
 
+          <div className="sandhi-learn-practice-switch" role="tablist" aria-label={sandhiCopy.title}>
+            <button
+              className={toneSandhiStage === "learn" ? "active" : ""}
+              onClick={() => {
+                setToneSandhiStage("learn");
+                setToneSandhiSlide(0);
+              }}
+              role="tab"
+              aria-selected={toneSandhiStage === "learn"}
+            >
+              {sandhiCopy.learn}
+            </button>
+            <button
+              className={toneSandhiStage === "practice" ? "active" : ""}
+              onClick={() => {
+                setToneSandhiStage("practice");
+                setToneSandhiPracticeIndex(0);
+              }}
+              role="tab"
+              aria-selected={toneSandhiStage === "practice"}
+            >
+              {sandhiCopy.practice}
+            </button>
+          </div>
+
           {toneSandhiTopic === "third" && (
             <section className="sandhi-third-section">
-              <div className="sandhi-learn-practice-switch" role="tablist" aria-label={sandhiCopy.topics[0]}>
-                <button
-                  className={toneSandhiStage === "learn" ? "active" : ""}
-                  onClick={() => {
-                    setToneSandhiStage("learn");
-                    setToneSandhiSlide(0);
-                  }}
-                  role="tab"
-                  aria-selected={toneSandhiStage === "learn"}
-                >
-                  {sandhiCopy.learn}
-                </button>
-                <button
-                  className={toneSandhiStage === "practice" ? "active" : ""}
-                  onClick={() => {
-                    setToneSandhiStage("practice");
-                    setToneSandhiPracticeIndex(0);
-                  }}
-                  role="tab"
-                  aria-selected={toneSandhiStage === "practice"}
-                >
-                  {sandhiCopy.practice}
-                </button>
-              </div>
-
               {toneSandhiStage === "learn" && (
                 <div className="sandhi-third-learn lesson-slide-stage">
                   <span className="lesson-slide-eyebrow">{slideCopy.progress} {toneSandhiSlide + 1} / 3</span>
 
                   {toneSandhiSlide === 0 && (
                     <div className="lesson-slide-content">
-                      <div className="sandhi-stage-intro">
-                        <h3>{sandhiCopy.thirdTitle}</h3>
-                        <p>{sandhiCopy.thirdBody}</p>
-                      </div>
                       <div className="sandhi-demo-grid">
                         <article className="sandhi-pitch-demo written">
                           <header>
@@ -5569,7 +5529,6 @@ export default function Home() {
                           </svg>
                         </article>
                       </div>
-                      <p className="sandhi-spelling-note">{sandhiCopy.spellingNote}</p>
                     </div>
                   )}
 
@@ -5578,8 +5537,6 @@ export default function Home() {
                       <div className="sandhi-rule-visual" aria-hidden="true">
                         <span className="tone-shape third">∨</span><b>+</b><span className="tone-shape third">∨</span><b>→</b><span className="tone-shape second">／</span><b>+</b><span className="tone-shape third">∨</span>
                       </div>
-                      <h4>{sandhiCopy.twoThirds}</h4>
-                      <p>{sandhiCopy.twoThirdsRule}</p>
                       <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /><span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好">nǐ hǎo</span></button>
                     </article>
                   )}
@@ -5593,8 +5550,6 @@ export default function Home() {
                           <line x1="126" y1="10" x2="126" y2="80" />
                         </svg>
                       </div>
-                      <h4>{sandhiCopy.halfThird}</h4>
-                      <p>{sandhiCopy.halfThirdRule}</p>
                       <button onClick={(event) => {
                         if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
                         speak("很忙");
@@ -5611,28 +5566,18 @@ export default function Home() {
 
               {toneSandhiStage === "practice" && (
                 <div className="sandhi-third-practice">
-                  <div className="sandhi-practice-heading">
-                    <div>
-                      <h3>{sandhiCopy.tryIt}</h3>
-                      <p>{sandhiCopy.spellingNote}</p>
-                    </div>
-                    <strong>{sandhiCopy.score} {correctCount} / {thirdTonePracticeItems.length}</strong>
-                  </div>
-
                   <div className="sandhi-practice-grid lesson-single-question">
                     <article className={`sandhi-practice-card ${thirdPracticeAnswered ? (thirdPracticeCorrect ? "correct" : "wrong") : ""}`}>
                       <span className="sandhi-question-number">{String(toneSandhiPracticeIndex + 1).padStart(2, "0")}</span>
                       <div className="sandhi-word-line">
                         <div>
                           <h4>{thirdPracticeItem.word}</h4>
-                          {language !== "zh" && <small>{thirdPracticeItem.meaning[language]}</small>}
                         </div>
                         <button onClick={() => speak(thirdPracticeItem.word)} aria-label={`${sandhiCopy.listen} ${thirdPracticeItem.word}`}>
                           <img src="/icons/listen.png" alt="" />
                         </button>
                       </div>
-                      <p><span>{sandhiCopy.writtenForm}</span><span data-pinyin-zoom={thirdPracticeItem.written} data-pinyin-speech={thirdPracticeItem.word} role="button" tabIndex={0}>{thirdPracticeItem.written}</span></p>
-                      <strong>{language === "zh" ? "怎么读？" : sandhiCopy.chooseReading}</strong>
+                      <p><span data-pinyin-zoom={thirdPracticeItem.written} data-pinyin-speech={thirdPracticeItem.word} role="button" tabIndex={0}>{thirdPracticeItem.written}</span></p>
                       <div className="sandhi-choice-row">
                         {thirdPracticeItem.choices.map((choice, choiceIndex) => (
                           <button
@@ -5669,7 +5614,6 @@ export default function Home() {
               stage={toneSandhiStage}
               practiceIndex={toneSandhiPracticeIndex}
               answers={toneSandhiAnswers}
-              onStageChange={setToneSandhiStage}
               onPracticeIndexChange={setToneSandhiPracticeIndex}
               onAnswer={(id, answer) => setToneSandhiAnswers((answers) => ({ ...answers, [id]: answer }))}
               onSpeak={speak}
@@ -5686,7 +5630,6 @@ export default function Home() {
               stage={toneSandhiStage}
               practiceIndex={toneSandhiPracticeIndex}
               answers={toneSandhiAnswers}
-              onStageChange={setToneSandhiStage}
               onPracticeIndexChange={setToneSandhiPracticeIndex}
               onAnswer={(id, answer) => setToneSandhiAnswers((answers) => ({ ...answers, [id]: answer }))}
               onSpeak={speak}
