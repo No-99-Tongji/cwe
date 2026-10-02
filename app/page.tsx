@@ -158,7 +158,7 @@ type SpeakingTopic = {
   patterns: SpeakingPattern[];
 };
 
-type SpeakView = "vocabulary" | "pattern" | "sentence";
+type SpeakTab = "vocabulary" | "pattern" | "say";
 
 type SpeakingScore = {
   total: number | null;
@@ -3581,9 +3581,10 @@ export default function Home() {
   const [selectedSpellInitial, setSelectedSpellInitial] = useState("");
   const [selectedSpellFinal, setSelectedSpellFinal] = useState("");
   const [selectedSpeakTopic, setSelectedSpeakTopic] = useState<SpeakTopicKey | null>(null);
-  const [selectedSpeakIndex, setSelectedSpeakIndex] = useState(0);
-  const [speakView, setSpeakView] = useState<SpeakView>("pattern");
-  const [selectedSpeakPatternIndex, setSelectedSpeakPatternIndex] = useState(0);
+  const [activeSpeakTab, setActiveSpeakTab] = useState<SpeakTab>("vocabulary");
+  const [selectedSpeakWordIndices, setSelectedSpeakWordIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
+  const [selectedSpeakPatternIndices, setSelectedSpeakPatternIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
+  const [selectedSpeakSentenceIndices, setSelectedSpeakSentenceIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
   const [speakCompleted, setSpeakCompleted] = useState<string[]>([]);
   const [recordingTarget, setRecordingTarget] = useState<SpeakRecordingTarget | null>(null);
   const [recordingUrl, setRecordingUrl] = useState("");
@@ -4689,16 +4690,19 @@ export default function Home() {
     stopSpeakingRecording();
     clearSpeakingRecording();
     setSelectedSpeakTopic(key);
-    setSelectedSpeakIndex(0);
-    setSelectedSpeakPatternIndex(0);
-    setSpeakView("pattern");
+    setActiveSpeakTab("vocabulary");
   }
 
-  function selectSpeakingItem(index: number) {
+  function selectSpeakingWord(topic: SpeakTopicKey, index: number) {
     stopSpeakingRecording();
     clearSpeakingRecording();
-    setSelectedSpeakIndex(index);
-    setSpeakView("sentence");
+    setSelectedSpeakWordIndices((items) => ({ ...items, [topic]: index }));
+  }
+
+  function selectSpeakingSentence(topic: SpeakTopicKey, index: number) {
+    stopSpeakingRecording();
+    clearSpeakingRecording();
+    setSelectedSpeakSentenceIndices((items) => ({ ...items, [topic]: index }));
   }
 
   function chooseLesson(nextLesson: LessonKind) {
@@ -4736,9 +4740,7 @@ export default function Home() {
     }
     if (nextLesson === "speak") {
       setSelectedSpeakTopic(null);
-      setSelectedSpeakIndex(0);
-      setSelectedSpeakPatternIndex(0);
-      setSpeakView("pattern");
+      setActiveSpeakTab("vocabulary");
       clearSpeakingRecording();
     }
   }
@@ -6352,11 +6354,13 @@ export default function Home() {
       }
 
       const topic = speakingTopics.find((item) => item.key === selectedSpeakTopic) ?? speakingTopics[0];
-      const itemIndex = Math.min(selectedSpeakIndex, topic.items.length - 1);
-      const activeItem = topic.items[itemIndex];
-      const patternIndex = Math.min(selectedSpeakPatternIndex, topic.patterns.length - 1);
+      const wordIndex = Math.min(selectedSpeakWordIndices[topic.key] ?? 0, topic.items.length - 1);
+      const sentenceIndex = Math.min(selectedSpeakSentenceIndices[topic.key] ?? 0, topic.items.length - 1);
+      const activeWord = topic.items[wordIndex];
+      const activeSentence = topic.items[sentenceIndex];
+      const patternIndex = Math.min(selectedSpeakPatternIndices[topic.key] ?? 0, topic.patterns.length - 1);
       const activePattern = topic.patterns[patternIndex];
-      const audioText = speakView === "pattern" ? activePattern.zh : speakView === "sentence" ? activeItem.sentence.zh : activeItem.word;
+      const audioText = activeSpeakTab === "pattern" ? activePattern.zh : activeSpeakTab === "say" ? activeSentence.sentence.zh : activeWord.word;
 
       return (
         <>
@@ -6371,9 +6375,9 @@ export default function Home() {
           </div>
 
           <div className="speak-view-tabs" role="tablist" aria-label={topic.label[language]}>
-            <button className={speakView === "vocabulary" ? "active" : ""} onClick={() => setSpeakView("vocabulary")} role="tab" aria-selected={speakView === "vocabulary"}>{ui.vocabulary}</button>
-            <button className={speakView === "pattern" ? "active" : ""} onClick={() => setSpeakView("pattern")} role="tab" aria-selected={speakView === "pattern"}>{ui.pattern}</button>
-            <button className={speakView === "sentence" ? "active" : ""} onClick={() => setSpeakView("sentence")} role="tab" aria-selected={speakView === "sentence"}>{ui.sayIt}</button>
+            <button className={activeSpeakTab === "vocabulary" ? "active" : ""} onClick={() => setActiveSpeakTab("vocabulary")} role="tab" aria-selected={activeSpeakTab === "vocabulary"}>{ui.vocabulary}</button>
+            <button className={activeSpeakTab === "pattern" ? "active" : ""} onClick={() => setActiveSpeakTab("pattern")} role="tab" aria-selected={activeSpeakTab === "pattern"}>{ui.pattern}</button>
+            <button className={activeSpeakTab === "say" ? "active" : ""} onClick={() => setActiveSpeakTab("say")} role="tab" aria-selected={activeSpeakTab === "say"}>{ui.sayIt}</button>
           </div>
 
           <div className={`speak-topic-layout speak-stage-${topic.key}`}>
@@ -6382,8 +6386,8 @@ export default function Home() {
                 {topic.items.map((item, index) => (
                   <button
                     key={`${item.word}-${index}`}
-                    className={itemIndex === index ? "active" : ""}
-                    onClick={() => selectSpeakingItem(index)}
+                    className={(activeSpeakTab === "say" ? sentenceIndex : wordIndex) === index ? "active" : ""}
+                    onClick={() => activeSpeakTab === "say" ? selectSpeakingSentence(topic.key, index) : selectSpeakingWord(topic.key, index)}
                     aria-label={`${item.word} ${item.pinyin}`}
                   >
                     <span className={`speak-vocabulary-icon ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">{item.icon}</span>
@@ -6396,16 +6400,16 @@ export default function Home() {
             </aside>
 
             <section className="speak-main-panel">
-              {speakView === "vocabulary" && (
+              {activeSpeakTab === "vocabulary" && (
                 <article className="speak-word-focus">
-                  <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">{activeItem.icon}</div>
-                  <p data-pinyin-zoom={activeItem.pinyin} data-pinyin-speech={activeItem.word} role="button" tabIndex={0}>{renderPinyinText(activeItem.pinyin)}</p>
-                  <h3>{activeItem.word}</h3>
-                  {language !== "zh" && <strong>{activeItem.meaning[language]}</strong>}
+                  <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">{activeWord.icon}</div>
+                  <p data-pinyin-zoom={activeWord.pinyin} data-pinyin-speech={activeWord.word} role="button" tabIndex={0}>{renderPinyinText(activeWord.pinyin)}</p>
+                  <h3>{activeWord.word}</h3>
+                  {language !== "zh" && <strong>{activeWord.meaning[language]}</strong>}
                 </article>
               )}
 
-              {speakView === "pattern" && (
+              {activeSpeakTab === "pattern" && (
                 <article className="speak-pattern-card speak-pattern-focus" aria-label={ui.pattern}>
                   <div className="speak-pattern-list">
                     {topic.patterns.map((pattern, index) => {
@@ -6415,7 +6419,7 @@ export default function Home() {
                         <button
                           key={pattern.zh}
                           className={`${patternPinyin.length > 34 ? "long " : ""}${patternIndex === index ? "active" : ""}`.trim()}
-                          onClick={() => setSelectedSpeakPatternIndex(index)}
+                          onClick={() => setSelectedSpeakPatternIndices((items) => ({ ...items, [topic.key]: index }))}
                           data-pinyin-zoom={patternPinyin}
                           data-pinyin-speech={pattern.zh}
                         >
@@ -6429,11 +6433,11 @@ export default function Home() {
                 </article>
               )}
 
-              {speakView === "sentence" && (
+              {activeSpeakTab === "say" && (
                 <article className="speak-sentence-card speak-sentence-focus">
-                  <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeItem.sentence.pinyin)}</p>
-                  <h3>{activeItem.sentence.zh}</h3>
-                  {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
+                  <p data-pinyin-zoom={activeSentence.sentence.pinyin} data-pinyin-speech={activeSentence.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeSentence.sentence.pinyin)}</p>
+                  <h3>{activeSentence.sentence.zh}</h3>
+                  {language !== "zh" && <strong>{activeSentence.sentence.meaning[language]}</strong>}
                 </article>
               )}
             </section>
