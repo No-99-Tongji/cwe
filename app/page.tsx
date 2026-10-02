@@ -188,11 +188,16 @@ const tonePathData = [
 ];
 
 function renderPinyinText(text: string) {
-  return text.split(/([üǖǘǚǜ])/gu).map((part, index) => (
-    /[üǖǘǚǜ]/u.test(part)
-      ? <span className="pinyin-umlaut-glyph" key={`${part}-${index}`}>{part}</span>
-      : part
-  ));
+  const normalized = text.normalize("NFC");
+  return (
+    <span className="pinyin-token">
+      {normalized.split(/([üǖǘǚǜ])/gu).map((part, index) => (
+        /[üǖǘǚǜ]/u.test(part)
+          ? <span className="pinyin-umlaut-glyph" key={`${part}-${index}`}>{part}</span>
+          : part
+      ))}
+    </span>
+  );
 }
 
 function withTerminalPunctuation(text: string, punctuation: string) {
@@ -4757,7 +4762,7 @@ export default function Home() {
     const activeFinal = finals.includes(selectedFinal) ? selectedFinal : finals[0];
     const renderFinalButton = (item: string) => (
       <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => selectFinalForStudy(item)}>
-        {item}
+        {renderPinyinText(item)}
       </button>
     );
     const tripleMainFinals = ["ia", "iao", "ian", "iang", "iong", "ua", "uo", "uai", "uan", "uang"];
@@ -4785,7 +4790,7 @@ export default function Home() {
         )}
         <article className={`final-study-card final-study-${category}`}>
           <div className={`final-letter-panel final-letter-panel-${category}`}>
-            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} role="button" tabIndex={0}>{activeFinal}</h3>
+            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} role="button" tabIndex={0}>{renderPinyinText(activeFinal)}</h3>
             <div className="detail-actions">
               <button className="icon-action listen-action" onClick={() => selectFinalForStudy(activeFinal)} aria-label={t.speak}>
                 <img src="/icons/listen.png" alt="" />
@@ -5732,13 +5737,16 @@ export default function Home() {
                           <text className="sandhi-syllable-label first" x="88" y="164" textAnchor="middle">nǐ</text>
                           <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
                         </svg>
+                        <div className="sandhi-pitch-example">
+                          <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
+                          <span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>{renderPinyinText("nǐ hǎo")}</span>
+                        </div>
                       </article>
                       <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
                       <article className="sandhi-pitch-demo spoken">
                         <header>
                           <span>{sandhiCopy.actualSound}</span>
                           <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</strong>
-                          <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
                         </header>
                         <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.actualSound}: ní hǎo`}>
                           {[24, 54, 84, 114, 144].map((y, index) => (
@@ -5752,18 +5760,15 @@ export default function Home() {
                           <text className="sandhi-syllable-label changed" x="88" y="164" textAnchor="middle">ní</text>
                           <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
                         </svg>
+                        <div className="sandhi-pitch-example">
+                          <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
+                          <span data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>{renderPinyinText("ní hǎo")}</span>
+                        </div>
                       </article>
                     </div>
                   </div>
 
-                  <article className="sandhi-rule-card sandhi-third-supplement two-thirds">
-                    <div className="sandhi-rule-visual" aria-label={sandhiCopy.twoThirds}>
-                      <span className="tone-shape third">∨</span><b>+</b><span className="tone-shape third">∨</span><b>→</b><span className="tone-shape second">／</span><b>+</b><span className="tone-shape third">∨</span>
-                    </div>
-                    <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /><span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好">nǐ hǎo → ní hǎo</span></button>
-                  </article>
-
-                  <article className="sandhi-rule-card sandhi-third-supplement half-third">
+                  <article className="sandhi-rule-card sandhi-third-supplement half-third sandhi-half-third-rule">
                     <div className="sandhi-half-third-visual" aria-label={sandhiCopy.halfThird}>
                       <svg viewBox="0 0 250 90">
                         <path className="full-third" d="M14 26 C52 76 89 78 123 24" />
@@ -5781,7 +5786,7 @@ export default function Home() {
                       speak("很忙");
                     }} aria-label={`${sandhiCopy.listen} 很忙`}>
                       <img src="/icons/listen.png" alt="" />
-                      <span data-pinyin-zoom="hěn máng" data-pinyin-speech="很忙">hěn máng</span>
+                      <span data-pinyin-zoom="hěn máng" data-pinyin-speech="很忙">{renderPinyinText("hěn máng")}</span>
                     </button>
                   </article>
                 </div>
@@ -6595,7 +6600,18 @@ export default function Home() {
                   <button key={key} className={`final-category-card final-category-${key}`} onClick={() => openFinalCategory(key)}>
                     <span className="final-count">{items.length}</span>
                     <strong>{finalCategoryTitle(key)}</strong>
-                    <span className="final-items">{items.join("  ")}</span>
+                    <span className={`final-items final-items-${key}`}>
+                      {(key === "compound"
+                        ? [["ai", "ei", "ui", "ao"], ["ou", "iu", "ie", "üe"]]
+                        : key === "triple"
+                          ? [["ia", "iao", "ian", "iang", "iong"], ["ua", "uo", "uai", "uan", "uang"], ["üe", "üan"]]
+                          : [items]
+                      ).map((row, rowIndex) => (
+                        <span className="final-items-row" key={`${key}-row-${rowIndex}`}>
+                          {row.map((item) => <span key={item}>{renderPinyinText(item)}</span>)}
+                        </span>
+                      ))}
+                    </span>
                   </button>
                 );
               })}

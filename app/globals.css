@@ -15,6 +15,7 @@
   --danger: #d65b5b;
   --shadow: 0 18px 50px rgba(62, 99, 151, 0.14);
   --font-hand: "LXGW WenKai", "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", serif;
+  --font-pinyin: "Avenir Next", "Helvetica Neue", Arial, "PingFang SC", sans-serif;
 }
 
 * {
@@ -4160,10 +4161,31 @@ body {
 .custom-main-card .final-category-card .final-items {
   z-index: 1;
   max-width: 86%;
-  font-family: var(--font-hand);
+  font-family: var(--font-pinyin);
   font-size: clamp(30px, 3.3vw, 42px);
   font-weight: 400;
   line-height: 1.22;
+}
+
+.custom-main-card .final-category-card .final-items-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.custom-main-card .final-category-card .final-items-compound {
+  display: grid;
+  gap: 3px;
+  font-size: clamp(25px, 2.65vw, 34px);
+  line-height: 1.08;
+}
+
+.custom-main-card .final-category-card .final-items-triple {
+  display: grid;
+  gap: 2px;
+  font-size: clamp(20px, 2.05vw, 27px);
+  line-height: 1.08;
 }
 
 .custom-main-card .final-category-simple .final-items {
@@ -4191,6 +4213,18 @@ body {
   color: #d95b87;
   font-size: clamp(23px, 2.45vw, 31px);
   line-height: 1.28;
+}
+
+.custom-main-card .final-category-card .final-items-triple {
+  width: 100%;
+  max-width: 100%;
+  gap: 3px;
+  font-size: clamp(18px, 1.8vw, 23px);
+  line-height: 1.1;
+}
+
+.custom-main-card .final-category-card .final-items-triple .final-items-row {
+  gap: 7px;
 }
 
 .custom-main-card .final-detail-heading {
@@ -4264,7 +4298,7 @@ body {
   background: #f1799e;
   box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.1), 0 8px 18px rgba(35, 105, 180, 0.12);
   color: #fff;
-  font-family: var(--font-hand);
+  font-family: var(--font-pinyin);
   font-size: 24px;
   font-weight: 400;
 }
@@ -4403,7 +4437,7 @@ body {
 
 .custom-main-card .final-tone-card strong {
   color: #263444;
-  font-family: var(--font-hand);
+  font-family: var(--font-pinyin);
   font-size: clamp(42px, 5vw, 68px);
   font-weight: 400;
   line-height: 1;
@@ -11566,10 +11600,12 @@ body {
   outline-offset: 4px;
 }
 
+.pinyin-token,
 .pinyin-umlaut-glyph {
-  font-family: Arial, "Helvetica Neue", sans-serif;
+  font-family: var(--font-pinyin);
   font-style: normal;
   font-weight: inherit;
+  font-synthesis: none;
 }
 
 .pinyin-zoom-backdrop {
@@ -13136,7 +13172,7 @@ body {
 
 /* Third-tone recognition is one classroom page: a dominant comparison chart followed by two concise rule strips. */
 .custom-main-card .sandhi-third-learn {
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 12px;
 }
 
@@ -13146,6 +13182,50 @@ body {
 
 .custom-main-card .sandhi-third-main .sandhi-demo-grid {
   height: 100%;
+}
+
+.custom-main-card .sandhi-pitch-demo {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.custom-main-card .sandhi-pitch-example {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 14px 12px;
+  border-top: 1px solid #e2e9f0;
+  background: #fbfdff;
+  color: #2e83b2;
+  font-family: var(--font-pinyin);
+  font-size: clamp(21px, 2.3vw, 28px);
+  line-height: 1;
+}
+
+.custom-main-card .sandhi-pitch-demo.spoken .sandhi-pitch-example {
+  border-color: #f3dfaa;
+  background: #fffdf5;
+}
+
+.custom-main-card .sandhi-pitch-example > button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 5px;
+  place-items: center;
+  border: 1px solid #d6e1ec;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 0 #dfe7ef;
+}
+
+.custom-main-card .sandhi-pitch-example img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
 .custom-main-card .sandhi-third-supplement {
@@ -13193,6 +13273,25 @@ body {
   grid-template-areas: "visual label example";
 }
 
+.custom-main-card .sandhi-third-supplement.half-third.sandhi-half-third-rule {
+  grid-template-columns: minmax(210px, 0.8fr) minmax(230px, 1fr);
+  grid-template-areas:
+    "visual label"
+    "example .";
+  row-gap: 4px;
+  min-height: 132px;
+}
+
+.custom-main-card .sandhi-half-third-rule > button {
+  width: fit-content;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-top: 0;
+  background: transparent;
+  font-family: var(--font-pinyin);
+  font-size: clamp(21px, 2.3vw, 28px);
+}
+
 .custom-main-card .sandhi-half-third-copy {
   display: flex;
   grid-area: label;
@@ -13228,6 +13327,10 @@ body {
 
   .custom-main-card .sandhi-third-supplement.half-third {
     grid-template-areas: "visual" "label" "example";
+  }
+
+  .custom-main-card .sandhi-third-supplement.half-third.sandhi-half-third-rule {
+    grid-template-columns: 1fr;
   }
 }
 
