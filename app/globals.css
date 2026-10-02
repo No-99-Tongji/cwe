@@ -11908,3 +11908,302 @@ body {
   .custom-main-card .potion-result-poisoned .potion-result-art .potion-result-witch-small { bottom: 8px; left: 12%; width: 96px; }
   .custom-main-card .potion-result-poisoned .potion-result-art .potion-result-cauldron { right: 12%; bottom: 6px; width: 78px; height: 78px; }
 }
+
+/* Third-pass classroom text safety and focused-card layouts. */
+.custom-main-card [data-pinyin-zoom],
+.custom-main-card .pinyin-text,
+.custom-main-card .plain-pinyin {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  word-break: normal;
+}
+
+.custom-main-card .loanword-choice-grid button,
+.custom-main-card .loanword-choice-grid.all-words button {
+  grid-template-columns: 30px minmax(0, 1fr);
+  min-height: 96px;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.custom-main-card .loanword-choice-grid button > .loanword-choice-number {
+  align-self: start;
+  justify-self: start;
+}
+
+.custom-main-card .loanword-choice-grid button > strong,
+.custom-main-card .loanword-choice-grid.all-words button > strong {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  align-content: center;
+  font-size: clamp(25px, 2.6vw, 35px);
+  line-height: 1.24;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.custom-main-card .loanword-choice-grid button.loanword-choice-long > strong,
+.custom-main-card .loanword-choice-grid.all-words button.loanword-choice-long > strong {
+  font-size: clamp(21px, 2.15vw, 29px);
+}
+
+.custom-main-card .loanword-choice-grid button > strong > span,
+.custom-main-card .loanword-reveal-card p > span {
+  display: block;
+}
+
+.custom-main-card .loanword-reveal-card {
+  grid-template-columns: 54px 116px minmax(0, 1fr) minmax(130px, auto);
+}
+
+.custom-main-card .loanword-reveal-card.wrong {
+  border-color: #f2bbb7;
+  background: #fff6f5;
+  color: #9e4943;
+}
+
+.custom-main-card .loanword-reveal-image {
+  width: 106px;
+  height: 106px;
+  object-fit: contain;
+}
+
+.custom-main-card .loanword-reveal-actions {
+  grid-column: 3 / 5;
+}
+
+.custom-main-card .speak-detail-tools,
+.custom-main-card .intro-practice-mode-row {
+  display: flex;
+  width: min(100%, 980px);
+  min-height: 44px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  margin: 0 auto 14px;
+}
+
+.custom-main-card .intro-practice-mode-row {
+  justify-content: space-between;
+  width: min(100%, 760px);
+}
+
+.custom-main-card .intro-practice-mode-row > span {
+  color: #718096;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.custom-main-card .speak-detail-tools button,
+.custom-main-card .intro-practice-mode-row button {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 1px solid #d2e2f0;
+  border-radius: 9px;
+  background: #fff;
+  color: #557087;
+  box-shadow: 0 3px 0 #e6edf6;
+  font-size: 12px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+.custom-main-card .speak-word-copy p,
+.custom-main-card .speak-word-copy h3 {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.custom-main-card .speaking-score-card {
+  display: grid;
+  min-width: 170px;
+  gap: 2px;
+  padding: 6px 14px;
+  border-left: 1px solid #dce8f5;
+  text-align: center;
+}
+
+.custom-main-card .speaking-score-card > span {
+  color: #718096;
+  font-size: 11px;
+  font-weight: 850;
+}
+
+.custom-main-card .speaking-score-card > strong {
+  color: #1e8a62;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.custom-main-card .speaking-score-card > small,
+.custom-main-card .speaking-score-card > em {
+  color: #6c7a8b;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1.35;
+}
+
+.custom-main-card .intro-single-card {
+  display: grid;
+  width: min(100%, 760px);
+  min-height: 350px;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  margin: 0 auto;
+  padding: 38px 34px;
+  text-align: center;
+}
+
+.custom-main-card .intro-single-index {
+  color: #a9bbcc;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.custom-main-card .intro-single-card > p {
+  max-width: 100%;
+  margin: 0;
+  color: #159bcf;
+  font-family: var(--font-hand);
+  font-size: clamp(32px, 4.4vw, 54px);
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.custom-main-card .intro-single-card > h3 {
+  max-width: 100%;
+  margin: 0;
+  color: #172238;
+  font-size: clamp(36px, 4.8vw, 60px);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.custom-main-card .intro-single-card > small {
+  color: #748196;
+}
+
+.custom-main-card .intro-single-actions,
+.custom-main-card .intro-single-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.custom-main-card .intro-single-actions button,
+.custom-main-card .intro-single-pager button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.custom-main-card .intro-single-actions button img {
+  width: 24px;
+  height: 24px;
+}
+
+.custom-main-card .intro-single-actions button.recording {
+  border-color: #ef7d86;
+  background: #fff0f2;
+  color: #be4553;
+}
+
+.custom-main-card .intro-single-actions button i {
+  color: #ef6471;
+  font-style: normal;
+}
+
+.custom-main-card .intro-single-pager {
+  width: min(100%, 760px);
+  margin: 20px auto 0;
+}
+
+.custom-main-card .intro-recording-strip {
+  width: min(100%, 760px);
+}
+
+.custom-main-card .speak-learning-stage {
+  grid-template-columns: minmax(260px, .84fr) minmax(320px, 1.16fr);
+  gap: 22px;
+  padding: 22px;
+  border: 2px solid #dce8f5;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 18px 38px rgba(73, 103, 142, 0.12);
+}
+
+.custom-main-card .speak-word-card,
+.custom-main-card .speak-sentence-card {
+  min-height: 380px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .custom-main-card .loanword-reveal-card {
+    grid-template-columns: 50px minmax(0, 1fr);
+  }
+
+  .custom-main-card .loanword-reveal-image {
+    width: 84px;
+    height: 84px;
+  }
+
+  .custom-main-card .loanword-reveal-card > div:not(.loanword-reveal-actions),
+  .custom-main-card .loanword-reveal-actions,
+  .custom-main-card .loanword-reveal-card > strong {
+    grid-column: 1 / -1;
+  }
+
+  .custom-main-card .speak-detail-tools {
+    justify-content: center;
+  }
+
+  .custom-main-card .speak-recording-strip,
+  .custom-main-card .intro-recording-strip {
+    gap: 10px;
+  }
+
+  .custom-main-card .speaking-score-card {
+    width: 100%;
+    border-top: 1px solid #dce8f5;
+    border-left: 0;
+  }
+
+  .custom-main-card .intro-single-card {
+    min-height: 300px;
+    padding: 28px 18px;
+  }
+
+  .custom-main-card .intro-single-actions,
+  .custom-main-card .intro-single-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .custom-main-card .intro-single-actions button,
+  .custom-main-card .intro-single-pager button {
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 12px;
+  }
+
+  .custom-main-card .speak-learning-stage {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+}

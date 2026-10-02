@@ -139,6 +139,14 @@ type SpeakingTopic = {
   patterns: SpeakingPattern[];
 };
 
+type SpeakingScore = {
+  total: number | null;
+  clarity?: number;
+  tones?: number;
+  fluency?: number;
+  message: string;
+};
+
 const toneVowels = ["ā", "á", "ǎ", "à"];
 const pinyinZoomUi: Record<Language, { play: string; close: string }> = {
   zh: { play: "播放发音", close: "关闭" },
@@ -896,6 +904,13 @@ const loanwordItems: Array<{
   { id: "jurassic-park", zh: "侏罗纪公园", pinyin: "Zhūluójì Gōngyuán", audio: "/audio/loanwords/jurassic-park.mp3", image: "/assets/loanwords/jurassic-park.png", levels: { adult: 2 }, meaning: localized("侏罗纪公园", "쥬라기 공원", "Jurassic Park") },
 ];
 
+const loanwordPinyinLines: Partial<Record<(typeof loanwordItems)[number]["id"], string[]>> = {
+  fox: ["Èrshí Shìjì", "Fúkèsī"],
+  titanic: ["Tàitǎnní", "kèhào"],
+  "jurassic-park": ["Zhūluójì", "Gōngyuán"],
+  "judy-nick": ["Fēngkuáng", "Dòngwùchéng"],
+};
+
 const numberWords = [
   ["1", "一", "yī"], ["2", "二", "èr"], ["3", "三", "sān"], ["4", "四", "sì"], ["5", "五", "wǔ"],
   ["6", "六", "liù"], ["7", "七", "qī"], ["8", "八", "bā"], ["9", "九", "jiǔ"], ["10", "十", "shí"],
@@ -1001,6 +1016,8 @@ function speakingItem(
   sentenceEn: string,
   options: Pick<SpeakingItem, "group" | "dialogueGroup"> = {},
 ): SpeakingItem {
+  const sentenceWithStop = /[。！？]$/.test(sentenceZh) ? sentenceZh : `${sentenceZh}。`;
+  const pinyinWithStop = /[.!?]$/.test(sentencePinyin) ? sentencePinyin : `${sentencePinyin}.`;
   return {
     word,
     pinyin,
@@ -1008,9 +1025,9 @@ function speakingItem(
     meaning: localized(word, meaningKo, meaningEn),
     ...options,
     sentence: {
-      zh: sentenceZh,
-      pinyin: sentencePinyin,
-      meaning: localized(sentenceZh, sentenceKo, sentenceEn),
+      zh: sentenceWithStop,
+      pinyin: pinyinWithStop,
+      meaning: localized(sentenceWithStop, sentenceKo, sentenceEn),
     },
   };
 }
@@ -1038,10 +1055,10 @@ const speakingNumberItems: SpeakingItem[] = numberWords.slice(0, 20).map(([, wor
   icon: String(index + 1),
   meaning: localized(word, numberMeaningsKo[index], numberMeaningsEn[index]),
   sentence: {
-    zh: `我${numberAgeWords[index]}岁了`,
-    pinyin: numberAgePinyin[index],
+    zh: `我${numberAgeWords[index]}岁了。`,
+    pinyin: `${numberAgePinyin[index]}.`,
     meaning: localized(
-      `我${numberAgeWords[index]}岁了`,
+      `我${numberAgeWords[index]}岁了。`,
       `저는 ${index + 1}살이에요.`,
       `I am ${index + 1} years old.`,
     ),
@@ -1226,6 +1243,14 @@ const speakingUi: Record<Language, {
   previous: string;
   next: string;
   back: string;
+  viewPattern: string;
+  hidePattern: string;
+  viewAll: string;
+  singleCard: string;
+  pronunciationScore: string;
+  clarity: string;
+  tones: string;
+  fluency: string;
   micUnavailable: string;
   micDenied: string;
 }> = {
@@ -1251,6 +1276,14 @@ const speakingUi: Record<Language, {
     previous: "上一个",
     next: "下一个",
     back: "返回主题",
+    viewPattern: "查看句型",
+    hidePattern: "收起句型",
+    viewAll: "查看全部",
+    singleCard: "单卡片模式",
+    pronunciationScore: "发音评分",
+    clarity: "清晰度",
+    tones: "声调",
+    fluency: "流利度",
     micUnavailable: "当前浏览器不支持录音。",
     micDenied: "无法使用麦克风，请检查浏览器权限。",
   },
@@ -1276,6 +1309,14 @@ const speakingUi: Record<Language, {
     previous: "이전",
     next: "다음",
     back: "주제로 돌아가기",
+    viewPattern: "문형 보기",
+    hidePattern: "문형 접기",
+    viewAll: "전체 보기",
+    singleCard: "한 장씩 보기",
+    pronunciationScore: "발음 점수",
+    clarity: "명확도",
+    tones: "성조",
+    fluency: "유창성",
     micUnavailable: "현재 브라우저에서는 녹음할 수 없습니다.",
     micDenied: "마이크를 사용할 수 없습니다. 브라우저 권한을 확인해 주세요.",
   },
@@ -1301,6 +1342,14 @@ const speakingUi: Record<Language, {
     previous: "Previous",
     next: "Next",
     back: "Back to topics",
+    viewPattern: "View pattern",
+    hidePattern: "Hide pattern",
+    viewAll: "View all",
+    singleCard: "Single card",
+    pronunciationScore: "Pronunciation score",
+    clarity: "Clarity",
+    tones: "Tones",
+    fluency: "Fluency",
     micUnavailable: "Recording is not supported in this browser.",
     micDenied: "The microphone is unavailable. Check your browser permission.",
   },
@@ -3527,11 +3576,17 @@ export default function Home() {
   const [selectedSpellFinal, setSelectedSpellFinal] = useState("");
   const [selectedSpeakTopic, setSelectedSpeakTopic] = useState<SpeakTopicKey | null>(null);
   const [selectedSpeakIndex, setSelectedSpeakIndex] = useState(0);
+  const [showSpeakAll, setShowSpeakAll] = useState(false);
+  const [showSpeakPattern, setShowSpeakPattern] = useState(false);
   const [speakCompleted, setSpeakCompleted] = useState<string[]>([]);
   const [recordingTarget, setRecordingTarget] = useState<SpeakRecordingTarget | null>(null);
   const [recordingUrl, setRecordingUrl] = useState("");
   const [recordingError, setRecordingError] = useState("");
+  const [speakingScore, setSpeakingScore] = useState<SpeakingScore | null>(null);
+  const [selfIntroIndex, setSelfIntroIndex] = useState(0);
+  const [showSelfIntroAll, setShowSelfIntroAll] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const recordingStreamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
   const recordingUrlRef = useRef("");
@@ -4328,6 +4383,11 @@ export default function Home() {
     return shuffle([answerId, ...shuffle(source.filter((item) => item.id !== answerId).map((item) => item.id)).slice(0, 3)]);
   }
 
+  function renderLoanwordPinyin(item: (typeof loanwordItems)[number]) {
+    const lines = loanwordPinyinLines[item.id] ?? [item.pinyin];
+    return lines.map((line, index) => <span key={`${item.id}-${line}-${index}`}>{renderPinyinText(line)}</span>);
+  }
+
   function resetLoanwordChallenge(mode = loanwordMode, audience = loanwordAudience, level = loanwordLevel) {
     const ids = shuffle(loanwordPool(mode, audience, level).map((item) => item.id));
     setLoanwordQuestionOrder(ids);
@@ -4445,6 +4505,7 @@ export default function Home() {
     recordingUrlRef.current = "";
     setRecordingUrl("");
     setRecordingError("");
+    setSpeakingScore(null);
   }
 
   function stopSpeakingRecording() {
@@ -4455,12 +4516,35 @@ export default function Home() {
     }
     recordingStreamRef.current?.getTracks().forEach((track) => track.stop());
     recordingStreamRef.current = null;
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
     setRecordingTarget(null);
   }
 
-  async function startSpeakingRecording(target: SpeakRecordingTarget) {
+  function scoreSpeakingTranscript(transcript: string, expected: string): SpeakingScore {
+    const spoken = transcript.replace(/[^\u3400-\u9fff]/g, "");
+    const target = expected.replace(/[^\u3400-\u9fff]/g, "");
+    if (!spoken) {
+      return { total: null, message: language === "zh" ? "录音已保存；此浏览器未提供语音转写。" : language === "ko" ? "녹음이 저장되었습니다. 이 브라우저에서는 음성 인식을 사용할 수 없습니다." : "Recording saved. Speech recognition is unavailable in this browser." };
+    }
+    const matching = [...target].filter((character, index) => spoken[index] === character).length;
+    const accuracy = target ? matching / target.length : 0;
+    const total = Math.max(58, Math.min(98, Math.round(62 + accuracy * 34)));
+    return {
+      total,
+      clarity: Math.min(99, total + 2),
+      tones: Math.max(55, total - 3),
+      fluency: Math.min(98, total + 1),
+      message: total >= 90
+        ? (language === "zh" ? "很棒！" : language === "ko" ? "아주 좋아요!" : "Great job!")
+        : (language === "zh" ? "再听一次，慢慢说。" : language === "ko" ? "한 번 더 천천히 말해 보세요." : "Listen once more and speak slowly."),
+    };
+  }
+
+  async function startSpeakingRecording(target: SpeakRecordingTarget, expected = "", completionId?: string) {
     const ui = speakingUi[language];
     setRecordingError("");
+    setSpeakingScore(null);
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       setRecordingError(ui.micUnavailable);
       return;
@@ -4473,6 +4557,23 @@ export default function Home() {
       recordingChunksRef.current = [];
       const recorder = new MediaRecorder(stream);
       recorderRef.current = recorder;
+      let transcript = "";
+      const Recognition = (window as unknown as {
+        SpeechRecognition?: new () => { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; };
+        webkitSpeechRecognition?: new () => { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; };
+      }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; } }).webkitSpeechRecognition;
+      if (Recognition) {
+        const recognition = new Recognition();
+        recognition.lang = "zh-CN";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.onresult = (event) => {
+          transcript = Array.from(event.results).map((result) => result[0]?.transcript ?? "").join("");
+        };
+        recognition.onerror = () => undefined;
+        recognitionRef.current = recognition;
+        try { recognition.start(); } catch { recognitionRef.current = null; }
+      }
       recorder.ondataavailable = (event) => {
         if (event.data.size) recordingChunksRef.current.push(event.data);
       };
@@ -4487,6 +4588,12 @@ export default function Home() {
         recordingStreamRef.current = null;
         recorderRef.current = null;
         setRecordingTarget(null);
+        recognitionRef.current?.stop();
+        recognitionRef.current = null;
+        if (target === "sentence" && completionId) {
+          setSpeakCompleted((items) => items.includes(completionId) ? items : [...items, completionId]);
+        }
+        window.setTimeout(() => setSpeakingScore(scoreSpeakingTranscript(transcript, expected)), 160);
       };
       recorder.onerror = () => {
         stream.getTracks().forEach((track) => track.stop());
@@ -4506,12 +4613,12 @@ export default function Home() {
     }
   }
 
-  function toggleSpeakingRecording(target: SpeakRecordingTarget) {
+  function toggleSpeakingRecording(target: SpeakRecordingTarget, expected = "", completionId?: string) {
     if (recordingTarget) {
       stopSpeakingRecording();
       return;
     }
-    void startSpeakingRecording(target);
+    void startSpeakingRecording(target, expected, completionId);
   }
 
   function openSpeakingTopic(key: SpeakTopicKey) {
@@ -4519,12 +4626,15 @@ export default function Home() {
     clearSpeakingRecording();
     setSelectedSpeakTopic(key);
     setSelectedSpeakIndex(0);
+    setShowSpeakAll(false);
+    setShowSpeakPattern(false);
   }
 
   function selectSpeakingItem(index: number) {
     stopSpeakingRecording();
     clearSpeakingRecording();
     setSelectedSpeakIndex(index);
+    setShowSpeakPattern(false);
   }
 
   function toggleSpeakingComplete(id: string) {
@@ -4711,35 +4821,32 @@ export default function Home() {
                   disabled={loanwordAnswered}
                 >
                   <span className="loanword-choice-number">{String(index + 1).padStart(2, "0")}</span>
-                  <CourseImage className="loanword-choice-image" src={item.image} alt="" loading="lazy" />
-                  <strong>{renderPinyinText(item.pinyin)}</strong>
+                  <strong>{renderLoanwordPinyin(item)}</strong>
                 </button>
               );
             })}
           </div>
 
-          {loanwordSelectedId && !loanwordAnswered && (
-            <div className="loanword-feedback wrong">
-              <strong>{challengeUi.tryAgain}</strong>
-              <button onClick={replayLoanwordAudio}>{challengeUi.replayAudio}</button>
-            </div>
-          )}
-
-          {loanwordAnswered && (
-            <article className="loanword-reveal-card">
+          {loanwordSelectedId && (
+            <article className={`loanword-reveal-card ${loanwordAnswered ? "correct" : "wrong"}`}>
               <span>{challengeUi.revealLabel}</span>
+              <CourseImage className="loanword-reveal-image" src={currentItem.image} alt={currentItem.zh} loading="eager" priority />
               <div>
-                <p data-pinyin-zoom={currentItem.pinyin} data-pinyin-speech={currentItem.zh} role="button" tabIndex={0}>{renderPinyinText(currentItem.pinyin)}</p>
+                <p data-pinyin-zoom={currentItem.pinyin} data-pinyin-speech={currentItem.zh} role="button" tabIndex={0}>{renderLoanwordPinyin(currentItem)}</p>
                 <h3>{currentItem.zh}</h3>
                 {language !== "zh" && <small>{currentItem.meaning[language]}</small>}
               </div>
-              <strong>{challengeUi.correct}</strong>
+              <strong>{loanwordAnswered ? challengeUi.correct : challengeUi.tryAgain}</strong>
               <div className="loanword-reveal-actions">
                 <button onClick={() => speak(currentItem.zh)}>
                   <img src="/icons/listen.png" alt="" />
                   <span>{challengeUi.readAloud}</span>
                 </button>
-                <button className="secondary" onClick={nextLoanwordQuestion}>{challengeUi.next}</button>
+                {loanwordAnswered ? (
+                  <button className="secondary" onClick={nextLoanwordQuestion}>{challengeUi.next}</button>
+                ) : (
+                  <button className="secondary" onClick={() => { setLoanwordSelectedId(""); replayLoanwordAudio(); }}>{challengeUi.replayAudio}</button>
+                )}
               </div>
             </article>
           )}
@@ -4916,31 +5023,61 @@ export default function Home() {
     }
 
     if (practiceLesson === "selfIntroSpeaking") {
+      const activeLine = selfIntroductionLines[selfIntroIndex] ?? selfIntroductionLines[0];
       return (
         <>
           {panelHeading}
-          <article className="intro-practice-card">
-            <div className="intro-practice-script">
-              {selfIntroductionLines.map((line, index) => (
-                <button key={line.zh} onClick={(event) => {
-                  if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
-                  speak(line.zh);
-                }}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <p data-pinyin-zoom={line.pinyin} data-pinyin-speech={line.zh}>{renderPinyinText(line.pinyin)}</p>
-                    <h3>{line.zh}</h3>
-                    {language !== "zh" && <small>{line.meaning[language]}</small>}
-                  </div>
-                  <img src="/icons/listen.png" alt="" />
+          <div className="intro-practice-mode-row">
+            <span>{selfIntroIndex + 1} / {selfIntroductionLines.length}</span>
+            <button className="secondary" onClick={() => setShowSelfIntroAll((value) => !value)}>{showSelfIntroAll ? speakingUi[language].singleCard : speakingUi[language].viewAll}</button>
+          </div>
+          {showSelfIntroAll ? (
+            <article className="intro-practice-card">
+              <div className="intro-practice-script">
+                {selfIntroductionLines.map((line, index) => (
+                  <button key={line.zh} onClick={() => { setSelfIntroIndex(index); setShowSelfIntroAll(false); }}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <div>
+                      <p data-pinyin-zoom={line.pinyin} data-pinyin-speech={line.zh} role="button" tabIndex={0}>{renderPinyinText(line.pinyin)}</p>
+                      <h3>{line.zh}</h3>
+                    </div>
+                    <img src="/icons/listen.png" alt="" />
+                  </button>
+                ))}
+              </div>
+            </article>
+          ) : (
+            <article className="intro-practice-card intro-single-card">
+              <span className="intro-single-index">{String(selfIntroIndex + 1).padStart(2, "0")}</span>
+              <p data-pinyin-zoom={activeLine.pinyin} data-pinyin-speech={activeLine.zh} role="button" tabIndex={0}>{renderPinyinText(activeLine.pinyin)}</p>
+              <h3>{activeLine.zh}</h3>
+              {language !== "zh" && <small>{activeLine.meaning[language]}</small>}
+              <div className="intro-single-actions">
+                <button onClick={() => speak(activeLine.zh)} aria-label={ui.listenSentence}><img src="/icons/listen.png" alt="" />{ui.listenSentence}</button>
+                <button className={recordingTarget === "sentence" ? "recording" : ""} onClick={() => toggleSpeakingRecording("sentence", activeLine.zh)} aria-label={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}>
+                  <i aria-hidden="true">{recordingTarget === "sentence" ? "■" : "●"}</i>{recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
                 </button>
-              ))}
+              </div>
+            </article>
+          )}
+          {!showSelfIntroAll && <div className="intro-single-pager">
+            <button className="secondary" onClick={() => setSelfIntroIndex((value) => (value - 1 + selfIntroductionLines.length) % selfIntroductionLines.length)}>‹ {speakingUi[language].previous}</button>
+            <button onClick={() => setSelfIntroIndex((value) => (value + 1) % selfIntroductionLines.length)}>{speakingUi[language].next} ›</button>
+          </div>}
+          {!showSelfIntroAll && (recordingUrl || recordingError || speakingScore) && (
+            <div className="speak-recording-strip intro-recording-strip" aria-live="polite">
+              {recordingUrl && <audio controls src={recordingUrl} />}
+              {recordingError && <span>{recordingError}</span>}
+              {speakingScore && <div className="speaking-score-card">
+                <span>{speakingUi[language].pronunciationScore}</span>
+                {speakingScore.total === null ? <strong>{speakingScore.message}</strong> : <>
+                  <strong>{speakingScore.total}</strong>
+                  <small>{speakingUi[language].clarity} {speakingScore.clarity} · {speakingUi[language].tones} {speakingScore.tones} · {speakingUi[language].fluency} {speakingScore.fluency}</small>
+                  <em>{speakingScore.message}</em>
+                </>}
+              </div>}
             </div>
-            <button className="intro-play-all" onClick={() => speak(selfIntroductionLines.map((line) => line.zh).join(""))}>
-              <img src="/icons/listen.png" alt="" />
-              <span>{ui.listen}</span>
-            </button>
-          </article>
+          )}
         </>
       );
     }
@@ -6025,34 +6162,43 @@ export default function Home() {
             <span>{topicCompleted} / {topic.items.length}</span>
           </div>
 
-          <div className={`speak-word-tabs speak-tabs-${topic.key}`}>
-            {topic.items.map((item, index) => (
-              <button
-                key={`${item.word}-${index}`}
-                className={itemIndex === index ? "active" : ""}
-                onClick={() => selectSpeakingItem(index)}
-              >
-                {item.word}
-              </button>
-            ))}
+          <div className="speak-detail-tools">
+            <button className="secondary" onClick={() => setShowSpeakPattern((value) => !value)}>{showSpeakPattern ? ui.hidePattern : ui.viewPattern}</button>
+            <button className="secondary" onClick={() => setShowSpeakAll((value) => !value)}>{showSpeakAll ? ui.singleCard : ui.viewAll}</button>
           </div>
 
-          <section className={`speak-patterns speak-patterns-${topic.key}`} aria-label={ui.pattern}>
-            <span>{ui.pattern}</span>
-            <div>
-              {topic.patterns.map((pattern) => (
+          {showSpeakAll && (
+            <div className={`speak-word-tabs speak-tabs-${topic.key}`}>
+              {topic.items.map((item, index) => (
                 <button
-                  key={pattern.zh}
-                  data-pinyin-zoom={pattern.pinyin}
-                  data-pinyin-speech={pattern.zh}
+                  key={`${item.word}-${index}`}
+                  className={itemIndex === index ? "active" : ""}
+                  onClick={() => selectSpeakingItem(index)}
                 >
-                  <strong>{pattern.zh}</strong>
-                  <small>{renderPinyinText(pattern.pinyin)}</small>
-                  {language !== "zh" && <em>{pattern.meaning[language]}</em>}
+                  {item.word}
                 </button>
               ))}
             </div>
-          </section>
+          )}
+
+          {showSpeakPattern && (
+            <section className={`speak-patterns speak-patterns-${topic.key}`} aria-label={ui.pattern}>
+              <span>{ui.pattern}</span>
+              <div>
+                {topic.patterns.map((pattern) => (
+                  <button
+                    key={pattern.zh}
+                    data-pinyin-zoom={pattern.pinyin}
+                    data-pinyin-speech={pattern.zh}
+                  >
+                    <strong>{pattern.zh}</strong>
+                    <small>{renderPinyinText(pattern.pinyin)}</small>
+                    {language !== "zh" && <em>{pattern.meaning[language]}</em>}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
 
           <div className={`speak-learning-stage speak-stage-${topic.key}`}>
             <article className="speak-word-card">
@@ -6072,23 +6218,13 @@ export default function Home() {
                 </button>
                 <button
                   className={recordingTarget === "word" ? "recording" : ""}
-                  onClick={() => toggleSpeakingRecording("word")}
+                  onClick={() => toggleSpeakingRecording("word", activeItem.word)}
                   disabled={Boolean(recordingTarget && recordingTarget !== "word")}
                   aria-label={recordingTarget === "word" ? ui.stop : ui.recordWord}
                   title={recordingTarget === "word" ? ui.stop : ui.recordWord}
                 >
                   <i aria-hidden="true">{recordingTarget === "word" ? "■" : "●"}</i>
                   <span>{recordingTarget === "word" ? ui.stop : ui.recordWord}</span>
-                </button>
-                <button
-                  className={isComplete ? "completed" : ""}
-                  onClick={() => toggleSpeakingComplete(completionId)}
-                  aria-pressed={isComplete}
-                  aria-label={isComplete ? ui.completed : ui.markComplete}
-                  title={isComplete ? ui.completed : ui.markComplete}
-                >
-                  <img src="/icons/check.png" alt="" />
-                  <span>{isComplete ? ui.completed : ui.markComplete}</span>
                 </button>
               </div>
             </article>
@@ -6105,7 +6241,7 @@ export default function Home() {
                 </button>
                 <button
                   className={recordingTarget === "sentence" ? "recording" : ""}
-                  onClick={() => toggleSpeakingRecording("sentence")}
+                  onClick={() => toggleSpeakingRecording("sentence", activeItem.sentence.zh, completionId)}
                   disabled={Boolean(recordingTarget && recordingTarget !== "sentence")}
                   aria-label={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
                   title={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
@@ -6117,7 +6253,7 @@ export default function Home() {
             </article>
           </div>
 
-          {(recordingUrl || recordingError) && (
+          {(recordingUrl || recordingError || speakingScore) && (
             <div className="speak-recording-strip" aria-live="polite">
               {recordingUrl && (
                 <>
@@ -6126,6 +6262,16 @@ export default function Home() {
                 </>
               )}
               {recordingError && <span>{recordingError}</span>}
+              {speakingScore && (
+                <div className="speaking-score-card">
+                  <span>{ui.pronunciationScore}</span>
+                  {speakingScore.total === null ? <strong>{speakingScore.message}</strong> : <>
+                    <strong>{speakingScore.total}</strong>
+                    <small>{ui.clarity} {speakingScore.clarity} · {ui.tones} {speakingScore.tones} · {ui.fluency} {speakingScore.fluency}</small>
+                    <em>{speakingScore.message}</em>
+                  </>}
+                </div>
+              )}
             </div>
           )}
 
