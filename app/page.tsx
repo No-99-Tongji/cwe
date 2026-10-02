@@ -1311,11 +1311,11 @@ function typingExercise(
   return { id, zh, icon, source, meaning, syllables };
 }
 
-const typingPool: TypingExercise[] = [
+// Typing draws only from the same beginner vocabulary and sentences used in lessons.
+const learnedVocabulary: TypingExercise[] = [
   typingExercise("word-swimming", "游泳", "🏊", "word", localized("swimming", "수영", "swimming"), [{ hanzi: "游", base: "you", tone: 2 }, { hanzi: "泳", base: "yong", tone: 3 }]),
   typingExercise("word-apple", "苹果", "🍎", "word", localized("apple", "사과", "apple"), [{ hanzi: "苹", base: "ping", tone: 2 }, { hanzi: "果", base: "guo", tone: 3 }]),
   typingExercise("word-dad", "爸爸", "👨", "word", localized("dad", "아빠", "dad"), [{ hanzi: "爸", base: "ba", tone: 4 }, { hanzi: "爸", base: "ba", tone: 5 }]),
-  typingExercise("word-hamburger", "汉堡包", "🍔", "word", localized("hamburger", "햄버거", "hamburger"), [{ hanzi: "汉", base: "han", tone: 4 }, { hanzi: "堡", base: "bao", tone: 3 }, { hanzi: "包", base: "bao", tone: 1 }]),
   typingExercise("word-chinese-person", "中国人", "🌏", "word", localized("Chinese person", "중국 사람", "Chinese person"), [{ hanzi: "中", base: "zhong", tone: 1 }, { hanzi: "国", base: "guo", tone: 2 }, { hanzi: "人", base: "ren", tone: 2 }]),
   typingExercise("word-like", "喜欢", "❤️", "word", localized("to like", "좋아하다", "to like"), [{ hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }]),
   typingExercise("word-coffee", "咖啡", "☕", "word", localized("coffee", "커피", "coffee"), [{ hanzi: "咖", base: "ka", tone: 1 }, { hanzi: "啡", base: "fei", tone: 1 }]),
@@ -1332,15 +1332,18 @@ const typingPool: TypingExercise[] = [
   typingExercise("word-panda", "熊猫", "🐼", "word", localized("panda", "판다", "panda"), [{ hanzi: "熊", base: "xiong", tone: 2 }, { hanzi: "猫", base: "mao", tone: 1 }]),
   typingExercise("word-travel", "旅行", "✈️", "word", localized("travel", "여행", "travel"), [{ hanzi: "旅", base: "lü", tone: 3 }, { hanzi: "行", base: "xing", tone: 2 }]),
   typingExercise("word-music", "音乐", "🎵", "word", localized("music", "음악", "music"), [{ hanzi: "音", base: "yin", tone: 1 }, { hanzi: "乐", base: "yue", tone: 4 }]),
+];
+
+const learnedSentences: TypingExercise[] = [
   typingExercise("sentence-love-you", "我爱你。", "💛", "sentence", localized("I love you.", "나는 너를 사랑해.", "I love you."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "爱", base: "ai", tone: 4 }, { hanzi: "你", base: "ni", tone: 3 }]),
   typingExercise("sentence-like-apples", "我喜欢苹果。", "🍎", "sentence", localized("I like apples.", "저는 사과를 좋아해요.", "I like apples."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "苹", base: "ping", tone: 2 }, { hanzi: "果", base: "guo", tone: 3 }]),
   typingExercise("sentence-chinese-person", "我是中国人。", "🌏", "sentence", localized("I am Chinese.", "저는 중국 사람이에요.", "I am Chinese."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "是", base: "shi", tone: 4 }, { hanzi: "中", base: "zhong", tone: 1 }, { hanzi: "国", base: "guo", tone: 2 }, { hanzi: "人", base: "ren", tone: 2 }]),
   typingExercise("sentence-like-coffee", "我喜欢喝咖啡。", "☕", "sentence", localized("I like drinking coffee.", "저는 커피 마시는 것을 좋아해요.", "I like drinking coffee."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "喝", base: "he", tone: 1 }, { hanzi: "咖", base: "ka", tone: 1 }, { hanzi: "啡", base: "fei", tone: 1 }]),
-  typingExercise("sentence-dad-swims", "爸爸喜欢游泳。", "🏊", "sentence", localized("Dad likes swimming.", "아빠는 수영을 좋아해요.", "Dad likes swimming."), [{ hanzi: "爸", base: "ba", tone: 4 }, { hanzi: "爸", base: "ba", tone: 5 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "游", base: "you", tone: 2 }, { hanzi: "泳", base: "yong", tone: 3 }]),
-  typingExercise("sentence-mom-fruit", "妈妈喜欢水果。", "🍐", "sentence", localized("Mom likes fruit.", "엄마는 과일을 좋아해요.", "Mom likes fruit."), [{ hanzi: "妈", base: "ma", tone: 1 }, { hanzi: "妈", base: "ma", tone: 5 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "水", base: "shui", tone: 3 }, { hanzi: "果", base: "guo", tone: 3 }]),
   typingExercise("sentence-teacher-hello", "老师说你好。", "👩‍🏫", "sentence", localized("The teacher says hello.", "선생님이 안녕하세요라고 말해요.", "The teacher says hello."), [{ hanzi: "老", base: "lao", tone: 3 }, { hanzi: "师", base: "shi", tone: 1 }, { hanzi: "说", base: "shuo", tone: 1 }, { hanzi: "你", base: "ni", tone: 3 }, { hanzi: "好", base: "hao", tone: 3 }]),
   typingExercise("sentence-listen-music", "我喜欢听音乐。", "🎵", "sentence", localized("I like listening to music.", "저는 음악 듣는 것을 좋아해요.", "I like listening to music."), [{ hanzi: "我", base: "wo", tone: 3 }, { hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }, { hanzi: "听", base: "ting", tone: 1 }, { hanzi: "音", base: "yin", tone: 1 }, { hanzi: "乐", base: "yue", tone: 4 }]),
 ];
+
+const typingPool: TypingExercise[] = [...learnedVocabulary, ...learnedSentences];
 const typingTimerSeconds: Record<TypingTimerLevel, number> = { easy: 30, normal: 20, challenge: 10 };
 
 const speakingUi: Record<Language, {
@@ -5215,71 +5218,77 @@ export default function Home() {
               <i>→</i>
               <span className={!isWordStage ? "active" : ""}>{stageLabels.sentences} {Math.min(sentenceProgress, typingRound.sentenceCount)}/{typingRound.sentenceCount}</span>
             </div>
-            <div className="typing-exercise-number">{String(typingExerciseIndex + 1).padStart(2, "0")}</div>
-            {typingMode !== "advanced" && <div className="typing-visual">{typingExercise.icon}</div>}
-            <button className="typing-listen-button" onClick={() => speak(typingExercise.zh)} aria-label={ui.listen} title={ui.listen}>
-              <img src="/icons/listen.png" alt="" />
-            </button>
-
-            {typingMode === "beginner" && (
-              <div className="typing-tone-editor">
-                <div className="typing-syllables">
-                  {typingExercise.syllables.map((syllable, syllableIndex) => (
-                    <div key={`${typingExercise.id}-${syllableIndex}`} className="typing-syllable-choice">
-                      <strong>{syllable.hanzi}</strong>
-                      <span>{syllable.base}</span>
-                      <div role="group" aria-label={syllable.base}>
-                        {[1, 2, 3, 4, 5].map((tone) => (
-                          <button
-                            key={tone}
-                            className={typingToneSelections[typingExercise.id]?.[syllableIndex] === tone ? "active" : ""}
-                            onClick={() => {
-                              setTypingToneSelections((current) => ({
-                                ...current,
-                                [typingExercise.id]: {
-                                  ...(current[typingExercise.id] ?? {}),
-                                  [syllableIndex]: tone,
-                                },
-                              }));
-                              setTypingResult("");
-                            }}
-                            aria-label={`${syllable.base} ${tone === 5 ? "轻声" : tone}`}
-                          >
-                            {tone === 5 ? "0" : tone}
-                          </button>
-                        ))}
-                      </div>
+            <div className="typing-workspace">
+              <aside className="typing-media-rail">
+                {(typingMode !== "advanced" || showResult) && <div className="typing-visual">{typingExercise.icon}</div>}
+                <button className="typing-listen-button" onClick={() => speak(typingExercise.zh)} aria-label={ui.listen} title={ui.listen}>
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+                {typingMode === "advanced" && (
+                  <div className="typing-timer" aria-label={`${typingSecondsLeft}s`}>
+                    <div className="typing-timer-tabs" role="group" aria-label="Timer">
+                      {(["easy", "normal", "challenge"] as TypingTimerLevel[]).map((level) => (
+                        <button key={level} className={typingTimerLevel === level ? "active" : ""} onClick={() => chooseTypingTimer(level)}>{typingTimerSeconds[level]}</button>
+                      ))}
                     </div>
-                  ))}
-                </div>
+                    <strong>{typingSecondsLeft}</strong>
+                  </div>
+                )}
+              </aside>
+              <div className="typing-response-panel">
+                <div className="typing-exercise-number">{String(typingExerciseIndex + 1).padStart(2, "0")}</div>
+                {typingMode === "beginner" && (
+                  <div className="typing-tone-editor">
+                    <div className="typing-syllables">
+                      {typingExercise.syllables.map((syllable, syllableIndex) => (
+                        <div key={`${typingExercise.id}-${syllableIndex}`} className="typing-syllable-choice">
+                          <strong>{syllable.hanzi}</strong>
+                          <span>{syllable.base}</span>
+                          <div role="group" aria-label={syllable.base}>
+                            {[1, 2, 3, 4, 5].map((tone) => (
+                              <button
+                                key={tone}
+                                className={typingToneSelections[typingExercise.id]?.[syllableIndex] === tone ? "active" : ""}
+                                onClick={() => {
+                                  setTypingToneSelections((current) => ({
+                                    ...current,
+                                    [typingExercise.id]: {
+                                      ...(current[typingExercise.id] ?? {}),
+                                      [syllableIndex]: tone,
+                                    },
+                                  }));
+                                  setTypingResult("");
+                                }}
+                                aria-label={`${syllable.base} ${tone === 5 ? "轻声" : tone}`}
+                              >
+                                {tone === 5 ? "0" : tone}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                      {typingExercise.source === "sentence" && /[。！？]$/.test(typingExercise.zh) && (
+                        <span className="typing-sentence-stop" aria-hidden="true">{typingExercise.zh.at(-1)}</span>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {typingMode !== "beginner" && (
+                  <input
+                    id="pinyin-typing-input"
+                    value={typingInput}
+                    onChange={(event) => { setTypingInput(event.target.value); setTypingResult(""); }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") submitTypingExercise();
+                    }}
+                    placeholder="pinyin"
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-label="Pinyin"
+                  />
+                )}
               </div>
-            )}
-
-            {typingMode !== "beginner" && (
-              <input
-                id="pinyin-typing-input"
-                value={typingInput}
-                onChange={(event) => { setTypingInput(event.target.value); setTypingResult(""); }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") submitTypingExercise();
-                }}
-                placeholder="pinyin"
-                autoComplete="off"
-                spellCheck={false}
-                aria-label="Pinyin"
-              />
-            )}
-
-            {typingMode === "advanced" && (
-              <div className="typing-timer" aria-label={`${typingSecondsLeft}s`}>
-                <div className="typing-timer-tabs" role="group" aria-label="Timer">
-                  {(["easy", "normal", "challenge"] as TypingTimerLevel[]).map((level) => (
-                    <button key={level} className={typingTimerLevel === level ? "active" : ""} onClick={() => chooseTypingTimer(level)}>{typingTimerSeconds[level]}</button>
-                  ))}
-                </div>
-                <strong>{typingSecondsLeft}</strong>
-              </div>
-            )}
+            </div>
 
             <div className="typing-action-row">
               <button className="typing-icon-action" onClick={submitTypingExercise} aria-label={t.checkAnswer} title={t.checkAnswer}>✓</button>
