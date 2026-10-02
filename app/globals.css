@@ -13473,7 +13473,107 @@ body {
   stroke: #4aaa70;
 }
 
-/* The third-tone lesson uses one coordinate system for every pitch graph. */
+/* The two third-tone pages share one card shell and one coordinate system. */
+.custom-main-card .tone-comparison-page .sandhi-demo-grid {
+  align-items: stretch;
+}
+
+.custom-main-card .tone-comparison-card {
+  display: grid;
+  grid-template-rows: 78px minmax(172px, 1fr) 54px;
+  min-width: 0;
+  min-height: 304px;
+  overflow: hidden;
+  border: 2px solid #c8dceb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 3px 0 rgba(205, 218, 231, 0.62);
+}
+
+.custom-main-card .tone-comparison-card-spoken {
+  border-color: #f1c65b;
+}
+
+.custom-main-card .tone-comparison-header {
+  display: grid;
+  min-height: 0;
+  padding: 12px 24px;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  border-bottom: 1px solid #e2e9f0;
+  background: #f5f9fd;
+  text-align: center;
+}
+
+.custom-main-card .tone-comparison-card-spoken .tone-comparison-header,
+.custom-main-card .tone-comparison-card-spoken .tone-comparison-footer {
+  background: #fff9df;
+}
+
+.custom-main-card .tone-comparison-header > span {
+  color: #708096;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.custom-main-card .tone-comparison-header > strong {
+  color: #32445b;
+  font-family: var(--font-hand);
+  font-size: 29px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.custom-main-card .tone-comparison-card-spoken .tone-comparison-header > strong em {
+  color: #edaa1a;
+  font-style: normal;
+}
+
+.custom-main-card .sandhi-half-third-page .tone-comparison-card-spoken .tone-comparison-header > strong em {
+  color: #4aaa70;
+}
+
+.custom-main-card .tone-comparison-graph {
+  display: grid;
+  min-height: 172px;
+  place-items: center;
+  padding: 4px 14px 0;
+}
+
+.custom-main-card .tone-comparison-graph .tone-graph {
+  display: block;
+  width: 100%;
+  height: 170px;
+}
+
+.custom-main-card .tone-comparison-footer {
+  display: grid;
+  min-height: 54px;
+  place-items: center;
+  border-top: 1px solid #e2e9f0;
+  background: #f8fbfe;
+}
+
+.custom-main-card .tone-comparison-footer button {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  padding: 6px;
+  place-items: center;
+  border: 1px solid #d6e1ec;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 0 #dfe7ef;
+}
+
+.custom-main-card .tone-comparison-footer button img {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+
 .custom-main-card .tone-graph-gridline line {
   stroke: #dbe4ed;
   stroke-dasharray: 3 5;
@@ -13492,15 +13592,15 @@ body {
   stroke-width: 9;
 }
 
-.custom-main-card .tone-graph-third {
+.custom-main-card .tone-graph-tone3_full_214 {
   stroke: #6e65d8;
 }
 
-.custom-main-card .tone-graph-second {
+.custom-main-card .tone-graph-tone2_35 {
   stroke: #edaa1a;
 }
 
-.custom-main-card .tone-graph-half-third-solid {
+.custom-main-card .tone-graph-tone3_half_21 {
   stroke: #4aaa70;
 }
 
@@ -13516,15 +13616,15 @@ body {
   font-weight: 700;
 }
 
-.custom-main-card .tone-graph-label-third {
+.custom-main-card .tone-graph-label-tone3_full_214 {
   fill: #6e65d8;
 }
 
-.custom-main-card .tone-graph-label-second {
+.custom-main-card .tone-graph-label-tone2_35 {
   fill: #d99100;
 }
 
-.custom-main-card .tone-graph-label-halfThird {
+.custom-main-card .tone-graph-label-tone3_half_21 {
   fill: #3e9560;
 }
 
