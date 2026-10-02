@@ -4316,6 +4316,13 @@ body {
   background: #f1799e;
 }
 
+/* Keep the two umlaut finals in the same two-row study grid. */
+.custom-main-card .final-study-selector-triple {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(64px, 1fr));
+  width: min(100%, 760px);
+}
+
 .custom-main-card .final-study-selector button.active {
   background: var(--sun);
   box-shadow: inset 0 -5px 0 rgba(171, 125, 0, 0.22), 0 10px 20px rgba(255, 200, 0, 0.28);
@@ -4494,6 +4501,10 @@ body {
 
   .custom-main-card .final-study-selector {
     justify-content: stretch;
+  }
+
+  .custom-main-card .final-study-selector-triple {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .custom-main-card .final-study-selector button {

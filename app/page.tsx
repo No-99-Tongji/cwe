@@ -965,7 +965,7 @@ const loanwordItems: Array<{
   meaning: Record<Language, string>;
 }> = [
   { id: "pikachu", zh: "皮卡丘", pinyin: "Píkǎqiū", audio: "/audio/loanwords/pikachu.mp3", image: "/assets/loanwords/cutouts/pikachu.png", levels: { kids: 1 }, meaning: localized("皮卡丘", "피카츄", "Pikachu") },
-  { id: "mario", zh: "马里奥", pinyin: "Mǎlǐào", audio: "/audio/loanwords/mario.mp3", image: "/assets/loanwords/cutouts/mario.png", levels: { kids: 2, adult: 1 }, meaning: localized("马里奥", "마리오", "Mario") },
+  { id: "mario", zh: "马里奥", pinyin: "Mǎlǐ'ào", audio: "/audio/loanwords/mario.mp3", image: "/assets/loanwords/cutouts/mario.png", levels: { kids: 2, adult: 1 }, meaning: localized("马里奥", "마리오", "Mario") },
   { id: "conan", zh: "柯南", pinyin: "Kē'nán", audio: "/audio/loanwords/conan-bgm.mp3", image: "/assets/loanwords/cutouts/conan.png", levels: { kids: 1, adult: 1 }, meaning: localized("柯南", "코난", "Conan") },
   { id: "elsa", zh: "艾莎公主", pinyin: "Àishā Gōngzhǔ", audio: "/audio/loanwords/elsa-princess.mp3", image: "/assets/loanwords/cutouts/elsa.png", levels: { kids: 1 }, meaning: localized("艾莎公主", "엘사 공주", "Princess Elsa") },
   { id: "disney", zh: "迪士尼", pinyin: "Díshìní", audio: "/audio/loanwords/disney-intro.mp3", image: "/assets/loanwords/cutouts/disney.png", levels: { kids: 2, adult: 1 }, meaning: localized("迪士尼", "디즈니", "Disney") },
