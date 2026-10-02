@@ -12758,3 +12758,243 @@ body {
     padding-inline: 12px;
   }
 }
+
+/* Delta patch: preserve clear reading targets in category, practice, and feedback views. */
+.custom-main-card .final-category-card strong {
+  max-width: calc(100% - 72px);
+}
+
+.custom-main-card .final-category-triple strong {
+  font-size: clamp(23px, 2.45vw, 31px);
+}
+
+.custom-main-card .typing-practice-home {
+  display: grid;
+  justify-items: center;
+  width: min(100%, 720px);
+  gap: 18px;
+  margin: 28px auto 0;
+  padding: 32px;
+  border: 1px solid #d8e4f0;
+  border-radius: 8px;
+  background: #fbfdff;
+}
+
+.custom-main-card .typing-home-modes {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.custom-main-card .typing-home-modes button {
+  display: grid;
+  min-height: 126px;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #d5e3ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #52667a;
+  box-shadow: none;
+  text-align: left;
+}
+
+.custom-main-card .typing-home-modes button.active {
+  border-color: #8fc8e7;
+  background: #edf8fe;
+  color: #1d86b7;
+}
+
+.custom-main-card .typing-home-modes strong {
+  font-size: 20px;
+}
+
+.custom-main-card .typing-home-modes span {
+  white-space: pre-line;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.custom-main-card .typing-round-size {
+  display: flex;
+  gap: 8px;
+}
+
+.custom-main-card .typing-round-size button {
+  min-width: 58px;
+  min-height: 36px;
+  border: 1px solid #d5e3ef;
+  border-radius: 6px;
+  background: #fff;
+  color: #63778b;
+  box-shadow: none;
+  font-weight: 900;
+}
+
+.custom-main-card .typing-round-size button.active {
+  border-color: #8fc8e7;
+  background: #edf8fe;
+  color: #1d86b7;
+}
+
+.custom-main-card .typing-start-button {
+  min-width: 140px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  background: #f7d75a;
+  color: #4a3b15;
+  box-shadow: 0 4px 0 #dfbd3d;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-word-line {
+  position: relative;
+  min-height: 106px;
+  padding-left: 0;
+  justify-content: center;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-word-line h4 {
+  text-align: center;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-word-line button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-card > p {
+  justify-content: center;
+  margin-top: 6px;
+  padding: 0;
+  background: transparent;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-card > p span:first-child {
+  font-size: inherit;
+}
+
+.custom-main-card .loanword-audio-stage {
+  position: relative;
+}
+
+.custom-main-card .loanword-wrong-feedback {
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  z-index: 2;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+}
+
+.custom-main-card .loanword-wrong-feedback img,
+.custom-main-card .loanword-correct-feedback img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.custom-main-card .loanword-correct-feedback {
+  display: block;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 8px;
+}
+
+.custom-main-card .twister-reading-copy .pinyin-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.custom-main-card .sandhi-third-learn {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 980px);
+  margin: 0 auto;
+}
+
+.custom-main-card .sandhi-third-learn .sandhi-rule-card {
+  width: 100%;
+  min-height: auto;
+  padding: 0;
+  overflow: hidden;
+}
+
+.custom-main-card .sandhi-rule-trigger,
+.custom-main-card .sandhi-rule-example {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 22px 28px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.custom-main-card .sandhi-rule-trigger:hover {
+  background: #f7fbff;
+}
+
+.custom-main-card .sandhi-rule-trigger strong {
+  color: #31475e;
+  font-family: var(--font-hand);
+  font-size: clamp(26px, 3vw, 40px);
+  font-weight: 400;
+}
+
+.custom-main-card .sandhi-rule-trigger .sandhi-rule-visual,
+.custom-main-card .sandhi-rule-trigger .sandhi-half-third-visual {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #4887bd;
+  font-size: 34px;
+}
+
+.custom-main-card .sandhi-rule-example {
+  min-height: 74px;
+  border-top: 1px solid #dce8f3;
+  background: #fbfdff;
+  color: #2e83b2;
+  font-family: var(--font-hand);
+  font-size: clamp(28px, 3vw, 38px);
+}
+
+.custom-main-card .sandhi-rule-example img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+@media (max-width: 620px) {
+  .custom-main-card .typing-practice-home {
+    padding: 20px;
+  }
+
+  .custom-main-card .typing-home-modes {
+    grid-template-columns: 1fr;
+  }
+
+  .custom-main-card .typing-home-modes button {
+    min-height: 84px;
+  }
+
+  .custom-main-card .twister-reading-copy .pinyin-line {
+    white-space: normal;
+  }
+
+  .custom-main-card .sandhi-rule-trigger,
+  .custom-main-card .sandhi-rule-example {
+    gap: 10px;
+    padding: 18px;
+  }
+}
