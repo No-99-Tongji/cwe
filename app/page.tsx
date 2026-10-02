@@ -1011,77 +1011,6 @@ function ruleExampleSpeech(example: string): string {
   return sound === "nǐ hǎo" || sound === "ní hǎo" ? "你好" : sound;
 }
 
-const INITIAL_IMAGE_DB = "chinesewithease-image-assets";
-const INITIAL_IMAGE_STORE = "initial-images";
-const INITIAL_IMAGE_ASSET_KEY = "pinyin-initial-image-assets";
-const LEGACY_INITIAL_IMAGE_KEY = "pinyin-initial-images";
-
-function openInitialImageDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = window.indexedDB.open(INITIAL_IMAGE_DB, 1);
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(INITIAL_IMAGE_STORE)) {
-        request.result.createObjectStore(INITIAL_IMAGE_STORE);
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function saveInitialImageAsset(file: File): Promise<string> {
-  const db = await openInitialImageDb();
-  const assetId = crypto.randomUUID();
-  await new Promise<void>((resolve, reject) => {
-    const transaction = db.transaction(INITIAL_IMAGE_STORE, "readwrite");
-    transaction.objectStore(INITIAL_IMAGE_STORE).put(file, assetId);
-    transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error);
-    transaction.onabort = () => reject(transaction.error);
-  });
-  db.close();
-  return assetId;
-}
-
-async function readInitialImageAsset(assetId: string): Promise<Blob | undefined> {
-  const db = await openInitialImageDb();
-  const result = await new Promise<Blob | undefined>((resolve, reject) => {
-    const transaction = db.transaction(INITIAL_IMAGE_STORE, "readonly");
-    const request = transaction.objectStore(INITIAL_IMAGE_STORE).get(assetId);
-    request.onsuccess = () => resolve(request.result instanceof Blob ? request.result : undefined);
-    request.onerror = () => reject(request.error);
-  });
-  db.close();
-  return result;
-}
-
-function parseInitialImageAssetIds(value: string | null): Record<string, string> {
-  if (!value) return {};
-  try {
-    const parsed = JSON.parse(value) as unknown;
-    if (!parsed || typeof parsed !== "object") return {};
-    return Object.fromEntries(
-      Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
-    );
-  } catch {
-    return {};
-  }
-}
-
-async function migrateLegacyInitialImages(value: string | null): Promise<Record<string, string>> {
-  const legacyImages = parseInitialImageAssetIds(value);
-  const migrated = await Promise.all(Object.entries(legacyImages).map(async ([initial, source]) => {
-    if (!source.startsWith("data:image/")) return undefined;
-    try {
-      const response = await fetch(source);
-      return [initial, await saveInitialImageAsset(await response.blob())] as const;
-    } catch {
-      return undefined;
-    }
-  }));
-  return Object.fromEntries(migrated.filter((entry): entry is readonly [string, string] => Boolean(entry)));
-}
-
 function speakingItem(
   word: string,
   pinyin: string,
@@ -3591,12 +3520,6 @@ export default function Home() {
   const [lesson, setLesson] = useState<LessonKind>("initials");
   const [selectedCard, setSelectedCard] = useState("b");
   const [pronunciationMode, setPronunciationMode] = useState<PronunciationMode>(null);
-  const [showImageCue, setShowImageCue] = useState(false);
-  const [initialImageAssetIds, setInitialImageAssetIds] = useState<Record<string, string>>({});
-  const [legacyInitialImages, setLegacyInitialImages] = useState<Record<string, string>>({});
-  const [initialImageAssetsReady, setInitialImageAssetsReady] = useState(false);
-  const [selectedInitialImageUrl, setSelectedInitialImageUrl] = useState("");
-  const [selectedInitialImageFailed, setSelectedInitialImageFailed] = useState(false);
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [selectedFinalCategory, setSelectedFinalCategory] = useState<FinalCategoryKey | null>(null);
   const [selectedOverall, setSelectedOverall] = useState("zhi");
@@ -3729,68 +3652,7 @@ export default function Home() {
     // Keep the first listening prompt and its choices generated from the same round.
     resetLoanwordChallenge("levels", "kids", 1);
 
-    let active = true;
-    void (async () => {
-      const savedAssetIds = parseInitialImageAssetIds(window.localStorage.getItem(INITIAL_IMAGE_ASSET_KEY));
-      const savedLegacyImages = parseInitialImageAssetIds(window.localStorage.getItem(LEGACY_INITIAL_IMAGE_KEY));
-      const migratedAssetIds = await migrateLegacyInitialImages(window.localStorage.getItem(LEGACY_INITIAL_IMAGE_KEY));
-      const imageAssetIds = { ...migratedAssetIds, ...savedAssetIds };
-      const unmigratedLegacyImages = Object.fromEntries(
-        Object.entries(savedLegacyImages).filter(([initial]) => !imageAssetIds[initial]),
-      );
-      if (!active) return;
-      setInitialImageAssetIds(imageAssetIds);
-      setLegacyInitialImages(unmigratedLegacyImages);
-      setInitialImageAssetsReady(true);
-    })().catch(() => {
-      if (!active) return;
-      setLegacyInitialImages(parseInitialImageAssetIds(window.localStorage.getItem(LEGACY_INITIAL_IMAGE_KEY)));
-      setInitialImageAssetsReady(true);
-    });
-
-    return () => { active = false; };
   }, []);
-
-  useEffect(() => {
-    if (!initialImageAssetsReady) return;
-    window.localStorage.setItem(INITIAL_IMAGE_ASSET_KEY, JSON.stringify(initialImageAssetIds));
-  }, [initialImageAssetIds, initialImageAssetsReady]);
-
-  useEffect(() => {
-    if (!initialImageAssetsReady) return;
-    if (Object.keys(legacyInitialImages).length === 0) {
-      window.localStorage.removeItem(LEGACY_INITIAL_IMAGE_KEY);
-      return;
-    }
-    window.localStorage.setItem(LEGACY_INITIAL_IMAGE_KEY, JSON.stringify(legacyInitialImages));
-  }, [legacyInitialImages, initialImageAssetsReady]);
-
-  useEffect(() => {
-    let active = true;
-    let objectUrl = "";
-    setSelectedInitialImageUrl("");
-    setSelectedInitialImageFailed(false);
-    const assetId = initialImageAssetIds[selectedCard];
-    if (!assetId) return () => { active = false; };
-
-    void readInitialImageAsset(assetId)
-      .then((blob) => {
-        if (!blob) {
-          if (active) setSelectedInitialImageFailed(true);
-          return;
-        }
-        objectUrl = URL.createObjectURL(blob);
-        if (active) setSelectedInitialImageUrl(objectUrl);
-      })
-      .catch(() => {
-        if (active) setSelectedInitialImageFailed(true);
-      });
-
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [initialImageAssetIds, selectedCard]);
 
   useEffect(() => {
     if (!pinyinZoom) return;
@@ -4323,21 +4185,6 @@ export default function Home() {
     });
   }
 
-  async function uploadInitialImage(file: File | undefined) {
-    if (!file || !file.type.startsWith("image/")) return;
-    try {
-      const assetId = await saveInitialImageAsset(file);
-      setInitialImageAssetIds((previous) => ({ ...previous, [selectedCard]: assetId }));
-      setLegacyInitialImages((previous) => {
-        const { [selectedCard]: _removed, ...remaining } = previous;
-        return remaining;
-      });
-      setShowImageCue(true);
-    } catch {
-      setSelectedInitialImageFailed(true);
-    }
-  }
-
   function resetGrid(size = gridSize) {
     setGridSize(size);
     setCells(shuffle(Array.from({ length: size * size }, (_, i) => i + 1)));
@@ -4619,6 +4466,19 @@ export default function Home() {
     const timer = window.setTimeout(() => setTypingSecondsLeft((seconds) => seconds - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [practiceLesson, typingMode, typingTimerRunning, typingSecondsLeft, typingResult]);
+
+  useEffect(() => {
+    if (practiceLesson !== "typingWriting" || !typingStarted || !typingResult) return;
+    const goToNextExercise = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowRight" || event.repeat) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable) return;
+      event.preventDefault();
+      nextTypingExercise();
+    };
+    window.addEventListener("keydown", goToNextExercise);
+    return () => window.removeEventListener("keydown", goToNextExercise);
+  }, [practiceLesson, typingStarted, typingResult, typingExerciseIndex, typingRound.exercises.length]);
 
   function finalCategoryTitle(key: FinalCategoryKey) {
     const labels: Record<FinalCategoryKey, string> = {
@@ -5316,8 +5176,8 @@ export default function Home() {
             >
               <img src="/icons/arrow-back.png" alt="" />
             </button>
+            <h2>{ui.labels.typingWriting}</h2>
           </div>
-          {panelHeading}
           <article className="typing-practice-card">
             <div className="typing-mode-tabs" role="tablist" aria-label={ui.pinyinPrompt}>
               {(["beginner", "intermediate", "advanced"] as TypingMode[]).map((mode, index) => (
@@ -5411,7 +5271,7 @@ export default function Home() {
 
             <div className="typing-action-row">
               <button className="typing-icon-action" onClick={submitTypingExercise} aria-label={t.checkAnswer} title={t.checkAnswer}>✓</button>
-              <button className="typing-next-action" onClick={nextTypingExercise} aria-label={ui.next} title={ui.next}><img src="/icons/arrow-next.png" alt="" /></button>
+              <button className="typing-next-action" onClick={nextTypingExercise} disabled={!showResult} aria-label={ui.next} title={ui.next}><img src="/icons/arrow-next.png" alt="" /></button>
             </div>
             <div className={`typing-result-bar ${showResult ? (isCorrect ? "correct" : "wrong") : ""}`} aria-live="polite">
               {showResult && <>
@@ -6079,8 +5939,6 @@ export default function Home() {
       const example = languagePack.initials.examples[selectedCard] ?? languagePack.initials.examples.b;
       const pinyinParts = splitPinyinForInitial(example.pinyin, selectedCard);
       const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? (pronunciationMode === "en" ? "No exact sound" : "같은 발음 없음") : "";
-      const selectedImage = example.image
-        || (!selectedInitialImageFailed && selectedInitialImageUrl ? selectedInitialImageUrl : legacyInitialImages[selectedCard]);
       const pinyinClassName = example.pinyin.length > 7 ? "example-pinyin long" : "example-pinyin";
       const wordClassName = example.word.length > 3 ? "example-word long" : "example-word";
       const exampleMeaning = example.meaning[language] === example.word ? example.meaning.en : example.meaning[language];
@@ -6142,13 +6000,12 @@ export default function Home() {
                 <button className={pronunciationMode === "en" ? "active" : ""} onClick={() => setPronunciationMode(pronunciationMode === "en" ? null : "en")}>ENG</button>
               </div>
               <div className="initial-card-bottom">
-                <label className={showImageCue ? "example-image-card show-cue" : "example-image-card"} aria-label="上传补充图片">
-                  <input type="file" accept="image/*" onChange={(event) => uploadInitialImage(event.target.files?.[0])} />
-                  {selectedImage ? (
+                <div className="example-image-card" aria-label={`${selectedCard} 示例图片`}>
+                  {example.image ? (
                     <CourseImage
                       className="uploaded-initial-image"
-                      src={selectedImage}
-                      alt={`${selectedCard} 补充图片`}
+                      src={example.image}
+                      alt={`${example.word} 插图`}
                       loading="eager"
                       priority
                     />
@@ -6162,8 +6019,7 @@ export default function Home() {
                   ) : (
                     <div className="picture-placeholder" aria-hidden="true"><div className="art-bubble">🖼</div></div>
                   )}
-                  <span className="sound-cue">{selectedImage ? "更换图片" : "点击上传"}</span>
-                </label>
+                </div>
                 <div className="hanzi-word-card">
                   <p className={pinyinClassName} data-pinyin-zoom={example.pinyin} data-pinyin-speech={example.word} role="button" tabIndex={0}>{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
                   <p className={wordClassName}>{example.word}</p>

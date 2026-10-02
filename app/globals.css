@@ -3764,10 +3764,6 @@ body {
   box-shadow: none;
 }
 
-.custom-main-card .example-image-card:hover {
-  background: #f2ffb8;
-}
-
 .custom-main-card .picture-placeholder {
   display: grid;
   place-items: center;
@@ -3796,27 +3792,6 @@ body {
   font-family: var(--font-hand);
   font-size: 24px;
   font-weight: 400;
-}
-
-.custom-main-card .sound-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  transform: translateX(-50%) translateY(8px);
-  padding: 7px 16px;
-  border-radius: 999px;
-  background: rgba(21, 29, 38, 0.9);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 800;
-  opacity: 0;
-  transition: opacity 160ms ease, transform 160ms ease;
-}
-
-.custom-main-card .example-image-card.show-cue .sound-cue,
-.custom-main-card .example-image-card:focus-visible .sound-cue {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
 }
 
 .custom-main-card .hanzi-word-card {
@@ -3960,23 +3935,9 @@ body {
 }
 
 .custom-main-card .example-image-card {
-  cursor: pointer;
   border: 3px solid #d5e2f3;
   background: #fbfdff;
   box-shadow: 0 10px 22px rgba(76, 113, 157, 0.1);
-}
-
-.custom-main-card .example-image-card:hover {
-  background: #f4fbff;
-  transform: translateY(-1px);
-}
-
-.custom-main-card .example-image-card input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
 }
 
 .custom-main-card .uploaded-initial-image {
@@ -4001,18 +3962,6 @@ body {
 
 .custom-main-card .picture-placeholder span {
   color: #273445;
-}
-
-.custom-main-card .sound-cue {
-  background: rgba(31, 134, 216, 0.92);
-  color: #fff;
-}
-
-.custom-main-card .example-image-card:hover .sound-cue,
-.custom-main-card .example-image-card.show-cue .sound-cue,
-.custom-main-card .example-image-card:focus-within .sound-cue {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
 }
 
 .custom-main-card .example-pinyin,
@@ -4090,11 +4039,6 @@ body {
 
 .custom-main-card .picture-placeholder .art-bubble {
   margin: 0 auto;
-}
-
-.custom-main-card .sound-cue {
-  bottom: 8px;
-  transform: translateX(-50%) translateY(4px);
 }
 
 .custom-main-card .hanzi-word-card {
@@ -7448,12 +7392,20 @@ body {
 
 .custom-main-card .typing-practice-toolbar {
   display: flex;
-  width: min(100%, 720px);
+  width: min(100%, 1040px);
   min-height: 54px;
   align-items: center;
+  gap: 18px;
   margin: 12px auto 0;
-  padding: 4px 14px;
+  padding: 4px 0 12px;
   border-bottom: 1px solid #e0ecf4;
+}
+
+.custom-main-card .typing-practice-toolbar h2 {
+  margin: 0;
+  color: #294c69;
+  font-size: 26px;
+  line-height: 1;
 }
 
 .custom-main-card .typing-return-button {
@@ -7675,6 +7627,12 @@ body {
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.custom-main-card .typing-next-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.36;
+  transform: none;
 }
 
 .custom-main-card .typing-next-action img {
@@ -13409,14 +13367,14 @@ body {
   flex-wrap: wrap;
   align-items: stretch;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .custom-main-card .typing-syllable-choice {
-  flex: 0 1 92px;
-  min-width: 86px;
+  flex: 0 0 176px;
+  min-width: 176px;
   gap: 8px;
-  padding: 12px 8px;
+  padding: 12px 0;
 }
 
 .custom-main-card .typing-sentence-stop {
@@ -13435,8 +13393,18 @@ body {
 }
 
 .custom-main-card .typing-syllable-choice button {
-  min-height: 30px;
-  font-size: 12px;
+  width: 32px;
+  min-width: 32px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.custom-main-card .typing-syllable-choice > div {
+  grid-template-columns: repeat(5, 32px);
+  justify-content: center;
+  gap: 4px;
 }
 
 .custom-main-card .typing-result-bar {
@@ -13478,7 +13446,7 @@ body {
   }
 
   .custom-main-card .typing-syllable-choice {
-    flex-basis: 82px;
-    min-width: 76px;
+    flex-basis: 176px;
+    min-width: 176px;
   }
 }
