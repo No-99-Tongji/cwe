@@ -133,6 +133,7 @@ type NeutralPracticeItem = {
 type SpeakingItem = {
   word: string;
   pinyin: string;
+  audioPinyin?: string;
   icon: string;
   meaning: Record<Language, string>;
   group?: "intro" | "class";
@@ -140,6 +141,7 @@ type SpeakingItem = {
   sentence: {
     zh: string;
     pinyin: string;
+    audioPinyin?: string;
     meaning: Record<Language, string>;
   };
 };
@@ -148,6 +150,7 @@ type SpeakingPattern = {
   zh: string;
   pinyin: string;
   meaning: Record<Language, string>;
+  audioPinyin?: string;
   displayLines?: {
     zh: string[];
     pinyin: string[];
@@ -1044,7 +1047,7 @@ function speakingItem(
   sentencePinyin: string,
   sentenceKo: string,
   sentenceEn: string,
-  options: Pick<SpeakingItem, "group" | "dialogueGroup"> = {},
+  options: Pick<SpeakingItem, "group" | "dialogueGroup" | "audioPinyin"> = {},
 ): SpeakingItem {
   const sentenceWithStop = /[。！？]$/.test(sentenceZh) ? sentenceZh : `${sentenceZh}。`;
   const pinyinWithStop = /[.!?]$/.test(sentencePinyin) ? sentencePinyin : `${sentencePinyin}.`;
@@ -1057,6 +1060,7 @@ function speakingItem(
     sentence: {
       zh: sentenceWithStop,
       pinyin: pinyinWithStop,
+      audioPinyin: options.audioPinyin,
       meaning: localized(sentenceWithStop, sentenceKo, sentenceEn),
     },
   };
@@ -1258,6 +1262,8 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("听", "tīng", "🎧", "듣다", "to listen", "听一听。", "Tīng yì tīng.", "들어 보세요.", "Listen.", { group: "class" }),
     ],
     patterns: [
+      { zh: "我叫______。", pinyin: "Wǒ jiào ______.", meaning: localized("我叫______。", "제 이름은 ______이에요.", "My name is ______.") },
+      { zh: "我是______。", pinyin: "Wǒ shì ______.", meaning: localized("我是______。", "저는 ______이에요.", "I am ______.") },
       { zh: "我喜欢______。", pinyin: "Wǒ xǐhuan ______.", meaning: localized("我喜欢______。", "저는 ______을/를 좋아해요.", "I like ______.") },
       { zh: "V 一 V", pinyin: "V yī V", meaning: localized("V 一 V", "동사를 가볍게 반복하는 표현", "Verb reduplication"), preservePunctuation: true },
     ],
@@ -1270,6 +1276,7 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("你好！", "Nǐ hǎo!", "👋", "안녕하세요!", "Hello!", "你好！", "Nǐ hǎo!", "안녕하세요!", "Hello!", { dialogueGroup: "greeting" }),
       speakingItem("您好！", "Nín hǎo!", "👋", "안녕하세요!", "Hello!", "您好！", "Nín hǎo!", "안녕하세요!", "Hello!", { dialogueGroup: "greeting" }),
       speakingItem("大家好！", "Dàjiā hǎo!", "👋", "여러분, 안녕하세요!", "Hello, everyone!", "大家好！", "Dàjiā hǎo!", "여러분, 안녕하세요!", "Hello, everyone!", { dialogueGroup: "greeting" }),
+      speakingItem("很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "🤝", "만나서 반가워요.", "Nice to meet you.", "很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "만나서 반가워요.", "Nice to meet you.", { dialogueGroup: "greeting", audioPinyin: "Hěn gāoxìng rèn shi nǐ" }),
       speakingItem("再见！", "Zàijiàn!", "👋", "안녕히 가세요!", "Goodbye!", "再见！", "Zàijiàn!", "안녕히 가세요!", "Goodbye!", { dialogueGroup: "goodbye" }),
       speakingItem("明天见！", "Míngtiān jiàn!", "👋", "내일 봐요!", "See you tomorrow!", "明天见！", "Míngtiān jiàn!", "내일 봐요!", "See you tomorrow!", { dialogueGroup: "goodbye" }),
       speakingItem("谢谢！", "Xièxie!", "🙏", "감사합니다!", "Thank you!", "谢谢！", "Xièxie!", "감사합니다!", "Thank you!", { dialogueGroup: "thanks" }),
@@ -1279,6 +1286,7 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("没关系。", "Méi guānxi.", "🙂", "괜찮아요.", "It's okay.", "没关系。", "Méi guānxi.", "괜찮아요.", "It's okay.", { dialogueGroup: "sorry" }),
     ],
     patterns: [
+      { zh: "很高兴认识你。", pinyin: "Hěn gāoxìng rènshi nǐ.", audioPinyin: "Hěn gāoxìng rèn shi nǐ", meaning: localized("很高兴认识你。", "만나서 반가워요.", "Nice to meet you.") },
       { zh: "你好！ / 您好！ / 大家好！", pinyin: "Nǐ hǎo! / Nín hǎo! / Dàjiā hǎo!", meaning: localized("你好！ / 您好！ / 大家好！", "안녕하세요!", "Hello!") },
       { zh: "再见！ / 明天见！", pinyin: "Zàijiàn! / Míngtiān jiàn!", meaning: localized("再见！ / 明天见！", "안녕! / 내일 봐요!", "Goodbye! / See you tomorrow!") },
       { zh: "A：谢谢！  B：不客气。", pinyin: "A: Xièxie!  B: Bú kèqi.", meaning: localized("A：谢谢！  B：不客气。", "A: 감사합니다!  B: 천만에요.", "A: Thank you! B: You're welcome.") },
@@ -6385,6 +6393,11 @@ export default function Home() {
       const patternIndex = Math.min(selectedSpeakPatternIndices[topic.key] ?? 0, topic.patterns.length - 1);
       const activePattern = topic.patterns[patternIndex];
       const audioText = activeSpeakTab === "pattern" ? activePattern.zh : activeSpeakTab === "say" ? activeSentence.sentence.zh : activeWord.word;
+      const manualAudioPinyin = activeSpeakTab === "pattern"
+        ? activePattern.audioPinyin
+        : activeSpeakTab === "say"
+          ? activeSentence.sentence.audioPinyin
+          : activeWord.audioPinyin;
 
       return (
         <>
@@ -6393,7 +6406,7 @@ export default function Home() {
               <button className="back-chip" onClick={() => { stopSpeakingRecording(); clearSpeakingRecording(); setSelectedSpeakTopic(null); }} aria-label={ui.back}>‹</button>
               <h2>{topic.label[language]}</h2>
             </div>
-            <button className="speak-global-audio" onClick={() => speak(audioText)} aria-label={t.speak} title={t.speak}>
+            <button className="speak-global-audio" onClick={() => manualAudioPinyin ? playPinyinSequence(manualAudioPinyin) : speak(audioText)} aria-label={t.speak} title={t.speak}>
               <img src="/icons/listen.png" alt="" />
             </button>
           </div>
