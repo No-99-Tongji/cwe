@@ -1083,7 +1083,7 @@ const speakingNumberData = [
   ["8", "八", "bā", "여덟", "eight", "八", "Wǒ bā suì le"],
   ["9", "九", "jiǔ", "아홉", "nine", "九", "Wǒ jiǔ suì le"],
   ["10", "十", "shí", "열", "ten", "十", "Wǒ shí suì le"],
-  ["11", "十一", "shíyī", "열하나", "eleven", "十一", "Wǒ shí'ī suì le"],
+  ["11", "十一", "shíyī", "열하나", "eleven", "十一", "Wǒ shíyī suì le"],
   ["20", "二十", "èrshí", "스물", "twenty", "二十", "Wǒ èrshí suì le"],
   ["30", "三十", "sānshí", "서른", "thirty", "三十", "Wǒ sānshí suì le"],
   ["23", "二十三", "èrshísān", "스물셋", "twenty-three", "二十三", "Wǒ èrshísān suì le"],
@@ -2272,7 +2272,7 @@ const yiSandhiVisualUi: Record<Language, {
 };
 
 const yiSandhiExamples = [
-  { word: "一个", written: "yī gè", spoken: "yī gè", kind: "beforeFourth", meaning: localized("一个", "한 개", "one item") },
+  { word: "一个", written: "yī gè", spoken: "yí gè", kind: "beforeFourth", meaning: localized("一个", "한 개", "one item") },
   { word: "一月", written: "yī yuè", spoken: "yí yuè", kind: "beforeFourth", meaning: localized("一月", "1월", "January") },
   { word: "一样", written: "yī yàng", spoken: "yí yàng", kind: "beforeFourth", meaning: localized("一样", "같다", "the same") },
   { word: "一半", written: "yī bàn", spoken: "yí bàn", kind: "beforeFourth", meaning: localized("一半", "절반", "half") },
