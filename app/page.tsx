@@ -3375,8 +3375,8 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   }[language];
   const bpmByDifficulty: Record<BeatDifficulty, number> = { easy: 96, normal: 126, hard: 152 };
   const referenceBpm = 96;
-  const cuesPerRound = 5;
-  const leadInBeats = 2;
+  const cuesPerRound = 8;
+  const roundDuration = 6;
   const categoryKeys: BeatContentCategory[] = ["initials", "simpleFinals", "compoundFinals", "frontNasal", "backNasal", "overall", "tones", "mixed"];
   const [mode, setMode] = useState<BeatMode>("classroom");
   const [category, setCategory] = useState<BeatContentCategory>("initials");
@@ -3395,14 +3395,13 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const animationFrameRef = useRef<number | null>(null);
   const beatOrderRef = useRef<number[]>([]);
   const beatIndexRef = useRef(-1);
-  const beatOriginRef = useRef(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
   const recordingUrlRef = useRef("");
 
   const bpm = Math.max(75, bpmByDifficulty[difficulty] + speedOffset);
-  const roundBpm = bpm + (round >= 4 ? 12 : 0);
+  const roundBpm = bpm;
   const activeTileIndex = beatIndex >= 0 ? beatOrder[beatIndex] : -1;
 
   function clearBeatClock() {
@@ -3423,14 +3422,11 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   }
 
   function createRound(nextRound: number) {
-    const basePool = nextRound === 1 ? beatPool(category, initialGroup) : shuffle(beatPool(category, initialGroup));
-    const source = Array.from({ length: 4 }, (_, index) => basePool[index % basePool.length]);
-    let nextTiles = source.flatMap((item) => [item, item]);
-    if (nextRound > 1) nextTiles = shuffle(nextTiles);
+    const basePool = beatPool(category, initialGroup);
+    const source = Array.from({ length: 4 }, (_, index) => basePool[(index + nextRound - 1) % basePool.length]);
+    const nextTiles = source.flatMap((item) => [item, item]);
     if ((difficulty === "hard" || nextRound >= 4) && nextTiles.length === 8) nextTiles[nextTiles.length - 1] = "×";
-    const cueCandidates = nextTiles.map((tile, index) => tile === "×" ? -1 : index).filter((index) => index >= 0);
-    const nextOrder = shuffle(cueCandidates).slice(0, cuesPerRound);
-    while (nextOrder.length < cuesPerRound) nextOrder.push(cueCandidates[nextOrder.length % cueCandidates.length]);
+    const nextOrder = Array.from({ length: cuesPerRound }, (_, index) => index);
     setTiles(nextTiles);
     beatOrderRef.current = nextOrder;
     setBeatOrder(nextOrder);
@@ -3443,40 +3439,44 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     trackRef.current?.pause();
     stopRecording();
     updateBeatIndex(-1);
-    setStatus("done");
+    if (round >= 5) {
+      setStatus("done");
+      return;
+    }
+    const nextRound = round + 1;
+    setRound(nextRound);
+    createRound(nextRound);
+    setStatus("ready");
+    window.requestAnimationFrame(() => startRound(true));
   }
 
   function runBeatClock() {
     clearBeatClock();
-    const sourceBeatDuration = 60 / referenceBpm;
     const syncBeat = () => {
       const track = trackRef.current;
       if (!track || track.paused) return;
-      const elapsedBeats = Math.floor((track.currentTime - beatOriginRef.current) / sourceBeatDuration);
-      const nextIndex = elapsedBeats - leadInBeats;
-      if (nextIndex >= beatOrderRef.current.length) {
+      if (track.ended || track.currentTime >= roundDuration - 0.01) {
         finishRound();
         return;
       }
-      if (nextIndex !== beatIndexRef.current) updateBeatIndex(nextIndex >= 0 ? nextIndex : -1);
+      const nextIndex = Math.min(cuesPerRound - 1, Math.floor(track.currentTime / (roundDuration / cuesPerRound)));
+      if (nextIndex !== beatIndexRef.current) updateBeatIndex(nextIndex);
       animationFrameRef.current = window.requestAnimationFrame(syncBeat);
     };
     animationFrameRef.current = window.requestAnimationFrame(syncBeat);
   }
 
   function startRound(fromBeginning = true) {
-    if (!tiles.length) createRound(round);
+    if (!beatOrderRef.current.length) createRound(round);
     const track = trackRef.current;
     if (!track) return;
     if (fromBeginning) {
       clearBeatClock();
       track.currentTime = 0;
       updateBeatIndex(-1);
-      beatOriginRef.current = 0;
     }
     track.playbackRate = roundBpm / referenceBpm;
     void track.play().then(() => {
-      if (fromBeginning) beatOriginRef.current = track.currentTime;
       setStatus("running");
       runBeatClock();
     }).catch(() => undefined);
@@ -3551,7 +3551,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
 
   return (
     <section className="pinyin-beat-game">
-      <audio ref={trackRef} src="/audio/games/pinyin-beat-challenge.mp3" preload="auto" loop />
+      <audio ref={trackRef} src="/audio/games/pinyin-beat-bpmf-loop.m4a" preload="auto" />
       <header className="beat-game-toolbar">
         <button className="beat-back-button" onClick={onExit} aria-label={copy.back} title={copy.back}><img src="/icons/arrow-back.png" alt="" /></button>
         <div><h3>{copy.title}</h3><span>{copy.round} {round} / 5</span></div>
@@ -3567,7 +3567,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
       </div>}
 
       {status !== "setup" && <>
-        <div className="beat-cue-counter" aria-label={`${copy.round} ${round} / 5`}>{beatIndex >= 0 ? beatIndex + 1 : 0} / {cuesPerRound}</div>
+        <div className="beat-cue-counter" aria-label={`${copy.round} ${round} / 5`}>{round} / 5</div>
         <div className="beat-board-frame">
           <div className="beat-grid" role="grid" aria-label={copy.title}>
             {tiles.map((tile, index) => <div key={`${tile}-${index}`} role="gridcell" className={`beat-tile ${activeTileIndex === index ? "active" : ""} ${tile === "×" ? "stop" : ""}`}>{activeTileIndex === index && <span className="beat-cue-ring" key={`cue-${beatIndex}`} aria-hidden="true" />}{tile === "×" ? <><b>×</b><small>{copy.stop}</small></> : renderPinyinText(tile)}</div>)}
