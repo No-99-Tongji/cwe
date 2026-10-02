@@ -12744,8 +12744,8 @@ body {
 }
 
 .custom-main-card .loanword-result-copy p {
-  font-family: "Noto Sans", "Arial Unicode MS", Arial, sans-serif;
-  font-weight: 700;
+  font-family: var(--font-hand);
+  font-weight: 400;
 }
 
 @media (max-width: 620px) {
@@ -12973,6 +12973,75 @@ body {
   width: 30px;
   height: 30px;
   object-fit: contain;
+}
+
+/* Delta patch: stable transparent initial art and a compact, teacher-led speaking flow. */
+.custom-main-card .example-image-card {
+  overflow: hidden;
+  background: #f8fcff;
+}
+
+.custom-main-card .uploaded-initial-image {
+  width: 80%;
+  height: 80%;
+  background: transparent;
+  object-fit: contain;
+  object-position: center;
+}
+
+.custom-main-card .speak-learning-stage {
+  grid-template-columns: minmax(0, 620px);
+  justify-content: center;
+}
+
+.custom-main-card .speak-learning-stage.show-sentence {
+  grid-template-columns: minmax(260px, .84fr) minmax(320px, 1.16fr);
+}
+
+.custom-main-card .speak-word-card {
+  grid-template-rows: 178px auto auto;
+}
+
+.custom-main-card .speak-word-card .speak-command-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 390px);
+  justify-self: center;
+}
+
+.custom-main-card .speak-sentence-card > p,
+.custom-main-card .speak-patterns button small {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.custom-main-card .speak-sentence-card > p {
+  font-size: clamp(20px, 3.1vw, 40px);
+}
+
+.custom-main-card .twister-hanzi-lines {
+  display: grid;
+  justify-items: center;
+  gap: .12em;
+  white-space: normal;
+}
+
+.custom-main-card .twister-hanzi-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.custom-main-card .typing-result-meaning {
+  display: block;
+  color: #718096;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .custom-main-card .speak-learning-stage.show-sentence {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 620px) {

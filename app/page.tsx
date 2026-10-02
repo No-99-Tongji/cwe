@@ -43,6 +43,8 @@ type TypingExercise = {
   icon: string;
   syllables: string[];
   tones: number[];
+  source: "word" | "sentence";
+  meaning: Record<Language, string>;
 };
 type GridMode = "pinyin" | "number" | "mixed";
 type GroupKey =
@@ -220,6 +222,12 @@ function renderPinyinPhraseGroups(text: string, phraseGroups?: readonly string[]
 function renderPinyinLines(lines: readonly string[]) {
   return lines.map((line, index) => (
     <span className="pinyin-phrase-group pinyin-line" key={`${line}-${index}`}>{renderPinyinText(line)}</span>
+  ));
+}
+
+function renderHanziLines(lines: readonly string[]) {
+  return lines.map((line, index) => (
+    <span className="twister-hanzi-line" key={`${line}-${index}`}>{line}</span>
   ));
 }
 
@@ -622,29 +630,29 @@ const initialPronunciation: Record<string, { en?: string; ko?: string; note?: st
 };
 
 const initialExamples: Record<string, InitialExample> = {
-  b: { pinyin: "bà ba", word: "爸爸", meaning: { zh: "爸爸", ko: "아빠", en: "dad" } },
-  p: { pinyin: "pǎo bù", word: "跑步", meaning: { zh: "跑步", ko: "달리기", en: "run" } },
-  m: { pinyin: "mā ma", word: "妈妈", meaning: { zh: "妈妈", ko: "엄마", en: "mom" } },
-  f: { pinyin: "mǐ fàn", word: "米饭", meaning: { zh: "米饭", ko: "밥", en: "rice" } },
-  d: { pinyin: "dì di", word: "弟弟", meaning: { zh: "弟弟", ko: "남동생", en: "younger brother" } },
-  t: { pinyin: "tā", word: "她 / 他", meaning: { zh: "她 / 他", ko: "그녀 / 그", en: "she / he" }, image: "/examples/ta.png" },
-  n: { pinyin: "nǐ hǎo", word: "你好", meaning: { zh: "你好", ko: "안녕하세요", en: "hello" }, image: "/examples/nihao.png" },
-  l: { pinyin: "lèi", word: "累", meaning: { zh: "累", ko: "피곤하다", en: "tired" } },
-  g: { pinyin: "gē ge", word: "哥哥", meaning: { zh: "哥哥", ko: "오빠 / 형", en: "older brother" } },
-  k: { pinyin: "kě", word: "渴", meaning: { zh: "渴", ko: "목마르다", en: "thirsty" } },
-  h: { pinyin: "hǎo", word: "好", meaning: { zh: "好", ko: "좋다", en: "good" }, image: "/examples/hao.png" },
-  j: { pinyin: "jī", word: "鸡", meaning: { zh: "鸡", ko: "닭", en: "chicken" } },
-  q: { pinyin: "qī", word: "七", meaning: { zh: "七", ko: "칠", en: "seven" } },
-  x: { pinyin: "xiè xie", word: "谢谢", meaning: { zh: "谢谢", ko: "고마워요", en: "thanks" } },
-  zh: { pinyin: "zhōng guó", word: "中国", meaning: { zh: "中国", ko: "중국", en: "China" } },
-  ch: { pinyin: "chī", word: "吃", meaning: { zh: "吃", ko: "먹다", en: "eat" } },
-  sh: { pinyin: "shí", word: "十", meaning: { zh: "十", ko: "십", en: "ten" } },
-  r: { pinyin: "rè", word: "热", meaning: { zh: "热", ko: "덥다", en: "hot" } },
-  z: { pinyin: "zì", word: "字", meaning: { zh: "字", ko: "글자", en: "character" } },
-  c: { pinyin: "cài", word: "菜", meaning: { zh: "菜", ko: "요리 / 채소", en: "dish / vegetable" } },
-  s: { pinyin: "sì", word: "四", meaning: { zh: "四", ko: "사", en: "four" } },
-  y: { pinyin: "yī", word: "一", meaning: { zh: "一", ko: "일", en: "one" } },
-  w: { pinyin: "wǔ", word: "五", meaning: { zh: "五", ko: "오", en: "five" } },
+  b: { pinyin: "bà ba", word: "爸爸", meaning: { zh: "爸爸", ko: "아빠", en: "dad" }, image: "/assets/initials/b-father.png" },
+  p: { pinyin: "pǎo bù", word: "跑步", meaning: { zh: "跑步", ko: "달리기", en: "run" }, image: "/assets/initials/p-run.png" },
+  m: { pinyin: "mā ma", word: "妈妈", meaning: { zh: "妈妈", ko: "엄마", en: "mom" }, image: "/assets/initials/m-mother.png" },
+  f: { pinyin: "mǐ fàn", word: "米饭", meaning: { zh: "米饭", ko: "밥", en: "rice" }, image: "/assets/initials/f-rice.png" },
+  d: { pinyin: "dì di", word: "弟弟", meaning: { zh: "弟弟", ko: "남동생", en: "younger brother" }, image: "/assets/initials/d-younger-brother.png" },
+  t: { pinyin: "tā", word: "她 / 他", meaning: { zh: "她 / 他", ko: "그녀 / 그", en: "she / he" }, image: "/assets/initials/t-she-he.png" },
+  n: { pinyin: "nǐ hǎo", word: "你好", meaning: { zh: "你好", ko: "안녕하세요", en: "hello" }, image: "/assets/initials/n-hello.png" },
+  l: { pinyin: "lèi", word: "累", meaning: { zh: "累", ko: "피곤하다", en: "tired" }, image: "/assets/initials/l-tired.png" },
+  g: { pinyin: "gē ge", word: "哥哥", meaning: { zh: "哥哥", ko: "오빠 / 형", en: "older brother" }, image: "/assets/initials/g-older-brother.png" },
+  k: { pinyin: "kě", word: "渴", meaning: { zh: "渴", ko: "목마르다", en: "thirsty" }, image: "/assets/initials/k-thirsty.png" },
+  h: { pinyin: "hǎo", word: "好", meaning: { zh: "好", ko: "좋다", en: "good" }, image: "/assets/initials/h-good.png" },
+  j: { pinyin: "jī", word: "鸡", meaning: { zh: "鸡", ko: "닭", en: "chicken" }, image: "/assets/initials/j-chicken.png" },
+  q: { pinyin: "qī", word: "七", meaning: { zh: "七", ko: "칠", en: "seven" }, image: "/assets/initials/q-seven.png" },
+  x: { pinyin: "xiè xie", word: "谢谢", meaning: { zh: "谢谢", ko: "고마워요", en: "thanks" }, image: "/assets/initials/x-thanks.png" },
+  zh: { pinyin: "zhōng guó", word: "中国", meaning: { zh: "中国", ko: "중국", en: "China" }, image: "/assets/initials/zh-china.png" },
+  ch: { pinyin: "chī", word: "吃", meaning: { zh: "吃", ko: "먹다", en: "eat" }, image: "/assets/initials/ch-eat.png" },
+  sh: { pinyin: "shí", word: "十", meaning: { zh: "十", ko: "십", en: "ten" }, image: "/assets/initials/sh-ten.png" },
+  r: { pinyin: "rè", word: "热", meaning: { zh: "热", ko: "덥다", en: "hot" }, image: "/assets/initials/r-hot.png" },
+  z: { pinyin: "zì", word: "字", meaning: { zh: "字", ko: "글자", en: "character" }, image: "/assets/initials/z-character.png" },
+  c: { pinyin: "cài", word: "菜", meaning: { zh: "菜", ko: "요리 / 채소", en: "dish / vegetable" }, image: "/assets/initials/c-dish.png" },
+  s: { pinyin: "sì", word: "四", meaning: { zh: "四", ko: "사", en: "four" }, image: "/assets/initials/s-four.png" },
+  y: { pinyin: "yī", word: "一", meaning: { zh: "一", ko: "일", en: "one" }, image: "/assets/initials/y-one.png" },
+  w: { pinyin: "wǔ", word: "五", meaning: { zh: "五", ko: "오", en: "five" }, image: "/assets/initials/w-five.png" },
 };
 
 const initialMnemonicArt: Partial<Record<string, { src: string; alt: string; position: string }>> = {
@@ -1296,19 +1304,26 @@ function parsePinyinForTyping(pinyin: string) {
   }).filter((part) => part.syllable.length > 0);
 }
 
-function createTypingExercise(id: string, zh: string, pinyin: string, icon: string): TypingExercise | null {
+function createTypingExercise(
+  id: string,
+  zh: string,
+  pinyin: string,
+  icon: string,
+  source: TypingExercise["source"],
+  meaning: Record<Language, string>,
+): TypingExercise | null {
   const parts = parsePinyinForTyping(pinyin);
   if (parts.length === 0 || /[_/]/u.test(zh)) return null;
-  return { id, zh, icon, syllables: parts.map((part) => part.syllable), tones: parts.map((part) => part.tone) };
+  return { id, zh, icon, source, meaning, syllables: parts.map((part) => part.syllable), tones: parts.map((part) => part.tone) };
 }
 
 // The typing pool stays in sync with the words and sentences already taught in speaking lessons.
 const learnedVocabulary = speakingTopics.flatMap((topic) => topic.items.map((item, index) => (
-  createTypingExercise(`${topic.key}-word-${index}`, item.word, item.pinyin, item.icon)
+  createTypingExercise(`${topic.key}-word-${index}`, item.word, item.pinyin, item.icon, "word", item.meaning)
 ))).filter((item): item is TypingExercise => Boolean(item));
 
 const learnedSentences = speakingTopics.flatMap((topic) => topic.items.map((item, index) => (
-  item.sentence.zh === item.word ? null : createTypingExercise(`${topic.key}-sentence-${index}`, item.sentence.zh, item.sentence.pinyin, topic.icon)
+  item.sentence.zh === item.word ? null : createTypingExercise(`${topic.key}-sentence-${index}`, item.sentence.zh, item.sentence.pinyin, topic.icon, "sentence", item.sentence.meaning)
 ))).filter((item): item is TypingExercise => Boolean(item));
 
 const typingPool: TypingExercise[] = [...learnedVocabulary, ...learnedSentences];
@@ -1369,7 +1384,7 @@ const speakingUi: Record<Language, {
     previous: "上一个",
     next: "下一个",
     back: "返回主题",
-    viewPattern: "查看句型",
+    viewPattern: "句型",
     hidePattern: "收起句型",
     viewAll: "查看全部",
     singleCard: "单卡片模式",
@@ -1402,7 +1417,7 @@ const speakingUi: Record<Language, {
     previous: "이전",
     next: "다음",
     back: "주제로 돌아가기",
-    viewPattern: "문형 보기",
+    viewPattern: "문형",
     hidePattern: "문형 접기",
     viewAll: "전체 보기",
     singleCard: "한 장씩 보기",
@@ -1435,7 +1450,7 @@ const speakingUi: Record<Language, {
     previous: "Previous",
     next: "Next",
     back: "Back to topics",
-    viewPattern: "View pattern",
+    viewPattern: "Pattern",
     hidePattern: "Hide pattern",
     viewAll: "View all",
     singleCard: "Single card",
@@ -1487,6 +1502,7 @@ const twisters = [
     zh: "四是四，十是十。十四是十四，四十是四十。",
     pinyin: "Sì shì sì, shí shì shí. Shísì shì shísì, sìshí shì sìshí.",
     pinyinLines: ["Sì shì sì, shí shì shí.", "Shísì shì shísì, sìshí shì sìshí."],
+    hanziLines: ["四是四，十是十。", "十四是十四，四十是四十。"],
     focus: "s / sh",
     seconds: { slow: 11, normal: 8, fast: 6 },
   },
@@ -1516,6 +1532,11 @@ const twisters = [
       "Niúláng liánlián liàn Liúniáng,", "Liúniáng liánlián liàn Niúniáng.",
       "Niúláng niánnián niàn Liúniáng,", "Liúniáng niánnián niàn Niúláng.",
     ],
+    hanziLines: [
+      "牛郎恋刘娘，", "刘娘念牛郎。",
+      "牛郎连连恋刘娘，", "刘娘连连恋牛娘。",
+      "牛郎年年念刘娘，", "刘娘年年念牛郎。",
+    ],
     focus: "n / l",
     seconds: { slow: 29, normal: 22, fast: 17 },
   },
@@ -1540,6 +1561,14 @@ const twisters = [
       "Xī Xiàng xījiàng jī", "Qī Xiàng qījiàng nále xī.",
       "Qǐngwèn xījiàng hé qījiàng,", "shéi ná shéi de xī?", "Shéi tōu shéi de qī?",
     ],
+    hanziLines: [
+      "七巷一个漆匠，", "西巷一个锡匠。",
+      "七巷漆匠偷了", "西巷锡匠的锡，",
+      "西巷锡匠拿了", "七巷漆匠的漆。",
+      "七巷漆匠气", "西巷锡匠偷了漆，",
+      "西巷锡匠讥", "七巷漆匠拿了锡。",
+      "请问锡匠和漆匠，", "谁拿谁的锡？", "谁偷谁的漆？",
+    ],
     focus: "q / x / j",
     seconds: { slow: 42, normal: 32, fast: 25 },
   },
@@ -1549,6 +1578,7 @@ const twisters = [
   zh: string;
   pinyin: string;
   pinyinLines?: readonly string[];
+  hanziLines?: readonly string[];
   focus: string;
   seconds: Record<TwisterSpeed, number>;
 }>;
@@ -3580,8 +3610,8 @@ export default function Home() {
   const [selectedSpellFinal, setSelectedSpellFinal] = useState("");
   const [selectedSpeakTopic, setSelectedSpeakTopic] = useState<SpeakTopicKey | null>(null);
   const [selectedSpeakIndex, setSelectedSpeakIndex] = useState(0);
-  const [showSpeakAll, setShowSpeakAll] = useState(false);
   const [showSpeakPattern, setShowSpeakPattern] = useState(false);
+  const [showSpeakSentence, setShowSpeakSentence] = useState(false);
   const [speakCompleted, setSpeakCompleted] = useState<string[]>([]);
   const [recordingTarget, setRecordingTarget] = useState<SpeakRecordingTarget | null>(null);
   const [recordingUrl, setRecordingUrl] = useState("");
@@ -3647,7 +3677,7 @@ export default function Home() {
   const [typingRoundSize, setTypingRoundSize] = useState<TypingRoundSize>(10);
   const [typingRoundSeed, setTypingRoundSeed] = useState(0);
   const [typingTimerLevel, setTypingTimerLevel] = useState<TypingTimerLevel>("normal");
-  const [typingToneSelections, setTypingToneSelections] = useState<number[]>([]);
+  const [typingToneSelections, setTypingToneSelections] = useState<Record<string, number>>({});
   const [typingSecondsLeft, setTypingSecondsLeft] = useState(typingTimerSeconds.normal);
   const [typingTimerRunning, setTypingTimerRunning] = useState(false);
   const [typingInput, setTypingInput] = useState("");
@@ -3803,6 +3833,8 @@ export default function Home() {
   }, [lesson, selectedSpellInitial, selectedSpellFinal]);
 
   useEffect(() => {
+    const selectedInitialIndex = languagePack.initials.items.indexOf(selectedCard);
+    const nextInitial = languagePack.initials.items[(selectedInitialIndex + 1) % languagePack.initials.items.length];
     const imageSources = [
       "/know/tone-eagle.png",
       "/know/tone-bird.png",
@@ -3812,6 +3844,7 @@ export default function Home() {
       "/assets/games/pinyin-poison/poison-cloud.png",
       "/assets/games/pinyin-poison/poison-bottle.png",
       lesson === "initials" ? (languagePack.initials.examples[selectedCard] ?? languagePack.initials.examples.b).image : undefined,
+      lesson === "initials" ? (languagePack.initials.examples[nextInitial] ?? languagePack.initials.examples.b).image : undefined,
       ...(section === "practice" && practiceLesson === "loanwordListening" ? loanwordItems.map((item) => item.image) : []),
     ].filter((source): source is string => Boolean(source));
     const audioSources = [
@@ -4513,7 +4546,7 @@ export default function Home() {
   function resetTypingAttempt(mode = typingMode) {
     setTypingInput("");
     setTypingResult("");
-    setTypingToneSelections([]);
+    setTypingToneSelections({});
     setTypingSecondsLeft(typingTimerSeconds[typingTimerLevel]);
     setTypingTimerRunning(typingStarted && mode === "advanced");
   }
@@ -4527,7 +4560,7 @@ export default function Home() {
     setTypingMode(mode);
     setTypingInput("");
     setTypingResult("");
-    setTypingToneSelections([]);
+    setTypingToneSelections({});
     setTypingSecondsLeft(typingTimerSeconds[typingTimerLevel]);
     setTypingTimerRunning(typingStarted && mode === "advanced");
   }
@@ -4546,14 +4579,14 @@ export default function Home() {
     setTypingStarted(true);
     setTypingInput("");
     setTypingResult("");
-    setTypingToneSelections([]);
+    setTypingToneSelections({});
     setTypingSecondsLeft(typingTimerSeconds[typingTimerLevel]);
     setTypingTimerRunning(typingMode === "advanced");
   }
 
   function submitTypingExercise() {
     const correct = typingMode === "beginner"
-      ? typingExercise.tones.every((tone, index) => typingToneSelections[index] === tone)
+      ? typingExercise.tones.every((tone, index) => typingToneSelections[`${typingExercise.id}-${index}`] === tone)
       : normalizeTypingInput(typingInput) === typingNumericAnswer(typingExercise);
     setTypingTimerRunning(false);
     setTypingResult(correct ? "correct" : "wrong");
@@ -4728,8 +4761,8 @@ export default function Home() {
     clearSpeakingRecording();
     setSelectedSpeakTopic(key);
     setSelectedSpeakIndex(0);
-    setShowSpeakAll(false);
     setShowSpeakPattern(false);
+    setShowSpeakSentence(false);
   }
 
   function selectSpeakingItem(index: number) {
@@ -4737,6 +4770,7 @@ export default function Home() {
     clearSpeakingRecording();
     setSelectedSpeakIndex(index);
     setShowSpeakPattern(false);
+    setShowSpeakSentence(false);
   }
 
   function toggleSpeakingComplete(id: string) {
@@ -5041,7 +5075,9 @@ export default function Home() {
                     ? renderPinyinLines(activeTwister.pinyinLines)
                     : renderPinyinPhraseGroups(activeTwister.pinyin, twisterPinyinGroups[activeTwister.id])}
                 </p>
-                <h3>{activeTwister.zh}</h3>
+                {activeTwister.hanziLines
+                  ? <h3 className="twister-hanzi-lines">{renderHanziLines(activeTwister.hanziLines)}</h3>
+                  : <h3>{activeTwister.zh}</h3>}
                 <small>{ui.focus}: {activeTwister.focus}</small>
               </div>
 
@@ -5260,13 +5296,12 @@ export default function Home() {
                         {[1, 2, 3, 4, 5].map((tone) => (
                           <button
                             key={tone}
-                            className={typingToneSelections[syllableIndex] === tone ? "active" : ""}
+                            className={typingToneSelections[`${typingExercise.id}-${syllableIndex}`] === tone ? "active" : ""}
                             onClick={() => {
-                              setTypingToneSelections((current) => {
-                                const next = [...current];
-                                next[syllableIndex] = tone;
-                                return next;
-                              });
+                              setTypingToneSelections((current) => ({
+                                ...current,
+                                [`${typingExercise.id}-${syllableIndex}`]: tone,
+                              }));
                               setTypingResult("");
                             }}
                             aria-label={`${syllable} ${tone === 5 ? "轻声" : tone}`}
@@ -5316,6 +5351,7 @@ export default function Home() {
                 <strong>{isCorrect ? "✓" : "×"}</strong>
                 {(typingMode === "advanced" || typingMode === "intermediate" || !isCorrect) && <span className="typing-result-word">{typingExercise.icon} {typingExercise.zh}</span>}
                 <span data-pinyin-zoom={answer} data-pinyin-speech={typingExercise.zh} role="button" tabIndex={0}>{answer}</span>
+                {language !== "zh" && <small className="typing-result-meaning">{typingExercise.meaning[language]}</small>}
               </div>
             )}
           </article>
@@ -5697,20 +5733,82 @@ export default function Home() {
             <section className="sandhi-third-section">
               {toneSandhiStage === "learn" && (
                 <div className="sandhi-third-learn lesson-slide-stage">
-                  <article className="sandhi-rule-card two-thirds lesson-focus-card">
-                    <button className="sandhi-rule-trigger" onClick={() => setToneSandhiSlide((slide) => slide === 0 ? -1 : 0)} aria-expanded={toneSandhiSlide === 0}>
-                      <span className="sandhi-rule-visual" aria-hidden="true"><span className="tone-shape third">∨</span><b>+</b><span className="tone-shape third">∨</span><b>→</b><span className="tone-shape second">／</span><b>+</b><span className="tone-shape third">∨</span></span>
-                      <strong>3 + 3 → 2 + 3</strong>
-                    </button>
-                    {toneSandhiSlide === 0 && <button className="sandhi-rule-example" onClick={() => speak("你好")}><img src="/icons/listen.png" alt="" /><span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好">nǐ hǎo → <em>ní</em> hǎo</span></button>}
-                  </article>
-                  <article className="sandhi-rule-card half-third lesson-focus-card">
-                    <button className="sandhi-rule-trigger" onClick={() => setToneSandhiSlide((slide) => slide === 1 ? -1 : 1)} aria-expanded={toneSandhiSlide === 1}>
-                      <span className="sandhi-half-third-visual" aria-hidden="true"><span className="tone-shape third">∨</span><b>→</b><span className="tone-shape third">⌣</span></span>
-                      <strong>3 + 1 / 2 / 4 / 轻声</strong>
-                    </button>
-                    {toneSandhiSlide === 1 && <button className="sandhi-rule-example" onClick={() => speak("很好")}><img src="/icons/listen.png" alt="" /><span data-pinyin-zoom="hěn hǎo" data-pinyin-speech="很好">hěn hǎo</span></button>}
-                  </article>
+                  <span className="lesson-slide-eyebrow">{slideCopy.progress} {toneSandhiSlide + 1} / 3</span>
+
+                  {toneSandhiSlide === 0 && (
+                    <div className="lesson-slide-content">
+                      <div className="sandhi-demo-grid">
+                        <article className="sandhi-pitch-demo written">
+                          <header>
+                            <span>{sandhiCopy.writtenForm}</span>
+                            <strong data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</strong>
+                          </header>
+                          <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.writtenForm}: nǐ hǎo`}>
+                            {[24, 54, 84, 114, 144].map((y, index) => (
+                              <g key={y} className="sandhi-pitch-gridline">
+                                <line x1="12" y1={y} x2="308" y2={y} />
+                                <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
+                              </g>
+                            ))}
+                            <path className="sandhi-pitch-path first" d="M22 84 C54 137 88 153 116 144 C135 137 146 82 151 30" />
+                            <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
+                            <text className="sandhi-syllable-label first" x="88" y="164" textAnchor="middle">nǐ</text>
+                            <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
+                          </svg>
+                        </article>
+                        <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
+                        <article className="sandhi-pitch-demo spoken">
+                          <header>
+                            <span>{sandhiCopy.actualSound}</span>
+                            <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</strong>
+                            <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
+                          </header>
+                          <svg viewBox="0 0 320 170" role="img" aria-label={`${sandhiCopy.actualSound}: ní hǎo`}>
+                            {[24, 54, 84, 114, 144].map((y, index) => (
+                              <g key={y} className="sandhi-pitch-gridline">
+                                <line x1="12" y1={y} x2="308" y2={y} />
+                                <text x="304" y={y - 5} textAnchor="end">{5 - index}</text>
+                              </g>
+                            ))}
+                            <path className="sandhi-pitch-path changed" d="M22 112 Q84 76 151 24" />
+                            <path className="sandhi-pitch-path second" d="M170 84 C202 137 236 153 264 144 C283 137 294 82 299 30" />
+                            <text className="sandhi-syllable-label changed" x="88" y="164" textAnchor="middle">ní</text>
+                            <text className="sandhi-syllable-label second" x="235" y="164" textAnchor="middle">hǎo</text>
+                          </svg>
+                        </article>
+                      </div>
+                    </div>
+                  )}
+
+                  {toneSandhiSlide === 1 && (
+                    <article className="sandhi-rule-card two-thirds lesson-focus-card">
+                      <div className="sandhi-rule-visual" aria-hidden="true">
+                        <span className="tone-shape third">∨</span><b>+</b><span className="tone-shape third">∨</span><b>→</b><span className="tone-shape second">／</span><b>+</b><span className="tone-shape third">∨</span>
+                      </div>
+                      <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /><span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好">nǐ hǎo</span></button>
+                    </article>
+                  )}
+
+                  {toneSandhiSlide === 2 && (
+                    <article className="sandhi-rule-card half-third lesson-focus-card">
+                      <div className="sandhi-half-third-visual" aria-hidden="true">
+                        <svg viewBox="0 0 250 90">
+                          <path className="full-third" d="M14 26 C52 76 89 78 123 24" />
+                          <path className="cut-third" d="M142 26 C174 72 205 74 232 68" />
+                          <line x1="126" y1="10" x2="126" y2="80" />
+                        </svg>
+                      </div>
+                      <button onClick={(event) => {
+                        if ((event.target as Element).closest("[data-pinyin-zoom]")) return;
+                        speak("很忙");
+                      }} aria-label={`${sandhiCopy.listen} 很忙`}>
+                        <img src="/icons/listen.png" alt="" />
+                        <span data-pinyin-zoom="hěn máng" data-pinyin-speech="很忙">hěn máng</span>
+                      </button>
+                    </article>
+                  )}
+
+                  <LessonSlideNav index={toneSandhiSlide} total={3} copy={slideCopy} onChange={setToneSandhiSlide} />
                 </div>
               )}
 
@@ -5906,9 +6004,8 @@ export default function Home() {
       const example = languagePack.initials.examples[selectedCard] ?? languagePack.initials.examples.b;
       const pinyinParts = splitPinyinForInitial(example.pinyin, selectedCard);
       const referenceText = pronunciationMode ? pronunciation[pronunciationMode] ?? (pronunciationMode === "en" ? "No exact sound" : "같은 발음 없음") : "";
-      const selectedImage = !selectedInitialImageFailed && selectedInitialImageUrl
-        ? selectedInitialImageUrl
-        : legacyInitialImages[selectedCard] || example.image;
+      const selectedImage = example.image
+        || (!selectedInitialImageFailed && selectedInitialImageUrl ? selectedInitialImageUrl : legacyInitialImages[selectedCard]);
       const pinyinClassName = example.pinyin.length > 7 ? "example-pinyin long" : "example-pinyin";
       const wordClassName = example.word.length > 3 ? "example-word long" : "example-word";
       const exampleMeaning = example.meaning[language] === example.word ? example.meaning.en : example.meaning[language];
@@ -6290,22 +6387,8 @@ export default function Home() {
 
           <div className="speak-detail-tools">
             <button className="secondary" onClick={() => setShowSpeakPattern((value) => !value)}>{showSpeakPattern ? ui.hidePattern : ui.viewPattern}</button>
-            <button className="secondary" onClick={() => setShowSpeakAll((value) => !value)}>{showSpeakAll ? ui.singleCard : ui.viewAll}</button>
+            <button className="secondary" onClick={() => setShowSpeakSentence((value) => !value)}>{showSpeakSentence ? ui.singleCard : ui.sayIt}</button>
           </div>
-
-          {showSpeakAll && (
-            <div className={`speak-word-tabs speak-tabs-${topic.key}`}>
-              {topic.items.map((item, index) => (
-                <button
-                  key={`${item.word}-${index}`}
-                  className={itemIndex === index ? "active" : ""}
-                  onClick={() => selectSpeakingItem(index)}
-                >
-                  {item.word}
-                </button>
-              ))}
-            </div>
-          )}
 
           {showSpeakPattern && (
             <section className={`speak-patterns speak-patterns-${topic.key}`} aria-label={ui.pattern}>
@@ -6326,7 +6409,7 @@ export default function Home() {
             </section>
           )}
 
-          <div className={`speak-learning-stage speak-stage-${topic.key}`}>
+          <div className={`speak-learning-stage speak-stage-${topic.key} ${showSpeakSentence ? "show-sentence" : ""}`}>
             <article className="speak-word-card">
               <span className="speak-vocabulary-label">{ui.vocabulary}</span>
               <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">
@@ -6355,28 +6438,30 @@ export default function Home() {
               </div>
             </article>
 
-            <article className="speak-sentence-card">
-              <span className="speak-sentence-label">{ui.sayIt}</span>
-              <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeItem.sentence.pinyin)}</p>
-              <h3>{activeItem.sentence.zh}</h3>
-              {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
-              <div className="speak-command-row sentence-actions">
-                <button onClick={() => speak(activeItem.sentence.zh)} aria-label={ui.listenSentence} title={ui.listenSentence}>
-                  <img src="/icons/listen.png" alt="" />
-                  <span>{ui.listenSentence}</span>
-                </button>
-                <button
-                  className={recordingTarget === "sentence" ? "recording" : ""}
-                  onClick={() => toggleSpeakingRecording("sentence", activeItem.sentence.zh, completionId)}
-                  disabled={Boolean(recordingTarget && recordingTarget !== "sentence")}
-                  aria-label={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
-                  title={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
-                >
-                  <i aria-hidden="true">{recordingTarget === "sentence" ? "■" : "●"}</i>
-                  <span>{recordingTarget === "sentence" ? ui.stop : ui.recordSentence}</span>
-                </button>
-              </div>
-            </article>
+            {showSpeakSentence && (
+              <article className="speak-sentence-card">
+                <span className="speak-sentence-label">{ui.sayIt}</span>
+                <p data-pinyin-zoom={activeItem.sentence.pinyin} data-pinyin-speech={activeItem.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeItem.sentence.pinyin)}</p>
+                <h3>{activeItem.sentence.zh}</h3>
+                {language !== "zh" && <strong>{activeItem.sentence.meaning[language]}</strong>}
+                <div className="speak-command-row sentence-actions">
+                  <button onClick={() => speak(activeItem.sentence.zh)} aria-label={ui.listenSentence} title={ui.listenSentence}>
+                    <img src="/icons/listen.png" alt="" />
+                    <span>{ui.listenSentence}</span>
+                  </button>
+                  <button
+                    className={recordingTarget === "sentence" ? "recording" : ""}
+                    onClick={() => toggleSpeakingRecording("sentence", activeItem.sentence.zh, completionId)}
+                    disabled={Boolean(recordingTarget && recordingTarget !== "sentence")}
+                    aria-label={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
+                    title={recordingTarget === "sentence" ? ui.stop : ui.recordSentence}
+                  >
+                    <i aria-hidden="true">{recordingTarget === "sentence" ? "■" : "●"}</i>
+                    <span>{recordingTarget === "sentence" ? ui.stop : ui.recordSentence}</span>
+                  </button>
+                </div>
+              </article>
+            )}
           </div>
 
           {(recordingUrl || recordingError || speakingScore) && (
