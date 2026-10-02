@@ -3298,17 +3298,17 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const copy = {
     zh: {
       title: "拼音节奏挑战", mode: ["课堂模式", "单人模式"], categories: ["声母", "单韵母", "复韵母", "前鼻韵母", "后鼻韵母", "整体认读", "声调", "综合"],
-      group: "声母分组", mixed: "混合挑战", start: "开始", pause: "暂停", resume: "继续", replay: "重播", speed: "速度", recorded: "本轮录音已保存", record: "录音", stop: "停止录音", complete: "完成", next: "下一轮",
+      group: "声母分组", mixed: "混合挑战", start: "开始", pause: "暂停", resume: "继续", replay: "重播", speed: "速度", recorded: "本轮录音已保存", playback: "回听", record: "录音", stop: "停止录音", complete: "完成", next: "下一轮",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "停", back: "返回游戏列表",
     },
     ko: {
       title: "병음 리듬 챌린지", mode: ["수업 모드", "개인 모드"], categories: ["성모", "단운모", "복운모", "앞비음", "뒤비음", "전체 인식", "성조", "혼합"],
-      group: "성모 그룹", mixed: "혼합 도전", start: "시작", pause: "일시정지", resume: "계속", replay: "다시", speed: "속도", recorded: "이번 라운드 녹음이 저장되었어요", record: "녹음", stop: "녹음 종료", complete: "완료", next: "다음 라운드",
+      group: "성모 그룹", mixed: "혼합 도전", start: "시작", pause: "일시정지", resume: "계속", replay: "다시", speed: "속도", recorded: "이번 라운드 녹음이 저장되었어요", playback: "다시 듣기", record: "녹음", stop: "녹음 종료", complete: "완료", next: "다음 라운드",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "멈춤", back: "게임 목록으로",
     },
     en: {
       title: "Pinyin Beat Challenge", mode: ["Classroom", "Solo"], categories: ["Initials", "Simple finals", "Compound finals", "Front nasal", "Back nasal", "Whole syllables", "Tones", "Mixed"],
-      group: "Initial group", mixed: "Mixed challenge", start: "Start", pause: "Pause", resume: "Resume", replay: "Replay", speed: "Speed", recorded: "Round recording saved", record: "Record", stop: "Stop recording", complete: "Complete", next: "Next round",
+      group: "Initial group", mixed: "Mixed challenge", start: "Start", pause: "Pause", resume: "Resume", replay: "Replay", speed: "Speed", recorded: "Round recording saved", playback: "Playback", record: "Record", stop: "Stop recording", complete: "Complete", next: "Next round",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "Stop", back: "Back to games",
     },
   }[language];
@@ -3326,11 +3326,14 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const [speedOffset, setSpeedOffset] = useState(0);
   const [recording, setRecording] = useState(false);
   const [recorded, setRecorded] = useState(false);
+  const [recordingUrl, setRecordingUrl] = useState("");
   const trackRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<ReturnType<typeof window.setInterval> | null>(null);
   const beatOrderRef = useRef<number[]>([]);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const recordingChunksRef = useRef<Blob[]>([]);
+  const recordingUrlRef = useRef("");
 
   const bpm = Math.max(75, bpmByDifficulty[difficulty] + speedOffset);
   const roundBpm = bpm + (round >= 4 ? 12 : 0);
@@ -3428,7 +3431,20 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
-      recorder.onstop = () => setRecorded(true);
+      if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
+      recordingUrlRef.current = "";
+      setRecordingUrl("");
+      recordingChunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) recordingChunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(recordingChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        const nextUrl = URL.createObjectURL(blob);
+        recordingUrlRef.current = nextUrl;
+        setRecordingUrl(nextUrl);
+        setRecorded(true);
+      };
       streamRef.current = stream;
       recorderRef.current = recorder;
       recorder.start();
@@ -3442,6 +3458,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     clearTimer();
     trackRef.current?.pause();
     stopRecording();
+    if (recordingUrlRef.current) URL.revokeObjectURL(recordingUrlRef.current);
   }, []);
 
   useEffect(() => {
@@ -3490,6 +3507,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
           <span>{copy.speed}</span><button onClick={() => setSpeedOffset((value) => Math.max(-15, value - 5))} aria-label={`${copy.speed} -`}>−</button><button onClick={() => setSpeedOffset((value) => Math.min(15, value + 5))} aria-label={`${copy.speed} +`}>+</button>
           {mode === "solo" && <button onClick={toggleRecording}>{recording ? copy.stop : copy.record}</button>}
           {recorded && <small className="beat-recorded">✓ {copy.recorded}</small>}
+          {recordingUrl && <label className="beat-playback">{copy.playback}<audio controls src={recordingUrl} /></label>}
           {status === "done" && <strong className="beat-finish">✓ {copy.complete}</strong>}
         </footer>
       </>}

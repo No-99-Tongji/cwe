@@ -3403,6 +3403,8 @@ body {
 .custom-main-card .beat-controls .beat-start-button { border-color: #9cdab5; background: #e4f8ea; color: #28764c; box-shadow: 0 3px 0 #bfe3cb; }
 .custom-main-card .beat-controls > span { margin-left: 8px; color: #73869a; font-size: 13px; font-weight: 900; }
 .custom-main-card .beat-recorded, .custom-main-card .beat-finish { color: #35835a; font-size: 13px; font-weight: 900; }
+.custom-main-card .beat-playback { display: inline-flex; align-items: center; gap: 6px; color: #35835a; font-size: 13px; font-weight: 900; }
+.custom-main-card .beat-playback audio { width: 150px; height: 32px; }
 
 @media (max-width: 760px) {
   .custom-main-card .game-list-grid { grid-template-columns: minmax(0, 420px); }
