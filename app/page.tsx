@@ -26,7 +26,8 @@ type PracticeKind =
   | "selfIntroSpeaking"
   | "typingWriting"
   | "playGameList"
-  | "playComingSoon";
+  | "playComingSoon"
+  | "playBeatChallenge";
 type LoanwordLevel = 1 | 2 | 3;
 type LoanwordMode = "levels" | "all";
 type LoanwordAudience = "kids" | "adult";
@@ -79,6 +80,10 @@ type PotionContentCategory = "initials" | "finals" | "pairs" | "syllables" | "to
 type PotionBoardSize = "small" | "standard" | "large";
 type PotionGameStatus = "setup" | "poisonSetup" | "play" | "selected" | "safe" | "poison" | "result";
 type PotionPlayer = "a" | "b";
+type BeatContentCategory = "initials" | "simpleFinals" | "compoundFinals" | "frontNasal" | "backNasal" | "overall" | "tones" | "mixed";
+type BeatDifficulty = "easy" | "normal" | "hard";
+type BeatMode = "classroom" | "solo";
+type BeatGameStatus = "setup" | "ready" | "running" | "paused" | "done";
 type PotionBoardCell = {
   id: string;
   label: string;
@@ -105,6 +110,7 @@ const presentationPracticeOrder: PracticeKind[] = [
   "typingWriting",
   "playGameList",
   "playComingSoon",
+  "playBeatChallenge",
 ];
 type PinyinZoomState = {
   display: string;
@@ -1717,7 +1723,7 @@ const practiceMenu = [
   { key: "practiceRead", items: [{ practice: "tongueTwisterReading" }] },
   { key: "practiceSpeak", items: [{ practice: "dailySpeaking" }, { practice: "selfIntroSpeaking" }] },
   { key: "practiceWrite", items: [{ practice: "typingWriting" }] },
-  { key: "practicePlay", items: [{ practice: "playComingSoon" }] },
+  { key: "practicePlay", items: [{ practice: "playGameList" }] },
 ] as const satisfies ReadonlyArray<{
   key: GroupKey;
   items: ReadonlyArray<{ practice: PracticeKind }>;
@@ -2416,6 +2422,7 @@ const practiceUi: Record<Language, {
       typingWriting: "打字练习",
       playGameList: "游戏区",
       playComingSoon: "女巫的拼音毒药",
+      playBeatChallenge: "拼音节奏挑战",
     },
     subtitles: {
       loanwordListening: "听主题音乐，寻找对应的中文拼音，再大声读出来。",
@@ -2425,6 +2432,7 @@ const practiceUi: Record<Language, {
       typingWriting: "根据汉字输入带声调的完整拼音。",
       playGameList: "选择一个游戏开始。",
       playComingSoon: "读出拼音，轮流避开对方藏起来的毒药。",
+      playBeatChallenge: "跟着节拍读出高亮的拼音格。",
     },
     listen: "听发音",
     choose: "选择答案",
@@ -2446,6 +2454,7 @@ const practiceUi: Record<Language, {
       typingWriting: "타이핑 연습",
       playGameList: "게임 목록",
       playComingSoon: "마녀의 병음 독약",
+      playBeatChallenge: "병음 리듬 챌린지",
     },
     subtitles: {
       loanwordListening: "테마 음악을 듣고 알맞은 중국어 병음을 찾은 뒤 소리 내어 읽어 보세요.",
@@ -2455,6 +2464,7 @@ const practiceUi: Record<Language, {
       typingWriting: "한자를 보고 성조가 있는 병음을 입력하세요.",
       playGameList: "게임을 선택하세요.",
       playComingSoon: "병음을 읽고 번갈아 독약을 피해 보세요.",
+      playBeatChallenge: "박자에 맞춰 강조된 병음을 읽어 보세요.",
     },
     listen: "발음 듣기",
     choose: "정답 선택",
@@ -2476,6 +2486,7 @@ const practiceUi: Record<Language, {
       typingWriting: "Typing Practice",
       playGameList: "Games",
       playComingSoon: "Pinyin Poison",
+      playBeatChallenge: "Pinyin Beat Challenge",
     },
     subtitles: {
       loanwordListening: "Hear the theme, find its Chinese pinyin, then read it aloud.",
@@ -2485,6 +2496,7 @@ const practiceUi: Record<Language, {
       typingWriting: "Type the complete pinyin with tone marks for each word.",
       playGameList: "Choose a game to begin.",
       playComingSoon: "Read the pinyin and take turns avoiding hidden poison.",
+      playBeatChallenge: "Read each highlighted pinyin tile on the beat.",
     },
     listen: "Listen",
     choose: "Choose an answer",
@@ -3260,6 +3272,229 @@ function usePotionSounds(status: PotionGameStatus) {
   }, [status, muted]);
 
   return { muted, setMuted, play, playHover, stopBubbles };
+}
+
+const beatInitialGroups = [
+  ["b", "p", "m", "f"],
+  ["d", "t", "n", "l"],
+  ["g", "k", "h"],
+  ["j", "q", "x"],
+  ["zh", "ch", "sh", "r"],
+  ["z", "c", "s"],
+] as const;
+
+function beatPool(category: BeatContentCategory, initialGroup: number) {
+  if (category === "initials") return initialGroup === beatInitialGroups.length ? initials : [...beatInitialGroups[initialGroup]];
+  if (category === "simpleFinals") return [...languagePack.finals.simple];
+  if (category === "compoundFinals") return [...languagePack.finals.compound];
+  if (category === "frontNasal") return [...languagePack.finals.frontNasal];
+  if (category === "backNasal") return [...languagePack.finals.backNasal];
+  if (category === "overall") return [...languagePack.specialReadings];
+  if (category === "tones") return Object.entries(toneForms).slice(0, 3).flatMap(([, forms]) => forms);
+  return [...initials, ...languagePack.finals.simple, ...languagePack.finals.compound, ...languagePack.specialReadings];
+}
+
+function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit: () => void }) {
+  const copy = {
+    zh: {
+      title: "拼音节奏挑战", mode: ["课堂模式", "单人模式"], categories: ["声母", "单韵母", "复韵母", "前鼻韵母", "后鼻韵母", "整体认读", "声调", "综合"],
+      group: "声母分组", mixed: "混合挑战", start: "开始", pause: "暂停", resume: "继续", replay: "重播", speed: "速度", recorded: "本轮录音已保存", record: "录音", stop: "停止录音", complete: "完成", next: "下一轮",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "停", back: "返回游戏列表",
+    },
+    ko: {
+      title: "병음 리듬 챌린지", mode: ["수업 모드", "개인 모드"], categories: ["성모", "단운모", "복운모", "앞비음", "뒤비음", "전체 인식", "성조", "혼합"],
+      group: "성모 그룹", mixed: "혼합 도전", start: "시작", pause: "일시정지", resume: "계속", replay: "다시", speed: "속도", recorded: "이번 라운드 녹음이 저장되었어요", record: "녹음", stop: "녹음 종료", complete: "완료", next: "다음 라운드",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "멈춤", back: "게임 목록으로",
+    },
+    en: {
+      title: "Pinyin Beat Challenge", mode: ["Classroom", "Solo"], categories: ["Initials", "Simple finals", "Compound finals", "Front nasal", "Back nasal", "Whole syllables", "Tones", "Mixed"],
+      group: "Initial group", mixed: "Mixed challenge", start: "Start", pause: "Pause", resume: "Resume", replay: "Replay", speed: "Speed", recorded: "Round recording saved", record: "Record", stop: "Stop recording", complete: "Complete", next: "Next round",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "Stop", back: "Back to games",
+    },
+  }[language];
+  const bpmByDifficulty: Record<BeatDifficulty, number> = { easy: 96, normal: 126, hard: 152 };
+  const categoryKeys: BeatContentCategory[] = ["initials", "simpleFinals", "compoundFinals", "frontNasal", "backNasal", "overall", "tones", "mixed"];
+  const [mode, setMode] = useState<BeatMode>("classroom");
+  const [category, setCategory] = useState<BeatContentCategory>("initials");
+  const [initialGroup, setInitialGroup] = useState(0);
+  const [difficulty, setDifficulty] = useState<BeatDifficulty>("easy");
+  const [round, setRound] = useState(1);
+  const [tiles, setTiles] = useState<string[]>([]);
+  const [beatOrder, setBeatOrder] = useState<number[]>([]);
+  const [beatIndex, setBeatIndex] = useState(-1);
+  const [status, setStatus] = useState<BeatGameStatus>("setup");
+  const [speedOffset, setSpeedOffset] = useState(0);
+  const [recording, setRecording] = useState(false);
+  const [recorded, setRecorded] = useState(false);
+  const trackRef = useRef<HTMLAudioElement | null>(null);
+  const timerRef = useRef<ReturnType<typeof window.setInterval> | null>(null);
+  const beatOrderRef = useRef<number[]>([]);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const bpm = Math.max(75, bpmByDifficulty[difficulty] + speedOffset);
+  const roundBpm = bpm + (round >= 4 ? 12 : 0);
+  const activeTileIndex = beatIndex >= 0 ? beatOrder[beatIndex] : -1;
+
+  function clearTimer() {
+    if (timerRef.current) window.clearInterval(timerRef.current);
+    timerRef.current = null;
+  }
+
+  function stopRecording() {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setRecording(false);
+  }
+
+  function createRound(nextRound: number) {
+    const counts: Record<BeatDifficulty, number> = {
+      easy: 4 + ((nextRound - 1) % 3),
+      normal: 6 + ((nextRound - 1) % 3),
+      hard: 8 + ((nextRound - 1) % 5),
+    };
+    const basePool = beatPool(category, initialGroup);
+    const pool = nextRound === 1 ? basePool : shuffle(basePool);
+    const nextTiles = Array.from({ length: counts[difficulty] }, (_, index) => pool[index % pool.length]);
+    if ((difficulty === "hard" || nextRound >= 4) && nextTiles.length > 4) nextTiles[nextTiles.length - 1] = "×";
+    const naturalOrder = nextTiles.map((_, index) => index);
+    const nextOrder = nextRound === 1
+      ? naturalOrder
+      : nextRound === 2
+        ? [...naturalOrder.slice(1), naturalOrder[0]]
+        : shuffle(naturalOrder);
+    setTiles(nextTiles);
+    beatOrderRef.current = nextOrder;
+    setBeatOrder(nextOrder);
+    setBeatIndex(-1);
+    setRecorded(false);
+  }
+
+  function finishRound() {
+    clearTimer();
+    trackRef.current?.pause();
+    stopRecording();
+    if (round === 5) {
+      setStatus("done");
+      return;
+    }
+    const nextRound = round + 1;
+    setRound(nextRound);
+    createRound(nextRound);
+    setStatus("ready");
+  }
+
+  function runBeats() {
+    clearTimer();
+    const interval = Math.round(60000 / roundBpm);
+    timerRef.current = window.setInterval(() => {
+      setBeatIndex((current) => {
+        const next = current + 1;
+        if (next >= beatOrderRef.current.length) {
+          window.setTimeout(finishRound, 0);
+          return current;
+        }
+        return next;
+      });
+    }, interval);
+  }
+
+  function startRound(fromBeginning = true) {
+    if (!tiles.length || fromBeginning) createRound(round);
+    window.setTimeout(() => {
+      setBeatIndex(0);
+      setStatus("running");
+      const track = trackRef.current;
+      if (track) {
+        if (fromBeginning) track.currentTime = 0;
+        void track.play().catch(() => undefined);
+      }
+      runBeats();
+    }, fromBeginning ? 0 : 0);
+  }
+
+  function pauseRound() {
+    clearTimer();
+    trackRef.current?.pause();
+    setStatus("paused");
+  }
+
+  async function toggleRecording() {
+    if (recording) {
+      stopRecording();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      recorder.onstop = () => setRecorded(true);
+      streamRef.current = stream;
+      recorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch {
+      setRecording(false);
+    }
+  }
+
+  useEffect(() => () => {
+    clearTimer();
+    trackRef.current?.pause();
+    stopRecording();
+  }, []);
+
+  useEffect(() => {
+    if (status === "running") runBeats();
+  }, [roundBpm]);
+
+  const beginSetup = () => {
+    setRound(1);
+    createRound(1);
+    setBeatIndex(0);
+    setStatus("running");
+    const track = trackRef.current;
+    if (track) {
+      track.currentTime = 0;
+      void track.play().catch(() => undefined);
+    }
+    runBeats();
+  };
+
+  return (
+    <section className="pinyin-beat-game">
+      <audio ref={trackRef} src="/audio/games/pinyin-beat-challenge.mp3" preload="auto" />
+      <header className="beat-game-toolbar">
+        <button className="beat-back-button" onClick={onExit} aria-label={copy.back} title={copy.back}><img src="/icons/arrow-back.png" alt="" /></button>
+        <div><h3>{copy.title}</h3><span>{copy.round} {round} / 5</span></div>
+        <strong>{roundBpm} {copy.bpm}</strong>
+      </header>
+
+      {status === "setup" && <div className="beat-setup">
+        <div className="beat-segment" role="group" aria-label={copy.title}>{(["classroom", "solo"] as BeatMode[]).map((item, index) => <button key={item} className={mode === item ? "active" : ""} onClick={() => setMode(item)}>{copy.mode[index]}</button>)}</div>
+        <div className="beat-choice-grid" role="group" aria-label={copy.title}>{categoryKeys.map((item, index) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{copy.categories[index]}</button>)}</div>
+        {category === "initials" && <label className="beat-select-label">{copy.group}<select value={initialGroup} onChange={(event) => setInitialGroup(Number(event.target.value))}>{beatInitialGroups.map((group, index) => <option value={index} key={group.join("-")}>{group.join(" ")}</option>)}<option value={beatInitialGroups.length}>{copy.mixed}</option></select></label>}
+        <div className="beat-segment" role="group" aria-label={copy.title}>{(["easy", "normal", "hard"] as BeatDifficulty[]).map((item, index) => <button key={item} className={difficulty === item ? "active" : ""} onClick={() => setDifficulty(item)}>{copy.difficulties[index]}<small>{bpmByDifficulty[item]} BPM</small></button>)}</div>
+        <button className="beat-start-button" onClick={beginSetup}>{copy.start}</button>
+      </div>}
+
+      {status !== "setup" && <>
+        <div className={`beat-grid beat-grid-${difficulty}`} role="grid" aria-label={copy.title}>
+          {tiles.map((tile, index) => <div key={`${tile}-${index}`} role="gridcell" className={`beat-tile ${activeTileIndex === index ? "active" : ""} ${tile === "×" ? "stop" : ""}`}>{tile === "×" ? <><b>×</b><small>{copy.stop}</small></> : renderPinyinText(tile)}</div>)}
+        </div>
+        <footer className="beat-controls">
+          {status === "ready" && <button className="beat-start-button" onClick={() => startRound(true)}>{copy.start}</button>}
+          {status === "running" && <button onClick={pauseRound}>{copy.pause}</button>}
+          {status === "paused" && <button className="beat-start-button" onClick={() => startRound(false)}>{copy.resume}</button>}
+          <button onClick={() => startRound(true)}>{copy.replay}</button>
+          <span>{copy.speed}</span><button onClick={() => setSpeedOffset((value) => Math.max(-15, value - 5))} aria-label={`${copy.speed} -`}>−</button><button onClick={() => setSpeedOffset((value) => Math.min(15, value + 5))} aria-label={`${copy.speed} +`}>+</button>
+          {mode === "solo" && <button onClick={toggleRecording}>{recording ? copy.stop : copy.record}</button>}
+          {recorded && <small className="beat-recorded">✓ {copy.recorded}</small>}
+          {status === "done" && <strong className="beat-finish">✓ {copy.complete}</strong>}
+        </footer>
+      </>}
+    </section>
+  );
 }
 
 function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Language; onPlayPinyin: (pinyin: string) => void; onExit: () => void }) {
@@ -5444,9 +5679,17 @@ export default function Home() {
               <CourseImage src="/assets/games/pinyin-poison/witch-pig.png" alt="" priority />
               <span><strong>{practiceUi[language].labels.playComingSoon}</strong><small>{practiceUi[language].subtitles.playComingSoon}</small></span>
             </button>
+            <button className="game-list-card beat-game-list-card" onClick={() => setPracticeLesson("playBeatChallenge")}>
+              <span className="beat-game-list-icon" aria-hidden="true">♫</span>
+              <span><strong>{practiceUi[language].labels.playBeatChallenge}</strong><small>{practiceUi[language].subtitles.playBeatChallenge}</small></span>
+            </button>
           </div>
         </>
       );
+    }
+
+    if (practiceLesson === "playBeatChallenge") {
+      return <PinyinBeatChallenge language={language} onExit={() => setPracticeLesson("playGameList")} />;
     }
 
     return <PinyinPotionGame language={language} onPlayPinyin={playPinyinSequence} onExit={() => setPracticeLesson("playGameList")} />;
