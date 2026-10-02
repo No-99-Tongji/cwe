@@ -187,6 +187,11 @@ function renderPinyinText(text: string) {
   ));
 }
 
+function withTerminalPunctuation(text: string, punctuation: string) {
+  const trimmed = text.trim();
+  return /[。！？.!?]$/u.test(trimmed) ? trimmed : `${trimmed}${punctuation}`;
+}
+
 function renderPinyinPhraseGroups(text: string, phraseGroups?: readonly string[]) {
   const groups: string[] = phraseGroups ? [...phraseGroups] : [];
   let currentGroup = "";
@@ -596,12 +601,12 @@ const copy = {
 };
 
 const initialRows = [
-  ["b", "p", "m", "f", "d", "t", "n", "l"],
-  ["g", "k", "h", "j", "q", "x"],
-  ["zh", "ch", "sh", "r", "z", "c", "s"],
+  ["b", "p", "m", "f", "d", "t"],
+  ["n", "l", "g", "k", "h", "j"],
+  ["q", "x", "zh", "ch", "sh", "r"],
+  ["z", "c", "s", "y", "w"],
 ];
-const initialSideRows = [["y"], ["w"]];
-const initials = [...initialRows.flat(), ...initialSideRows.flat()];
+const initials = initialRows.flat();
 
 const initialPronunciation: Record<string, { en?: string; ko?: string; note?: string }> = {
   b: { en: 'as in "buddy"', ko: "뽀어" },
@@ -669,7 +674,6 @@ const initialMnemonicArt: Partial<Record<string, { src: string; alt: string; pos
 const languagePack = {
   initials: {
     rows: initialRows,
-    sideRows: initialSideRows,
     items: initials,
     pronunciation: initialPronunciation,
     examples: initialExamples,
@@ -960,7 +964,7 @@ const loanwordItems: Array<{
   meaning: Record<Language, string>;
 }> = [
   { id: "pikachu", zh: "皮卡丘", pinyin: "Píkǎqiū", audio: "/audio/loanwords/pikachu.mp3", image: "/assets/loanwords/cutouts/pikachu.png", levels: { kids: 1 }, meaning: localized("皮卡丘", "피카츄", "Pikachu") },
-  { id: "mario", zh: "玛丽奥", pinyin: "Mǎlì'ào", audio: "/audio/loanwords/mario.mp3", image: "/assets/loanwords/cutouts/mario.png", levels: { kids: 2, adult: 1 }, meaning: localized("玛丽奥", "마리오", "Mario") },
+  { id: "mario", zh: "马里奥", pinyin: "Mǎlǐào", audio: "/audio/loanwords/mario.mp3", image: "/assets/loanwords/cutouts/mario.png", levels: { kids: 2, adult: 1 }, meaning: localized("马里奥", "마리오", "Mario") },
   { id: "conan", zh: "柯南", pinyin: "Kē'nán", audio: "/audio/loanwords/conan-bgm.mp3", image: "/assets/loanwords/cutouts/conan.png", levels: { kids: 1, adult: 1 }, meaning: localized("柯南", "코난", "Conan") },
   { id: "elsa", zh: "艾莎公主", pinyin: "Àishā Gōngzhǔ", audio: "/audio/loanwords/elsa-princess.mp3", image: "/assets/loanwords/cutouts/elsa.png", levels: { kids: 1 }, meaning: localized("艾莎公主", "엘사 공주", "Princess Elsa") },
   { id: "disney", zh: "迪士尼", pinyin: "Díshìní", audio: "/audio/loanwords/disney-intro.mp3", image: "/assets/loanwords/cutouts/disney.png", levels: { kids: 2, adult: 1 }, meaning: localized("迪士尼", "디즈니", "Disney") },
@@ -1519,6 +1523,7 @@ const twisters = [
     difficulty: "medium",
     zh: "扁担长，板凳宽，扁担没有板凳宽，板凳没有扁担长。",
     pinyin: "Biǎndan cháng, bǎndèng kuān, biǎndan méiyǒu bǎndèng kuān, bǎndèng méiyǒu biǎndan cháng.",
+    hanziLines: ["扁担长，板凳宽，", "扁担没有板凳宽，", "板凳没有扁担长。"],
     focus: "b / d / ch / k",
     seconds: { slow: 14, normal: 10, fast: 8 },
   },
@@ -1545,6 +1550,7 @@ const twisters = [
     difficulty: "hard",
     zh: "石狮寺前有四十四只石狮子，寺前树上有四十四只涩柿子。",
     pinyin: "Shíshī Sì qián yǒu sìshísì zhī shí shīzi, Sì qián shù shàng yǒu sìshísì zhī sè shìzi.",
+    hanziLines: ["石狮寺前有四十四只石狮子，", "寺前树上有四十四只涩柿子。"],
     focus: "sh / s",
     seconds: { slow: 16, normal: 12, fast: 9 },
   },
@@ -1552,9 +1558,9 @@ const twisters = [
     id: 10,
     difficulty: "expert",
     zh: "七巷一个漆匠，西巷一个锡匠，七巷漆匠偷了西巷锡匠的锡，西巷锡匠拿了七巷漆匠的漆，七巷漆匠气西巷锡匠偷了漆，西巷锡匠讥七巷漆匠拿了锡。请问锡匠和漆匠，谁拿谁的锡？谁偷谁的漆？",
-    pinyin: "Qī Xiàng yí ge qījiàng, Xī Xiàng yí ge xījiàng.\nQī Xiàng qījiàng tōule Xī Xiàng xījiàng de xī, Xī Xiàng xījiàng nále Qī Xiàng qījiàng de qī.\nQī Xiàng qījiàng qì Xī Xiàng xījiàng tōule qī, Xī Xiàng xījiàng jī Qī Xiàng qījiàng nále xī.\nQǐngwèn xījiàng hé qījiàng, shéi ná shéi de xī? Shéi tōu shéi de qī?",
+    pinyin: "Qī Xiàng yī gè qījiàng, Xī Xiàng yī gè xījiàng.\nQī Xiàng qījiàng tōule Xī Xiàng xījiàng de xī, Xī Xiàng xījiàng nále Qī Xiàng qījiàng de qī.\nQī Xiàng qījiàng qì Xī Xiàng xījiàng tōule qī, Xī Xiàng xījiàng jī Qī Xiàng qījiàng nále xī.\nQǐngwèn xījiàng hé qījiàng, shéi ná shéi de xī? Shéi tōu shéi de qī?",
     pinyinLines: [
-      "Qī Xiàng yí ge qījiàng,", "Xī Xiàng yí ge xījiàng.",
+      "Qī Xiàng yī gè qījiàng,", "Xī Xiàng yī gè xījiàng.",
       "Qī Xiàng qījiàng tōule", "Xī Xiàng xījiàng de xī,",
       "Xī Xiàng xījiàng nále", "Qī Xiàng qījiàng de qī.",
       "Qī Xiàng qījiàng qì", "Xī Xiàng xījiàng tōule qī,",
@@ -1598,7 +1604,7 @@ const twisterPinyinGroups: Partial<Record<number, readonly string[]>> = {
     "Sì qián shù shàng yǒu", "sìshísì zhī sè shìzi.",
   ],
   10: [
-    "Qī Xiàng yí ge qījiàng,", "Xī Xiàng yí ge xījiàng.",
+    "Qī Xiàng yī gè qījiàng,", "Xī Xiàng yī gè xījiàng.",
     "Qī Xiàng qījiàng tōule", "Xī Xiàng xījiàng de xī,",
     "Xī Xiàng xījiàng nále", "Qī Xiàng qījiàng de qī.",
     "Qī Xiàng qījiàng qì", "Xī Xiàng xījiàng tōule qī,",
@@ -2261,7 +2267,7 @@ const yiSandhiVisualUi: Record<Language, {
 };
 
 const yiSandhiExamples = [
-  { word: "一个", written: "yī ge", spoken: "yí gè", kind: "beforeFourth", meaning: localized("一个", "한 개", "one item") },
+  { word: "一个", written: "yī gè", spoken: "yī gè", kind: "beforeFourth", meaning: localized("一个", "한 개", "one item") },
   { word: "一月", written: "yī yuè", spoken: "yí yuè", kind: "beforeFourth", meaning: localized("一月", "1월", "January") },
   { word: "一样", written: "yī yàng", spoken: "yí yàng", kind: "beforeFourth", meaning: localized("一样", "같다", "the same") },
   { word: "一半", written: "yī bàn", spoken: "yí bàn", kind: "beforeFourth", meaning: localized("一半", "절반", "half") },
@@ -3677,7 +3683,7 @@ export default function Home() {
   const [typingRoundSize, setTypingRoundSize] = useState<TypingRoundSize>(10);
   const [typingRoundSeed, setTypingRoundSeed] = useState(0);
   const [typingTimerLevel, setTypingTimerLevel] = useState<TypingTimerLevel>("normal");
-  const [typingToneSelections, setTypingToneSelections] = useState<Record<string, number>>({});
+  const [typingToneSelections, setTypingToneSelections] = useState<Record<string, Record<number, number>>>({});
   const [typingSecondsLeft, setTypingSecondsLeft] = useState(typingTimerSeconds.normal);
   const [typingTimerRunning, setTypingTimerRunning] = useState(false);
   const [typingInput, setTypingInput] = useState("");
@@ -4586,7 +4592,7 @@ export default function Home() {
 
   function submitTypingExercise() {
     const correct = typingMode === "beginner"
-      ? typingExercise.tones.every((tone, index) => typingToneSelections[`${typingExercise.id}-${index}`] === tone)
+      ? typingExercise.tones.every((tone, index) => typingToneSelections[typingExercise.id]?.[index] === tone)
       : normalizeTypingInput(typingInput) === typingNumericAnswer(typingExercise);
     setTypingTimerRunning(false);
     setTypingResult(correct ? "correct" : "wrong");
@@ -4948,7 +4954,7 @@ export default function Home() {
 
           <div className={`loanword-choice-grid ${loanwordMode === "all" ? "all-words" : "level-words"}`}>
             {optionItems.map((item, index) => {
-              const isCorrect = item.id === currentItem.id && (loanwordAnswered || Boolean(loanwordSelectedId));
+              const isCorrect = loanwordAnswered && item.id === currentItem.id;
               const isWrong = !loanwordAnswered && loanwordSelectedId === item.id && item.id !== currentItem.id;
               return (
                 <button
@@ -5296,11 +5302,14 @@ export default function Home() {
                         {[1, 2, 3, 4, 5].map((tone) => (
                           <button
                             key={tone}
-                            className={typingToneSelections[`${typingExercise.id}-${syllableIndex}`] === tone ? "active" : ""}
+                            className={typingToneSelections[typingExercise.id]?.[syllableIndex] === tone ? "active" : ""}
                             onClick={() => {
                               setTypingToneSelections((current) => ({
                                 ...current,
-                                [`${typingExercise.id}-${syllableIndex}`]: tone,
+                                [typingExercise.id]: {
+                                  ...(current[typingExercise.id] ?? {}),
+                                  [syllableIndex]: tone,
+                                },
                               }));
                               setTypingResult("");
                             }}
@@ -6025,17 +6034,6 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <div className="initial-side-grid">
-              {languagePack.initials.sideRows.map((row, rowIndex) => (
-                <div key={row.join("-")} className={`initial-side-row initial-side-row-${rowIndex + 1}`}>
-                  {row.map((item) => (
-                    <button key={item} className={selectedCard === item ? "pinyin-card selected" : "pinyin-card"} onClick={() => selectInitialCard(item)}>
-                      <strong>{item}</strong>
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
           </div>
           <article className="detail-card initial-detail-card">
             <div className="initial-letter-panel">
@@ -6386,30 +6384,27 @@ export default function Home() {
           </div>
 
           <div className="speak-detail-tools">
-            <button className="secondary" onClick={() => setShowSpeakPattern((value) => !value)}>{showSpeakPattern ? ui.hidePattern : ui.viewPattern}</button>
-            <button className="secondary" onClick={() => setShowSpeakSentence((value) => !value)}>{showSpeakSentence ? ui.singleCard : ui.sayIt}</button>
+            <button
+              className="secondary"
+              onClick={() => {
+                setShowSpeakPattern((value) => !value);
+                setShowSpeakSentence(false);
+              }}
+            >
+              {showSpeakPattern ? ui.hidePattern : ui.viewPattern}
+            </button>
+            <button
+              className="secondary"
+              onClick={() => {
+                setShowSpeakSentence((value) => !value);
+                setShowSpeakPattern(false);
+              }}
+            >
+              {showSpeakSentence ? ui.singleCard : ui.sayIt}
+            </button>
           </div>
 
-          {showSpeakPattern && (
-            <section className={`speak-patterns speak-patterns-${topic.key}`} aria-label={ui.pattern}>
-              <span>{ui.pattern}</span>
-              <div>
-                {topic.patterns.map((pattern) => (
-                  <button
-                    key={pattern.zh}
-                    data-pinyin-zoom={pattern.pinyin}
-                    data-pinyin-speech={pattern.zh}
-                  >
-                    <strong>{pattern.zh}</strong>
-                    <small>{renderPinyinText(pattern.pinyin)}</small>
-                    {language !== "zh" && <em>{pattern.meaning[language]}</em>}
-                  </button>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <div className={`speak-learning-stage speak-stage-${topic.key} ${showSpeakSentence ? "show-sentence" : ""}`}>
+          <div className={`speak-learning-stage speak-stage-${topic.key} ${(showSpeakPattern || showSpeakSentence) ? "show-detail" : ""}`}>
             <article className="speak-word-card">
               <span className="speak-vocabulary-label">{ui.vocabulary}</span>
               <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">
@@ -6437,6 +6432,30 @@ export default function Home() {
                 </button>
               </div>
             </article>
+
+            {showSpeakPattern && (
+              <article className={`speak-pattern-card speak-patterns-${topic.key}`} aria-label={ui.pattern}>
+                <span className="speak-sentence-label">{ui.pattern}</span>
+                <div className="speak-pattern-list">
+                  {topic.patterns.map((pattern) => {
+                    const patternZh = withTerminalPunctuation(pattern.zh, "。");
+                    const patternPinyin = withTerminalPunctuation(pattern.pinyin, ".");
+                    return (
+                      <button
+                        key={pattern.zh}
+                        className={patternPinyin.length > 34 ? "long" : undefined}
+                        data-pinyin-zoom={patternPinyin}
+                        data-pinyin-speech={pattern.zh}
+                      >
+                        <strong>{patternZh}</strong>
+                        <small>{renderPinyinText(patternPinyin)}</small>
+                        {language !== "zh" && <em>{pattern.meaning[language]}</em>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </article>
+            )}
 
             {showSpeakSentence && (
               <article className="speak-sentence-card">
