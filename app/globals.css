@@ -3354,6 +3354,84 @@ body {
   }
 }
 
+/* Scoped game rule overlay and current turn markers. */
+.game-rules-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid #cfe0ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #36739a;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.game-rules-overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(37, 62, 85, .24);
+}
+
+.game-rules-card {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  width: min(100%, 430px);
+  padding: 32px;
+  border: 1.5px solid #d7e6f1;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgba(44, 78, 112, .2);
+}
+
+.game-rules-card h3 { margin: 0; color: #264b69; font-size: 25px; }
+.game-rules-steps { display: grid; gap: 12px; }
+.game-rules-steps p { display: flex; align-items: center; gap: 12px; margin: 0; color: #38526a; font-size: 17px; }
+.game-rules-steps i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff2bf; color: #9d7217; font-size: 14px; font-style: normal; font-weight: 800; }
+.game-rules-close { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #f1f7fb; color: #5d7488; font-size: 20px; }
+.game-rules-start { min-height: 46px; border: 0; border-radius: 12px; background: #66b65d; color: #fff; font-size: 17px; font-weight: 800; }
+
+.potion-game-toolbar { display: flex; align-items: center; justify-content: space-between; }
+.potion-player-count { margin-block: 2px; }
+.potion-player-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.potion-player-badge { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 5px; min-width: 86px; padding: 7px 9px; border: 1px solid #e0e8ef; border-radius: 9px; background: #fff; color: #778797; }
+.potion-player-badge i { width: 9px; height: 9px; border-radius: 50%; background: var(--potion-player-color); }
+.potion-player-badge small { font-size: 12px; }
+.potion-player-badge strong { grid-column: 1 / -1; font-size: 11px; }
+.potion-player-badge.current { border-color: var(--potion-player-color); background: var(--potion-player-tint); color: #36536a; }
+.potion-player-1 { --potion-player-color: #f6c84c; --potion-player-tint: #fff9df; }
+.potion-player-2 { --potion-player-color: #67afe8; --potion-player-tint: #eef8ff; }
+.potion-player-3 { --potion-player-color: #f39aaa; --potion-player-tint: #fff1f4; }
+.potion-player-4 { --potion-player-color: #9a86e8; --potion-player-tint: #f4f1ff; }
+.potion-board-cell.safe.potion-player-1,
+.potion-board-cell.safe.potion-player-2,
+.potion-board-cell.safe.potion-player-3,
+.potion-board-cell.safe.potion-player-4 { border-color: var(--potion-player-color); background: var(--potion-player-tint); color: #294a62; }
+.potion-board-cell.safe.potion-cell-mixed { border-color: #55b86c; background: #effbef; color: #27743c; }
+
+.sandhi-practice-pinyin { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .32em; }
+.sandhi-practice-pinyin .tone-to-judge { color: #e05a63; font-size: 1.15em; font-weight: 800; }
+
+.typing-practice-home { position: relative; }
+.typing-rules-trigger { position: absolute; top: 14px; right: 14px; }
+.typing-practice-toolbar .game-rules-trigger { margin-left: auto; }
+
+.speak-pattern-slot { display: inline-flex; align-items: center; margin-inline: .16em; padding: .04em .28em; border-bottom: 2px solid var(--speak-ink); border-radius: 6px 6px 2px 2px; background: color-mix(in srgb, var(--speak-soft) 74%, white); color: var(--speak-ink); white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .potion-player-list { max-width: 100%; }
+  .potion-player-badge { min-width: 70px; padding: 5px 7px; }
+  .game-rules-card { padding: 26px 22px; }
+}
+
 /* Second-pass media and game corrections. */
 .course-image { background: transparent; }
 .course-image-fallback { background: #eef5f8; object-fit: contain; padding: 18%; cursor: pointer; }
