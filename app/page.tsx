@@ -3401,31 +3401,48 @@ type LearnedTonedBeatSyllable = {
   base: string;
 };
 
-const learnedTonedBeatSyllables = Array.from(learnedVocabulary.reduce((items, word) => {
-  const sourcePinyin = typingAnswer(word);
-  word.syllables.forEach((part) => {
-    const syllable = applyToneMark(part.base, part.tone).normalize("NFC");
-    if (!items.has(syllable)) items.set(syllable, { syllable, sourceWord: word.zh, sourcePinyin, base: part.base });
-  });
-  return items;
-}, new Map<string, LearnedTonedBeatSyllable>()).values());
+function getLearnedTonedBeatSyllables() {
+  return Array.from(learnedVocabulary.reduce((items, word) => {
+    const sourcePinyin = typingAnswer(word);
+    word.syllables.forEach((part) => {
+      const syllable = applyToneMark(part.base, part.tone).normalize("NFC");
+      if (!items.has(syllable)) items.set(syllable, { syllable, sourceWord: word.zh, sourcePinyin, base: part.base });
+    });
+    return items;
+  }, new Map<string, LearnedTonedBeatSyllable>()).values());
+}
+
+function shuffleBeatItems<T>(items: T[]) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
 
 function createBalancedBeatSessionDeck(primaryPool: string[], secondaryPool: string[]) {
   const primary = createBeatDeckDrawer(primaryPool);
   const secondary = createBeatDeckDrawer(secondaryPool);
-  return Array.from({ length: 5 }, () => shuffle([...primary.draw(4), ...secondary.draw(4)]));
+  return Array.from({ length: 5 }, () => shuffleBeatItems([...primary.draw(4), ...secondary.draw(4)]));
+}
+
+function getMixedBeatSessionPool(content: BeatMixedContent, difficulty: BeatDifficulty) {
+  if (content === "initialsFinals") return [...initials, ...Object.values(finalCategoryData).flat()];
+  if (content === "syllables") return legalBeatSyllables(difficulty);
+
+  const learnedTonedSyllables = getLearnedTonedBeatSyllables();
+  const difficultyPool = learnedTonedSyllables
+    .filter((item) => isBeatSyllableAllowed(item.base, difficulty))
+    .map((item) => item.syllable);
+  return difficultyPool.length ? difficultyPool : learnedTonedSyllables.map((item) => item.syllable);
 }
 
 function createMixedBeatSessionDeck(content: BeatMixedContent, difficulty: BeatDifficulty) {
   if (content === "initialsFinals") {
     return createBalancedBeatSessionDeck([...initials], Object.values(finalCategoryData).flat());
   }
-  if (content === "syllables") {
-    const drawer = createBeatDeckDrawer(legalBeatSyllables(difficulty));
-    return Array.from({ length: 5 }, () => drawer.draw(8));
-  }
-  const learnedPool = learnedTonedBeatSyllables.filter((item) => isBeatSyllableAllowed(item.base, difficulty)).map((item) => item.syllable);
-  const drawer = createBeatDeckDrawer(learnedPool.length ? learnedPool : learnedTonedBeatSyllables.map((item) => item.syllable));
+  const drawer = createBeatDeckDrawer(getMixedBeatSessionPool(content, difficulty));
   return Array.from({ length: 5 }, () => drawer.draw(8));
 }
 
@@ -3447,12 +3464,12 @@ function beatVisualCategory(item: string): BeatVisualCategory {
 }
 
 function createBeatDeckDrawer(sessionPool: string[]) {
-  let deck = shuffle([...sessionPool]);
+  let deck = shuffleBeatItems(sessionPool);
   let cursor = 0;
   let lastDrawn = "";
 
   const refill = () => {
-    deck = shuffle([...sessionPool]);
+    deck = shuffleBeatItems(sessionPool);
     if (deck.length > 1 && deck[0] === lastDrawn) {
       const swapIndex = deck.findIndex((item) => item !== lastDrawn);
       if (swapIndex > 0) [deck[0], deck[swapIndex]] = [deck[swapIndex], deck[0]];
@@ -3667,7 +3684,15 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     if (process.env.NODE_ENV !== "production") {
       const bucketPools = beatBucketPools();
       const distribution = Object.fromEntries(Object.entries(bucketPools).map(([key, pool]) => [key, nextDeck.flat().filter((item) => pool.includes(item)).length]));
-      console.info("Pinyin rhythm session distribution", distribution);
+      const sessionPool = category === "mixed"
+        ? getMixedBeatSessionPool(mixedContent, difficulty)
+        : beatPool(category, initialGroup);
+      console.info("Pinyin rhythm session", {
+        sessionPoolLength: sessionPool.length,
+        roundItems: nextDeck,
+        usedIds: [...new Set(nextDeck.flat())],
+        distribution,
+      });
     }
     setStatus("ready");
     window.requestAnimationFrame(() => startReferencePlayback(true));
