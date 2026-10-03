@@ -3613,13 +3613,26 @@ function createBeatSessionDeck(category: BeatContentCategory, initialGroup: numb
   return Array.from({ length: 5 }, () => drawer.draw(8));
 }
 
-function GameRules({ title, steps, startLabel, onStart, onClose }: { title: string; steps: string[]; startLabel: string; onStart: () => void; onClose: () => void }) {
+type RuleDemoType = "typing" | "beat" | "potion";
+
+function RuleDemo({ type, step }: { type: RuleDemoType; step: number }) {
+  if (type === "typing") {
+    return <span className="rule-demo rule-demo-typing" data-step={step} aria-hidden="true"><b>图</b><i>1</i><i>2</i><i>3</i><em>✓</em></span>;
+  }
+  if (type === "beat") {
+    return <span className="rule-demo rule-demo-beat" data-step={step} aria-hidden="true"><i /><i /><i /><i /><em>✓</em></span>;
+  }
+  return <span className="rule-demo rule-demo-potion" data-step={step} aria-hidden="true"><i>✦</i><b /><strong>✓</strong></span>;
+}
+
+function GameRules({ title, summary, steps, demo, startLabel, onStart, onClose }: { title: string; summary?: string; steps: string[]; demo: RuleDemoType; startLabel: string; onStart: () => void; onClose: () => void }) {
   return (
     <div className="game-rules-overlay" role="dialog" aria-modal="true" aria-label={`${title} 规则`}>
       <section className="game-rules-card">
         <button className="game-rules-close" onClick={onClose} aria-label="关闭">×</button>
         <h3>{title}</h3>
-        <div className="game-rules-steps">{steps.slice(0, 3).map((step, index) => <p key={step}><i>{index + 1}</i>{step}</p>)}</div>
+        {summary && <p className="game-rules-summary">{summary}</p>}
+        <div className="game-rules-steps">{steps.slice(0, 3).map((step, index) => <div className="game-rules-step" key={step}><i>{index + 1}</i><p>{step}</p><RuleDemo type={demo} step={index + 1} /></div>)}</div>
         <button className="game-rules-start" onClick={onStart}>{startLabel}</button>
       </section>
     </div>
@@ -3899,7 +3912,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
         <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
         <strong>{copy.difficulties[difficultyIndex]} · {roundBpm} {copy.bpm}</strong>
       </header>
-      {rulesOpen && <GameRules title={copy.title} steps={language === "zh" ? ["看高亮的拼音", "跟着节拍读出来", "完成 5 轮挑战"] : language === "ko" ? ["강조된 병음을 봐요", "박자에 맞춰 읽어요", "5라운드를 완성해요"] : ["Watch the highlighted pinyin", "Read it to the beat", "Complete five rounds"]} startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") beginSetup(); }} />}
+      {rulesOpen && <GameRules title={copy.title} summary={language === "zh" ? "跟着高亮格子的顺序读拼音。" : language === "ko" ? "강조된 칸의 순서에 맞춰 병음을 읽어요." : "Read each pinyin tile in the highlighted order."} steps={language === "zh" ? ["先看一轮节奏提示", "记住格子的位置和顺序", "跟着节拍完成一轮"] : language === "ko" ? ["먼저 한 번의 박자 안내를 봐요", "칸의 위치와 순서를 기억해요", "박자에 맞춰 한 라운드를 완성해요"] : ["Watch one beat preview", "Remember the tile order", "Complete one round to the beat"]} demo="beat" startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") beginSetup(); }} />}
 
       {status === "setup" && <div className="beat-setup">
         <div className="beat-segment" role="group" aria-label={copy.title}>{(["classroom", "solo"] as BeatMode[]).map((item, index) => <button key={item} className={mode === item ? "active" : ""} onClick={() => setMode(item)}>{copy.mode[index]}</button>)}</div>
@@ -4103,7 +4116,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
         </button>
         <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
       </div>
-      {rulesOpen && <GameRules title={copy.title} steps={mode === "random" ? (language === "zh" ? ["系统随机藏毒药", "轮流读拼音并选一格", "踩中毒药的人输"] : language === "ko" ? ["시스템이 독약을 숨겨요", "번갈아 병음을 읽고 한 칸을 골라요", "독약을 밟으면 져요"] : ["The system hides the poison", "Take turns reading and choosing", "The poisoned player loses"]) : (language === "zh" ? ["偷偷藏好毒药", "轮流读拼音并选一格", "踩中毒药的人输"] : language === "ko" ? ["독약을 몰래 숨겨요", "번갈아 병음을 읽고 한 칸을 골라요", "독약을 밟으면 져요"] : ["Hide the poison", "Take turns reading and choosing", "The poisoned player loses"])} startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
+      {rulesOpen && <GameRules title={copy.title} summary={language === "zh" ? "轮流选择拼音，小心别碰到毒药。" : language === "ko" ? "번갈아 병음을 고르며 독약을 피해요." : "Take turns choosing pinyin and avoid the poison."} steps={mode === "random" ? (language === "zh" ? ["系统随机藏好毒药", "轮流读拼音并选一格", "选到毒药就淘汰"] : language === "ko" ? ["시스템이 독약을 숨겨요", "번갈아 병음을 읽고 한 칸을 골라요", "독약을 고르면 탈락해요"] : ["The system hides the poison", "Take turns reading and choosing", "A poison tile eliminates the player"]) : (language === "zh" ? ["每位玩家秘密设置毒药", "轮流读拼音并选一格", "选到毒药就淘汰"] : language === "ko" ? ["각 플레이어가 독약을 숨겨요", "번갈아 병음을 읽고 한 칸을 골라요", "독약을 고르면 탈락해요"] : ["Each player hides poison", "Take turns reading and choosing", "A poison tile eliminates the player"])} demo="potion" startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
       {exitConfirm && (
         <div className="potion-exit-confirm" role="dialog" aria-modal="true" aria-label={copy.exitPrompt}>
           <p>{copy.exitPrompt}</p>
@@ -4202,7 +4215,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
       {renderExitControl()}
       {renderSoundToggle()}
       <header className="potion-player-header">
-        <div className="potion-player-list">
+        <div className="potion-player-list" data-player-count={playerCount}>
           {Array.from({ length: playerCount }, (_, player) => <div key={player} className={`potion-player-badge potion-player-${player + 1} ${currentPlayer === player ? "current" : ""}`}><i /><small>{playerName(player)}</small><strong>{currentPlayer === player ? copy.turn : copy.waiting}</strong></div>)}
         </div>
         <div className="potion-turn-title"><span>{copy.title}</span><b>{currentName} · {copy.turn}</b></div>
@@ -5980,7 +5993,7 @@ export default function Home() {
               </div>
               <button className="typing-start-button" onClick={startTypingPractice}>{language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"}</button>
             </article>
-            {typingRulesOpen && <GameRules title={typingRulesTitle} steps={typingRuleSteps} startLabel={language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"} onClose={() => setTypingRulesOpen(false)} onStart={() => { setTypingRulesOpen(false); startTypingPractice(); }} />}
+            {typingRulesOpen && <GameRules title={typingRulesTitle} summary={language === "zh" ? "看图或听音，完成拼音练习。" : language === "ko" ? "그림을 보거나 소리를 듣고 병음을 완성해요." : "Use the picture or audio to complete pinyin practice."} steps={typingRuleSteps} demo="typing" startLabel={language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"} onClose={() => setTypingRulesOpen(false)} onStart={() => { setTypingRulesOpen(false); startTypingPractice(); }} />}
           </>
         );
       }
@@ -6016,7 +6029,7 @@ export default function Home() {
             <h2>{ui.labels.typingWriting}</h2>
             <button className="game-rules-trigger" onClick={() => setTypingRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
           </div>
-          {typingRulesOpen && <GameRules title={typingRulesTitle} steps={typingRuleSteps} startLabel={language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"} onClose={() => setTypingRulesOpen(false)} onStart={() => setTypingRulesOpen(false)} />}
+          {typingRulesOpen && <GameRules title={typingRulesTitle} summary={language === "zh" ? "看图或听音，完成拼音练习。" : language === "ko" ? "그림을 보거나 소리를 듣고 병음을 완성해요." : "Use the picture or audio to complete pinyin practice."} steps={typingRuleSteps} demo="typing" startLabel={language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"} onClose={() => setTypingRulesOpen(false)} onStart={() => setTypingRulesOpen(false)} />}
           <article className="typing-practice-card">
             <div className="typing-mode-tabs" role="tablist" aria-label={ui.pinyinPrompt}>
               {(["beginner", "intermediate", "advanced"] as TypingMode[]).map((mode, index) => (
