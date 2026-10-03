@@ -3368,7 +3368,7 @@ body {
 .custom-main-card .beat-game-list-card { border-color: #c7e9d1; background: #fbfffc; }
 .custom-main-card .beat-game-list-icon { display: grid; width: 112px; height: 112px; place-items: center; border: 2px solid #bce8cf; border-radius: 50%; background: #e7f9ef; color: #43a66a; font-size: 62px; font-weight: 900; line-height: 1; }
 
-.custom-main-card .pinyin-beat-game { position: relative; width: min(100%, 980px); min-height: 560px; margin: 0 auto; padding: 20px 28px 26px; border: 1px solid #d9e8f3; border-radius: 8px; background: #fbfdff; box-shadow: 0 5px 0 #e4edf4; }
+.custom-main-card .pinyin-beat-game { position: relative; width: min(100%, 980px); min-height: 560px; margin: 0 auto; padding: 20px 28px 26px; border: 1.5px solid #d9e8f3; border-radius: 24px; background: #fff; box-shadow: 0 8px 20px rgba(190, 211, 228, .26); }
 .custom-main-card .beat-game-toolbar { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 62px; padding-bottom: 14px; border-bottom: 1px solid #dce8f2; }
 .custom-main-card .beat-game-toolbar h3 { margin: 0; color: #304960; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.15; }
 .custom-main-card .beat-game-toolbar div { display: grid; gap: 3px; }
@@ -3389,13 +3389,13 @@ body {
 .custom-main-card .beat-start-button { min-height: 52px; padding: 10px 28px; border: 1px solid #9cdab5; border-radius: 999px; background: #e4f8ea; color: #28764c; box-shadow: 0 4px 0 #bfe3cb; font-size: 18px; font-weight: 900; }
 .custom-main-card .beat-setup .beat-start-button { width: min(260px, 100%); justify-self: center; }
 .custom-main-card .beat-cue-counter { width: fit-content; min-width: 92px; margin: 18px auto 10px; color: #425970; font-size: clamp(25px, 3.2vw, 38px); font-weight: 900; letter-spacing: 0; text-align: center; }
-.custom-main-card .beat-board-frame { display: grid; width: min(100%, 720px); min-height: 334px; margin: 0 auto; place-items: center; }
-.custom-main-card .beat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); width: 100%; min-height: 316px; overflow: hidden; border: 3px solid #314b62; border-radius: 3px; background: #314b62; gap: 3px; }
-.custom-main-card .beat-tile { position: relative; display: grid; min-width: 0; min-height: 0; padding: 10px; place-items: center; overflow: hidden; border: 0; border-radius: 0; background: #fff; color: #2454d0; font-family: var(--font-hand); font-size: clamp(36px, 6vw, 68px); font-weight: 900; line-height: 1; transition: color 90ms ease, background 90ms ease, box-shadow 90ms ease; }
+.custom-main-card .beat-board-frame { display: grid; box-sizing: border-box; width: min(100%, 760px); min-height: 352px; margin: 0 auto; padding: 16px; place-items: center; border: 1.5px solid #d8e7f3; border-radius: 20px; background: linear-gradient(180deg, #fcfeff 0%, #f5fafe 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65); }
+.custom-main-card .beat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); width: 100%; min-height: 316px; overflow: visible; background: transparent; gap: 16px; }
+.custom-main-card .beat-tile { position: relative; display: grid; min-width: 0; min-height: 0; padding: 10px; place-items: center; overflow: hidden; border: 1.5px solid #d6e4f0; border-radius: 16px; background: #fff; color: #2454d0; box-shadow: 0 3px 0 rgba(201, 216, 230, .55); font-family: var(--font-hand); font-size: clamp(36px, 6vw, 68px); font-weight: 900; line-height: 1; transition: transform 150ms ease-out, color 150ms ease-out, background 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out; }
 .custom-main-card .beat-tile.pending { visibility: hidden; }
 .custom-main-card .beat-tile.revealed { animation: beat-card-arrive 360ms cubic-bezier(.18, .88, .3, 1.2) both; }
-.custom-main-card .beat-tile.active { z-index: 1; background: #fbfff9; color: #2454d0; box-shadow: inset 0 0 0 5px #45c66a; }
-.custom-main-card .beat-cue-ring { position: absolute; inset: 8px; border: 3px solid rgba(69, 198, 106, .52); border-radius: 3px; pointer-events: none; animation: beat-cue-pulse 620ms ease-out both; }
+.custom-main-card .beat-tile.active { z-index: 1; border-color: #e7c64a; background: #fff3bf; color: #2454d0; box-shadow: 0 0 0 3px rgba(243, 205, 90, .12), 0 8px 18px rgba(224, 184, 56, .2); transform: scale(1.06); }
+.custom-main-card .beat-cue-ring { position: absolute; inset: 8px; border: 2px solid rgba(224, 180, 48, .55); border-radius: 11px; pointer-events: none; animation: beat-cue-pulse 620ms ease-out both; }
 .custom-main-card .beat-tile.stop { background: #f5faf6; color: #5f8a70; font-family: inherit; }
 .custom-main-card .beat-tile.stop b { font-size: 46px; line-height: .8; }
 .custom-main-card .beat-tile.stop small { font-size: 12px; font-weight: 900; }
@@ -3429,8 +3429,8 @@ body {
   .custom-main-card .beat-game-toolbar > strong { grid-column: 2; justify-self: start; }
   .custom-main-card .beat-back-button { width: 44px; height: 44px; }
   .custom-main-card .beat-choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .custom-main-card .beat-board-frame { min-height: 230px; }
-  .custom-main-card .beat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 220px; }
+  .custom-main-card .beat-board-frame { min-height: 248px; padding: 10px; border-radius: 16px; }
+  .custom-main-card .beat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 220px; gap: 8px; }
   .custom-main-card .beat-tile { font-size: clamp(29px, 9vw, 46px); }
   .custom-main-card .beat-controls { flex-wrap: wrap; }
 }
