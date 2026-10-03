@@ -160,6 +160,21 @@ type SpeakingItem = {
   };
 };
 
+type DailyDialoguePhrase = {
+  id: string;
+  zh: string;
+  pinyin: string;
+  audioPinyin?: string;
+};
+
+type DailyDialoguePair = {
+  id: string;
+  promptId: string;
+  responseIds: string[];
+  listenOptionIds: string[];
+  reverseOptionIds: string[];
+};
+
 type SpeakingPattern = {
   zh: string;
   pinyin: string;
@@ -1315,6 +1330,7 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("对不起。", "Duìbuqǐ.", "🙇", "미안합니다.", "I'm sorry.", "对不起。", "Duìbuqǐ.", "미안합니다.", "I'm sorry.", { dialogueGroup: "sorry" }),
       speakingItem("不好意思。", "Bù hǎoyìsi.", "🙇", "미안합니다.", "Excuse me.", "不好意思。", "Bù hǎoyìsi.", "미안합니다.", "Excuse me.", { dialogueGroup: "sorry" }),
       speakingItem("没关系。", "Méi guānxi.", "🙂", "괜찮아요.", "It's okay.", "没关系。", "Méi guānxi.", "괜찮아요.", "It's okay.", { dialogueGroup: "sorry" }),
+      speakingItem("没事儿。", "Méi shìr.", "🙂", "괜찮아요.", "No problem.", "没事儿。", "Méi shìr.", "괜찮아요.", "No problem.", { dialogueGroup: "sorry" }),
       speakingItem("很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "🤝", "만나서 반가워요.", "Nice to meet you.", "很高兴认识你。", "Hěn gāoxìng rènshi nǐ.", "만나서 반가워요.", "Nice to meet you.", { dialogueGroup: "greeting", audioPinyin: "Hěn gāoxìng rèn shi nǐ" }),
     ],
     patterns: [
@@ -1322,9 +1338,35 @@ const speakingTopics: SpeakingTopic[] = [
       { zh: "你好！ / 您好！ / 大家好！", pinyin: "Nǐ hǎo! / Nín hǎo! / Dàjiā hǎo!", meaning: localized("你好！ / 您好！ / 大家好！", "안녕하세요!", "Hello!") },
       { zh: "再见！ / 明天见！", pinyin: "Zàijiàn! / Míngtiān jiàn!", meaning: localized("再见！ / 明天见！", "안녕! / 내일 봐요!", "Goodbye! / See you tomorrow!") },
       { zh: "A：谢谢！  B：不客气。", pinyin: "A: Xièxie!  B: Bú kèqi.", meaning: localized("A：谢谢！  B：不客气。", "A: 감사합니다!  B: 천만에요.", "A: Thank you! B: You're welcome.") },
-      { zh: "A：对不起。  B：没关系。", pinyin: "A: Duìbuqǐ.  B: Méi guānxi.", meaning: localized("A：对不起。  B：没关系。", "A: 미안해요. B: 괜찮아요.", "A: Sorry. B: It's okay.") },
+      { zh: "A：对不起。  B：没关系。 / 没事儿。", pinyin: "A: Duìbuqǐ.  B: Méi guānxi. / Méi shìr.", meaning: localized("A：对不起。  B：没关系。 / 没事儿。", "A: 미안해요. B: 괜찮아요. / 문제없어요.", "A: Sorry. B: It's okay. / No problem.") },
     ],
   },
+];
+
+const dailyDialoguePhrases: Record<string, DailyDialoguePhrase> = {
+  hello: { id: "hello", zh: "你好！", pinyin: "Nǐ hǎo!", audioPinyin: "Nǐ hǎo" },
+  politeHello: { id: "politeHello", zh: "您好！", pinyin: "Nín hǎo!", audioPinyin: "Nín hǎo" },
+  groupHello: { id: "groupHello", zh: "大家好！", pinyin: "Dàjiā hǎo!", audioPinyin: "Dà jiā hǎo" },
+  niceToMeet: { id: "niceToMeet", zh: "很高兴认识你。", pinyin: "Hěn gāoxìng rènshi nǐ.", audioPinyin: "Hěn gāo xìng rèn shi nǐ" },
+  goodbye: { id: "goodbye", zh: "再见！", pinyin: "Zàijiàn!", audioPinyin: "Zài jiàn" },
+  tomorrow: { id: "tomorrow", zh: "明天见！", pinyin: "Míngtiān jiàn!", audioPinyin: "Míng tiān jiàn" },
+  thanks: { id: "thanks", zh: "谢谢！", pinyin: "Xièxie!", audioPinyin: "Xiè xie" },
+  welcome: { id: "welcome", zh: "不客气。", pinyin: "Bú kèqi.", audioPinyin: "Bú kè qi" },
+  sorry: { id: "sorry", zh: "对不起。", pinyin: "Duìbuqǐ.", audioPinyin: "Duì bu qǐ" },
+  excuseMe: { id: "excuseMe", zh: "不好意思。", pinyin: "Bù hǎoyìsi.", audioPinyin: "Bù hǎo yì si" },
+  okay: { id: "okay", zh: "没关系。", pinyin: "Méi guānxi.", audioPinyin: "Méi guān xi" },
+  noProblem: { id: "noProblem", zh: "没事儿。", pinyin: "Méi shìr." },
+};
+
+const dailyDialoguePairs: DailyDialoguePair[] = [
+  { id: "hello", promptId: "hello", responseIds: ["hello"], listenOptionIds: ["politeHello", "hello", "goodbye"], reverseOptionIds: ["hello", "thanks", "goodbye"] },
+  { id: "polite-hello", promptId: "politeHello", responseIds: ["politeHello"], listenOptionIds: ["hello", "politeHello", "goodbye"], reverseOptionIds: ["politeHello", "thanks", "goodbye"] },
+  { id: "group-hello", promptId: "groupHello", responseIds: ["groupHello"], listenOptionIds: ["groupHello", "hello", "goodbye"], reverseOptionIds: ["groupHello", "thanks", "goodbye"] },
+  { id: "nice-to-meet", promptId: "niceToMeet", responseIds: ["niceToMeet"], listenOptionIds: ["niceToMeet", "hello", "goodbye"], reverseOptionIds: ["niceToMeet", "thanks", "goodbye"] },
+  { id: "goodbye", promptId: "goodbye", responseIds: ["goodbye"], listenOptionIds: ["hello", "goodbye", "thanks"], reverseOptionIds: ["goodbye", "hello", "thanks"] },
+  { id: "tomorrow", promptId: "tomorrow", responseIds: ["tomorrow"], listenOptionIds: ["tomorrow", "goodbye", "thanks"], reverseOptionIds: ["tomorrow", "hello", "thanks"] },
+  { id: "thanks", promptId: "thanks", responseIds: ["welcome"], listenOptionIds: ["welcome", "okay", "goodbye"], reverseOptionIds: ["thanks", "sorry", "goodbye"] },
+  { id: "sorry", promptId: "sorry", responseIds: ["okay", "noProblem"], listenOptionIds: ["thanks", "okay", "noProblem"], reverseOptionIds: ["sorry", "thanks", "goodbye"] },
 ];
 
 const chineseNumberDigits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
@@ -4637,6 +4679,12 @@ export default function Home() {
   const [loanwordPlaying, setLoanwordPlaying] = useState(false);
   const [loanwordProgress, setLoanwordProgress] = useState(0);
   const loanwordAudioRef = useRef<HTMLAudioElement | null>(null);
+  const [dailyPracticeIndex, setDailyPracticeIndex] = useState(0);
+  const [dailyPracticePhase, setDailyPracticePhase] = useState<"listen" | "reverse">("listen");
+  const [dailyPracticeSelectedId, setDailyPracticeSelectedId] = useState<string | null>(null);
+  const [dailyPracticeCorrect, setDailyPracticeCorrect] = useState(false);
+  const [dailyPracticeWrongId, setDailyPracticeWrongId] = useState<string | null>(null);
+  const [dailyPracticeAudioStatus, setDailyPracticeAudioStatus] = useState("");
   const [twisterDifficulty, setTwisterDifficulty] = useState<TwisterDifficulty>("easy");
   const [selectedTwisterId, setSelectedTwisterId] = useState(1);
   const [twisterSpeed, setTwisterSpeed] = useState<TwisterSpeed>("slow");
@@ -5319,9 +5367,58 @@ export default function Home() {
     return practiceUi[language].labels[item];
   }
 
+  function resetDailyPractice(index = 0, phase: "listen" | "reverse" = "listen") {
+    setDailyPracticeIndex(index);
+    setDailyPracticePhase(phase);
+    setDailyPracticeSelectedId(null);
+    setDailyPracticeCorrect(false);
+    setDailyPracticeWrongId(null);
+    setDailyPracticeAudioStatus("");
+    stopSpeakingRecording();
+    clearSpeakingRecording();
+  }
+
+  function playDailyDialogueAudio(phrases: DailyDialoguePhrase[]) {
+    const chunks = phrases.flatMap((phrase) => phrase.audioPinyin?.split(/\s+/u).filter(Boolean) ?? []);
+    if (!chunks.length || !chunks.every((chunk) => Boolean(pinyinRecordingPath(chunk)))) {
+      setDailyPracticeAudioStatus(language === "zh" ? "录音暂未提供" : language === "ko" ? "녹음이 아직 없어요" : "Audio unavailable");
+      return;
+    }
+    setDailyPracticeAudioStatus("");
+    playPinyinSequence(chunks.join(" "));
+  }
+
+  function chooseDailyPracticeAnswer(pair: DailyDialoguePair, phraseId: string) {
+    if (dailyPracticeCorrect) return;
+    const validIds = dailyPracticePhase === "listen" ? pair.responseIds : [pair.promptId];
+    setDailyPracticeSelectedId(phraseId);
+    if (validIds.includes(phraseId)) {
+      setDailyPracticeCorrect(true);
+      setDailyPracticeWrongId(null);
+      playCoinSound();
+      return;
+    }
+    setDailyPracticeWrongId(phraseId);
+  }
+
+  function moveDailyPractice(direction: -1 | 1) {
+    const lastIndex = dailyDialoguePairs.length - 1;
+    if (direction === 1 && dailyPracticeIndex === lastIndex && dailyPracticePhase === "listen") {
+      resetDailyPractice(0, "reverse");
+      return;
+    }
+    if (direction === -1 && dailyPracticeIndex === 0 && dailyPracticePhase === "reverse") {
+      resetDailyPractice(lastIndex, "listen");
+      return;
+    }
+    const nextIndex = Math.max(0, Math.min(lastIndex, dailyPracticeIndex + direction));
+    if (nextIndex !== dailyPracticeIndex) resetDailyPractice(nextIndex, dailyPracticePhase);
+  }
+
   function choosePractice(nextPractice: PracticeKind) {
     setPracticeLesson(nextPractice);
     setTypingResult("");
+    if (nextPractice === "dailySpeaking") resetDailyPractice();
     if (nextPractice === "typingWriting") setTypingStarted(false);
   }
 
@@ -6103,46 +6200,89 @@ export default function Home() {
     }
 
     if (practiceLesson === "dailySpeaking") {
-      const dailyTopic = speakingTopics.find((topic) => topic.key === "daily") ?? speakingTopics[0];
-      const dialogueGroups = ["greeting", "goodbye", "thanks", "sorry"] as const;
-      const dialogueGroupLabels: Record<typeof dialogueGroups[number], Record<Language, string>> = {
-        greeting: localized("问候", "인사", "Greetings"),
-        goodbye: localized("告别", "작별 인사", "Goodbyes"),
-        thanks: localized("感谢", "감사", "Thanks"),
-        sorry: localized("道歉", "사과", "Apologies"),
-      };
+      const pair = dailyDialoguePairs[dailyPracticeIndex] ?? dailyDialoguePairs[0];
+      const prompt = dailyDialoguePhrases[pair.promptId];
+      const visiblePrompt = dailyPracticePhase === "listen" ? prompt : dailyDialoguePhrases[pair.responseIds[0]];
+      const optionIds = dailyPracticePhase === "listen" ? pair.listenOptionIds : pair.reverseOptionIds;
+      const expectedId = dailyPracticePhase === "listen" ? pair.responseIds[0] : pair.promptId;
+      const expected = dailyDialoguePhrases[expectedId];
+      const dialoguePhrases = dailyPracticePhase === "listen"
+        ? [prompt, dailyDialoguePhrases[dailyPracticeSelectedId && pair.responseIds.includes(dailyPracticeSelectedId) ? dailyPracticeSelectedId : pair.responseIds[0]]]
+        : [visiblePrompt, prompt];
+      const recordTarget = dailyPracticePhase === "listen" ? expected : prompt;
+      const atFirstQuestion = dailyPracticePhase === "listen" && dailyPracticeIndex === 0;
+      const atLastQuestion = dailyPracticePhase === "reverse" && dailyPracticeIndex === dailyDialoguePairs.length - 1;
       return (
         <>
           {panelHeading}
-          <div className="daily-practice-groups">
-            {dialogueGroups.map((group) => {
-              const items = dailyTopic.items.filter((item) => item.dialogueGroup === group);
-              return (
-                <section key={group} className="daily-practice-group">
-                  <h3>{dialogueGroupLabels[group][language]}</h3>
-                  <div className="daily-practice-grid">
-                    {items.map((item, index) => {
-                      const itemNumber = dailyTopic.items.indexOf(item) + 1;
-                      const hasReply = item.sentence.zh !== item.word;
-                      return (
-                        <article key={`${item.word}-${index}`} className="daily-practice-card">
-                          <span>{String(itemNumber).padStart(2, "0")}</span>
-                          <div>
-                            <p data-pinyin-zoom={item.pinyin} data-pinyin-speech={item.word} role="button" tabIndex={0}>{renderPinyinText(item.pinyin)}</p>
-                            <h3>{item.word}</h3>
-                            {hasReply && <strong>{item.sentence.zh}</strong>}
-                            {language !== "zh" && <small>{item.meaning[language]}</small>}
-                          </div>
-                          <button onClick={() => speak(hasReply ? `${item.word}${item.sentence.zh}` : item.word)} aria-label={ui.listen} title={ui.listen}>
-                            <img src="/icons/listen.png" alt="" />
-                          </button>
-                        </article>
-                      );
-                    })}
-                  </div>
-                </section>
-              );
-            })}
+          <section className={`daily-dialogue-practice ${dailyPracticeCorrect ? "answered" : ""}`} aria-live="polite">
+            <header>
+              <span>{dailyPracticeIndex + 1} / {dailyDialoguePairs.length}</span>
+              <small>{dailyPracticePhase === "listen" ? (language === "zh" ? "听一听" : language === "ko" ? "듣고 고르기" : "Listen and choose") : (language === "zh" ? "看一看" : language === "ko" ? "보고 고르기" : "Look and choose")}</small>
+            </header>
+
+            <div className="daily-dialogue-prompt">
+              {dailyPracticePhase === "listen" && !dailyPracticeCorrect ? (
+                <button className="daily-dialogue-listen" onClick={() => playDailyDialogueAudio([prompt])} aria-label={ui.listen} title={ui.listen}>
+                  <img src="/icons/listen.png" alt="" />
+                </button>
+              ) : (
+                <div className="daily-dialogue-phrase">
+                  <p data-pinyin-zoom={visiblePrompt.pinyin} data-pinyin-speech={visiblePrompt.zh} role="button" tabIndex={0}>{renderPinyinText(visiblePrompt.pinyin)}</p>
+                  <h3>{visiblePrompt.zh}</h3>
+                </div>
+              )}
+            </div>
+
+            <div className="daily-dialogue-options" role="group" aria-label={language === "zh" ? "选择回应" : language === "ko" ? "응답 선택" : "Choose a response"}>
+              {optionIds.map((phraseId) => {
+                const phrase = dailyDialoguePhrases[phraseId];
+                const isCorrectOption = dailyPracticeCorrect && (dailyPracticePhase === "listen" ? pair.responseIds.includes(phraseId) : phraseId === pair.promptId);
+                const isWrongOption = !dailyPracticeCorrect && dailyPracticeWrongId === phraseId;
+                return (
+                  <button
+                    key={phraseId}
+                    className={`${dailyPracticeSelectedId === phraseId ? "selected " : ""}${isCorrectOption ? "correct " : ""}${isWrongOption ? "wrong" : ""}`.trim()}
+                    onClick={() => chooseDailyPracticeAnswer(pair, phraseId)}
+                    disabled={dailyPracticeCorrect}
+                  >
+                    {phrase.zh}
+                  </button>
+                );
+              })}
+            </div>
+
+            {dailyPracticeCorrect && (
+              <div className="daily-dialogue-reveal">
+                <div className="daily-dialogue-phrase">
+                  <p>{renderPinyinText(dailyPracticePhase === "listen" ? prompt.pinyin : visiblePrompt.pinyin)}</p>
+                  <h3>{dailyPracticePhase === "listen" ? prompt.zh : visiblePrompt.zh}</h3>
+                </div>
+                <span aria-hidden="true">→</span>
+                <div className="daily-dialogue-phrase">
+                  <p>{renderPinyinText(dailyPracticePhase === "listen" ? pair.responseIds.map((id) => dailyDialoguePhrases[id].pinyin).join(" / ") : prompt.pinyin)}</p>
+                  <h3>{dailyPracticePhase === "listen" ? pair.responseIds.map((id) => dailyDialoguePhrases[id].zh).join(" / ") : prompt.zh}</h3>
+                </div>
+                <div className="daily-dialogue-actions">
+                  <button onClick={() => playDailyDialogueAudio(dialoguePhrases)}>
+                    <img src="/icons/listen.png" alt="" />
+                    <span>{language === "zh" ? "听标准对话" : language === "ko" ? "표준 대화 듣기" : "Listen"}</span>
+                  </button>
+                  <button onClick={() => toggleSpeakingRecording("sentence", recordTarget.zh, `daily-${pair.id}`)} className={recordingTarget === "sentence" ? "recording" : ""}>
+                    <span aria-hidden="true">🎤</span>
+                    <span>{recordingTarget === "sentence" ? (language === "zh" ? "停止录音" : language === "ko" ? "녹음 중지" : "Stop") : (language === "zh" ? "跟读" : language === "ko" ? "따라 말하기" : "Repeat")}</span>
+                  </button>
+                </div>
+                {dailyPracticeAudioStatus && <small className="daily-dialogue-audio-status">{dailyPracticeAudioStatus}</small>}
+                {recordingUrl && <audio className="daily-dialogue-recording" controls src={recordingUrl} />}
+              </div>
+            )}
+            {!dailyPracticeCorrect && dailyPracticeAudioStatus && <small className="daily-dialogue-audio-status">{dailyPracticeAudioStatus}</small>}
+          </section>
+          <div className="daily-dialogue-nav">
+            <CartoonArrowButton direction="back" label={lessonSlideUi[language].previous} onClick={() => moveDailyPractice(-1)} disabled={atFirstQuestion} />
+            <span>{dailyPracticeIndex + 1} / {dailyDialoguePairs.length}</span>
+            <CartoonArrowButton direction="next" label={lessonSlideUi[language].next} onClick={() => moveDailyPractice(1)} disabled={atLastQuestion} />
           </div>
         </>
       );
@@ -7439,6 +7579,15 @@ export default function Home() {
           audioPinyin: activeWord.sentence.audioPinyin,
           validationState: "complete",
         }
+        : topic.key === "family"
+          ? {
+            hanzi: activeWord.sentence.zh,
+            writtenPinyin: activeWord.sentence.pinyin,
+            displayPinyin: activeWord.sentence.pinyin,
+            translation: activeWord.sentence.meaning[language],
+            audioPinyin: activeWord.sentence.audioPinyin,
+            validationState: "complete",
+          }
         : activePatternResult;
       const currentResult = activeSpeakTab === "say" ? sayResult : activeSpeakTab === "pattern" ? activePatternResult : null;
       const currentAudioPinyin = currentResult?.validationState === "complete" ? currentResult.audioPinyin : activeSpeakTab === "vocabulary" ? activeWord.audioPinyin : undefined;
