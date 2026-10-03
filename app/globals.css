@@ -15232,3 +15232,133 @@ body {
   .custom-main-card .potion-game-tools { gap: 8px; }
   .custom-main-card .potion-game-tools .potion-sound-toggle { flex-basis: 40px; width: 40px; height: 40px; }
 }
+
+/* Keep the established pinyin face; only capital A with tone four uses a local fallback. */
+.pinyin-capital-a4 {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", var(--font-hand);
+  font-style: normal;
+  font-synthesis: none;
+}
+
+/* Compact family members naturally instead of reserving space for future chips. */
+.custom-main-card .speak-edit-pattern.family-members {
+  padding-block: 14px;
+}
+
+.custom-main-card .speak-edit-pattern.family-members .speak-slot-editor {
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.custom-main-card .speak-member-chips {
+  min-height: 0;
+  align-items: center;
+  align-content: start;
+  gap: 8px 10px;
+  padding-block: 2px;
+}
+
+.custom-main-card .speak-pattern-focus .speak-pattern-list .speak-member-chips button {
+  width: fit-content;
+  min-height: 32px;
+  height: 32px;
+  padding: 5px 9px;
+}
+
+/* One image-button system for internal previous, next, and back navigation. */
+.custom-main-card .cartoon-arrow-button {
+  display: grid;
+  flex: 0 0 auto;
+  width: 60px;
+  min-width: 60px;
+  height: 46px;
+  min-height: 46px;
+  padding: 2px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.custom-main-card .cartoon-arrow-button:hover {
+  background: #f4f9fd;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.custom-main-card .cartoon-arrow-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.custom-main-card .cartoon-arrow-button:disabled {
+  cursor: default;
+  opacity: .34;
+  transform: none;
+}
+
+.custom-main-card .lesson-slide-nav {
+  grid-template-columns: 60px minmax(74px, 1fr) 60px;
+  width: min(260px, 100%);
+}
+
+.custom-main-card .lesson-slide-nav .cartoon-arrow-button,
+.custom-main-card .intro-single-pager .cartoon-arrow-button,
+.custom-main-card .back-chip.cartoon-arrow-button {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.custom-main-card .intro-single-pager .cartoon-arrow-button {
+  padding: 2px;
+}
+
+.custom-main-card .back-chip.cartoon-arrow-button {
+  width: 52px;
+  min-width: 52px;
+  height: 44px;
+  min-height: 44px;
+}
+
+.presentation-controls .presentation-content-switch .cartoon-arrow-button {
+  display: grid;
+  width: 42px;
+  min-width: 42px;
+  height: 36px;
+  min-height: 36px;
+  padding: 2px;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.presentation-controls .presentation-content-switch .cartoon-arrow-button:hover {
+  background: #e4f0f8;
+  box-shadow: none;
+}
+
+.presentation-controls .presentation-content-switch .cartoon-arrow-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 620px) {
+  .custom-main-card .cartoon-arrow-button {
+    width: 52px;
+    min-width: 52px;
+    height: 42px;
+    min-height: 42px;
+  }
+
+  .custom-main-card .lesson-slide-nav {
+    grid-template-columns: 52px minmax(64px, 1fr) 52px;
+    gap: 8px;
+  }
+}

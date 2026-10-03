@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
 import { pinyinRhythmReference } from "./pinyin-rhythm-reference-cues";
 
@@ -186,7 +187,7 @@ type SpeakPatternResult = {
   displayPinyin: string;
   translation: string;
   audioPinyin?: string;
-  validationState: "empty" | "invalid" | "complete" | "needsReview";
+  validationState: "empty" | "invalid" | "complete";
 };
 
 type SpeakFamilyMember = {
@@ -237,8 +238,10 @@ function renderPinyinText(text: string) {
   const normalized = text.normalize("NFC");
   return (
     <span className="pinyin-token">
-      {normalized.split(/([üǖǘǚǜ])/gu).map((part, index) => (
-        /[üǖǘǚǜ]/u.test(part)
+      {normalized.split(/([üǖǘǚǜÀ])/gu).map((part, index) => (
+        part === "À"
+          ? <span className="pinyin-capital-a4" key={`${part}-${index}`}>{part}</span>
+          : /[üǖǘǚǜ]/u.test(part)
           ? <span className="pinyin-umlaut-glyph" key={`${part}-${index}`}>{part}</span>
           : part
       ))}
@@ -1366,6 +1369,23 @@ function joinFamilyMembers(members: SpeakFamilyMember[], field: "word" | "pinyin
   return `${values.slice(0, -1).join(separator)} ${conjunction} ${values.at(-1)}`;
 }
 
+const compoundChineseSurnames = new Set(["欧阳", "司马", "上官", "诸葛", "东方", "皇甫", "尉迟", "公孙", "慕容", "司徒", "司空", "夏侯"]);
+
+function formatChineseNamePinyin(name: string) {
+  const characters = [...name.trim()].filter((character) => /[\u3400-\u9fff]/u.test(character));
+  if (!characters.length) return "";
+
+  const syllables = pinyin(characters.join(""), { toneType: "symbol", type: "array" });
+  const surnameLength = compoundChineseSurnames.has(characters.slice(0, 2).join("")) ? 2 : 1;
+  const formatPart = (part: string[]) => {
+    const joined = part.join("");
+    return `${joined.charAt(0).toLocaleUpperCase("en-US")}${joined.slice(1)}`;
+  };
+  const surname = formatPart(syllables.slice(0, surnameLength));
+  const givenName = formatPart(syllables.slice(surnameLength));
+  return [surname, givenName].filter(Boolean).join(" ");
+}
+
 function buildSpeakingPatternResult(
   topic: SpeakingTopic,
   pattern: SpeakingPattern,
@@ -1433,12 +1453,13 @@ function buildSpeakingPatternResult(
     if (!slotValue) return base;
     const prefix = slot.kind === "name" ? "我叫" : "我是";
     const prefixPinyin = slot.kind === "name" ? "Wǒ jiào" : "Wǒ shì";
+    const namePinyin = formatChineseNamePinyin(slotValue);
     return {
       hanzi: `${prefix}${slotValue}。`,
-      writtenPinyin: `${prefixPinyin} [待校对].`,
-      displayPinyin: `${prefixPinyin} [待校对].`,
+      writtenPinyin: `${prefixPinyin}${namePinyin ? ` ${namePinyin}` : ""}.`,
+      displayPinyin: `${prefixPinyin}${namePinyin ? ` ${namePinyin}` : ""}.`,
       translation: language === "en" ? (slot.kind === "name" ? `My name is ${slotValue}.` : `I am ${slotValue}.`) : language === "ko" ? (slot.kind === "name" ? `제 이름은 ${slotValue}이에요.` : `저는 ${slotValue}예요.`) : `${prefix}${slotValue}。`,
-      validationState: "needsReview",
+      validationState: "complete",
     };
   }
 
@@ -3023,6 +3044,33 @@ function splitPinyinForInitial(pinyin: string, initial: string) {
   };
 }
 
+function CartoonArrowButton({
+  direction,
+  label,
+  onClick,
+  disabled = false,
+  className = "",
+}: {
+  direction: "back" | "next";
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className={`cartoon-arrow-button cartoon-arrow-${direction} ${className}`.trim()}
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+    >
+      <img src={direction === "back" ? "/icons/arrow-back.png" : "/icons/arrow-next.png"} alt="" />
+    </button>
+  );
+}
+
 function LessonSlideNav({
   index,
   total,
@@ -3036,13 +3084,9 @@ function LessonSlideNav({
 }) {
   return (
     <div className="lesson-slide-nav">
-      <button onClick={() => onChange(Math.max(0, index - 1))} disabled={index === 0}>
-        ‹ {copy.previous}
-      </button>
+      <CartoonArrowButton direction="back" label={copy.previous} onClick={() => onChange(Math.max(0, index - 1))} disabled={index === 0} />
       <span>{index + 1} / {total}</span>
-      <button onClick={() => onChange(Math.min(total - 1, index + 1))} disabled={index === total - 1}>
-        {copy.next} ›
-      </button>
+      <CartoonArrowButton direction="next" label={copy.next} onClick={() => onChange(Math.min(total - 1, index + 1))} disabled={index === total - 1} />
     </div>
   );
 }
@@ -5766,7 +5810,7 @@ export default function Home() {
     return (
       <>
         <div className="section-heading final-detail-heading">
-          <button className="back-chip" onClick={() => setSelectedFinalCategory(null)}>‹</button>
+          <CartoonArrowButton direction="back" label={ui.back} onClick={() => setSelectedFinalCategory(null)} className="back-chip" />
           <h2>{finalCategoryTitle(category)}</h2>
           <span>{finals.length}</span>
         </div>
@@ -6138,8 +6182,18 @@ export default function Home() {
             </article>
           )}
           {!showSelfIntroAll && <div className="intro-single-pager">
-            <button className="secondary" onClick={() => setSelfIntroIndex((value) => (value - 1 + selfIntroductionLines.length) % selfIntroductionLines.length)}>‹ {speakingUi[language].previous}</button>
-            <button onClick={() => setSelfIntroIndex((value) => (value + 1) % selfIntroductionLines.length)}>{speakingUi[language].next} ›</button>
+            <CartoonArrowButton
+              direction="back"
+              label={speakingUi[language].previous}
+              onClick={() => setSelfIntroIndex((value) => Math.max(0, value - 1))}
+              disabled={selfIntroIndex === 0}
+            />
+            <CartoonArrowButton
+              direction="next"
+              label={speakingUi[language].next}
+              onClick={() => setSelfIntroIndex((value) => Math.min(selfIntroductionLines.length - 1, value + 1))}
+              disabled={selfIntroIndex === selfIntroductionLines.length - 1}
+            />
           </div>}
           {!showSelfIntroAll && (recordingUrl || recordingError || speakingScore) && (
             <div className="speak-recording-strip intro-recording-strip" aria-live="polite">
@@ -7416,7 +7470,7 @@ export default function Home() {
         <>
           <div className="section-heading speak-detail-heading">
             <div>
-              <button className="back-chip" onClick={() => { stopSpeakingRecording(); clearSpeakingRecording(); setSelectedSpeakTopic(null); }} aria-label={ui.back}>‹</button>
+              <CartoonArrowButton direction="back" label={ui.back} onClick={() => { stopSpeakingRecording(); clearSpeakingRecording(); setSelectedSpeakTopic(null); }} className="back-chip" />
               <h2>{topic.label[language]}</h2>
             </div>
             <div className="speak-audio-control">
@@ -7471,14 +7525,14 @@ export default function Home() {
                       const result = isActive && speakInputComposing
                         ? { ...rawResult, hanzi: pattern.zh, writtenPinyin: pattern.pinyin, displayPinyin: pattern.pinyin, validationState: "empty" as const, audioPinyin: undefined }
                         : rawResult;
-                      const visible = result.validationState === "complete" || result.validationState === "needsReview"
+                      const visible = result.validationState === "complete"
                         ? { hanzi: result.hanzi, pinyin: result.displayPinyin, translation: result.translation }
                         : emptyPatternResult(pattern);
                       const slotValue = pattern.slot ? topicSlotValues[pattern.slot.id] ?? "" : "";
                       return (
                         <div
                           key={pattern.zh}
-                          className={`speak-edit-pattern ${visible.pinyin.length > 34 ? "long " : ""}${isActive ? "active " : ""}${result.validationState === "invalid" ? "invalid" : ""}`.trim()}
+                          className={`speak-edit-pattern ${pattern.slot?.kind === "familyMembers" ? "family-members " : ""}${visible.pinyin.length > 34 ? "long " : ""}${isActive ? "active " : ""}${result.validationState === "invalid" ? "invalid" : ""}`.trim()}
                           onClick={() => selectPattern(index)}
                           role="button"
                           tabIndex={0}
@@ -7543,13 +7597,7 @@ export default function Home() {
                                   />
                                 </label>
                               )}
-                              {(pattern.slot.kind === "item" || pattern.slot.kind === "familyMember" || pattern.slot.kind === "verbReduplication") && (
-                                <button className={`speak-slot-trigger ${activeSpeakSlotId === pattern.slot.id ? "active" : ""}`} onClick={() => setActiveSpeakSlotId(pattern.slot!.id)}>
-                                  {pattern.slot.kind === "verbReduplication" ? "从左侧选择：看 / 说 / 读 / 听" : "从左侧词库选择"}
-                                </button>
-                              )}
                               {result.validationState === "invalid" && <span className="speak-slot-error">请填写有效内容</span>}
-                              {result.validationState === "needsReview" && <span className="speak-slot-note">拼音待教师校对</span>}
                             </div>
                           )}
                         </div>
@@ -7561,15 +7609,17 @@ export default function Home() {
 
               {activeSpeakTab === "say" && (
                 <article className="speak-sentence-card speak-sentence-focus">
-                  {sayResult.validationState === "complete" || sayResult.validationState === "needsReview" ? (
+                  {sayResult.validationState === "complete" ? (
                     <>
                       <p data-pinyin-zoom={sayResult.displayPinyin} data-pinyin-speech={sayResult.hanzi} role="button" tabIndex={0}>{renderPinyinText(sayResult.displayPinyin)}</p>
                       <h3>{sayResult.hanzi}</h3>
                       {language !== "zh" && <strong>{sayResult.translation}</strong>}
-                      {sayResult.validationState === "needsReview" && <small className="speak-slot-note">拼音待教师校对</small>}
                     </>
                   ) : (
-                    <div className="speak-awaiting-result">请在句型中填写内容</div>
+                    <>
+                      <p>{renderPinyinText(emptyPatternResult(activePattern).pinyin)}</p>
+                      <h3>{emptyPatternResult(activePattern).hanzi}</h3>
+                    </>
                   )}
                 </article>
               )}
@@ -7787,9 +7837,9 @@ export default function Home() {
       {isPresenting && (
         <div className="presentation-controls" role="toolbar" aria-label={presentationLabels.toolbar}>
           <div className="presentation-content-switch">
-            <button type="button" onClick={() => changePresentationContent(-1)} aria-label="Previous module" title="Previous module">‹</button>
+            <CartoonArrowButton direction="back" label="Previous module" onClick={() => changePresentationContent(-1)} />
             <strong>{presentationCurrentLabel}</strong>
-            <button type="button" onClick={() => changePresentationContent(1)} aria-label="Next module" title="Next module">›</button>
+            <CartoonArrowButton direction="next" label="Next module" onClick={() => changePresentationContent(1)} />
           </div>
           <div className="presentation-section-switch" role="tablist" aria-label="Section">
             <button type="button" className={section === "learn" ? "active" : ""} onClick={() => setSection("learn")} role="tab" aria-selected={section === "learn"}>{n.learn}</button>
