@@ -3383,8 +3383,8 @@ body {
 .custom-main-card .beat-segment button { display: grid; min-height: 46px; gap: 2px; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #61758a; box-shadow: none; font-weight: 800; }
 .custom-main-card .beat-segment button small { font-size: 12px; font-weight: 800; }
 .custom-main-card .beat-segment button.active { background: #fff; color: #1689b9; box-shadow: 0 3px 0 #d5e3ef; }
-.custom-main-card .beat-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-.custom-main-card .beat-choice-grid button { --beat-accent: #6658dd; min-height: 58px; padding: 7px; border: 1.5px solid color-mix(in srgb, var(--beat-accent) 28%, #d6e4ef); border-radius: 12px; background: #fff; color: color-mix(in srgb, var(--beat-accent) 78%, #304960); box-shadow: 0 3px 0 rgba(218, 230, 239, .82); font-size: 15px; font-weight: 800; transition: border-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out; }
+.custom-main-card .beat-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 660px); margin-inline: auto; gap: 12px; }
+.custom-main-card .beat-choice-grid button { --beat-accent: #6658dd; display: grid; min-width: 0; min-height: 58px; padding: 7px 10px; place-items: center; overflow: hidden; white-space: nowrap; border: 1.5px solid color-mix(in srgb, var(--beat-accent) 28%, #d6e4ef); border-radius: 12px; background: #fff; color: color-mix(in srgb, var(--beat-accent) 78%, #304960); box-shadow: 0 3px 0 rgba(218, 230, 239, .82); font-size: clamp(12px, 1.18vw, 15px); font-weight: 800; transition: border-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out; }
 .custom-main-card .beat-choice-grid button.active { border-color: var(--beat-accent); background: color-mix(in srgb, var(--beat-accent) 8%, #fff); color: var(--beat-accent); box-shadow: 0 3px 0 color-mix(in srgb, var(--beat-accent) 20%, #d6e4ef); }
 .custom-main-card .beat-category-initials { --beat-accent: #20a8e5; }
 .custom-main-card .beat-category-simpleFinals,
