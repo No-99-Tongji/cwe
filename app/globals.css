@@ -3368,12 +3368,12 @@ body {
 .custom-main-card .beat-game-list-card { border-color: #c7e9d1; background: #fbfffc; }
 .custom-main-card .beat-game-list-icon { display: grid; width: 112px; height: 112px; place-items: center; border: 2px solid #bce8cf; border-radius: 50%; background: #e7f9ef; color: #43a66a; font-size: 62px; font-weight: 900; line-height: 1; }
 
-.custom-main-card .pinyin-beat-game { position: relative; width: min(100%, 980px); min-height: 560px; margin: 0 auto; padding: 20px 28px 26px; border: 1.5px solid #d9e8f3; border-radius: 24px; background: #fff; box-shadow: 0 8px 20px rgba(190, 211, 228, .26); }
+.custom-main-card .pinyin-beat-game { position: relative; width: min(100%, 980px); min-height: 560px; margin: 0 auto; padding: 20px 28px 26px; border: 1.5px solid #d9e8f3; border-radius: 24px; background: #fff; box-shadow: 0 12px 30px rgba(190, 211, 228, .22); }
 .custom-main-card .beat-game-toolbar { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 62px; padding-bottom: 14px; border-bottom: 1px solid #dce8f2; }
 .custom-main-card .beat-game-toolbar h3 { margin: 0; color: #304960; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.15; }
-.custom-main-card .beat-game-toolbar div { display: grid; gap: 3px; }
-.custom-main-card .beat-game-toolbar span { color: #6a8196; font-size: 15px; font-weight: 800; }
-.custom-main-card .beat-game-toolbar > strong { align-self: center; padding: 8px 12px; border-radius: 999px; background: #eaf8f0; color: #34865a; font-size: 16px; white-space: nowrap; }
+.custom-main-card .beat-game-toolbar div { display: flex; min-width: 0; align-items: center; gap: 12px; }
+.custom-main-card .beat-game-toolbar span { display: inline-flex; min-height: 30px; align-items: center; padding: 3px 10px; border: 1px solid #cde5f4; border-radius: 999px; background: #eff9ff; color: #237da8; font-size: 13px; font-weight: 850; white-space: nowrap; }
+.custom-main-card .beat-game-toolbar > strong { align-self: center; padding: 8px 12px; border: 1px solid #f1d88c; border-radius: 999px; background: #fff7dd; color: #9d6a00; font-size: 14px; white-space: nowrap; }
 .custom-main-card .beat-back-button { display: grid; width: 52px; height: 52px; padding: 4px; place-items: center; border: 0; background: transparent; box-shadow: none; }
 .custom-main-card .beat-back-button img { width: 100%; height: 100%; object-fit: contain; }
 .custom-main-card .beat-setup { display: grid; width: min(100%, 760px); gap: 18px; margin: 46px auto 0; }
@@ -3382,28 +3382,43 @@ body {
 .custom-main-card .beat-segment button small { font-size: 12px; font-weight: 800; }
 .custom-main-card .beat-segment button.active { background: #fff; color: #1689b9; box-shadow: 0 3px 0 #d5e3ef; }
 .custom-main-card .beat-choice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
-.custom-main-card .beat-choice-grid button { min-height: 58px; padding: 7px; border: 1px solid #d6e4ef; border-radius: 8px; background: #fff; color: #4e657d; box-shadow: 0 3px 0 #e1e9f0; font-size: 15px; font-weight: 800; }
-.custom-main-card .beat-choice-grid button.active { border-color: #8ed1af; background: #edfbf2; color: #257649; box-shadow: 0 3px 0 #bfe5ce; }
+.custom-main-card .beat-choice-grid button { --beat-accent: #6658dd; min-height: 58px; padding: 7px; border: 1.5px solid color-mix(in srgb, var(--beat-accent) 28%, #d6e4ef); border-radius: 12px; background: #fff; color: color-mix(in srgb, var(--beat-accent) 78%, #304960); box-shadow: 0 3px 0 rgba(218, 230, 239, .82); font-size: 15px; font-weight: 800; transition: border-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out; }
+.custom-main-card .beat-choice-grid button.active { border-color: var(--beat-accent); background: color-mix(in srgb, var(--beat-accent) 8%, #fff); color: var(--beat-accent); box-shadow: 0 3px 0 color-mix(in srgb, var(--beat-accent) 20%, #d6e4ef); }
+.custom-main-card .beat-category-initials { --beat-accent: #20a8e5; }
+.custom-main-card .beat-category-simpleFinals,
+.custom-main-card .beat-category-simple-finals { --beat-accent: #39bce8; }
+.custom-main-card .beat-category-compoundFinals,
+.custom-main-card .beat-category-compound-finals { --beat-accent: #7565e8; }
+.custom-main-card .beat-category-frontNasal,
+.custom-main-card .beat-category-front-nasal { --beat-accent: #56b52c; }
+.custom-main-card .beat-category-backNasal,
+.custom-main-card .beat-category-back-nasal { --beat-accent: #27a785; }
+.custom-main-card .beat-category-tripleFinals,
+.custom-main-card .beat-category-triple-final { --beat-accent: #e86b95; }
+.custom-main-card .beat-category-overall,
+.custom-main-card .beat-category-mixed { --beat-accent: #6658dd; }
+.custom-main-card .beat-category-tones { --beat-accent: #f3b52b; }
 .custom-main-card .beat-select-label { display: grid; width: min(100%, 420px); gap: 7px; justify-self: center; color: #60748a; font-size: 14px; font-weight: 800; }
 .custom-main-card .beat-select-label select { min-height: 42px; padding: 0 12px; border: 1px solid #d7e4ee; border-radius: 7px; background: #fff; color: #3d5872; font: inherit; }
 .custom-main-card .beat-start-button { min-height: 52px; padding: 10px 28px; border: 1px solid #9cdab5; border-radius: 999px; background: #e4f8ea; color: #28764c; box-shadow: 0 4px 0 #bfe3cb; font-size: 18px; font-weight: 900; }
 .custom-main-card .beat-setup .beat-start-button { width: min(260px, 100%); justify-self: center; }
-.custom-main-card .beat-cue-counter { width: fit-content; min-width: 92px; margin: 18px auto 10px; color: #425970; font-size: clamp(25px, 3.2vw, 38px); font-weight: 900; letter-spacing: 0; text-align: center; }
+.custom-main-card .beat-cue-counter { display: none; }
 .custom-main-card .beat-board-frame { display: grid; box-sizing: border-box; width: min(100%, 760px); min-height: 352px; margin: 0 auto; padding: 16px; place-items: center; border: 1.5px solid #d8e7f3; border-radius: 20px; background: linear-gradient(180deg, #fcfeff 0%, #f5fafe 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65); }
 .custom-main-card .beat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); width: 100%; min-height: 316px; overflow: visible; background: transparent; gap: 16px; }
-.custom-main-card .beat-tile { position: relative; display: grid; min-width: 0; min-height: 0; padding: 10px; place-items: center; overflow: hidden; border: 1.5px solid #d6e4f0; border-radius: 16px; background: #fff; color: #2454d0; box-shadow: 0 3px 0 rgba(201, 216, 230, .55); font-family: var(--font-hand); font-size: clamp(36px, 6vw, 68px); font-weight: 900; line-height: 1; transition: transform 150ms ease-out, color 150ms ease-out, background 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out; }
+.custom-main-card .beat-tile { --beat-accent: #20a8e5; position: relative; display: grid; min-width: 0; min-height: 0; padding: 10px; place-items: center; overflow: hidden; border: 1.5px solid color-mix(in srgb, var(--beat-accent) 30%, #d6e4f0); border-radius: 16px; background: color-mix(in srgb, var(--beat-accent) 6%, #fff); color: var(--beat-accent); box-shadow: 0 3px 0 color-mix(in srgb, var(--beat-accent) 14%, #d6e4f0); font-family: var(--font-hand); font-size: clamp(56px, 6.4vw, 68px); font-weight: 900; line-height: 1; transition: transform 150ms ease-out, color 150ms ease-out, background 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out; }
 .custom-main-card .beat-tile.pending { visibility: hidden; }
 .custom-main-card .beat-tile.revealed { animation: beat-card-arrive 360ms cubic-bezier(.18, .88, .3, 1.2) both; }
-.custom-main-card .beat-tile.active { z-index: 1; border-color: #e7c64a; background: #fff3bf; color: #2454d0; box-shadow: 0 0 0 3px rgba(243, 205, 90, .12), 0 8px 18px rgba(224, 184, 56, .2); transform: scale(1.06); }
+.custom-main-card .beat-tile.active { z-index: 1; border-color: #e7c64a; background: #fff3bf; box-shadow: 0 0 0 3px rgba(243, 205, 90, .12), 0 8px 18px rgba(224, 184, 56, .2); transform: scale(1.06); }
 .custom-main-card .beat-cue-ring { position: absolute; inset: 8px; border: 2px solid rgba(224, 180, 48, .55); border-radius: 11px; pointer-events: none; animation: beat-cue-pulse 620ms ease-out both; }
 .custom-main-card .beat-tile.stop { background: #f5faf6; color: #5f8a70; font-family: inherit; }
 .custom-main-card .beat-tile.stop b { font-size: 46px; line-height: .8; }
 .custom-main-card .beat-tile.stop small { font-size: 12px; font-weight: 900; }
-.custom-main-card .beat-controls { display: flex; min-height: 66px; align-items: center; justify-content: center; gap: 9px; padding-top: 14px; border-top: 1px solid #dce8f2; }
-.custom-main-card .beat-controls > button { min-width: 48px; min-height: 42px; padding: 7px 13px; border: 1px solid #d5e4ef; border-radius: 7px; background: #fff; color: #47627a; box-shadow: 0 3px 0 #e1e9f0; font-weight: 800; }
+.custom-main-card .beat-controls { display: flex; width: min(100%, 760px); min-height: 64px; box-sizing: border-box; align-items: center; justify-content: center; gap: 9px; margin: 16px auto 0; padding: 10px 14px; border: 1px solid #dce8f2; border-radius: 18px; background: #fbfdff; box-shadow: 0 6px 16px rgba(190, 211, 228, .16); }
+.custom-main-card .beat-controls > button { min-width: 48px; min-height: 42px; padding: 7px 13px; border: 1px solid #d5e4ef; border-radius: 12px; background: #fff; color: #47627a; box-shadow: 0 3px 0 #e1e9f0; font-weight: 800; }
 .custom-main-card .beat-controls > button:hover { background: #f2faff; }
 .custom-main-card .beat-controls .beat-start-button { border-color: #9cdab5; background: #e4f8ea; color: #28764c; box-shadow: 0 3px 0 #bfe3cb; }
 .custom-main-card .beat-controls > span { margin-left: 8px; color: #73869a; font-size: 13px; font-weight: 900; }
+.custom-main-card .beat-speed-readout { min-width: 62px; color: #9d6a00; font-size: 13px; font-weight: 900; text-align: center; white-space: nowrap; }
 .custom-main-card .beat-debug { width: fit-content; margin: 6px auto -4px; padding: 6px 8px; border: 1px solid #c9d7e4; border-radius: 4px; background: rgba(255, 255, 255, .92); color: #526b81; font: 700 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
 
 @keyframes beat-card-arrive {
