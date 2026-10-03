@@ -3431,6 +3431,111 @@ function shuffleBeatItems<T>(items: T[]) {
   return shuffled;
 }
 
+type BeatCoverageState = {
+  remainingIds: string[];
+  usedIds: string[];
+  cycleNumber: number;
+  poolVersion: string;
+};
+
+type BeatCoverageSnapshot = {
+  poolSize: number;
+  remainingCount: number;
+  usedCount: number;
+  cycleNumber: number;
+};
+
+const beatCoverageSlots = 5 * 8;
+
+function usesBeatCoverage(content: BeatMixedContent) {
+  return content === "syllables" || content === "tonedSyllables";
+}
+
+function beatCoverageStorageKey(content: BeatMixedContent, difficulty: BeatDifficulty) {
+  return `cwe-pinyin-beat-coverage:${content}:${difficulty}`;
+}
+
+function uniqueBeatItems(items: string[]) {
+  return [...new Set(items)];
+}
+
+function getBeatCoverageState(content: BeatMixedContent, difficulty: BeatDifficulty, pool: string[]) {
+  const ids = new Set(pool);
+  const poolVersion = `${content}:${difficulty}:${pool.join("|")}`;
+  const initialState: BeatCoverageState = {
+    remainingIds: shuffleBeatItems(pool),
+    usedIds: [],
+    cycleNumber: 1,
+    poolVersion,
+  };
+
+  if (typeof window === "undefined") return initialState;
+
+  try {
+    const rawState = window.sessionStorage.getItem(beatCoverageStorageKey(content, difficulty));
+    if (!rawState) return initialState;
+    const stored = JSON.parse(rawState) as BeatCoverageState;
+    if (!stored || stored.poolVersion !== poolVersion || !Array.isArray(stored.remainingIds) || !Array.isArray(stored.usedIds)) return initialState;
+
+    const usedIds = stored.usedIds.filter((item) => ids.has(item));
+    const remainingIds = stored.remainingIds.filter((item) => ids.has(item));
+    const knownIds = new Set([...usedIds, ...remainingIds]);
+    const newlyAvailable = pool.filter((item) => !knownIds.has(item));
+
+    return {
+      remainingIds: [...remainingIds, ...shuffleBeatItems(newlyAvailable)],
+      usedIds,
+      cycleNumber: Math.max(1, stored.cycleNumber || 1),
+      poolVersion,
+    };
+  } catch {
+    return initialState;
+  }
+}
+
+function saveBeatCoverageState(content: BeatMixedContent, difficulty: BeatDifficulty, state: BeatCoverageState) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(beatCoverageStorageKey(content, difficulty), JSON.stringify(state));
+  } catch {
+    // Coverage remains available for the current session even if browser storage is unavailable.
+  }
+}
+
+function chunkBeatRounds(items: string[]) {
+  return Array.from({ length: 5 }, (_, roundIndex) => items.slice(roundIndex * 8, (roundIndex + 1) * 8));
+}
+
+function createCoveredBeatSessionDeck(content: Extract<BeatMixedContent, "syllables" | "tonedSyllables">, difficulty: BeatDifficulty) {
+  const pool = uniqueBeatItems(getMixedBeatSessionPool(content, difficulty));
+  const state = getBeatCoverageState(content, difficulty, pool);
+  const sessionItems: string[] = [];
+
+  while (sessionItems.length < beatCoverageSlots && pool.length) {
+    if (!state.remainingIds.length) {
+      state.remainingIds = shuffleBeatItems(pool);
+      state.usedIds = [];
+      state.cycleNumber += 1;
+    }
+
+    const item = state.remainingIds.shift();
+    if (!item) break;
+    sessionItems.push(item);
+    state.usedIds.push(item);
+  }
+
+  saveBeatCoverageState(content, difficulty, state);
+  return {
+    rounds: chunkBeatRounds(sessionItems),
+    coverage: {
+      poolSize: pool.length,
+      remainingCount: state.remainingIds.length,
+      usedCount: state.usedIds.length,
+      cycleNumber: state.cycleNumber,
+    } satisfies BeatCoverageSnapshot,
+  };
+}
+
 function createBalancedBeatSessionDeck(primaryPool: string[], secondaryPool: string[]) {
   const primary = createBeatDeckDrawer(primaryPool);
   const secondary = createBeatDeckDrawer(secondaryPool);
@@ -3445,7 +3550,7 @@ function getMixedBeatSessionPool(content: BeatMixedContent, difficulty: BeatDiff
   const difficultyPool = learnedTonedSyllables
     .filter((item) => isBeatSyllableAllowed(item.base, difficulty))
     .map((item) => item.syllable);
-  return difficultyPool.length ? difficultyPool : learnedTonedSyllables.map((item) => item.syllable);
+  return difficultyPool;
 }
 
 function createMixedBeatSessionDeck(content: BeatMixedContent, difficulty: BeatDifficulty) {
@@ -3552,6 +3657,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const [sessionDeck, setSessionDeck] = useState<string[][]>(() => createBeatSessionDeck("initials", 0, "easy", "initialsFinals"));
   const [sessionDeckConfig, setSessionDeckConfig] = useState("initials:0:easy:initialsFinals");
   const [sessionSeed, setSessionSeed] = useState(0);
+  const [coverageSnapshot, setCoverageSnapshot] = useState<BeatCoverageSnapshot | null>(null);
   const [mediaTime, setMediaTime] = useState(0);
   const [showDebug, setShowDebug] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("rhythmDebug"));
   const [recording, setRecording] = useState(false);
@@ -3708,7 +3814,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  function logBeatSession(nextDeck: string[][]) {
+  function logBeatSession(nextDeck: string[][], nextCoverage: BeatCoverageSnapshot | null) {
     if (process.env.NODE_ENV === "production") return;
     const bucketPools = beatBucketPools();
     const distribution = Object.fromEntries(Object.entries(bucketPools).map(([key, pool]) => [key, nextDeck.flat().filter((item) => pool.includes(item)).length]));
@@ -3720,6 +3826,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
       roundItems: nextDeck,
       usedIds: [...new Set(nextDeck.flat())],
       distribution,
+      coverage: nextCoverage,
     });
   }
 
@@ -3729,11 +3836,30 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
       : previousRoundSignatureRef.current.config === currentSessionConfig
         ? previousRoundSignatureRef.current.signature
         : "";
-    let nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
+    const preservesCoverage = category === "mixed" && usesBeatCoverage(mixedContent);
+    const canReorderCurrentSession = preservesCoverage && sessionDeckConfig === currentSessionConfig && sessionDeck.flat().length === beatCoverageSlots;
+    let nextCoverage: BeatCoverageSnapshot | null = null;
+    let nextDeck: string[][];
+
+    if (canReorderCurrentSession) {
+      nextDeck = chunkBeatRounds(shuffleBeatItems(sessionDeck.flat()));
+      nextCoverage = coverageSnapshot;
+    } else if (preservesCoverage) {
+      const coveredSession = createCoveredBeatSessionDeck(mixedContent, difficulty);
+      nextDeck = coveredSession.rounds;
+      nextCoverage = coveredSession.coverage;
+    } else {
+      nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
+    }
+
     let nextSignature = (nextDeck[compareRoundIndex] ?? []).join("|");
 
     for (let attempt = 0; attempt < 5 && previousSignature && nextSignature === previousSignature; attempt += 1) {
-      nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
+      if (preservesCoverage) {
+        nextDeck = chunkBeatRounds(shuffleBeatItems(nextDeck.flat()));
+      } else {
+        nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
+      }
       nextSignature = (nextDeck[compareRoundIndex] ?? []).join("|");
     }
 
@@ -3741,7 +3867,8 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     setSessionDeck(nextDeck);
     setSessionDeckConfig(currentSessionConfig);
     setSessionSeed((value) => value + 1);
-    logBeatSession(nextDeck);
+    setCoverageSnapshot(nextCoverage);
+    logBeatSession(nextDeck, nextCoverage);
     return nextDeck;
   }
 
@@ -3791,7 +3918,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
             {timeline.phase !== "intro" && displayTiles.map((tile, index) => <div key={`cell-${index}`} role="gridcell" data-cell-id={timeline.roundData.reading.cues[index].cellId} className={`beat-tile beat-category-${beatVisualCategory(tile)} ${index < visibleTileCount ? "revealed" : "pending"} ${activeTileIndex === index ? "active" : ""}`}>{activeTileIndex === index && <span className="beat-cue-ring" key={`cue-${activeCellId}`} aria-hidden="true" />}{renderPinyinText(tile)}</div>)}
           </div>
         </div>
-        {showDebug && <aside className="beat-debug" aria-live="polite">t {mediaTime.toFixed(3)} | {timeline.phase} | r{timeline.round} | {timeline.activeCue ? timeline.activeCue.cellIndex + 1 : "-"}</aside>}
+        {showDebug && <aside className="beat-debug" aria-live="polite">t {mediaTime.toFixed(3)} | {timeline.phase} | r{timeline.round} | {timeline.activeCue ? timeline.activeCue.cellIndex + 1 : "-"}{coverageSnapshot && <> | pool {coverageSnapshot.poolSize} | remaining {coverageSnapshot.remainingCount} | used {coverageSnapshot.usedCount} | cycle {coverageSnapshot.cycleNumber}</>}</aside>}
         <footer className="beat-controls">
           {status === "ready" && <button className="beat-start-button" onClick={() => startReferencePlayback(true)}>{copy.start}</button>}
           {status === "running" && <button onClick={pauseRound}>{copy.pause}</button>}
