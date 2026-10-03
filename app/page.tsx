@@ -85,6 +85,7 @@ type BeatContentCategory = "initials" | "simpleFinals" | "compoundFinals" | "fro
 type BeatDifficulty = "easy" | "normal" | "hard";
 type BeatMode = "classroom" | "solo";
 type BeatGameStatus = "setup" | "ready" | "running" | "paused" | "done";
+type BeatDeckBucket = "initials" | "simpleFinals" | "compoundFinals" | "nasalFinals" | "tripleFinals" | "overall" | "tones";
 type PotionBoardCell = {
   id: string;
   label: string;
@@ -3352,8 +3353,67 @@ function beatPool(category: BeatContentCategory, initialGroup: number) {
   if (category === "frontNasal") return [...languagePack.finals.frontNasal];
   if (category === "backNasal") return [...languagePack.finals.backNasal];
   if (category === "overall") return [...languagePack.specialReadings];
-  if (category === "tones") return Object.entries(toneForms).slice(0, 3).flatMap(([, forms]) => forms);
-  return [...initials, ...languagePack.finals.simple, ...languagePack.finals.compound, ...languagePack.specialReadings];
+  if (category === "tones") return Object.values(toneForms).flat();
+  return Object.values(beatBucketPools()).flat();
+}
+
+function beatBucketPools(): Record<BeatDeckBucket, string[]> {
+  return {
+    initials: [...initials],
+    simpleFinals: [...languagePack.finals.simple],
+    compoundFinals: [...languagePack.finals.compound],
+    nasalFinals: [...languagePack.finals.frontNasal, ...languagePack.finals.backNasal],
+    tripleFinals: [...languagePack.finals.triple],
+    overall: [...languagePack.specialReadings],
+    tones: Object.values(toneForms).flat(),
+  };
+}
+
+function createBeatDeckDrawer(sessionPool: string[]) {
+  let deck = shuffle([...sessionPool]);
+  let cursor = 0;
+  let lastDrawn = "";
+
+  const refill = () => {
+    deck = shuffle([...sessionPool]);
+    if (deck.length > 1 && deck[0] === lastDrawn) {
+      const swapIndex = deck.findIndex((item) => item !== lastDrawn);
+      if (swapIndex > 0) [deck[0], deck[swapIndex]] = [deck[swapIndex], deck[0]];
+    }
+    cursor = 0;
+  };
+
+  return {
+    draw(count: number) {
+      const items: string[] = [];
+      while (items.length < count && sessionPool.length) {
+        if (cursor >= deck.length) refill();
+        const next = deck[cursor++];
+        items.push(next);
+        lastDrawn = next;
+      }
+      return items;
+    },
+  };
+}
+
+function createBeatSessionDeck(category: BeatContentCategory, initialGroup: number) {
+  if (category !== "mixed") {
+    const sessionPool = beatPool(category, initialGroup);
+    const drawer = createBeatDeckDrawer(sessionPool);
+    return Array.from({ length: 5 }, () => drawer.draw(8));
+  }
+
+  const pools = beatBucketPools();
+  const drawers = Object.fromEntries(Object.entries(pools).map(([key, pool]) => [key, createBeatDeckDrawer(pool)])) as Record<BeatDeckBucket, ReturnType<typeof createBeatDeckDrawer>>;
+  const roundBuckets: BeatDeckBucket[][] = [
+    ["initials", "simpleFinals", "initials", "simpleFinals", "initials", "simpleFinals", "initials", "simpleFinals"],
+    ["initials", "simpleFinals", "compoundFinals", "compoundFinals", "initials", "simpleFinals", "compoundFinals", "initials"],
+    ["initials", "simpleFinals", "compoundFinals", "nasalFinals", "overall", "initials", "nasalFinals", "overall"],
+    ["initials", "simpleFinals", "compoundFinals", "nasalFinals", "tripleFinals", "overall", "initials", "tripleFinals"],
+    ["initials", "simpleFinals", "compoundFinals", "nasalFinals", "tripleFinals", "overall", "tones", "tones"],
+  ];
+  return roundBuckets.map((buckets) => buckets.map((bucket) => drawers[bucket].draw(1)[0]));
 }
 
 function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit: () => void }) {
@@ -3361,17 +3421,17 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     zh: {
       title: "拼音节奏挑战", mode: ["课堂模式", "单人模式"], categories: ["声母", "单韵母", "复韵母", "前鼻韵母", "后鼻韵母", "整体认读", "声调", "综合"],
       group: "声母分组", mixed: "混合挑战", start: "开始", pause: "暂停", resume: "继续", replay: "重播", speed: "速度", recorded: "本轮录音已保存", playback: "回听", record: "录音", stop: "停止录音", complete: "完成", next: "下一轮",
-      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", referenceTiming: "原片时序", stop: "停", back: "返回游戏列表",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "停", back: "返回游戏列表", backToSetup: "返回设置",
     },
     ko: {
       title: "병음 리듬 챌린지", mode: ["수업 모드", "개인 모드"], categories: ["성모", "단운모", "복운모", "앞비음", "뒤비음", "전체 인식", "성조", "혼합"],
       group: "성모 그룹", mixed: "혼합 도전", start: "시작", pause: "일시정지", resume: "계속", replay: "다시", speed: "속도", recorded: "이번 라운드 녹음이 저장되었어요", playback: "다시 듣기", record: "녹음", stop: "녹음 종료", complete: "완료", next: "다음 라운드",
-      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", referenceTiming: "원본 타이밍", stop: "멈춤", back: "게임 목록으로",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "멈춤", back: "게임 목록으로", backToSetup: "설정으로 돌아가기",
     },
     en: {
       title: "Pinyin Beat Challenge", mode: ["Classroom", "Solo"], categories: ["Initials", "Simple finals", "Compound finals", "Front nasal", "Back nasal", "Whole syllables", "Tones", "Mixed"],
       group: "Initial group", mixed: "Mixed challenge", start: "Start", pause: "Pause", resume: "Resume", replay: "Replay", speed: "Speed", recorded: "Round recording saved", playback: "Playback", record: "Record", stop: "Stop recording", complete: "Complete", next: "Next round",
-      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", referenceTiming: "Reference timing", stop: "Stop", back: "Back to games",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "Stop", back: "Back to games", backToSetup: "Back to setup",
     },
   }[language];
   const bpmByDifficulty: Record<BeatDifficulty, number> = { easy: 96, normal: 126, hard: 152 };
@@ -3383,6 +3443,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const [difficulty, setDifficulty] = useState<BeatDifficulty>("easy");
   const [status, setStatus] = useState<BeatGameStatus>("setup");
   const [speedOffset, setSpeedOffset] = useState(0);
+  const [sessionDeck, setSessionDeck] = useState<string[][]>([]);
   const [mediaTime, setMediaTime] = useState(0);
   const [showDebug, setShowDebug] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("rhythmDebug"));
   const [recording, setRecording] = useState(false);
@@ -3397,6 +3458,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
 
   const bpm = Math.max(75, bpmByDifficulty[difficulty] + speedOffset);
   const roundBpm = bpm;
+  const difficultyIndex = (["easy", "normal", "hard"] as BeatDifficulty[]).indexOf(difficulty);
   const timeline = useMemo(() => {
     if (mediaTime < pinyinRhythmReference.intro.endSeconds) return { phase: "intro" as const, round: 1, activeCue: null, roundData: pinyinRhythmReference.rounds[0] };
     const roundData = pinyinRhythmReference.rounds.find((item) => mediaTime >= item.preparation.startSeconds && mediaTime < item.reading.endSeconds);
@@ -3411,15 +3473,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   }, [mediaTime]);
   const activeTileIndex = timeline.activeCue?.cellIndex ?? -1;
   const activeCellId = timeline.activeCue?.cellId ?? "none";
-  const sourceTokens = useMemo(() => {
-    const pool = beatPool(category, initialGroup);
-    return Array.from({ length: 4 }, (_, index) => pool[index % pool.length]);
-  }, [category, initialGroup]);
-  const displayTiles = useMemo(() => {
-    if (category === "initials" && initialGroup === 0) return [...timeline.roundData.cells];
-    const referenceTokens = ["b", "p", "m", "f"];
-    return timeline.roundData.cells.map((token) => sourceTokens[referenceTokens.indexOf(token)]);
-  }, [category, initialGroup, sourceTokens, timeline.roundData]);
+  const displayTiles = sessionDeck[timeline.round - 1] ?? [];
   const visibleTileCount = timeline.phase === "preview" && timeline.roundData.preparation.kind === "sequential"
     ? Math.max(0, Math.min(8, Math.ceil(((mediaTime - timeline.roundData.preparation.startSeconds) / (timeline.roundData.preparation.endSeconds - timeline.roundData.preparation.startSeconds)) * 8)))
     : 8;
@@ -3477,6 +3531,18 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     setStatus("paused");
   }
 
+  function exitBeatChallenge() {
+    if (status === "setup") {
+      onExit();
+      return;
+    }
+    clearBeatClock();
+    trackRef.current?.pause();
+    stopRecording();
+    setMediaTime(0);
+    setStatus("setup");
+  }
+
   async function toggleRecording() {
     if (recording) {
       stopRecording();
@@ -3529,6 +3595,13 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   }, []);
 
   const beginSetup = () => {
+    const nextDeck = createBeatSessionDeck(category, initialGroup);
+    setSessionDeck(nextDeck);
+    if (process.env.NODE_ENV !== "production") {
+      const bucketPools = beatBucketPools();
+      const distribution = Object.fromEntries(Object.entries(bucketPools).map(([key, pool]) => [key, nextDeck.flat().filter((item) => pool.includes(item)).length]));
+      console.info("Pinyin rhythm session distribution", distribution);
+    }
     setStatus("ready");
     window.requestAnimationFrame(() => startReferencePlayback(true));
   };
@@ -3537,9 +3610,9 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     <section className="pinyin-beat-game">
       <audio ref={trackRef} src="/audio/games/pinyin-beat-bpmf-reference.m4a" preload="auto" />
       <header className="beat-game-toolbar">
-        <button className="beat-back-button" onClick={onExit} aria-label={copy.back} title={copy.back}><img src="/icons/arrow-back.png" alt="" /></button>
+        <button className="beat-back-button" onClick={exitBeatChallenge} aria-label={status === "setup" ? copy.back : copy.backToSetup} title={status === "setup" ? copy.back : copy.backToSetup}><img src="/icons/arrow-back.png" alt="" /></button>
         <div><h3>{copy.title}</h3><span>{copy.round} {timeline.round} / 5</span></div>
-        <strong>{copy.referenceTiming}</strong>
+        <strong>{copy.difficulties[difficultyIndex]} · {roundBpm} {copy.bpm}</strong>
       </header>
 
       {status === "setup" && <div className="beat-setup">
