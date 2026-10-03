@@ -81,6 +81,10 @@ type PotionContentCategory = "initials" | "finals" | "pairs" | "syllables" | "to
 type PotionBoardSize = "small" | "standard" | "large";
 type PotionGameStatus = "setup" | "poisonSetup" | "play" | "selected" | "safe" | "poison" | "result";
 type PotionPlayer = number;
+const potionPlayerThemes = ["potion-player-1", "potion-player-2", "potion-player-3", "potion-player-4"] as const;
+const getPotionPlayerThemeClass = (player: PotionPlayer, playerCount: number) => playerCount > 4
+  ? "potion-player-5"
+  : potionPlayerThemes[player] ?? "potion-player-5";
 type BeatContentCategory = "initials" | "simpleFinals" | "compoundFinals" | "frontNasal" | "backNasal" | "tripleFinals" | "overall" | "tones" | "mixed";
 type BeatMixedContent = "initialsFinals" | "syllables" | "tonedSyllables";
 type BeatDifficulty = "easy" | "normal" | "hard";
@@ -4273,7 +4277,10 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
         <button className="potion-exit-button potion-icon-button" onClick={() => setExitConfirm(true)} aria-label={copy.exit} title={copy.exit}>
           <img src="/icons/arrow-back.png" alt="" />
         </button>
-        <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
+        <div className="potion-game-tools">
+          <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
+          {renderSoundToggle()}
+        </div>
       </div>
       {rulesOpen && <GameRules title={copy.title} summary={language === "zh" ? "轮流选择拼音，小心别碰到毒药。" : language === "ko" ? "번갈아 병음을 고르며 독약을 피해요." : "Take turns choosing pinyin and avoid the poison."} steps={mode === "random" ? (language === "zh" ? ["系统随机藏好毒药", "轮流读拼音并选一格", "选到毒药就淘汰"] : language === "ko" ? ["시스템이 독약을 숨겨요", "번갈아 병음을 읽고 한 칸을 골라요", "독약을 고르면 탈락해요"] : ["The system hides the poison", "Take turns reading and choosing", "A poison tile eliminates the player"]) : (language === "zh" ? ["每位玩家秘密设置毒药", "轮流读拼音并选一格", "选到毒药就淘汰"] : language === "ko" ? ["각 플레이어가 독약을 숨겨요", "번갈아 병음을 읽고 한 칸을 골라요", "독약을 고르면 탈락해요"] : ["Each player hides poison", "Take turns reading and choosing", "A poison tile eliminates the player"])} demo="potion" startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
       {exitConfirm && (
@@ -4294,12 +4301,13 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
           const selected = selectedCellId === cell.id;
           const hit = status === "poison" && selectedCellId === cell.id;
           const owner = usedCellOwners[cell.id];
+          const ownerTheme = owner === undefined ? "" : getPotionPlayerThemeClass(owner, playerCount);
           const unavailablePoisonCells = Object.entries(poisons).some(([ownerKey, cells]) => ownerKey !== String(setupPlayer) && cells.includes(cell.id));
           return (
             <button
               key={cell.id}
               role="gridcell"
-              className={`potion-board-cell ${used ? "safe" : ""} ${used && playerCount > 4 ? "potion-cell-mixed" : ""} ${owner !== undefined ? `potion-player-${owner + 1}` : ""} ${draft ? "draft-poison" : ""} ${selected ? "selected" : ""} ${hit ? "poison" : ""}`}
+              className={`potion-board-cell ${used ? "safe" : ""} ${used && playerCount > 4 ? "potion-cell-mixed" : ""} ${ownerTheme} ${draft ? "draft-poison" : ""} ${selected ? "selected" : ""} ${hit ? "poison" : ""}`}
               disabled={setup ? unavailablePoisonCells : used || status !== "play"}
               onClick={() => setup ? toggleDraftPoison(cell.id) : chooseCell(cell.id)}
               onMouseEnter={() => sound.playHover()}
@@ -4319,7 +4327,6 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
     return (
       <section className="pinyin-potion-game potion-setup" {...gameSoundProps}>
         {renderExitControl()}
-        {renderSoundToggle()}
         <div className="potion-setup-controls">
           <h3>{copy.title}</h3>
           <p className="potion-intro">{copy.instruction}</p>
@@ -4343,7 +4350,6 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
     return (
       <section className="pinyin-potion-game potion-board-game potion-poison-setup" {...gameSoundProps}>
         {renderExitControl()}
-        {renderSoundToggle()}
         <header className="potion-game-header"><div><span>{copy.title}</span><strong>{labels[category]}</strong></div><PotionCharacter status="poisonSetup" alt={copy.title} className="potion-poison-setup-witch" /></header>
         <div className="potion-board-instruction"><p><b>{setupLabel}</b> · {copy.choosePoison}</p><span>{draftPoisons.length} / {poisonCount}</span></div>
         {renderBoard(true)}
@@ -4357,7 +4363,6 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
     return (
       <section className={`pinyin-potion-game potion-result ${winner !== null ? "potion-result-poisoned" : "potion-result-draw"}`} {...gameSoundProps}>
         {renderExitControl()}
-        {renderSoundToggle()}
         <div className="potion-result-copy"><h3>{winner !== null ? `${playerName(winner)} ${copy.winner}` : copy.draw}</h3><p>{winner !== null ? `${playerName(loser!)} ${copy.poisoned}` : "所有拼音都安全地被吃掉了。"}</p><div><button className="potion-start-button" onClick={startGame}>{copy.replay}</button><button className="potion-secondary-button" onClick={() => setStatus("setup")}>{copy.back}</button></div></div>
         <div className="potion-result-art">
           {winner !== null && <><CourseImage className="potion-result-cloud" src="/assets/games/pinyin-poison/poison-cloud.png" alt="" priority /><CourseImage className="potion-result-skull" src="/assets/games/pinyin-poison/poison-skull.png" alt="" priority /></>}
@@ -4372,12 +4377,11 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
   return (
     <section className={`pinyin-potion-game potion-board-game potion-status-${status}`} {...gameSoundProps}>
       {renderExitControl()}
-      {renderSoundToggle()}
       <header className="potion-player-header">
         <div className="potion-player-list" data-player-count={playerCount}>
-          {Array.from({ length: playerCount }, (_, player) => <div key={player} className={`potion-player-badge potion-player-${player + 1} ${currentPlayer === player ? "current" : ""}`}><i /><small>{playerName(player)}</small><strong>{currentPlayer === player ? copy.turn : copy.waiting}</strong></div>)}
+          {Array.from({ length: playerCount }, (_, player) => <div key={player} className={`potion-player-badge ${getPotionPlayerThemeClass(player, playerCount)} ${currentPlayer === player ? "current" : ""}`}><i /><small>{playerName(player)}</small><strong>{currentPlayer === player ? copy.turn : copy.waiting}</strong></div>)}
         </div>
-        <div className="potion-turn-title"><span>{copy.title}</span><b>{currentName} · {copy.turn}</b></div>
+        <div className={`potion-turn-title ${getPotionPlayerThemeClass(currentPlayer, playerCount)}`}><span>{copy.title}</span><b>{currentName} · {copy.turn}</b></div>
       </header>
       <div className="potion-play-area">
         {renderBoard()}

@@ -15138,3 +15138,97 @@ body {
     gap: 5px;
   }
 }
+
+/* Potion game: keep controls independent and show each player's board ownership. */
+.custom-main-card .potion-game-toolbar {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.custom-main-card .potion-game-tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.custom-main-card .potion-game-tools .game-rules-trigger {
+  position: static;
+  min-height: 40px;
+}
+
+.custom-main-card .potion-game-tools .potion-sound-toggle {
+  position: static;
+  z-index: auto;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+}
+
+.custom-main-card .potion-player-1 { --potion-player-color: #E8B83E; --potion-player-tint: #FFF9DF; --potion-player-ink: #B68100; }
+.custom-main-card .potion-player-2 { --potion-player-color: #5AA9E6; --potion-player-tint: #EEF8FF; --potion-player-ink: #247FBF; }
+.custom-main-card .potion-player-3 { --potion-player-color: #F39AAA; --potion-player-tint: #FFF1F4; --potion-player-ink: #B95072; }
+.custom-main-card .potion-player-4 { --potion-player-color: #9A86E8; --potion-player-tint: #F4F1FF; --potion-player-ink: #6653BB; }
+.custom-main-card .potion-player-5 { --potion-player-color: #55B86C; --potion-player-tint: #EFFBEF; --potion-player-ink: #27743C; }
+
+.custom-main-card .potion-player-badge.current {
+  border-color: var(--potion-player-color);
+  background: var(--potion-player-tint);
+  color: var(--potion-player-ink);
+}
+
+.custom-main-card .potion-player-badge.current strong,
+.custom-main-card .potion-turn-title.potion-player-1 b,
+.custom-main-card .potion-turn-title.potion-player-2 b,
+.custom-main-card .potion-turn-title.potion-player-3 b,
+.custom-main-card .potion-turn-title.potion-player-4 b,
+.custom-main-card .potion-turn-title.potion-player-5 b {
+  color: var(--potion-player-ink);
+}
+
+.custom-main-card .potion-board-cell.safe {
+  border-width: 1px;
+  transform: none;
+}
+
+.custom-main-card .potion-board-cell.safe.potion-player-1,
+.custom-main-card .potion-board-cell.safe.potion-player-2,
+.custom-main-card .potion-board-cell.safe.potion-player-3,
+.custom-main-card .potion-board-cell.safe.potion-player-4 {
+  border-color: var(--potion-player-color);
+  background: var(--potion-player-tint);
+  color: var(--potion-player-ink);
+  opacity: 1;
+}
+
+.custom-main-card .potion-board-cell.safe.potion-player-1 i,
+.custom-main-card .potion-board-cell.safe.potion-player-2 i,
+.custom-main-card .potion-board-cell.safe.potion-player-3 i,
+.custom-main-card .potion-board-cell.safe.potion-player-4 i {
+  color: var(--potion-player-ink);
+}
+
+.custom-main-card .potion-board-cell.safe.potion-cell-mixed {
+  border-width: 1px;
+  border-color: #55B86C;
+  background: #EFFBEF;
+  color: #27743C;
+  opacity: 1;
+}
+
+.custom-main-card .potion-board-cell.safe.potion-cell-mixed i { color: #27743C; }
+
+.custom-main-card .potion-board-cell.selected {
+  border-width: 1px;
+  transform: none;
+  box-shadow: 0 0 0 3px rgba(103, 184, 220, .2), 0 3px 0 #dfeaf2;
+}
+
+@media (max-width: 620px) {
+  .custom-main-card .potion-game-toolbar { gap: 8px; }
+  .custom-main-card .potion-game-tools { gap: 8px; }
+  .custom-main-card .potion-game-tools .potion-sound-toggle { flex-basis: 40px; width: 40px; height: 40px; }
+}
