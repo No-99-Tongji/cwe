@@ -3950,6 +3950,126 @@ function GameRules({ title, summary, steps, demo, startLabel, onStart, onClose }
   );
 }
 
+const typingRulesConfig: Record<TypingMode, {
+  label: string;
+  title: string;
+  subtitle: string;
+  steps: Array<{ title: string; detail: string; zh: string }>;
+}> = {
+  beginner: {
+    label: "Beginner",
+    title: "Beginner",
+    subtitle: "See the picture or hear the audio, then complete the pinyin with tones.",
+    steps: [
+      { title: "Look and listen", detail: "See a picture or hear the audio clue.", zh: "看图或听音" },
+      { title: "Choose tones", detail: "The base pinyin is provided. Choose the correct tone for each syllable.", zh: "给每个音节补上正确声调" },
+      { title: "Finish the answer", detail: "Complete the full pinyin, check the answer, and continue.", zh: "完成拼音后提交" },
+    ],
+  },
+  intermediate: {
+    label: "Intermediate",
+    title: "Intermediate",
+    subtitle: "Use the picture or audio clue to type the full pinyin by yourself.",
+    steps: [
+      { title: "Read the clue", detail: "See a picture and/or hear the audio.", zh: "看图或听音判断内容" },
+      { title: "Type full pinyin", detail: "Enter the complete pinyin without pre-filled syllables.", zh: "自己输入完整拼音" },
+      { title: "Submit and check", detail: "Check your spelling, then move to the next item.", zh: "提交后查看正误" },
+    ],
+  },
+  advanced: {
+    label: "Advanced",
+    title: "Advanced",
+    subtitle: "Listen only and type the pinyin within the time limit.",
+    steps: [
+      { title: "Listen only", detail: "No picture support. Listen carefully to the audio.", zh: "只听音" },
+      { title: "Type under time pressure", detail: "Enter the full pinyin while the timer is running.", zh: "限时输入完整拼音" },
+      { title: "Accuracy + speed", detail: "Correct and fast answers help you finish the round.", zh: "兼顾速度与正确率" },
+    ],
+  },
+};
+
+function TypingRulesDemo({ level, step }: { level: TypingMode; step: number }) {
+  const isBeginner = level === "beginner";
+  const isIntermediate = level === "intermediate";
+  const typedText = isIntermediate ? "pingguo" : "zhongguo";
+  return (
+    <div className={`typing-rules-demo typing-rules-demo-${level}`} data-step={step} aria-label={`${typingRulesConfig[level].label} demo`}>
+      <div className="typing-demo-screen">
+        <div className="typing-demo-topline">
+          <span className="typing-demo-level">{typingRulesConfig[level].label}</span>
+          {level === "advanced" && <span className="typing-demo-timer"><i /> 12s</span>}
+        </div>
+        <div className="typing-demo-body">
+          {level !== "advanced" && <span className="typing-demo-clue">{isBeginner ? "🗺️" : "🍎"}</span>}
+          <button className="typing-demo-audio" type="button" tabIndex={-1} aria-hidden="true">🔊</button>
+          {isBeginner && <div className="typing-demo-tone-word"><b>中国</b><span>zhong&nbsp;&nbsp;guo</span><div><i>1</i><i>2</i><i className="selected">1</i><i>4</i><i>0</i></div></div>}
+          {isIntermediate && <div className="typing-demo-input"><span>{typedText}</span><i /></div>}
+          {level === "advanced" && <div className="typing-demo-input"><span>{typedText}</span><i /></div>}
+        </div>
+        <div className="typing-demo-result"><span>{isBeginner ? "Zhōngguó" : "píngguǒ"}</span><b>✓ Correct</b></div>
+      </div>
+    </div>
+  );
+}
+
+function TypingRulesModal({ language, level, onLevelChange, onStart, onClose }: {
+  language: Language;
+  level: TypingMode;
+  onLevelChange: (level: TypingMode) => void;
+  onStart: (level: TypingMode) => void;
+  onClose: () => void;
+}) {
+  const [step, setStep] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
+  const config = typingRulesConfig[level];
+  const replay = () => {
+    setStep(0);
+    setReplayKey((value) => value + 1);
+  };
+
+  useEffect(() => {
+    setStep(0);
+    const timers = [
+      window.setTimeout(() => setStep(1), 1450),
+      window.setTimeout(() => setStep(2), 2900),
+      window.setTimeout(() => setStep(0), 4350),
+    ];
+    return () => timers.forEach(window.clearTimeout);
+  }, [level, replayKey]);
+
+  const demoLabel = language === "zh" ? "演示" : language === "ko" ? "데모" : "Demo";
+  const replayLabel = language === "zh" ? "重播演示" : language === "ko" ? "데모 다시 보기" : "Replay demo";
+  const closeLabel = language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close";
+  return (
+    <div className="typing-rules-overlay" role="dialog" aria-modal="true" aria-label="Typing Practice rules">
+      <section className="typing-rules-modal">
+        <header>
+          <div><h3>Typing Practice</h3><p>{config.subtitle}</p></div>
+          <button className="typing-rules-close" onClick={onClose} aria-label={closeLabel}>×</button>
+        </header>
+        <div className="typing-rules-tabs" role="tablist" aria-label="Practice level">
+          {(Object.keys(typingRulesConfig) as TypingMode[]).map((item) => <button key={item} className={item === level ? "active" : ""} onClick={() => onLevelChange(item)} role="tab" aria-selected={item === level}>{typingRulesConfig[item].label}</button>)}
+        </div>
+        <div className="typing-rules-main">
+          <section className="typing-rules-copy">
+            <h4>{config.title}</h4>
+            <div className="typing-rules-steps">
+              {config.steps.map((item, index) => <button key={item.title} className={step === index ? "active" : ""} onClick={() => setStep(index)}>
+                <i>{index + 1}</i><span><strong>{item.title}</strong><small>{item.detail}</small>{language === "zh" && <em>{item.zh}</em>}</span>
+              </button>)}
+            </div>
+          </section>
+          <section className="typing-rules-preview">
+            <div className="typing-rules-preview-heading"><h4>{demoLabel}</h4><button onClick={replay}>↻ {replayLabel}</button></div>
+            <TypingRulesDemo level={level} step={step} />
+          </section>
+        </div>
+        <footer><button className="typing-rules-start" onClick={() => onStart(level)}>Start {config.label}</button><button className="typing-rules-cancel" onClick={onClose}>{closeLabel}</button></footer>
+      </section>
+    </div>
+  );
+}
+
 function PotionRulesModal({ title, language, onStart, onClose }: { title: string; language: Language; onStart: () => void; onClose: () => void }) {
   const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4 | null>(null);
   const [demoPhase, setDemoPhase] = useState(0);
@@ -4962,6 +5082,7 @@ export default function Home() {
   const [typingInput, setTypingInput] = useState("");
   const [typingResult, setTypingResult] = useState<TypingResult>("");
   const [typingRulesOpen, setTypingRulesOpen] = useState(false);
+  const [typingRulesPreview, setTypingRulesPreview] = useState<TypingMode>("beginner");
   const [gridSize, setGridSize] = useState(3);
   const [gridMode, setGridMode] = useState<GridMode>("mixed");
   const [cells, setCells] = useState<number[]>([]);
@@ -5839,6 +5960,11 @@ export default function Home() {
     setTypingTimerRunning(typingStarted && mode === "advanced");
   }
 
+  function openTypingRules() {
+    setTypingRulesPreview(typingMode);
+    setTypingRulesOpen(true);
+  }
+
   function chooseTypingTimer(level: TypingTimerLevel) {
     setTypingTimerLevel(level);
     setTypingSecondsLeft(typingTimerSeconds[level]);
@@ -5847,7 +5973,8 @@ export default function Home() {
     setTypingTimerRunning(typingStarted && typingMode === "advanced");
   }
 
-  function startTypingPractice() {
+  function startTypingPractice(mode = typingMode) {
+    setTypingMode(mode);
     setTypingPracticeType("word");
     setTypingWordIndex(0);
     setTypingSentenceIndex(0);
@@ -5857,7 +5984,7 @@ export default function Home() {
     setTypingResult("");
     setTypingToneSelections({});
     setTypingSecondsLeft(typingTimerSeconds[typingTimerLevel]);
-    setTypingTimerRunning(typingMode === "advanced");
+    setTypingTimerRunning(mode === "advanced");
   }
 
   function submitTypingExercise() {
@@ -6691,12 +6818,17 @@ export default function Home() {
     }
 
     if (practiceLesson === "typingWriting") {
-      const typingRuleSteps = typingMode === "beginner"
-        ? (language === "zh" ? ["看图 / 听音", "给每个字选择声调", "完成词语和句子"] : language === "ko" ? ["그림을 보고 들어요", "글자마다 성조를 골라요", "단어와 문장을 완성해요"] : ["See and listen", "Choose a tone for each character", "Complete words and sentences"])
-        : typingMode === "intermediate"
-          ? (language === "zh" ? ["看图 / 听音", "输入数字拼音", "1–4 是声调，0 是轻声"] : language === "ko" ? ["그림을 보고 들어요", "숫자 병음을 입력해요", "1–4는 성조, 0은 경성이에요"] : ["See and listen", "Type numeric pinyin", "1–4 are tones; 0 is neutral"])
-          : (language === "zh" ? ["只听录音", "限时输入拼音", "提交后查看答案"] : language === "ko" ? ["녹음만 들어요", "제한 시간 안에 병음을 입력해요", "제출 후 답을 확인해요"] : ["Listen only", "Type pinyin before time runs out", "Check the answer after submitting"]);
-      const typingRulesTitle = language === "zh" ? "打字练习" : language === "ko" ? "타자 연습" : "Typing Practice";
+      const typingRulesModal = typingRulesOpen && <TypingRulesModal
+        language={language}
+        level={typingRulesPreview}
+        onLevelChange={setTypingRulesPreview}
+        onClose={() => setTypingRulesOpen(false)}
+        onStart={(mode) => {
+          setTypingRulesOpen(false);
+          if (typingStarted) chooseTypingMode(mode);
+          else startTypingPractice(mode);
+        }}
+      />;
       if (!typingStarted) {
         const modeLabels = language === "zh"
           ? ["初级", "中级", "高级"]
@@ -6712,7 +6844,7 @@ export default function Home() {
           <>
             {panelHeading}
             <article className="typing-practice-home">
-              <button className="game-rules-trigger typing-rules-trigger" onClick={() => setTypingRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
+              <button className="game-rules-trigger typing-rules-trigger" onClick={openTypingRules}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
               <div className="typing-home-modes" role="tablist" aria-label={ui.labels.typingWriting}>
                 {(["beginner", "intermediate", "advanced"] as TypingMode[]).map((mode, index) => (
                   <button key={mode} className={typingMode === mode ? "active" : ""} onClick={() => chooseTypingMode(mode)} role="tab" aria-selected={typingMode === mode}>
@@ -6728,7 +6860,7 @@ export default function Home() {
               </div>
               <button className="typing-start-button" onClick={startTypingPractice}>{language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"}</button>
             </article>
-            {typingRulesOpen && <GameRules title={typingRulesTitle} summary={language === "zh" ? "看图或听音，完成拼音练习。" : language === "ko" ? "그림을 보거나 소리를 듣고 병음을 완성해요." : "Use the picture or audio to complete pinyin practice."} steps={typingRuleSteps} demo="typing" startLabel={language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"} onClose={() => setTypingRulesOpen(false)} onStart={() => { setTypingRulesOpen(false); startTypingPractice(); }} />}
+            {typingRulesModal}
           </>
         );
       }
@@ -6760,9 +6892,9 @@ export default function Home() {
               label={language === "zh" ? "返回打字练习首页" : language === "ko" ? "타자 연습 홈으로" : "Back to typing practice"}
             />
             <h2>{ui.labels.typingWriting}</h2>
-            <button className="game-rules-trigger" onClick={() => setTypingRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
+            <button className="game-rules-trigger" onClick={openTypingRules}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
           </div>
-          {typingRulesOpen && <GameRules title={typingRulesTitle} summary={language === "zh" ? "看图或听音，完成拼音练习。" : language === "ko" ? "그림을 보거나 소리를 듣고 병음을 완성해요." : "Use the picture or audio to complete pinyin practice."} steps={typingRuleSteps} demo="typing" startLabel={language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"} onClose={() => setTypingRulesOpen(false)} onStart={() => setTypingRulesOpen(false)} />}
+          {typingRulesModal}
           <article className="typing-practice-card">
             <div className="typing-mode-tabs" role="tablist" aria-label={ui.pinyinPrompt}>
               {(["beginner", "intermediate", "advanced"] as TypingMode[]).map((mode, index) => (
