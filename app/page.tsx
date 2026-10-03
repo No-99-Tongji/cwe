@@ -357,6 +357,59 @@ function CourseImage({
   );
 }
 
+function AutoFitText({
+  children,
+  className = "",
+  contentKey,
+  maxSize,
+  minSize,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  contentKey: string;
+  maxSize: number;
+  minSize: number;
+}) {
+  const textRef = useRef<HTMLSpanElement | null>(null);
+  const [fit, setFit] = useState({ fontSize: maxSize, wraps: false });
+
+  useEffect(() => {
+    const text = textRef.current;
+    const container = text?.parentElement;
+    if (!text || !container) return;
+
+    const measure = () => {
+      const availableWidth = container.clientWidth;
+      if (!availableWidth) return;
+
+      let fontSize = maxSize;
+      text.style.fontSize = `${fontSize}px`;
+      text.style.whiteSpace = "nowrap";
+      while (fontSize > minSize && text.scrollWidth > availableWidth) {
+        fontSize -= 1;
+        text.style.fontSize = `${fontSize}px`;
+      }
+      const wraps = text.scrollWidth > availableWidth;
+      setFit((current) => current.fontSize === fontSize && current.wraps === wraps ? current : { fontSize, wraps });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [contentKey, maxSize, minSize]);
+
+  return (
+    <span
+      ref={textRef}
+      className={`auto-fit-text ${fit.wraps ? "auto-fit-text-wrap" : ""} ${className}`.trim()}
+      style={{ fontSize: `${fit.fontSize}px` }}
+    >
+      {children}
+    </span>
+  );
+}
+
 type TonePoint = { x: number; y: number };
 
 function linePoint(start: TonePoint, end: TonePoint, progress: number): TonePoint {
@@ -3991,7 +4044,8 @@ const typingRulesConfig: Record<TypingMode, {
 function TypingRulesDemo({ level, step }: { level: TypingMode; step: number }) {
   const isBeginner = level === "beginner";
   const isIntermediate = level === "intermediate";
-  const typedText = isIntermediate ? "pingguo" : "zhongguo";
+  const typedText = isIntermediate ? "ping2guo3" : "zhong1guo2ren2";
+  const answer = isBeginner ? "mǎ" : isIntermediate ? "píngguǒ" : "zhōngguórén";
   return (
     <div className={`typing-rules-demo typing-rules-demo-${level}`} data-step={step} aria-label={`${typingRulesConfig[level].label} demo`}>
       <div className="typing-demo-screen">
@@ -4000,13 +4054,13 @@ function TypingRulesDemo({ level, step }: { level: TypingMode; step: number }) {
           {level === "advanced" && <span className="typing-demo-timer"><i /> 12s</span>}
         </div>
         <div className="typing-demo-body">
-          {level !== "advanced" && <span className="typing-demo-clue">{isBeginner ? "🗺️" : "🍎"}</span>}
+          {level !== "advanced" && <span className="typing-demo-clue">{isBeginner ? "🔤" : "🍎"}</span>}
           <button className="typing-demo-audio" type="button" tabIndex={-1} aria-hidden="true">🔊</button>
-          {isBeginner && <div className="typing-demo-tone-word"><b>中国</b><span>zhong&nbsp;&nbsp;guo</span><div><i>1</i><i>2</i><i className="selected">1</i><i>4</i><i>0</i></div></div>}
+          {isBeginner && <div className="typing-demo-tone-word"><b>ma</b><span>选择声调</span><div><i>1</i><i>2</i><i className="selected">3</i><i>4</i><i>0</i></div></div>}
           {isIntermediate && <div className="typing-demo-input"><span>{typedText}</span><i /></div>}
           {level === "advanced" && <div className="typing-demo-input"><span>{typedText}</span><i /></div>}
         </div>
-        <div className="typing-demo-result"><span>{isBeginner ? "Zhōngguó" : "píngguǒ"}</span><b>✓ Correct</b></div>
+        <div className="typing-demo-result"><span>{answer}</span><b>✓ Correct</b></div>
       </div>
     </div>
   );
@@ -4058,6 +4112,13 @@ function TypingRulesModal({ language, level, onLevelChange, onStart, onClose }: 
                 <i>{index + 1}</i><span><strong>{item.title}</strong><small>{item.detail}</small>{language === "zh" && <em>{item.zh}</em>}</span>
               </button>)}
             </div>
+            <section className="typing-tone-input-rule" aria-label="声调输入">
+              <strong>声调输入</strong>
+              <p><b>1</b> = 一声 <b>2</b> = 二声 <b>3</b> = 三声 <b>4</b> = 四声 <b>0</b> = 轻声</p>
+              <p><b>v</b> = ü</p>
+              <small>ma1 → mā　ma3 → mǎ　ma0 → ma　nv3 → nǚ</small>
+              <small>多音节连写：zhong1guo2ren2 → zhōngguórén</small>
+            </section>
           </section>
           <section className="typing-rules-preview">
             <div className="typing-rules-preview-heading"><h4>{demoLabel}</h4><button onClick={replay}>↻ {replayLabel}</button></div>
@@ -4535,6 +4596,12 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
   const [rulesOpen, setRulesOpen] = useState(false);
   const sound = usePotionSounds(status);
   const resultSoundRef = useRef<string | null>(null);
+  const victoryVoiceTimerRef = useRef<number | null>(null);
+  const onPlayPinyinRef = useRef(onPlayPinyin);
+
+  useEffect(() => {
+    onPlayPinyinRef.current = onPlayPinyin;
+  }, [onPlayPinyin]);
 
   const labels: Record<PotionContentCategory, string> = {
     initials: copy.categories[0], finals: copy.categories[1], pairs: copy.categories[2], syllables: copy.categories[3], tones: copy.categories[4],
@@ -4560,13 +4627,25 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
   useEffect(() => {
     if (status !== "result") {
       resultSoundRef.current = null;
+      if (victoryVoiceTimerRef.current !== null) window.clearTimeout(victoryVoiceTimerRef.current);
+      victoryVoiceTimerRef.current = null;
       return;
     }
     const resultKey = winner !== null ? "winner" : "draw";
     if (resultSoundRef.current === resultKey) return;
     resultSoundRef.current = resultKey;
     sound.play(winner !== null ? "winJingle" : "drawSoft");
-  }, [status, winner]);
+    if (winner !== null && !sound.muted) {
+      const playerTone = (["yī", "èr", "sān", "sì"] as const)[winner] ?? "yī";
+      victoryVoiceTimerRef.current = window.setTimeout(() => {
+        onPlayPinyinRef.current(`wán jiā ${playerTone} huò shèng gōng xǐ huò shèng`);
+      }, 360);
+    }
+    return () => {
+      if (victoryVoiceTimerRef.current !== null) window.clearTimeout(victoryVoiceTimerRef.current);
+      victoryVoiceTimerRef.current = null;
+    };
+  }, [status, winner, sound.muted]);
 
   function activePlayerStates(count = playerCount) {
     return Array.from({ length: count }, (_, id) => ({ id, status: "active" as const }));
@@ -4815,7 +4894,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
       <section className={`pinyin-potion-game potion-result ${winner !== null ? "potion-result-poisoned" : "potion-result-draw"}`} {...gameSoundProps}>
         {renderExitControl()}
         <div className="potion-result-copy">
-          {winner !== null && <CourseImage className="potion-result-trophy" src="/icons/trophy.png" alt="" priority />}
+          {winner !== null && <CourseImage className="potion-result-trophy" src="/assets/games/pinyin-poison/trophy.png" alt="" priority />}
           <h3>{winner !== null ? `${playerName(winner)} ${copy.winner}` : copy.draw}</h3>
           <p>{winner !== null ? (language === "zh" ? "最后的幸存者" : language === "ko" ? "마지막 생존자" : "Last player standing") : "所有拼音都安全地被吃掉了。"}</p>
           {winner !== null && loser !== null && <small>{language === "zh" ? "淘汰：" : language === "ko" ? "탈락: " : "Eliminated: "}{players.filter((player) => player.status === "eliminated").map((player) => playerName(player.id)).join(" · ")}</small>}
@@ -5302,7 +5381,7 @@ export default function Home() {
   function playPinyinSequence(pinyin: string) {
     const sources = pinyin
       .split(/\s+/u)
-      .map((syllable) => pinyinRecordingPath(syllable))
+      .map((syllable) => pinyinRecordingPath(syllable) ?? finalRecordingPath(syllable))
       .filter((source): source is string => Boolean(source));
     if (!sources.length || typeof window === "undefined") return;
 
@@ -6780,8 +6859,8 @@ export default function Home() {
             <article className="intro-practice-card intro-single-card">
               <span className="intro-single-index">{String(selfIntroIndex + 1).padStart(2, "0")}</span>
               <button className="intro-single-audio" onClick={() => speak(activeLine.zh)} aria-label={ui.listenSentence} title={ui.listenSentence}><img src="/icons/listen.png" alt="" /></button>
-              <p data-pinyin-zoom={activeLine.pinyin} data-pinyin-speech={activeLine.zh} role="button" tabIndex={0}>{renderPinyinText(activeLine.pinyin)}</p>
-              <h3>{activeLine.zh}</h3>
+              <p data-pinyin-zoom={activeLine.pinyin} data-pinyin-speech={activeLine.zh} role="button" tabIndex={0}><AutoFitText contentKey={activeLine.pinyin} maxSize={54} minSize={28}>{renderPinyinText(activeLine.pinyin)}</AutoFitText></p>
+              <h3><AutoFitText contentKey={activeLine.zh} maxSize={60} minSize={32}>{activeLine.zh}</AutoFitText></h3>
               {language !== "zh" && <small>{activeLine.meaning[language]}</small>}
             </article>
           )}
@@ -8146,8 +8225,8 @@ export default function Home() {
               {activeSpeakTab === "vocabulary" && (
                 <article className="speak-word-focus">
                   <div className={`speak-word-visual ${topic.key === "numbers" ? "is-number" : ""}`} aria-hidden="true">{activeWord.icon}</div>
-                  <p className={activeWord.pinyin.length > 18 ? "long-pinyin" : ""} data-pinyin-zoom={activeWord.pinyin} data-pinyin-speech={activeWord.word} role="button" tabIndex={0}>{renderPinyinText(activeWord.pinyin)}</p>
-                  <h3>{activeWord.word}</h3>
+                  <p className={activeWord.pinyin.length > 18 ? "long-pinyin" : ""} data-pinyin-zoom={activeWord.pinyin} data-pinyin-speech={activeWord.word} role="button" tabIndex={0}><AutoFitText contentKey={activeWord.pinyin} maxSize={48} minSize={24}>{renderPinyinText(activeWord.pinyin)}</AutoFitText></p>
+                  <h3><AutoFitText contentKey={activeWord.word} maxSize={58} minSize={30}>{activeWord.word}</AutoFitText></h3>
                   {language !== "zh" && <strong>{activeWord.meaning[language]}</strong>}
                 </article>
               )}
@@ -8249,14 +8328,14 @@ export default function Home() {
                   {(topic.key === "family" || topic.key === "verbs") && speakAudioStatus && <span className="say-it-audio-status" role="status">{speakAudioStatus}</span>}
                   {sayResult.validationState === "complete" ? (
                     <>
-                      <p data-pinyin-zoom={sayResult.displayPinyin} data-pinyin-speech={sayResult.hanzi} role="button" tabIndex={0}>{renderPinyinText(sayResult.displayPinyin)}</p>
-                      <h3>{sayResult.hanzi}</h3>
+                      <p data-pinyin-zoom={sayResult.displayPinyin} data-pinyin-speech={sayResult.hanzi} role="button" tabIndex={0}><AutoFitText contentKey={sayResult.displayPinyin} maxSize={48} minSize={24}>{renderPinyinText(sayResult.displayPinyin)}</AutoFitText></p>
+                      <h3><AutoFitText contentKey={sayResult.hanzi} maxSize={58} minSize={30}>{sayResult.hanzi}</AutoFitText></h3>
                       {language !== "zh" && <strong>{sayResult.translation}</strong>}
                     </>
                   ) : (
                     <>
-                      <p>{renderPinyinText(emptyPatternResult(sayItPattern).pinyin)}</p>
-                      <h3>{emptyPatternResult(sayItPattern).hanzi}</h3>
+                      <p><AutoFitText contentKey={emptyPatternResult(sayItPattern).pinyin} maxSize={48} minSize={24}>{renderPinyinText(emptyPatternResult(sayItPattern).pinyin)}</AutoFitText></p>
+                      <h3><AutoFitText contentKey={emptyPatternResult(sayItPattern).hanzi} maxSize={58} minSize={30}>{emptyPatternResult(sayItPattern).hanzi}</AutoFitText></h3>
                     </>
                   )}
                 </article>

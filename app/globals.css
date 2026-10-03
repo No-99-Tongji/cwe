@@ -13065,6 +13065,89 @@ body {
   .custom-main-card .potion-result-poisoned .potion-result-art .potion-result-cauldron { right: 12%; bottom: 6px; width: 78px; height: 78px; }
 }
 
+/* Fixed teaching text owns the available line first; only genuinely narrow surfaces may wrap by phrase. */
+.auto-fit-text {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.auto-fit-text-wrap {
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+
+.custom-main-card .intro-single-card,
+.custom-main-card .speak-word-focus,
+.custom-main-card .say-it-result-card,
+.custom-main-card .speak-edit-pattern,
+.custom-main-card .final-category-card,
+.custom-main-card .potion-result-copy,
+.custom-main-card .potion-game-toolbar {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.custom-main-card .intro-single-card > p,
+.custom-main-card .intro-single-card > h3,
+.custom-main-card .speak-word-focus > p,
+.custom-main-card .speak-word-focus > h3,
+.custom-main-card .say-it-result-card > p,
+.custom-main-card .say-it-result-card > h3 {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.custom-main-card .speak-edit-pattern > strong,
+.custom-main-card .speak-edit-pattern > small {
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.typing-tone-input-rule {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #d5e5ef;
+  border-radius: 10px;
+  background: #f9fcff;
+  color: #59728a;
+}
+
+.typing-tone-input-rule > strong {
+  color: #2e6687;
+  font-size: 14px;
+}
+
+.typing-tone-input-rule p,
+.typing-tone-input-rule small {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.typing-tone-input-rule p b,
+.typing-tone-input-rule small {
+  color: #1f779e;
+  font-family: var(--font-hand);
+}
+
+@media (max-width: 760px) {
+  .typing-tone-input-rule { padding: 10px 12px; }
+  .typing-tone-input-rule p,
+  .typing-tone-input-rule small { font-size: 11px; }
+}
+
 /* Third-pass classroom text safety and focused-card layouts. */
 .custom-main-card [data-pinyin-zoom],
 .custom-main-card .pinyin-text,
@@ -16389,4 +16472,82 @@ body {
   .potion-rules-header-actions { justify-self: start; }
   .potion-rules-layout { grid-template-columns: minmax(0, 1fr); }
   .potion-rules-demo-stage { min-height: 245px; }
+}
+
+/* Final text safety overrides: retain the original pinyin face while fitting the content to its own card. */
+.custom-main-card .say-it-result-card {
+  overflow: visible;
+}
+
+.custom-main-card .say-it-result-card > p,
+.custom-main-card .say-it-result-card > h3,
+.custom-main-card .speak-word-focus > p,
+.custom-main-card .speak-word-focus > h3,
+.custom-main-card .intro-single-card > p,
+.custom-main-card .intro-single-card > h3 {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.custom-main-card .final-category-card > strong {
+  display: block;
+  width: calc(100% - 58px);
+  max-width: calc(100% - 58px);
+  min-width: 0;
+  overflow: visible;
+  font-size: clamp(16px, 2.55vw, 36px);
+  letter-spacing: 0;
+  line-height: 1.06;
+  white-space: nowrap;
+}
+
+.custom-main-card .final-category-triple > strong {
+  font-size: clamp(15px, 2.05vw, 28px);
+}
+
+.custom-main-card .potion-result > .potion-game-toolbar {
+  grid-column: 1 / -1;
+  min-height: 58px;
+  padding: 8px 18px;
+  border-bottom: 1px solid #dfebf2;
+  background: #fffefa;
+}
+
+.custom-main-card .potion-result > .potion-game-toolbar .potion-game-tools {
+  min-width: 0;
+  gap: 12px;
+}
+
+.custom-main-card .potion-result-copy > .potion-result-trophy {
+  width: clamp(120px, 14vw, 160px);
+  height: clamp(120px, 14vw, 160px);
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 8px 10px rgba(217, 165, 32, .16));
+}
+
+.custom-main-card .speak-view-tabs button,
+.custom-main-card .typing-mode-tabs button,
+.custom-main-card .typing-timer-tabs button,
+.custom-main-card .sandhi-topic-tabs button,
+.custom-main-card .twister-difficulty-tabs button,
+.typing-rules-tabs button {
+  min-width: 0;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.custom-main-card .speak-edit-pattern > strong,
+.custom-main-card .speak-edit-pattern > small,
+.custom-main-card .potion-result-copy > h3,
+.custom-main-card .potion-result-copy > p,
+.custom-main-card .potion-result-copy > small {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 760px) {
+  .custom-main-card .final-category-card > strong { font-size: clamp(15px, 5.2vw, 24px); }
 }
