@@ -15480,6 +15480,112 @@ body {
 
 .custom-main-card .potion-board-cell.safe.potion-cell-mixed i { color: #27743C; }
 
+.custom-main-card .potion-board-cell.eliminated {
+  border-color: #8f789a;
+  background: #f0ebf2;
+  color: #816d8a;
+  opacity: .78;
+}
+
+.custom-main-card .potion-board-cell.eliminated i { color: #694776; }
+
+.custom-main-card .potion-player-badge.eliminated {
+  border-color: #d9dfe5;
+  background: #f5f7f9;
+  color: #8a99a6;
+  opacity: .68;
+}
+
+.custom-main-card .potion-player-badge.eliminated i { background: #aeb8c2; }
+
+.custom-main-card .potion-result-copy > .potion-result-trophy {
+  width: clamp(110px, 14vw, 160px);
+  height: clamp(110px, 14vw, 160px);
+  object-fit: contain;
+  margin-bottom: 2px;
+}
+
+.custom-main-card .potion-result-copy > small {
+  max-width: 360px;
+  color: #7e8f9d;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Rules use the same board and player-color language as the live game. */
+.potion-rules-overlay { background: rgba(230, 241, 248, .7); }
+
+.potion-rules-card {
+  width: min(980px, calc(100vw - 32px));
+  max-height: min(700px, calc(100dvh - 32px));
+  overflow: auto;
+  padding: 30px;
+  border: 1.5px solid #cce2ef;
+  border-radius: 22px;
+  background: #fffefd;
+  box-shadow: 0 24px 72px rgba(74, 111, 139, .2);
+}
+
+.potion-rules-card > header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+  padding-right: 42px;
+}
+
+.potion-rules-card h3 { margin: 0; color: #2e4962; font-size: 27px; }
+.potion-rules-card header p { margin: 6px 0 0; color: #71869a; }
+.potion-rules-full-demo { flex: 0 0 auto; min-height: 38px; border-color: #e6c95f; background: #fff8d9; color: #926f13; }
+
+.potion-rules-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, .68fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.potion-rules-step-list { display: grid; gap: 10px; align-content: start; }
+.potion-rules-step-list article { display: grid; gap: 10px; padding: 17px; border: 1px solid #dbe9f1; border-radius: 14px; background: #fbfdff; transition: border-color 150ms ease, background 150ms ease; }
+.potion-rules-step-list article.active { border-color: #e3c75d; background: #fffbea; }
+.potion-rules-step-list strong { color: #3e586f; font-size: 17px; }
+.potion-rules-step-list button { justify-self: start; min-height: 34px; padding: 5px 12px; border-color: #bad8e8; background: #f2faff; color: #28759e; font-size: 14px; }
+
+.potion-rules-demo-stage {
+  display: grid;
+  min-height: 290px;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid #dceaf3;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #f7fcff, #fffdf3);
+  text-align: center;
+}
+
+.potion-rules-demo-empty span { display: grid; width: 54px; height: 54px; place-items: center; border-radius: 50%; background: #e8f6fc; color: #3190bd; font-size: 24px; }
+.potion-rules-demo-empty p { margin: 0; color: #74899b; }
+.potion-demo-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.potion-demo-players span { padding: 5px 10px; border: 1px solid var(--potion-player-color); border-radius: 999px; background: var(--potion-player-tint); color: var(--potion-player-ink); font-size: 13px; font-weight: 800; }
+.potion-demo-players .out { border-color: #d6dde3; background: #f1f4f6; color: #83909b; text-decoration: line-through; }
+.potion-demo-board { display: grid; width: min(100%, 310px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.potion-demo-tile { position: relative; display: grid; min-width: 0; min-height: 58px; place-items: center; overflow: hidden; border: 1px solid #c7dce9; border-radius: 8px; background: #fff; color: #31526a; box-shadow: 0 3px 0 #dfeaf2; font-family: var(--font-hand); font-size: 25px; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; }
+.potion-demo-tile.selected { border-color: var(--potion-player-color); background: var(--potion-player-tint); color: var(--potion-player-ink); transform: translateY(-2px); }
+.potion-demo-tile.poison { border-color: #876b9b; background: #f3eaf7; color: #654171; }
+.potion-demo-tile img { position: absolute; width: 32px; height: 32px; object-fit: contain; animation: potion-demo-pop .45s ease-out both; }
+.potion-demo-tile i { position: absolute; right: 5px; bottom: 3px; color: var(--potion-player-ink, #684474); font-size: 15px; font-style: normal; }
+.potion-rules-demo-stage > strong { color: #597188; font-size: 16px; }
+@keyframes potion-demo-pop { from { transform: scale(.25); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+@media (max-width: 760px) {
+  .potion-rules-card { padding: 24px 18px; }
+  .potion-rules-card > header { display: grid; padding-right: 34px; }
+  .potion-rules-full-demo { justify-self: start; }
+  .potion-rules-layout { grid-template-columns: 1fr; }
+  .potion-rules-demo-stage { min-height: 245px; }
+}
+
 .custom-main-card .potion-board-cell.selected {
   border-width: 1px;
   transform: none;

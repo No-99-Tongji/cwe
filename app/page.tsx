@@ -82,6 +82,10 @@ type PotionContentCategory = "initials" | "finals" | "pairs" | "syllables" | "to
 type PotionBoardSize = "small" | "standard" | "large";
 type PotionGameStatus = "setup" | "poisonSetup" | "play" | "selected" | "safe" | "poison" | "result";
 type PotionPlayer = number;
+type PotionPlayerState = {
+  id: PotionPlayer;
+  status: "active" | "eliminated";
+};
 const potionPlayerThemes = ["potion-player-1", "potion-player-2", "potion-player-3", "potion-player-4"] as const;
 const getPotionPlayerThemeClass = (player: PotionPlayer, playerCount: number) => playerCount > 4
   ? "potion-player-5"
@@ -1407,8 +1411,9 @@ function joinFamilyMembers(members: SpeakFamilyMember[], field: "word" | "pinyin
   if (values.length < 2) return values[0] ?? "";
   const conjunction = field === "pinyin" ? "hé" : field === "meaning" && language === "en" ? "and" : field === "meaning" && language === "ko" ? "그리고" : "和";
   const separator = field === "pinyin" ? ", " : field === "meaning" && language === "en" ? ", " : "、";
-  if (values.length === 2) return `${values[0]} ${conjunction} ${values[1]}`;
-  return `${values.slice(0, -1).join(separator)} ${conjunction} ${values.at(-1)}`;
+  const joiner = field === "word" ? "" : " ";
+  if (values.length === 2) return `${values[0]}${joiner}${conjunction}${joiner}${values[1]}`;
+  return `${values.slice(0, -1).join(separator)}${joiner}${conjunction}${joiner}${values.at(-1)}`;
 }
 
 const compoundChineseSurnames = new Set(["欧阳", "司马", "上官", "诸葛", "东方", "皇甫", "尉迟", "公孙", "慕容", "司徒", "司空", "夏侯"]);
@@ -3888,6 +3893,63 @@ function GameRules({ title, summary, steps, demo, startLabel, onStart, onClose }
   );
 }
 
+function PotionRulesModal({ title, mode, language, startLabel, onStart, onClose }: { title: string; mode: PotionMode; language: Language; startLabel: string; onStart: () => void; onClose: () => void }) {
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | null>(null);
+  const [demoPhase, setDemoPhase] = useState(0);
+  const timers = useRef<number[]>([]);
+  const clearTimers = () => { timers.current.forEach(window.clearTimeout); timers.current = []; };
+  const runDemo = (step: 1 | 2 | 3) => {
+    clearTimers();
+    setActiveStep(step);
+    setDemoPhase(0);
+    timers.current.push(window.setTimeout(() => setDemoPhase(1), 260));
+    timers.current.push(window.setTimeout(() => setDemoPhase(2), step === 1 ? 1800 : 1350));
+  };
+  const runFullDemo = () => {
+    clearTimers();
+    runDemo(1);
+    timers.current.push(window.setTimeout(() => runDemo(2), 3400));
+    timers.current.push(window.setTimeout(() => runDemo(3), 7000));
+  };
+  useEffect(() => () => clearTimers(), []);
+  const steps = language === "zh"
+    ? [mode === "random" ? "① 系统藏好毒药" : "① 藏好毒药", "② 轮流读拼音，选一格", "③ 踩中毒药就淘汰"]
+    : language === "ko"
+      ? [mode === "random" ? "① 시스템이 독약을 숨겨요" : "① 독약을 숨겨요", "② 번갈아 병음을 읽고 한 칸을 골라요", "③ 독약을 고르면 탈락해요"]
+      : [mode === "random" ? "① The system hides the poison" : "① Hide the poison", "② Take turns reading and choosing", "③ A poison tile eliminates the player"];
+  const prompt = language === "zh" ? "点击左侧“演示”看看怎么玩" : language === "ko" ? "왼쪽 데모를 눌러 진행을 확인하세요" : "Choose a demo to see how it works";
+  return (
+    <div className="game-rules-overlay potion-rules-overlay" role="dialog" aria-modal="true" aria-label={`${title} 规则`}>
+      <section className="potion-rules-card">
+        <button className="game-rules-close" onClick={onClose} aria-label="关闭">×</button>
+        <header><div><h3>{title}</h3><p>{language === "zh" ? "轮流选择拼音，小心别碰到毒药" : language === "ko" ? "번갈아 병음을 고르며 독약을 피해요" : "Take turns choosing pinyin and avoid the poison"}</p></div><button className="potion-rules-full-demo" onClick={runFullDemo}>▶ {language === "zh" ? "完整演示" : language === "ko" ? "전체 데모" : "Full demo"}</button></header>
+        <div className="potion-rules-layout">
+          <div className="potion-rules-step-list">
+            {steps.map((step, index) => <article key={step} className={activeStep === index + 1 ? "active" : ""}><strong>{step}</strong><button onClick={() => runDemo((index + 1) as 1 | 2 | 3)}>▶ {language === "zh" ? "演示" : language === "ko" ? "데모" : "Demo"}</button></article>)}
+          </div>
+          <PotionRulesDemo step={activeStep} phase={demoPhase} prompt={prompt} language={language} />
+        </div>
+        <button className="game-rules-start" onClick={onStart}>{startLabel}</button>
+      </section>
+    </div>
+  );
+}
+
+function PotionRulesDemo({ step, phase, prompt, language }: { step: 1 | 2 | 3 | null; phase: number; prompt: string; language: Language }) {
+  if (!step) return <div className="potion-rules-demo-stage potion-rules-demo-empty"><span>▶</span><p>{prompt}</p></div>;
+  const tiles = ["b", "p", "m", "f"];
+  const status = step === 1
+    ? (phase < 2 ? (language === "zh" ? "毒药藏入格子" : language === "ko" ? "독약을 칸에 숨겨요" : "Poison goes into a tile") : (language === "zh" ? "毒药藏好了！" : language === "ko" ? "독약을 숨겼어요!" : "Poison hidden!"))
+    : step === 2
+      ? (phase < 2 ? (language === "zh" ? "玩家 1 选择 m" : language === "ko" ? "플레이어 1이 m을 선택해요" : "Player 1 chooses m") : (language === "zh" ? "轮到玩家 2" : language === "ko" ? "플레이어 2 차례" : "Player 2's turn"))
+      : (phase < 2 ? (language === "zh" ? "玩家 2 选择毒药格" : language === "ko" ? "플레이어 2가 독약 칸을 골라요" : "Player 2 chooses poison") : (language === "zh" ? "玩家 2 淘汰，轮到玩家 3" : language === "ko" ? "플레이어 2 탈락, 플레이어 3 차례" : "Player 2 is out. Player 3's turn"));
+  return <div className={`potion-rules-demo-stage potion-rules-demo-step-${step}`} data-phase={phase}>
+    <div className="potion-demo-players"><span className="potion-player-1">{language === "zh" ? "玩家 1" : "P1"}</span><span className={`potion-player-2 ${step === 3 && phase > 1 ? "out" : ""}`}>{language === "zh" ? "玩家 2" : "P2"}</span>{step === 3 && <span className="potion-player-3">{language === "zh" ? "玩家 3" : "P3"}</span>}</div>
+    <div className="potion-demo-board">{tiles.map((tile, index) => <div key={tile} className={`potion-demo-tile ${step === 1 && index === 2 && phase > 0 ? "poison" : ""} ${step === 2 && index === 2 && phase > 0 ? "selected potion-player-1" : ""} ${step === 3 && index === 1 && phase > 0 ? "poison potion-player-2" : ""}`}>{tile}{step === 1 && index === 2 && phase > 0 && <CourseImage src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />}{step === 2 && index === 2 && phase > 1 && <i>✓</i>}{step === 3 && index === 1 && phase > 1 && <i>☠</i>}</div>)}</div>
+    <strong>{status}</strong>
+  </div>;
+}
+
 function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit: () => void }) {
   const copy = {
     zh: {
@@ -4230,9 +4292,13 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
   const [currentPlayer, setCurrentPlayer] = useState<PotionPlayer>(0);
   const [usedCells, setUsedCells] = useState<string[]>([]);
   const [usedCellOwners, setUsedCellOwners] = useState<Record<string, PotionPlayer>>({});
+  const [eliminatedCellIds, setEliminatedCellIds] = useState<string[]>([]);
   const [selectedCellId, setSelectedCellId] = useState<string | null>(null);
   const [lastSafeCellId, setLastSafeCellId] = useState<string | null>(null);
   const [loser, setLoser] = useState<PotionPlayer | null>(null);
+  const [winner, setWinner] = useState<PotionPlayer | null>(null);
+  const [players, setPlayers] = useState<PotionPlayerState[]>(() => Array.from({ length: 2 }, (_, id) => ({ id, status: "active" })));
+  const [poisonSetupQueue, setPoisonSetupQueue] = useState<Array<PotionPlayer | "teacher">>([]);
   const [exitConfirm, setExitConfirm] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const sound = usePotionSounds(status);
@@ -4243,6 +4309,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
   };
   const sizeLabels: Record<PotionBoardSize, string> = { small: copy.sizes[0], standard: copy.sizes[1], large: copy.sizes[2] };
   const currentName = `${copy.player} ${currentPlayer + 1}`;
+  const alivePlayers = players.filter((player) => player.status === "active");
   const selectedCell = board.find((cell) => cell.id === selectedCellId);
   const playerName = (player: PotionPlayer) => `${copy.player} ${player + 1}`;
   const gameSoundProps = {
@@ -4263,11 +4330,34 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
       resultSoundRef.current = null;
       return;
     }
-    const resultKey = loser !== null ? "winner" : "draw";
+    const resultKey = winner !== null ? "winner" : "draw";
     if (resultSoundRef.current === resultKey) return;
     resultSoundRef.current = resultKey;
-    sound.play(loser !== null ? "winJingle" : "drawSoft");
-  }, [status, loser]);
+    sound.play(winner !== null ? "winJingle" : "drawSoft");
+  }, [status, winner]);
+
+  function activePlayerStates(count = playerCount) {
+    return Array.from({ length: count }, (_, id) => ({ id, status: "active" as const }));
+  }
+
+  function getNextAlivePlayer(fromPlayer: PotionPlayer, states = players) {
+    for (let offset = 1; offset <= states.length; offset += 1) {
+      const candidate = states[(fromPlayer + offset) % states.length];
+      if (candidate?.status === "active") return candidate.id;
+    }
+    return fromPlayer;
+  }
+
+  function beginPoisonSetup(activeStates = players) {
+    const queue: Array<PotionPlayer | "teacher"> = mode === "versus"
+      ? activeStates.filter((player) => player.status === "active").map((player) => player.id)
+      : ["teacher"];
+    setPoisons({ teacher: [] });
+    setDraftPoisons([]);
+    setPoisonSetupQueue(queue);
+    setSetupPlayer(queue[0] ?? "teacher");
+    setStatus("poisonSetup");
+  }
 
   function startGame() {
     const nextBoard = createPotionBoard(category, boardSize);
@@ -4276,17 +4366,20 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
     setDraftPoisons([]);
     setUsedCells([]);
     setUsedCellOwners({});
+    setEliminatedCellIds([]);
     setSelectedCellId(null);
     setLastSafeCellId(null);
     setLoser(null);
+    setWinner(null);
+    const nextPlayers = activePlayerStates();
+    setPlayers(nextPlayers);
     setCurrentPlayer(0);
     if (mode === "random") {
       setPoisons((current) => ({ ...current, teacher: shuffle(nextBoard.map((cell) => cell.id)).slice(0, poisonCount) }));
       setStatus("play");
       return;
     }
-    setSetupPlayer(mode === "versus" ? 0 : "teacher");
-    setStatus("poisonSetup");
+    beginPoisonSetup(nextPlayers);
   }
 
   function toggleDraftPoison(cellId: string) {
@@ -4300,8 +4393,10 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
     if (!draftPoisons.length) return;
     sound.play("poisonConfirm");
     setPoisons((current) => ({ ...current, [setupPlayer]: draftPoisons }));
-    if (mode === "versus" && typeof setupPlayer === "number" && setupPlayer < playerCount - 1) {
-      setSetupPlayer(setupPlayer + 1);
+    const queueIndex = poisonSetupQueue.indexOf(setupPlayer);
+    const nextSetupPlayer = poisonSetupQueue[queueIndex + 1];
+    if (nextSetupPlayer !== undefined) {
+      setSetupPlayer(nextSetupPlayer);
       setDraftPoisons([]);
       return;
     }
@@ -4325,8 +4420,14 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
       ? Object.entries(poisons).filter(([owner]) => owner !== String(currentPlayer)).flatMap(([, cells]) => cells)
       : poisons.teacher;
     if (poisonList.includes(cellId)) {
+      const nextPlayers = players.map((player) => player.id === currentPlayer ? { ...player, status: "eliminated" as const } : player);
+      const nextAlivePlayers = nextPlayers.filter((player) => player.status === "active");
       setSelectedCellId(cellId);
       setLoser(currentPlayer);
+      setPlayers(nextPlayers);
+      setEliminatedCellIds((cells) => [...cells, cellId]);
+      setPoisons((current) => Object.fromEntries(Object.entries(current).map(([owner, cells]) => [owner, cells.filter((id) => id !== cellId)])));
+      setWinner(nextAlivePlayers.length === 1 ? nextAlivePlayers[0].id : null);
       sound.stopBubbles();
       sound.play("poisonHit");
       sound.play("losePoof");
@@ -4348,8 +4449,24 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
 
   function switchTurn() {
     sound.play("turnSwitch");
-    setCurrentPlayer((player) => (player + 1) % playerCount);
+    setCurrentPlayer((player) => getNextAlivePlayer(player));
     setLastSafeCellId(null);
+    setStatus("play");
+  }
+
+  function continueAfterPoison() {
+    if (winner !== null) {
+      setStatus("result");
+      return;
+    }
+    const remainingPoisonCount = Object.values(poisons).flat().length;
+    if (remainingPoisonCount === 0 && alivePlayers.length > 1) {
+      beginPoisonSetup(players);
+      return;
+    }
+    sound.play("turnSwitch");
+    setCurrentPlayer(getNextAlivePlayer(currentPlayer));
+    setSelectedCellId(null);
     setStatus("play");
   }
 
@@ -4368,7 +4485,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
           {renderSoundToggle()}
         </div>
       </div>
-      {rulesOpen && <GameRules title={copy.title} summary={language === "zh" ? "轮流选择拼音，小心别碰到毒药。" : language === "ko" ? "번갈아 병음을 고르며 독약을 피해요." : "Take turns choosing pinyin and avoid the poison."} steps={mode === "random" ? (language === "zh" ? ["系统随机藏好毒药", "轮流读拼音并选一格", "选到毒药就淘汰"] : language === "ko" ? ["시스템이 독약을 숨겨요", "번갈아 병음을 읽고 한 칸을 골라요", "독약을 고르면 탈락해요"] : ["The system hides the poison", "Take turns reading and choosing", "A poison tile eliminates the player"]) : (language === "zh" ? ["每位玩家秘密设置毒药", "轮流读拼音并选一格", "选到毒药就淘汰"] : language === "ko" ? ["각 플레이어가 독약을 숨겨요", "번갈아 병음을 읽고 한 칸을 골라요", "독약을 고르면 탈락해요"] : ["Each player hides poison", "Take turns reading and choosing", "A poison tile eliminates the player"])} demo="potion" startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
+      {rulesOpen && <PotionRulesModal title={copy.title} mode={mode} language={language} startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
       {exitConfirm && (
         <div className="potion-exit-confirm" role="dialog" aria-modal="true" aria-label={copy.exitPrompt}>
           <p>{copy.exitPrompt}</p>
@@ -4383,6 +4500,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
       <div className={`potion-board potion-board-${boardSize}`} role="grid" aria-label={labels[category]}>
         {board.map((cell) => {
           const used = usedCells.includes(cell.id);
+          const eliminated = eliminatedCellIds.includes(cell.id);
           const draft = draftPoisons.includes(cell.id);
           const selected = selectedCellId === cell.id;
           const hit = status === "poison" && selectedCellId === cell.id;
@@ -4393,15 +4511,15 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
             <button
               key={cell.id}
               role="gridcell"
-              className={`potion-board-cell ${used ? "safe" : ""} ${used && playerCount > 4 ? "potion-cell-mixed" : ""} ${ownerTheme} ${draft ? "draft-poison" : ""} ${selected ? "selected" : ""} ${hit ? "poison" : ""}`}
-              disabled={setup ? unavailablePoisonCells : used || status !== "play"}
+              className={`potion-board-cell ${used ? "safe" : ""} ${used && playerCount > 4 ? "potion-cell-mixed" : ""} ${ownerTheme} ${draft ? "draft-poison" : ""} ${selected ? "selected" : ""} ${hit ? "poison" : ""} ${eliminated ? "eliminated" : ""}`}
+              disabled={setup ? unavailablePoisonCells : used || eliminated || status !== "play"}
               onClick={() => setup ? toggleDraftPoison(cell.id) : chooseCell(cell.id)}
               onMouseEnter={() => sound.playHover()}
             >
               <span>{renderPinyinText(cell.label)}</span>
               {setup && draft && <CourseImage className="potion-cell-poison-indicator" src="/assets/games/pinyin-poison/poison-skull.png" alt="" />}
               {used && <i aria-label="safe">✓</i>}
-              {hit && <i aria-label="poison">☠</i>}
+              {(hit || eliminated) && <i aria-label="poison">☠</i>}
             </button>
           );
         })}
@@ -4445,13 +4563,18 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
   }
 
   if (status === "result") {
-    const winner = loser !== null ? (loser + 1) % playerCount : null;
     return (
       <section className={`pinyin-potion-game potion-result ${winner !== null ? "potion-result-poisoned" : "potion-result-draw"}`} {...gameSoundProps}>
         {renderExitControl()}
-        <div className="potion-result-copy"><h3>{winner !== null ? `${playerName(winner)} ${copy.winner}` : copy.draw}</h3><p>{winner !== null ? `${playerName(loser!)} ${copy.poisoned}` : "所有拼音都安全地被吃掉了。"}</p><div><button className="potion-start-button" onClick={startGame}>{copy.replay}</button><button className="potion-secondary-button" onClick={() => setStatus("setup")}>{copy.back}</button></div></div>
+        <div className="potion-result-copy">
+          {winner !== null && <CourseImage className="potion-result-trophy" src="/icons/trophy.png" alt="" priority />}
+          <h3>{winner !== null ? `${playerName(winner)} ${copy.winner}` : copy.draw}</h3>
+          <p>{winner !== null ? (language === "zh" ? "最后的幸存者" : language === "ko" ? "마지막 생존자" : "Last player standing") : "所有拼音都安全地被吃掉了。"}</p>
+          {winner !== null && loser !== null && <small>{language === "zh" ? "淘汰：" : language === "ko" ? "탈락: " : "Eliminated: "}{players.filter((player) => player.status === "eliminated").map((player) => playerName(player.id)).join(" · ")}</small>}
+          <div><button className="potion-start-button" onClick={startGame}>{copy.replay}</button><button className="potion-secondary-button" onClick={() => setStatus("setup")}>{copy.back}</button></div>
+        </div>
         <div className="potion-result-art">
-          {winner !== null && <><CourseImage className="potion-result-cloud" src="/assets/games/pinyin-poison/poison-cloud.png" alt="" priority /><CourseImage className="potion-result-skull" src="/assets/games/pinyin-poison/poison-skull.png" alt="" priority /></>}
+          {winner !== null && <CourseImage className="potion-result-cloud" src="/assets/games/pinyin-poison/poison-cloud.png" alt="" priority />}
           <PotionCharacter status="result" alt={copy.title} className={winner !== null ? "potion-result-witch-small" : ""} />
           <CourseImage className="potion-result-cauldron" src="/assets/games/pinyin-poison/poison-cauldron.png" alt="" priority />
           {!winner && <CourseImage className="potion-result-bottle" src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />}
@@ -4465,7 +4588,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
       {renderExitControl()}
       <header className="potion-player-header">
         <div className="potion-player-list" data-player-count={playerCount}>
-          {Array.from({ length: playerCount }, (_, player) => <div key={player} className={`potion-player-badge ${getPotionPlayerThemeClass(player, playerCount)} ${currentPlayer === player ? "current" : ""}`}><i /><small>{playerName(player)}</small><strong>{currentPlayer === player ? copy.turn : copy.waiting}</strong></div>)}
+          {players.map((player) => <div key={player.id} className={`potion-player-badge ${getPotionPlayerThemeClass(player.id, playerCount)} ${currentPlayer === player.id ? "current" : ""} ${player.status === "eliminated" ? "eliminated" : ""}`}><i /><small>{playerName(player.id)}</small><strong>{player.status === "eliminated" ? (language === "zh" ? "淘汰" : language === "ko" ? "탈락" : "Out") : currentPlayer === player.id ? copy.turn : copy.waiting}</strong></div>)}
         </div>
         <div className={`potion-turn-title ${getPotionPlayerThemeClass(currentPlayer, playerCount)}`}><span>{copy.title}</span><b>{currentName} · {copy.turn}</b></div>
       </header>
@@ -4477,7 +4600,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
       <footer className="potion-action-row">
         {status === "selected" && selectedCell && <><strong>{copy.selected} <b>{renderPinyinText(selectedCell.label)}</b></strong><button className="potion-secondary-button" onClick={() => selectedCell.audioText && onPlayPinyin(selectedCell.audioText)}>{copy.listen}</button><button className="potion-start-button" onClick={() => consumeCell(selectedCell.id)}>{copy.eat}</button></>}
         {status === "safe" && <><strong className="safe">{copy.safe}</strong><button className="potion-start-button" onClick={switchTurn}>{copy.nextTurn}</button></>}
-        {status === "poison" && <><strong className="poison">☠ {copy.poisoned}</strong><button className="potion-start-button" onClick={() => setStatus("result")}>{copy.viewResult}</button></>}
+        {status === "poison" && <><strong className="poison">☠ {playerName(loser ?? currentPlayer)} {copy.poisoned}</strong><button className="potion-start-button" onClick={continueAfterPoison}>{winner !== null ? copy.viewResult : copy.nextTurn}</button></>}
         {status === "play" && <span className="potion-board-hint">{labels[category]} · {usedCells.length} / {board.length}</span>}
       </footer>
     </section>
@@ -4622,10 +4745,13 @@ export default function Home() {
   const [activeSpeakTab, setActiveSpeakTab] = useState<SpeakTab>("vocabulary");
   const [selectedSpeakWordIndices, setSelectedSpeakWordIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
   const [selectedSpeakPatternIndices, setSelectedSpeakPatternIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
+  const [sayItPatternIndices, setSayItPatternIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
   const [selectedSpeakSentenceIndices, setSelectedSpeakSentenceIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
   const [activeSpeakSlotId, setActiveSpeakSlotId] = useState<string | null>(null);
   const [speakSlotValues, setSpeakSlotValues] = useState<Partial<Record<SpeakTopicKey, Record<string, string>>>>({});
+  const [sayItSlotValues, setSayItSlotValues] = useState<Partial<Record<SpeakTopicKey, Record<string, string>>>>({});
   const [speakFamilyMembers, setSpeakFamilyMembers] = useState<SpeakFamilyMember[]>([]);
+  const [sayItFamilyMembers, setSayItFamilyMembers] = useState<SpeakFamilyMember[]>([]);
   const [speakInputComposing, setSpeakInputComposing] = useState(false);
   const [speakAudioStatus, setSpeakAudioStatus] = useState("");
   const [speakCompleted, setSpeakCompleted] = useState<string[]>([]);
@@ -5807,30 +5933,55 @@ export default function Home() {
     setSpeakAudioStatus("");
   }
 
+  function setSayItSlotValue(topic: SpeakTopicKey, slotId: string, value: string) {
+    setSayItSlotValues((values) => ({
+      ...values,
+      [topic]: { ...values[topic], [slotId]: value },
+    }));
+    setSpeakAudioStatus("");
+  }
+
+  function appendSayItFamilyMember(member: Omit<SpeakFamilyMember, "id">) {
+    setSayItFamilyMembers((members) => [...members, { ...member, id: `${member.word}-${Date.now()}-${Math.random().toString(36).slice(2)}` }]);
+    setSpeakAudioStatus("");
+  }
+
+  function beginSayIt(topic: SpeakTopicKey) {
+    const patternIndex = selectedSpeakPatternIndices[topic] ?? 0;
+    setSayItPatternIndices((items) => ({ ...items, [topic]: patternIndex }));
+    setSayItSlotValues((values) => ({ ...values, [topic]: { ...(speakSlotValues[topic] ?? {}) } }));
+    setSayItFamilyMembers(speakFamilyMembers.map((member) => ({ ...member })));
+    setActiveSpeakTab("say");
+    setSpeakAudioStatus("");
+  }
+
   function selectSpeakingWord(topic: SpeakTopicKey, index: number) {
     stopSpeakingRecording();
     clearSpeakingRecording();
     setSelectedSpeakWordIndices((items) => ({ ...items, [topic]: index }));
-    if (activeSpeakTab !== "pattern" || selectedSpeakTopic !== topic || !activeSpeakSlotId) return;
+    if ((activeSpeakTab !== "pattern" && activeSpeakTab !== "say") || selectedSpeakTopic !== topic) return;
 
     const selectedTopic = speakingTopics.find((item) => item.key === topic);
-    const patternIndex = selectedSpeakPatternIndices[topic] ?? 0;
+    const patternIndex = activeSpeakTab === "say" ? sayItPatternIndices[topic] ?? selectedSpeakPatternIndices[topic] ?? 0 : selectedSpeakPatternIndices[topic] ?? 0;
     const activePattern = selectedTopic?.patterns[patternIndex];
     const slot = activePattern?.slot;
     const item = selectedTopic?.items[index];
-    if (!slot || !item || slot.id !== activeSpeakSlotId) return;
+    if (!slot || !item || (activeSpeakTab === "pattern" && slot.id !== activeSpeakSlotId)) return;
+
+    const setSlotValue = activeSpeakTab === "say" ? setSayItSlotValue : setSpeakingSlotValue;
+    const appendFamilyMember = activeSpeakTab === "say" ? appendSayItFamilyMember : appendSpeakingFamilyMember;
 
     if (slot.kind === "age") {
       const value = Number(item.icon);
-      if (Number.isInteger(value) && value >= 1 && value <= 120) setSpeakingSlotValue(topic, slot.id, String(value));
+      if (Number.isInteger(value) && value >= 1 && value <= 120) setSlotValue(topic, slot.id, String(value));
       return;
     }
     if (slot.kind === "familyMembers") {
-      appendSpeakingFamilyMember({ word: item.word, pinyin: item.pinyin, meaning: item.meaning });
+      appendFamilyMember({ word: item.word, pinyin: item.pinyin, meaning: item.meaning });
       return;
     }
     if ((slot.kind === "item" || slot.kind === "familyMember" || slot.kind === "verbReduplication") && (!slot.allowedItemIds || slot.allowedItemIds.includes(index))) {
-      setSpeakingSlotValue(topic, slot.id, String(index));
+      setSlotValue(topic, slot.id, String(index));
     }
   }
 
@@ -7570,6 +7721,10 @@ export default function Home() {
       const activePatternResult = speakInputComposing
         ? { ...rawPatternResult, hanzi: activePattern.zh, writtenPinyin: activePattern.pinyin, displayPinyin: activePattern.pinyin, validationState: "empty" as const, audioPinyin: undefined }
         : rawPatternResult;
+      const sayItPatternIndex = Math.min(sayItPatternIndices[topic.key] ?? patternIndex, topic.patterns.length - 1);
+      const sayItPattern = topic.patterns[sayItPatternIndex];
+      const sayItTopicSlotValues = sayItSlotValues[topic.key] ?? {};
+      const rawSayItResult = buildSpeakingPatternResult(topic, sayItPattern, sayItTopicSlotValues, sayItFamilyMembers, language);
       const sayResult: SpeakPatternResult = topic.key === "daily"
         ? {
           hanzi: activeWord.sentence.zh,
@@ -7579,16 +7734,7 @@ export default function Home() {
           audioPinyin: activeWord.sentence.audioPinyin,
           validationState: "complete",
         }
-        : topic.key === "family"
-          ? {
-            hanzi: activeWord.sentence.zh,
-            writtenPinyin: activeWord.sentence.pinyin,
-            displayPinyin: activeWord.sentence.pinyin,
-            translation: activeWord.sentence.meaning[language],
-            audioPinyin: activeWord.sentence.audioPinyin,
-            validationState: "complete",
-          }
-        : activePatternResult;
+        : rawSayItResult;
       const currentResult = activeSpeakTab === "say" ? sayResult : activeSpeakTab === "pattern" ? activePatternResult : null;
       const currentAudioPinyin = currentResult?.validationState === "complete" ? currentResult.audioPinyin : activeSpeakTab === "vocabulary" ? activeWord.audioPinyin : undefined;
       const playCurrentSpeakingAudio = () => {
@@ -7633,7 +7779,7 @@ export default function Home() {
           <div className="speak-view-tabs" role="tablist" aria-label={topic.label[language]}>
             <button className={activeSpeakTab === "vocabulary" ? "active" : ""} onClick={() => { setActiveSpeakTab("vocabulary"); setActiveSpeakSlotId(null); }} role="tab" aria-selected={activeSpeakTab === "vocabulary"}>{ui.vocabulary}</button>
             <button className={activeSpeakTab === "pattern" ? "active" : ""} onClick={() => { setActiveSpeakTab("pattern"); setActiveSpeakSlotId(activePattern.slot?.id ?? null); }} role="tab" aria-selected={activeSpeakTab === "pattern"}>{ui.pattern}</button>
-            <button className={activeSpeakTab === "say" ? "active" : ""} onClick={() => setActiveSpeakTab("say")} role="tab" aria-selected={activeSpeakTab === "say"}>{ui.sayIt}</button>
+            <button className={activeSpeakTab === "say" ? "active" : ""} onClick={() => beginSayIt(topic.key)} role="tab" aria-selected={activeSpeakTab === "say"}>{ui.sayIt}</button>
           </div>
 
           <div className={`speak-topic-layout speak-stage-${topic.key}`}>
@@ -7766,8 +7912,8 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      <p>{renderPinyinText(emptyPatternResult(activePattern).pinyin)}</p>
-                      <h3>{emptyPatternResult(activePattern).hanzi}</h3>
+                      <p>{renderPinyinText(emptyPatternResult(sayItPattern).pinyin)}</p>
+                      <h3>{emptyPatternResult(sayItPattern).hanzi}</h3>
                     </>
                   )}
                 </article>
