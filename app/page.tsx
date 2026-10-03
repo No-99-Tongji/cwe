@@ -166,11 +166,30 @@ type SpeakingPattern = {
   };
   preservePunctuation?: boolean;
   slot?: {
+    id: string;
+    kind: "age" | "item" | "familyMembers" | "familyMember" | "name" | "identity" | "verbReduplication";
     token: string;
     label: string;
     pinyinLabel: string;
     useSelectedWord?: boolean;
+    allowedItemIds?: number[];
   };
+};
+
+type SpeakPatternResult = {
+  hanzi: string;
+  writtenPinyin: string;
+  displayPinyin: string;
+  translation: string;
+  audioPinyin?: string;
+  validationState: "empty" | "invalid" | "complete" | "needsReview";
+};
+
+type SpeakFamilyMember = {
+  id: string;
+  word: string;
+  pinyin: string;
+  meaning: Record<Language, string>;
 };
 
 type SpeakingTopic = {
@@ -1123,7 +1142,7 @@ const speakingTopics: SpeakingTopic[] = [
     label: localized("数字", "숫자", "Numbers"),
     items: speakingNumberItems,
     patterns: [
-      { zh: "我 {{slot}} 岁了", pinyin: "Wǒ {{slot}} suì le", meaning: localized("我[数字]岁了", "저는 [숫자]살이에요", "I am [number] years old"), slot: { token: "{{slot}}", label: "数字", pinyinLabel: "shùzì" } },
+      { zh: "我 {{slot}} 岁了。", pinyin: "Wǒ {{slot}} suì le.", meaning: localized("我[年龄]岁了。", "저는 [나이]살이에요.", "I am [age] years old."), slot: { id: "age", kind: "age", token: "{{slot}}", label: "年龄", pinyinLabel: "niánlíng" } },
     ],
   },
   {
@@ -1143,7 +1162,7 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("澳大利亚", "Àodàlìyà", "🇦🇺", "호주", "Australia", "我是澳大利亚人。", "Wǒ shì Àodàlìyà rén.", "저는 호주 사람이에요.", "I am Australian."),
     ],
     patterns: [
-      { zh: "我是 {{slot}} 人。", pinyin: "Wǒ shì {{slot}} rén.", meaning: localized("我是[国家]人。", "저는 [나라] 사람이에요", "I am [country]ian."), slot: { token: "{{slot}}", label: "国家", pinyinLabel: "guójiā", useSelectedWord: true } },
+      { zh: "我是{{slot}}人。", pinyin: "Wǒ shì {{slot}} rén.", meaning: localized("我是[国家]人。", "저는 [나라] 사람이에요.", "I am [country]ian."), slot: { id: "country", kind: "item", token: "{{slot}}", label: "国家", pinyinLabel: "guójiā" } },
     ],
   },
   {
@@ -1163,17 +1182,8 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("姥爷", "lǎoye", "👴", "외할아버지", "maternal grandfather", "这是我的姥爷。", "Zhè shì wǒ de lǎoye.", "이분은 제 외할아버지예요.", "This is my maternal grandfather."),
     ],
     patterns: [
-      { zh: "我家有 {{slot}} 口人。", pinyin: "Wǒ jiā yǒu {{slot}} kǒu rén.", meaning: localized("我家有[数字]口人。", "우리 가족은 [숫자]명이에요", "There are [number] people in my family."), slot: { token: "{{slot}}", label: "数字", pinyinLabel: "shùzì" } },
-      {
-        zh: "我家有四口人，爸爸、妈妈、姐姐和我",
-        pinyin: "Wǒ jiā yǒu sì kǒu rén, bàba, māma, jiějie hé wǒ",
-        meaning: localized("我家有四口人，爸爸、妈妈、姐姐和我", "우리 가족은 네 명이에요. 아빠, 엄마, 언니와 저예요.", "There are four people in my family: Dad, Mom, my sister, and me."),
-        displayLines: {
-          zh: ["我家有四口人，", "爸爸、妈妈、姐姐和我。"],
-          pinyin: ["Wǒ jiā yǒu sì kǒu rén,", "bàba, māma, jiějie hé wǒ."],
-        },
-      },
-      { zh: "这是我的 {{slot}}。", pinyin: "Zhè shì wǒ de {{slot}}.", meaning: localized("这是我的[家人]。", "이분은 제 [가족]이에요", "This is my [family member]."), slot: { token: "{{slot}}", label: "家人", pinyinLabel: "jiārén" } },
+      { zh: "我家有{{slot}}口人。", pinyin: "Wǒ jiā yǒu {{slot}} kǒu rén.", meaning: localized("我家有[人数]口人。", "우리 가족은 [인원]명이에요.", "There are [count] people in my family."), slot: { id: "family-members", kind: "familyMembers", token: "{{slot}}", label: "人数", pinyinLabel: "rénshù" } },
+      { zh: "这是我的{{slot}}。", pinyin: "Zhè shì wǒ de {{slot}}.", meaning: localized("这是我的[家人]。", "이분은 제 [가족]이에요.", "This is my [family member]."), slot: { id: "family-member", kind: "familyMember", token: "{{slot}}", label: "家人", pinyinLabel: "jiārén" } },
     ],
   },
   {
@@ -1193,8 +1203,8 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("猴子", "hóuzi", "🐒", "원숭이", "monkey", "我喜欢猴子。", "Wǒ xǐhuan hóuzi.", "저는 원숭이를 좋아해요.", "I like monkeys."),
     ],
     patterns: [
-      { zh: "我喜欢 {{slot}}。", pinyin: "Wǒ xǐhuan {{slot}}.", meaning: localized("我喜欢[动物]。", "저는 [동물]을/를 좋아해요", "I like [animal]."), slot: { token: "{{slot}}", label: "动物", pinyinLabel: "dòngwù" } },
-      { zh: "我不喜欢 {{slot}}。", pinyin: "Wǒ bù xǐhuan {{slot}}.", meaning: localized("我不喜欢[动物]。", "저는 [동물]을/를 좋아하지 않아요", "I do not like [animal]."), slot: { token: "{{slot}}", label: "动物", pinyinLabel: "dòngwù" } },
+      { zh: "我喜欢{{slot}}。", pinyin: "Wǒ xǐhuan {{slot}}.", meaning: localized("我喜欢[动物]。", "저는 [동물]을/를 좋아해요.", "I like [animal]."), slot: { id: "animal-like", kind: "item", token: "{{slot}}", label: "动物", pinyinLabel: "dòngwù" } },
+      { zh: "我不喜欢{{slot}}。", pinyin: "Wǒ bù xǐhuan {{slot}}.", meaning: localized("我不喜欢[动物]。", "저는 [동물]을/를 좋아하지 않아요.", "I do not like [animal]."), slot: { id: "animal-dislike", kind: "item", token: "{{slot}}", label: "动物", pinyinLabel: "dòngwù" } },
     ],
   },
   {
@@ -1214,8 +1224,8 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("菠萝", "bōluó", "🍍", "파인애플", "pineapple", "我喜欢吃菠萝。", "Wǒ xǐhuan chī bōluó.", "저는 파인애플 먹는 것을 좋아해요.", "I like eating pineapple."),
     ],
     patterns: [
-      { zh: "我喜欢吃 {{slot}}。", pinyin: "Wǒ xǐhuan chī {{slot}}.", meaning: localized("我喜欢吃[水果]。", "저는 [과일] 먹는 것을 좋아해요", "I like eating [fruit]."), slot: { token: "{{slot}}", label: "水果", pinyinLabel: "shuǐguǒ" } },
-      { zh: "我不喜欢吃 {{slot}}。", pinyin: "Wǒ bù xǐhuan chī {{slot}}.", meaning: localized("我不喜欢吃[水果]。", "저는 [과일] 먹는 것을 좋아하지 않아요", "I do not like eating [fruit]."), slot: { token: "{{slot}}", label: "水果", pinyinLabel: "shuǐguǒ" } },
+      { zh: "我喜欢吃{{slot}}。", pinyin: "Wǒ xǐhuan chī {{slot}}.", meaning: localized("我喜欢吃[水果]。", "저는 [과일] 먹는 것을 좋아해요.", "I like eating [fruit]."), slot: { id: "fruit-like", kind: "item", token: "{{slot}}", label: "水果", pinyinLabel: "shuǐguǒ" } },
+      { zh: "我不喜欢吃{{slot}}。", pinyin: "Wǒ bù xǐhuan chī {{slot}}.", meaning: localized("我不喜欢吃[水果]。", "저는 [과일] 먹는 것을 좋아하지 않아요.", "I do not like eating [fruit]."), slot: { id: "fruit-dislike", kind: "item", token: "{{slot}}", label: "水果", pinyinLabel: "shuǐguǒ" } },
     ],
   },
   {
@@ -1235,8 +1245,8 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("绿茶", "lǜchá", "🍵", "녹차", "green tea", "我喜欢喝绿茶。", "Wǒ xǐhuan hē lǜchá.", "저는 녹차 마시는 것을 좋아해요.", "I like drinking green tea."),
     ],
     patterns: [
-      { zh: "我喜欢喝 {{slot}}。", pinyin: "Wǒ xǐhuan hē {{slot}}.", meaning: localized("我喜欢喝[饮料]。", "저는 [음료] 마시는 것을 좋아해요", "I like drinking [drink]."), slot: { token: "{{slot}}", label: "饮料", pinyinLabel: "yǐnliào" } },
-      { zh: "我不喜欢喝 {{slot}}。", pinyin: "Wǒ bù xǐhuan hē {{slot}}.", meaning: localized("我不喜欢喝[饮料]。", "저는 [음료] 마시는 것을 좋아하지 않아요", "I do not like drinking [drink]."), slot: { token: "{{slot}}", label: "饮料", pinyinLabel: "yǐnliào" } },
+      { zh: "我喜欢喝{{slot}}。", pinyin: "Wǒ xǐhuan hē {{slot}}.", meaning: localized("我喜欢喝[饮料]。", "저는 [음료] 마시는 것을 좋아해요.", "I like drinking [drink]."), slot: { id: "drink-like", kind: "item", token: "{{slot}}", label: "饮料", pinyinLabel: "yǐnliào" } },
+      { zh: "我不喜欢喝{{slot}}。", pinyin: "Wǒ bù xǐhuan hē {{slot}}.", meaning: localized("我不喜欢喝[饮料]。", "저는 [음료] 마시는 것을 좋아하지 않아요.", "I do not like drinking [drink]."), slot: { id: "drink-dislike", kind: "item", token: "{{slot}}", label: "饮料", pinyinLabel: "yǐnliào" } },
     ],
   },
   {
@@ -1256,8 +1266,8 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("打游戏", "dǎ yóuxì", "🎮", "게임", "playing games", "我喜欢打游戏。", "Wǒ xǐhuan dǎ yóuxì.", "저는 게임하는 것을 좋아해요.", "I like playing games."),
     ],
     patterns: [
-      { zh: "我喜欢 {{slot}}。", pinyin: "Wǒ xǐhuan {{slot}}.", meaning: localized("我喜欢[爱好]。", "저는 [취미]을/를 좋아해요", "I like [hobby]."), slot: { token: "{{slot}}", label: "爱好", pinyinLabel: "àihào" } },
-      { zh: "我不喜欢 {{slot}}。", pinyin: "Wǒ bù xǐhuan {{slot}}.", meaning: localized("我不喜欢[爱好]。", "저는 [취미]을/를 좋아하지 않아요", "I do not like [hobby]."), slot: { token: "{{slot}}", label: "爱好", pinyinLabel: "àihào" } },
+      { zh: "我喜欢{{slot}}。", pinyin: "Wǒ xǐhuan {{slot}}.", meaning: localized("我喜欢[爱好]。", "저는 [취미]을/를 좋아해요.", "I like [hobby]."), slot: { id: "hobby-like", kind: "item", token: "{{slot}}", label: "爱好", pinyinLabel: "àihào" } },
+      { zh: "我不喜欢{{slot}}。", pinyin: "Wǒ bù xǐhuan {{slot}}.", meaning: localized("我不喜欢[爱好]。", "저는 [취미]을/를 좋아하지 않아요.", "I do not like [hobby]."), slot: { id: "hobby-dislike", kind: "item", token: "{{slot}}", label: "爱好", pinyinLabel: "àihào" } },
     ],
   },
   {
@@ -1277,10 +1287,10 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("听", "tīng", "🎧", "듣다", "to listen", "听一听。", "Tīng yì tīng.", "들어 보세요.", "Listen.", { group: "class" }),
     ],
     patterns: [
-      { zh: "我叫 {{slot}}。", pinyin: "Wǒ jiào {{slot}}.", meaning: localized("我叫[名字]。", "제 이름은 [이름]이에요.", "My name is [name]."), slot: { token: "{{slot}}", label: "名字", pinyinLabel: "míngzi" } },
-      { zh: "我是 {{slot}}。", pinyin: "Wǒ shì {{slot}}.", meaning: localized("我是[身份]。", "저는 [신분]이에요.", "I am [identity]."), slot: { token: "{{slot}}", label: "身份", pinyinLabel: "shēnfèn" } },
-      { zh: "我喜欢 {{slot}}。", pinyin: "Wǒ xǐhuan {{slot}}.", meaning: localized("我喜欢[内容]。", "저는 [내용]을/를 좋아해요.", "I like [something]."), slot: { token: "{{slot}}", label: "内容", pinyinLabel: "nèiróng" } },
-      { zh: "V 一 V", pinyin: "V yī V", meaning: localized("V 一 V", "동사를 가볍게 반복하는 표현", "Verb reduplication"), preservePunctuation: true },
+      { zh: "我叫{{slot}}。", pinyin: "Wǒ jiào {{slot}}.", meaning: localized("我叫[名字]。", "제 이름은 [이름]이에요.", "My name is [name]."), slot: { id: "verb-name", kind: "name", token: "{{slot}}", label: "名字", pinyinLabel: "míngzi" } },
+      { zh: "我是{{slot}}。", pinyin: "Wǒ shì {{slot}}.", meaning: localized("我是[身份]。", "저는 [신분]이에요.", "I am [identity]."), slot: { id: "verb-identity", kind: "identity", token: "{{slot}}", label: "身份", pinyinLabel: "shēnfèn" } },
+      { zh: "我喜欢……", pinyin: "Wǒ xǐhuan ...", meaning: localized("我喜欢……", "저는 …을/를 좋아해요.", "I like ..."), preservePunctuation: true },
+      { zh: "V 一 V", pinyin: "V yī V", meaning: localized("V 一 V", "동사를 가볍게 반복하는 표현", "Verb reduplication"), preservePunctuation: true, slot: { id: "verb-reduplication", kind: "verbReduplication", token: "V", label: "动词", pinyinLabel: "dòngcí", allowedItemIds: [6, 7, 8, 9] } },
     ],
   },
   {
@@ -1309,6 +1319,155 @@ const speakingTopics: SpeakingTopic[] = [
     ],
   },
 ];
+
+const chineseNumberDigits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+const chineseNumberPinyin = ["", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
+
+function toChineseNumber(value: number, useLiangForTwo = false) {
+  if (!Number.isInteger(value) || value < 1 || value > 120) return null;
+  if (value === 2 && useLiangForTwo) return { hanzi: "两", pinyin: "liǎng" };
+  if (value < 10) return { hanzi: chineseNumberDigits[value], pinyin: chineseNumberPinyin[value] };
+  if (value < 20) {
+    const unit = value % 10;
+    return { hanzi: `十${unit ? chineseNumberDigits[unit] : ""}`, pinyin: `shí${unit ? chineseNumberPinyin[unit] : ""}` };
+  }
+  if (value < 100) {
+    const tens = Math.floor(value / 10);
+    const unit = value % 10;
+    return { hanzi: `${chineseNumberDigits[tens]}十${unit ? chineseNumberDigits[unit] : ""}`, pinyin: `${chineseNumberPinyin[tens]}shí${unit ? chineseNumberPinyin[unit] : ""}` };
+  }
+  const remainder = value % 100;
+  if (!remainder) return { hanzi: "一百", pinyin: "yìbǎi" };
+  if (remainder < 10) {
+    return { hanzi: `一百零${chineseNumberDigits[remainder]}`, pinyin: `yìbǎilíng${chineseNumberPinyin[remainder]}` };
+  }
+  const tens = Math.floor(remainder / 10);
+  const unit = remainder % 10;
+  return {
+    hanzi: `一百${chineseNumberDigits[tens]}十${unit ? chineseNumberDigits[unit] : ""}`,
+    pinyin: `yìbǎi${chineseNumberPinyin[tens]}shí${unit ? chineseNumberPinyin[unit] : ""}`,
+  };
+}
+
+function replacePatternSlot(value: string, pattern: SpeakingPattern, replacement: string) {
+  return pattern.slot ? value.replace(pattern.slot.token, replacement) : value;
+}
+
+function joinFamilyMembers(members: SpeakFamilyMember[], field: "word" | "pinyin" | "meaning", language?: Language) {
+  const values = members.map((member) => field === "meaning" ? member.meaning[language ?? "zh"] : member[field]);
+  if (values.length < 2) return values[0] ?? "";
+  const conjunction = field === "pinyin" ? "hé" : field === "meaning" && language === "en" ? "and" : field === "meaning" && language === "ko" ? "그리고" : "和";
+  const separator = field === "pinyin" ? ", " : field === "meaning" && language === "en" ? ", " : "、";
+  if (values.length === 2) return `${values[0]} ${conjunction} ${values[1]}`;
+  return `${values.slice(0, -1).join(separator)} ${conjunction} ${values.at(-1)}`;
+}
+
+function buildSpeakingPatternResult(
+  topic: SpeakingTopic,
+  pattern: SpeakingPattern,
+  slotValues: Record<string, string>,
+  familyMembers: SpeakFamilyMember[],
+  language: Language,
+): SpeakPatternResult {
+  const base = {
+    hanzi: pattern.zh,
+    writtenPinyin: pattern.pinyin,
+    displayPinyin: pattern.pinyin,
+    translation: pattern.meaning[language],
+    validationState: "empty" as const,
+  };
+  const slot = pattern.slot;
+  if (!slot) {
+    return { ...base, audioPinyin: pattern.audioPinyin, validationState: "complete" };
+  }
+
+  const slotValue = slotValues[slot.id]?.trim() ?? "";
+  if (slot.kind === "age") {
+    if (!slotValue) return base;
+    if (!/^(?:[1-9]\d?|1[01]\d|120)$/u.test(slotValue)) return { ...base, validationState: "invalid" };
+    const age = Number(slotValue);
+    const number = toChineseNumber(age, age === 2);
+    if (!Number.isInteger(age) || age < 1 || age > 120 || !number) return { ...base, validationState: "invalid" };
+    const agePinyin = age === 1 ? "yí" : number.pinyin;
+    return {
+      hanzi: `我${number.hanzi}岁了。`,
+      writtenPinyin: `Wǒ ${agePinyin} suì le.`,
+      displayPinyin: `Wǒ ${agePinyin} suì le.`,
+      translation: language === "en" ? `I am ${age} ${age === 1 ? "year" : "years"} old.` : language === "ko" ? `저는 ${age}살이에요.` : `我${number.hanzi}岁了。`,
+      validationState: "complete",
+    };
+  }
+
+  if (slot.kind === "familyMembers") {
+    if (!familyMembers.length && slotValue && !/^(?:[1-9]\d?|1[01]\d|120)$/u.test(slotValue)) return { ...base, validationState: "invalid" };
+    const count = familyMembers.length || Number(slotValue);
+    const number = toChineseNumber(count, count === 2);
+    if (!count || !number || !Number.isInteger(count) || count < 1 || count > 120) {
+      return slotValue ? { ...base, validationState: "invalid" } : base;
+    }
+    const hasMembers = familyMembers.length > 0;
+    const membersZh = joinFamilyMembers(familyMembers, "word");
+    const membersPinyin = joinFamilyMembers(familyMembers, "pinyin");
+    const membersTranslation = joinFamilyMembers(familyMembers, "meaning", language);
+    const suffix = hasMembers ? `，${membersZh}。` : "。";
+    const pinyinSuffix = hasMembers ? `, ${membersPinyin}.` : ".";
+    const translation = language === "en"
+      ? (hasMembers ? `There are ${count} people in my family: ${membersTranslation}.` : `There are ${count} people in my family.`)
+      : language === "ko"
+        ? (hasMembers ? `우리 가족은 ${count}명이에요: ${membersTranslation}.` : `우리 가족은 ${count}명이에요.`)
+        : `我家有${number.hanzi}口人${suffix}`;
+    return {
+      hanzi: `我家有${number.hanzi}口人${suffix}`,
+      writtenPinyin: `Wǒ jiā yǒu ${number.pinyin} kǒu rén${pinyinSuffix}`,
+      displayPinyin: `Wǒ jiā yǒu ${number.pinyin} kǒu rén${pinyinSuffix}`,
+      translation,
+      validationState: "complete",
+    };
+  }
+
+  if (slot.kind === "name" || slot.kind === "identity") {
+    if (!slotValue) return base;
+    const prefix = slot.kind === "name" ? "我叫" : "我是";
+    const prefixPinyin = slot.kind === "name" ? "Wǒ jiào" : "Wǒ shì";
+    return {
+      hanzi: `${prefix}${slotValue}。`,
+      writtenPinyin: `${prefixPinyin} [待校对].`,
+      displayPinyin: `${prefixPinyin} [待校对].`,
+      translation: language === "en" ? (slot.kind === "name" ? `My name is ${slotValue}.` : `I am ${slotValue}.`) : language === "ko" ? (slot.kind === "name" ? `제 이름은 ${slotValue}이에요.` : `저는 ${slotValue}예요.`) : `${prefix}${slotValue}。`,
+      validationState: "needsReview",
+    };
+  }
+
+  const itemIndex = Number(slotValue);
+  const item = topic.items[itemIndex];
+  if (!slotValue) return base;
+  if (!Number.isInteger(itemIndex) || !item || (slot.allowedItemIds && !slot.allowedItemIds.includes(itemIndex))) {
+    return { ...base, validationState: "invalid" };
+  }
+
+  if (slot.kind === "verbReduplication") {
+    return {
+      hanzi: item.sentence.zh,
+      writtenPinyin: item.sentence.pinyin,
+      displayPinyin: item.sentence.pinyin,
+      translation: item.sentence.meaning[language],
+      audioPinyin: item.sentence.audioPinyin,
+      validationState: "complete",
+    };
+  }
+
+  const isNegative = pattern.zh.includes("不喜欢");
+  const hanzi = replacePatternSlot(pattern.zh, pattern, item.word);
+  const pinyin = replacePatternSlot(pattern.pinyin, pattern, item.pinyin);
+  const translation = isNegative
+    ? language === "en"
+      ? topic.key === "fruit" ? `I do not like eating ${item.meaning.en}.` : topic.key === "drinks" ? `I do not like drinking ${item.meaning.en}.` : `I do not like ${item.meaning.en}.`
+      : language === "ko"
+        ? `저는 ${item.meaning.ko}을/를 좋아하지 않아요.`
+        : hanzi
+    : item.sentence.meaning[language];
+  return { hanzi, writtenPinyin: pinyin, displayPinyin: pinyin, translation, validationState: "complete" };
+}
 
 function typingExercise(
   id: string,
@@ -4374,6 +4533,11 @@ export default function Home() {
   const [selectedSpeakWordIndices, setSelectedSpeakWordIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
   const [selectedSpeakPatternIndices, setSelectedSpeakPatternIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
   const [selectedSpeakSentenceIndices, setSelectedSpeakSentenceIndices] = useState<Partial<Record<SpeakTopicKey, number>>>({});
+  const [activeSpeakSlotId, setActiveSpeakSlotId] = useState<string | null>(null);
+  const [speakSlotValues, setSpeakSlotValues] = useState<Partial<Record<SpeakTopicKey, Record<string, string>>>>({});
+  const [speakFamilyMembers, setSpeakFamilyMembers] = useState<SpeakFamilyMember[]>([]);
+  const [speakInputComposing, setSpeakInputComposing] = useState(false);
+  const [speakAudioStatus, setSpeakAudioStatus] = useState("");
   const [speakCompleted, setSpeakCompleted] = useState<string[]>([]);
   const [recordingTarget, setRecordingTarget] = useState<SpeakRecordingTarget | null>(null);
   const [recordingUrl, setRecordingUrl] = useState("");
@@ -5481,12 +5645,48 @@ export default function Home() {
     clearSpeakingRecording();
     setSelectedSpeakTopic(key);
     setActiveSpeakTab("vocabulary");
+    setActiveSpeakSlotId(null);
+    setSpeakAudioStatus("");
+  }
+
+  function setSpeakingSlotValue(topic: SpeakTopicKey, slotId: string, value: string) {
+    setSpeakSlotValues((values) => ({
+      ...values,
+      [topic]: { ...values[topic], [slotId]: value },
+    }));
+    setSpeakAudioStatus("");
+  }
+
+  function appendSpeakingFamilyMember(member: Omit<SpeakFamilyMember, "id">) {
+    setSpeakFamilyMembers((members) => [...members, { ...member, id: `${member.word}-${Date.now()}-${Math.random().toString(36).slice(2)}` }]);
+    setSpeakAudioStatus("");
   }
 
   function selectSpeakingWord(topic: SpeakTopicKey, index: number) {
     stopSpeakingRecording();
     clearSpeakingRecording();
     setSelectedSpeakWordIndices((items) => ({ ...items, [topic]: index }));
+    if (activeSpeakTab !== "pattern" || selectedSpeakTopic !== topic || !activeSpeakSlotId) return;
+
+    const selectedTopic = speakingTopics.find((item) => item.key === topic);
+    const patternIndex = selectedSpeakPatternIndices[topic] ?? 0;
+    const activePattern = selectedTopic?.patterns[patternIndex];
+    const slot = activePattern?.slot;
+    const item = selectedTopic?.items[index];
+    if (!slot || !item || slot.id !== activeSpeakSlotId) return;
+
+    if (slot.kind === "age") {
+      const value = Number(item.icon);
+      if (Number.isInteger(value) && value >= 1 && value <= 120) setSpeakingSlotValue(topic, slot.id, String(value));
+      return;
+    }
+    if (slot.kind === "familyMembers") {
+      appendSpeakingFamilyMember({ word: item.word, pinyin: item.pinyin, meaning: item.meaning });
+      return;
+    }
+    if ((slot.kind === "item" || slot.kind === "familyMember" || slot.kind === "verbReduplication") && (!slot.allowedItemIds || slot.allowedItemIds.includes(index))) {
+      setSpeakingSlotValue(topic, slot.id, String(index));
+    }
   }
 
   function selectSpeakingSentence(topic: SpeakTopicKey, index: number) {
@@ -7164,24 +7364,48 @@ export default function Home() {
 
       const topic = speakingTopics.find((item) => item.key === selectedSpeakTopic) ?? speakingTopics[0];
       const wordIndex = Math.min(selectedSpeakWordIndices[topic.key] ?? 0, topic.items.length - 1);
-      const sentenceIndex = Math.min(selectedSpeakSentenceIndices[topic.key] ?? 0, topic.items.length - 1);
       const activeWord = topic.items[wordIndex];
-      const activeSentence = topic.items[sentenceIndex];
       const patternIndex = Math.min(selectedSpeakPatternIndices[topic.key] ?? 0, topic.patterns.length - 1);
       const activePattern = topic.patterns[patternIndex];
-      const audioText = activeSpeakTab === "pattern" ? activePattern.zh : activeSpeakTab === "say" ? activeSentence.sentence.zh : activeWord.word;
-      const manualAudioPinyin = activeSpeakTab === "pattern"
-        ? activePattern.audioPinyin
-        : activeSpeakTab === "say"
-          ? activeSentence.sentence.audioPinyin
-          : activeWord.audioPinyin;
-      const renderPatternTokens = (line: string, pattern: SpeakingPattern, pinyin = false) => {
-        if (!pattern.slot) return pinyin ? renderPinyinText(line) : line;
-        const slotValue = pattern.slot.useSelectedWord
-          ? (pinyin ? activeWord.pinyin : activeWord.word)
-          : (pinyin ? pattern.slot.pinyinLabel : pattern.slot.label);
-        const [before, after] = line.split(pattern.slot.token);
-        return <>{pinyin ? renderPinyinText(before) : before}<span className="speak-pattern-slot">{pinyin ? renderPinyinText(slotValue) : slotValue}</span>{pinyin ? renderPinyinText(after ?? "") : after}</>;
+      const topicSlotValues = speakSlotValues[topic.key] ?? {};
+      const rawPatternResult = buildSpeakingPatternResult(topic, activePattern, topicSlotValues, speakFamilyMembers, language);
+      const activePatternResult = speakInputComposing
+        ? { ...rawPatternResult, hanzi: activePattern.zh, writtenPinyin: activePattern.pinyin, displayPinyin: activePattern.pinyin, validationState: "empty" as const, audioPinyin: undefined }
+        : rawPatternResult;
+      const sayResult: SpeakPatternResult = topic.key === "daily"
+        ? {
+          hanzi: activeWord.sentence.zh,
+          writtenPinyin: activeWord.sentence.pinyin,
+          displayPinyin: activeWord.sentence.pinyin,
+          translation: activeWord.sentence.meaning[language],
+          audioPinyin: activeWord.sentence.audioPinyin,
+          validationState: "complete",
+        }
+        : activePatternResult;
+      const currentResult = activeSpeakTab === "say" ? sayResult : activeSpeakTab === "pattern" ? activePatternResult : null;
+      const currentAudioPinyin = currentResult?.validationState === "complete" ? currentResult.audioPinyin : activeSpeakTab === "vocabulary" ? activeWord.audioPinyin : undefined;
+      const playCurrentSpeakingAudio = () => {
+        if (!currentAudioPinyin) {
+          setSpeakAudioStatus("录音暂未提供");
+          return;
+        }
+        const chunks = currentAudioPinyin.split(/\s+/u).filter(Boolean);
+        if (!chunks.length || !chunks.every((chunk) => Boolean(pinyinRecordingPath(chunk)))) {
+          setSpeakAudioStatus("录音暂未提供");
+          return;
+        }
+        setSpeakAudioStatus("");
+        playPinyinSequence(currentAudioPinyin);
+      };
+      const emptyPatternResult = (pattern: SpeakingPattern) => ({
+        hanzi: pattern.slot ? replacePatternSlot(pattern.zh, pattern, "[____]") : pattern.zh,
+        pinyin: pattern.slot ? replacePatternSlot(pattern.pinyin, pattern, "____") : pattern.pinyin,
+      });
+      const selectPattern = (index: number) => {
+        const pattern = topic.patterns[index];
+        setSelectedSpeakPatternIndices((items) => ({ ...items, [topic.key]: index }));
+        setActiveSpeakSlotId(pattern.slot?.id ?? null);
+        setSpeakAudioStatus("");
       };
 
       return (
@@ -7191,14 +7415,17 @@ export default function Home() {
               <button className="back-chip" onClick={() => { stopSpeakingRecording(); clearSpeakingRecording(); setSelectedSpeakTopic(null); }} aria-label={ui.back}>‹</button>
               <h2>{topic.label[language]}</h2>
             </div>
-            <button className="speak-global-audio" onClick={() => manualAudioPinyin ? playPinyinSequence(manualAudioPinyin) : speak(audioText)} aria-label={t.speak} title={t.speak}>
+            <div className="speak-audio-control">
+            <button className="speak-global-audio" onClick={playCurrentSpeakingAudio} aria-label={t.speak} title={t.speak}>
               <img src="/icons/listen.png" alt="" />
             </button>
+              {speakAudioStatus && <span role="status">{speakAudioStatus}</span>}
+            </div>
           </div>
 
           <div className="speak-view-tabs" role="tablist" aria-label={topic.label[language]}>
-            <button className={activeSpeakTab === "vocabulary" ? "active" : ""} onClick={() => setActiveSpeakTab("vocabulary")} role="tab" aria-selected={activeSpeakTab === "vocabulary"}>{ui.vocabulary}</button>
-            <button className={activeSpeakTab === "pattern" ? "active" : ""} onClick={() => setActiveSpeakTab("pattern")} role="tab" aria-selected={activeSpeakTab === "pattern"}>{ui.pattern}</button>
+            <button className={activeSpeakTab === "vocabulary" ? "active" : ""} onClick={() => { setActiveSpeakTab("vocabulary"); setActiveSpeakSlotId(null); }} role="tab" aria-selected={activeSpeakTab === "vocabulary"}>{ui.vocabulary}</button>
+            <button className={activeSpeakTab === "pattern" ? "active" : ""} onClick={() => { setActiveSpeakTab("pattern"); setActiveSpeakSlotId(activePattern.slot?.id ?? null); }} role="tab" aria-selected={activeSpeakTab === "pattern"}>{ui.pattern}</button>
             <button className={activeSpeakTab === "say" ? "active" : ""} onClick={() => setActiveSpeakTab("say")} role="tab" aria-selected={activeSpeakTab === "say"}>{ui.sayIt}</button>
           </div>
 
@@ -7235,22 +7462,93 @@ export default function Home() {
                 <article className="speak-pattern-card speak-pattern-focus" aria-label={ui.pattern}>
                   <div className="speak-pattern-list">
                     {topic.patterns.map((pattern, index) => {
-                      const patternZh = pattern.preservePunctuation ? pattern.zh : withTerminalPunctuation(pattern.zh, "。");
-                      const patternPinyin = pattern.preservePunctuation ? pattern.pinyin : withTerminalPunctuation(pattern.pinyin, ".");
-                      const patternZhLines = pattern.displayLines?.zh ?? [patternZh];
-                      const patternPinyinLines = pattern.displayLines?.pinyin ?? [patternPinyin];
+                      const isActive = patternIndex === index;
+                      const rawResult = buildSpeakingPatternResult(topic, pattern, topicSlotValues, speakFamilyMembers, language);
+                      const result = isActive && speakInputComposing
+                        ? { ...rawResult, hanzi: pattern.zh, writtenPinyin: pattern.pinyin, displayPinyin: pattern.pinyin, validationState: "empty" as const, audioPinyin: undefined }
+                        : rawResult;
+                      const visible = result.validationState === "complete" || result.validationState === "needsReview"
+                        ? { hanzi: result.hanzi, pinyin: result.displayPinyin, translation: result.translation }
+                        : emptyPatternResult(pattern);
+                      const slotValue = pattern.slot ? topicSlotValues[pattern.slot.id] ?? "" : "";
                       return (
-                        <button
+                        <div
                           key={pattern.zh}
-                          className={`${patternPinyin.length > 34 ? "long " : ""}${pattern.displayLines ? "has-display-lines " : ""}${patternIndex === index ? "active" : ""}`.trim()}
-                          onClick={() => setSelectedSpeakPatternIndices((items) => ({ ...items, [topic.key]: index }))}
-                          data-pinyin-zoom={patternPinyin}
-                        data-pinyin-speech={pattern.zh}
-                      >
-                          <strong>{patternZhLines.map((line, lineIndex) => <span key={`${pattern.zh}-zh-${lineIndex}`}>{renderPatternTokens(line, pattern)}</span>)}</strong>
-                          <small>{patternPinyinLines.map((line, lineIndex) => <span key={`${pattern.zh}-pinyin-${lineIndex}`}>{renderPatternTokens(line, pattern, true)}</span>)}</small>
-                          {language !== "zh" && <em>{pattern.meaning[language]}</em>}
-                        </button>
+                          className={`speak-edit-pattern ${visible.pinyin.length > 34 ? "long " : ""}${isActive ? "active " : ""}${result.validationState === "invalid" ? "invalid" : ""}`.trim()}
+                          onClick={() => selectPattern(index)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(event) => {
+                            if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                              event.preventDefault();
+                              selectPattern(index);
+                            }
+                          }}
+                        >
+                          <strong data-pinyin-speech={visible.hanzi}>{visible.hanzi}</strong>
+                          <small data-pinyin-zoom={visible.pinyin} data-pinyin-speech={visible.hanzi}>{renderPinyinText(visible.pinyin)}</small>
+                          {language !== "zh" && <em>{visible.translation}</em>}
+                          {isActive && pattern.slot && (
+                            <div className="speak-slot-editor" onClick={(event) => event.stopPropagation()}>
+                              {pattern.slot.kind === "age" && (
+                                <label>
+                                  <span>{pattern.slot.label}</span>
+                                  <input
+                                    inputMode="numeric"
+                                    aria-label={pattern.slot.label}
+                                    value={slotValue}
+                                    onCompositionStart={() => setSpeakInputComposing(true)}
+                                    onCompositionEnd={(event) => { setSpeakInputComposing(false); setSpeakingSlotValue(topic.key, pattern.slot!.id, event.currentTarget.value); }}
+                                    onChange={(event) => setSpeakingSlotValue(topic.key, pattern.slot!.id, event.target.value)}
+                                    onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}
+                                    placeholder="1–120"
+                                  />
+                                </label>
+                              )}
+                              {pattern.slot.kind === "familyMembers" && (
+                                <>
+                                  <label>
+                                    <span>{pattern.slot.label}{speakFamilyMembers.length ? " · 自动" : ""}</span>
+                                    <input
+                                      inputMode="numeric"
+                                      aria-label={pattern.slot.label}
+                                      value={speakFamilyMembers.length ? String(speakFamilyMembers.length) : slotValue}
+                                      readOnly={speakFamilyMembers.length > 0}
+                                      onChange={(event) => setSpeakingSlotValue(topic.key, pattern.slot!.id, event.target.value)}
+                                      onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}
+                                      placeholder="1–120"
+                                    />
+                                  </label>
+                                  <div className="speak-member-chips">
+                                    {speakFamilyMembers.map((member) => <button key={member.id} onClick={() => setSpeakFamilyMembers((members) => members.filter((item) => item.id !== member.id))}>{member.word}<span aria-hidden="true">×</span></button>)}
+                                    <button className="speak-add-self" onClick={() => appendSpeakingFamilyMember({ word: "我", pinyin: "wǒ", meaning: localized("我", "나", "me") })}>+ 我</button>
+                                  </div>
+                                </>
+                              )}
+                              {(pattern.slot.kind === "name" || pattern.slot.kind === "identity") && (
+                                <label>
+                                  <span>{pattern.slot.label}</span>
+                                  <input
+                                    aria-label={pattern.slot.label}
+                                    value={slotValue}
+                                    onCompositionStart={() => setSpeakInputComposing(true)}
+                                    onCompositionEnd={(event) => { setSpeakInputComposing(false); setSpeakingSlotValue(topic.key, pattern.slot!.id, event.currentTarget.value); }}
+                                    onChange={(event) => setSpeakingSlotValue(topic.key, pattern.slot!.id, event.target.value)}
+                                    onKeyDown={(event) => { if (event.key === "Enter") event.preventDefault(); }}
+                                    placeholder={pattern.slot.label}
+                                  />
+                                </label>
+                              )}
+                              {(pattern.slot.kind === "item" || pattern.slot.kind === "familyMember" || pattern.slot.kind === "verbReduplication") && (
+                                <button className={`speak-slot-trigger ${activeSpeakSlotId === pattern.slot.id ? "active" : ""}`} onClick={() => setActiveSpeakSlotId(pattern.slot!.id)}>
+                                  {pattern.slot.kind === "verbReduplication" ? "从左侧选择：看 / 说 / 读 / 听" : "从左侧词库选择"}
+                                </button>
+                              )}
+                              {result.validationState === "invalid" && <span className="speak-slot-error">请填写有效内容</span>}
+                              {result.validationState === "needsReview" && <span className="speak-slot-note">拼音待教师校对</span>}
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
@@ -7259,9 +7557,16 @@ export default function Home() {
 
               {activeSpeakTab === "say" && (
                 <article className="speak-sentence-card speak-sentence-focus">
-                  <p data-pinyin-zoom={activeSentence.sentence.pinyin} data-pinyin-speech={activeSentence.sentence.zh} role="button" tabIndex={0}>{renderPinyinText(activeSentence.sentence.pinyin)}</p>
-                  <h3>{activeSentence.sentence.zh}</h3>
-                  {language !== "zh" && <strong>{activeSentence.sentence.meaning[language]}</strong>}
+                  {sayResult.validationState === "complete" || sayResult.validationState === "needsReview" ? (
+                    <>
+                      <p data-pinyin-zoom={sayResult.displayPinyin} data-pinyin-speech={sayResult.hanzi} role="button" tabIndex={0}>{renderPinyinText(sayResult.displayPinyin)}</p>
+                      <h3>{sayResult.hanzi}</h3>
+                      {language !== "zh" && <strong>{sayResult.translation}</strong>}
+                      {sayResult.validationState === "needsReview" && <small className="speak-slot-note">拼音待教师校对</small>}
+                    </>
+                  ) : (
+                    <div className="speak-awaiting-result">请在句型中填写内容</div>
+                  )}
                 </article>
               )}
             </section>
