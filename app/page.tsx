@@ -1373,6 +1373,13 @@ const dailyDialoguePairs: DailyDialoguePair[] = [
   { id: "sorry", promptId: "sorry", responseIds: ["okay", "noProblem"], listenOptionIds: ["thanks", "okay", "noProblem"], reverseOptionIds: ["sorry", "thanks", "goodbye"] },
 ];
 
+const dailyPhraseReviewGroups = [
+  { id: "greeting", label: localized("问候", "인사", "Greetings"), phraseIds: ["hello", "politeHello", "groupHello", "niceToMeet"] },
+  { id: "goodbye", label: localized("告别", "작별", "Farewells"), phraseIds: ["goodbye", "tomorrow"] },
+  { id: "thanks", label: localized("感谢", "감사", "Thanks"), phraseIds: ["thanks", "welcome"] },
+  { id: "sorry", label: localized("道歉", "사과", "Apologies"), phraseIds: ["sorry", "excuseMe", "okay", "noProblem"] },
+] as const;
+
 const chineseNumberDigits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
 const chineseNumberPinyin = ["", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
 
@@ -1431,6 +1438,42 @@ function formatChineseNamePinyin(name: string) {
   const surname = formatPart(syllables.slice(0, surnameLength));
   const givenName = formatPart(syllables.slice(surnameLength));
   return [surname, givenName].filter(Boolean).join(" ");
+}
+
+type ResolvedIdentity = {
+  hanzi: string;
+  pinyin: string;
+  en: string;
+  koSentence: string;
+};
+
+const identityLexicon: Record<string, Omit<ResolvedIdentity, "hanzi">> = {
+  "中国人": { pinyin: "Zhōngguó rén", en: "Chinese", koSentence: "저는 중국인이에요." },
+  "韩国人": { pinyin: "Hánguó rén", en: "Korean", koSentence: "저는 한국인이에요." },
+  "日本人": { pinyin: "Rìběn rén", en: "Japanese", koSentence: "저는 일본인이에요." },
+  "老师": { pinyin: "lǎoshī", en: "a teacher", koSentence: "저는 선생님이에요." },
+  "学生": { pinyin: "xuésheng", en: "a student", koSentence: "저는 학생이에요." },
+  "医生": { pinyin: "yīshēng", en: "a doctor", koSentence: "저는 의사예요." },
+  "厨师": { pinyin: "chúshī", en: "a chef", koSentence: "저는 요리사예요." },
+  "司机": { pinyin: "sījī", en: "a driver", koSentence: "저는 운전기사예요." },
+  "警察": { pinyin: "jǐngchá", en: "a police officer", koSentence: "저는 경찰이에요." },
+  "大学老师": { pinyin: "dàxué lǎoshī", en: "a university teacher", koSentence: "저는 대학교 선생님이에요." },
+  "中文老师": { pinyin: "Zhōngwén lǎoshī", en: "a Chinese teacher", koSentence: "저는 중국어 선생님이에요." },
+};
+
+function resolveIdentity(value: string): ResolvedIdentity | null {
+  const hanzi = value.trim().replace(/\s+/gu, "");
+  if (!hanzi) return null;
+  const knownIdentity = identityLexicon[hanzi];
+  if (knownIdentity) return { hanzi, ...knownIdentity };
+
+  const syllables = pinyin(hanzi, { toneType: "symbol", type: "array" });
+  return {
+    hanzi,
+    pinyin: syllables.join(""),
+    en: "…",
+    koSentence: "저는 …예요.",
+  };
 }
 
 function buildSpeakingPatternResult(
@@ -1496,16 +1539,28 @@ function buildSpeakingPatternResult(
     };
   }
 
-  if (slot.kind === "name" || slot.kind === "identity") {
+  if (slot.kind === "name") {
     if (!slotValue) return base;
-    const prefix = slot.kind === "name" ? "我叫" : "我是";
-    const prefixPinyin = slot.kind === "name" ? "Wǒ jiào" : "Wǒ shì";
+    const prefix = "我叫";
+    const prefixPinyin = "Wǒ jiào";
     const namePinyin = formatChineseNamePinyin(slotValue);
     return {
       hanzi: `${prefix}${slotValue}。`,
       writtenPinyin: `${prefixPinyin}${namePinyin ? ` ${namePinyin}` : ""}.`,
       displayPinyin: `${prefixPinyin}${namePinyin ? ` ${namePinyin}` : ""}.`,
-      translation: language === "en" ? (slot.kind === "name" ? `My name is ${slotValue}.` : `I am ${slotValue}.`) : language === "ko" ? (slot.kind === "name" ? `제 이름은 ${slotValue}이에요.` : `저는 ${slotValue}예요.`) : `${prefix}${slotValue}。`,
+      translation: language === "en" ? `My name is ${slotValue}.` : language === "ko" ? `제 이름은 ${slotValue}이에요.` : `${prefix}${slotValue}。`,
+      validationState: "complete",
+    };
+  }
+
+  if (slot.kind === "identity") {
+    const identity = resolveIdentity(slotValue);
+    if (!identity) return base;
+    return {
+      hanzi: `我是${identity.hanzi}。`,
+      writtenPinyin: `Wǒ shì ${identity.pinyin}.`,
+      displayPinyin: `Wǒ shì ${identity.pinyin}.`,
+      translation: language === "en" ? `I am ${identity.en}.` : language === "ko" ? identity.koSentence : `我是${identity.hanzi}。`,
       validationState: "complete",
     };
   }
@@ -3113,7 +3168,9 @@ function CartoonArrowButton({
       aria-label={label}
       title={label}
     >
-      <img src={direction === "back" ? "/icons/arrow-back.png" : "/icons/arrow-next.png"} alt="" />
+      <span className="cartoon-arrow-icon" aria-hidden="true">
+        <img src={direction === "back" ? "/icons/arrow-back.png" : "/icons/arrow-next.png"} alt="" />
+      </span>
     </button>
   );
 }
@@ -3893,59 +3950,114 @@ function GameRules({ title, summary, steps, demo, startLabel, onStart, onClose }
   );
 }
 
-function PotionRulesModal({ title, mode, language, startLabel, onStart, onClose }: { title: string; mode: PotionMode; language: Language; startLabel: string; onStart: () => void; onClose: () => void }) {
-  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | null>(null);
+function PotionRulesModal({ title, language, onStart, onClose }: { title: string; language: Language; onStart: () => void; onClose: () => void }) {
+  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4 | null>(null);
   const [demoPhase, setDemoPhase] = useState(0);
   const timers = useRef<number[]>([]);
   const clearTimers = () => { timers.current.forEach(window.clearTimeout); timers.current = []; };
-  const runDemo = (step: 1 | 2 | 3) => {
+  const runDemo = (step: 1 | 2 | 3 | 4) => {
     clearTimers();
     setActiveStep(step);
     setDemoPhase(0);
-    timers.current.push(window.setTimeout(() => setDemoPhase(1), 260));
-    timers.current.push(window.setTimeout(() => setDemoPhase(2), step === 1 ? 1800 : 1350));
+    const phases = step === 4 ? [1200, 2600, 4300, 6000, 7700] : [260, step === 1 ? 1800 : 1350];
+    phases.forEach((delay, index) => timers.current.push(window.setTimeout(() => setDemoPhase(index + 1), delay)));
   };
   const runFullDemo = () => {
     clearTimers();
-    runDemo(1);
-    timers.current.push(window.setTimeout(() => runDemo(2), 3400));
-    timers.current.push(window.setTimeout(() => runDemo(3), 7000));
+    setActiveStep(4);
+    setDemoPhase(0);
+    [1600, 3400, 5600, 8200, 12000].forEach((delay, index) => timers.current.push(window.setTimeout(() => setDemoPhase(index + 1), delay)));
   };
   useEffect(() => () => clearTimers(), []);
-  const steps = language === "zh"
-    ? [mode === "random" ? "① 系统藏好毒药" : "① 藏好毒药", "② 轮流读拼音，选一格", "③ 踩中毒药就淘汰"]
+  const content = language === "zh"
+    ? {
+      subtitle: "轮流选拼音，小心毒药。",
+      fullDemo: "完整演示",
+      start: "开始游戏",
+      demo: "演示",
+      prompt: "点击左侧 ▶ 演示，看看这一环怎么玩",
+      steps: [
+        ["① 藏毒药", "系统偷偷藏好毒药"],
+        ["② 轮流选择", "读出拼音，再选择一格"],
+        ["③ 踩中毒药", "踩中毒药的玩家淘汰"],
+        ["④ 获胜", "最后留下的玩家获胜", "毒药用完后重新投毒，继续游戏。"],
+      ],
+    }
     : language === "ko"
-      ? [mode === "random" ? "① 시스템이 독약을 숨겨요" : "① 독약을 숨겨요", "② 번갈아 병음을 읽고 한 칸을 골라요", "③ 독약을 고르면 탈락해요"]
-      : [mode === "random" ? "① The system hides the poison" : "① Hide the poison", "② Take turns reading and choosing", "③ A poison tile eliminates the player"];
-  const prompt = language === "zh" ? "点击左侧“演示”看看怎么玩" : language === "ko" ? "왼쪽 데모를 눌러 진행을 확인하세요" : "Choose a demo to see how it works";
+      ? {
+        subtitle: "번갈아 병음을 고르고 독약을 피하세요.",
+        fullDemo: "전체 데모",
+        start: "게임 시작",
+        demo: "데모",
+        prompt: "왼쪽 ▶ 데모를 눌러 진행을 확인하세요",
+        steps: [
+          ["① 독약 숨기기", "시스템이 몰래 독약을 숨겨요"],
+          ["② 차례대로 고르기", "병음을 읽고 한 칸을 골라요"],
+          ["③ 독약을 고르면 탈락", "독약 칸을 고르면 탈락해요"],
+          ["④ 마지막 플레이어가 승리", "마지막까지 남은 플레이어가 이겨요", "독약이 없으면 새로 숨기고 계속해요."],
+        ],
+      }
+      : {
+        subtitle: "Choose carefully. Avoid the poison.",
+        fullDemo: "Full demo",
+        start: "Start game",
+        demo: "Demo",
+        prompt: "Choose a demo to see how it works",
+        steps: [
+          ["① Hide the poison", "The system secretly hides the poison."],
+          ["② Take turns", "Read a pinyin tile and choose it."],
+          ["③ Poison = eliminated", "Choose a poison tile and you are out."],
+          ["④ Last player wins", "The last player remaining wins.", "No poison left? Hide new poison and keep playing."],
+        ],
+      };
   return (
     <div className="game-rules-overlay potion-rules-overlay" role="dialog" aria-modal="true" aria-label={`${title} 规则`}>
       <section className="potion-rules-card">
-        <button className="game-rules-close" onClick={onClose} aria-label="关闭">×</button>
-        <header><div><h3>{title}</h3><p>{language === "zh" ? "轮流选择拼音，小心别碰到毒药" : language === "ko" ? "번갈아 병음을 고르며 독약을 피해요" : "Take turns choosing pinyin and avoid the poison"}</p></div><button className="potion-rules-full-demo" onClick={runFullDemo}>▶ {language === "zh" ? "完整演示" : language === "ko" ? "전체 데모" : "Full demo"}</button></header>
-        <div className="potion-rules-layout">
+        <header className="potion-rules-header"><div><h3>{title}</h3><p>{content.subtitle}</p></div><div className="potion-rules-header-actions"><button className="potion-rules-full-demo" onClick={runFullDemo}>▶ {content.fullDemo}</button><button className="game-rules-close" onClick={onClose} aria-label="关闭">×</button></div></header>
+        <main className="potion-rules-layout">
           <div className="potion-rules-step-list">
-            {steps.map((step, index) => <article key={step} className={activeStep === index + 1 ? "active" : ""}><strong>{step}</strong><button onClick={() => runDemo((index + 1) as 1 | 2 | 3)}>▶ {language === "zh" ? "演示" : language === "ko" ? "데모" : "Demo"}</button></article>)}
+            {content.steps.map(([heading, detail, helper], index) => <article key={heading} className={activeStep === index + 1 ? "active" : ""}><div><strong>{heading}</strong><p>{detail}</p>{helper && <small>{helper}</small>}</div><button onClick={() => runDemo((index + 1) as 1 | 2 | 3 | 4)}>▶ {content.demo}</button></article>)}
           </div>
-          <PotionRulesDemo step={activeStep} phase={demoPhase} prompt={prompt} language={language} />
-        </div>
-        <button className="game-rules-start" onClick={onStart}>{startLabel}</button>
+          <PotionRulesDemo step={activeStep} phase={demoPhase} prompt={content.prompt} language={language} />
+        </main>
+        <footer className="potion-rules-footer"><button className="game-rules-start" onClick={onStart}>{content.start}</button></footer>
       </section>
     </div>
   );
 }
 
-function PotionRulesDemo({ step, phase, prompt, language }: { step: 1 | 2 | 3 | null; phase: number; prompt: string; language: Language }) {
+function PotionRulesDemo({ step, phase, prompt, language }: { step: 1 | 2 | 3 | 4 | null; phase: number; prompt: string; language: Language }) {
   if (!step) return <div className="potion-rules-demo-stage potion-rules-demo-empty"><span>▶</span><p>{prompt}</p></div>;
   const tiles = ["b", "p", "m", "f"];
+  const message = (zh: string, ko: string, en: string) => language === "zh" ? zh : language === "ko" ? ko : en;
   const status = step === 1
-    ? (phase < 2 ? (language === "zh" ? "毒药藏入格子" : language === "ko" ? "독약을 칸에 숨겨요" : "Poison goes into a tile") : (language === "zh" ? "毒药藏好了！" : language === "ko" ? "독약을 숨겼어요!" : "Poison hidden!"))
+    ? (phase < 2 ? message("毒药藏入格子", "독약을 칸에 숨겨요", "The poison goes into a tile") : message("毒药藏好了！", "독약을 숨겼어요!", "Poison hidden!"))
     : step === 2
-      ? (phase < 2 ? (language === "zh" ? "玩家 1 选择 m" : language === "ko" ? "플레이어 1이 m을 선택해요" : "Player 1 chooses m") : (language === "zh" ? "轮到玩家 2" : language === "ko" ? "플레이어 2 차례" : "Player 2's turn"))
-      : (phase < 2 ? (language === "zh" ? "玩家 2 选择毒药格" : language === "ko" ? "플레이어 2가 독약 칸을 골라요" : "Player 2 chooses poison") : (language === "zh" ? "玩家 2 淘汰，轮到玩家 3" : language === "ko" ? "플레이어 2 탈락, 플레이어 3 차례" : "Player 2 is out. Player 3's turn"));
+      ? (phase < 2 ? message("玩家 1 选择 m", "플레이어 1이 m을 선택해요", "P1 chooses m") : message("轮到玩家 2", "플레이어 2 차례", "P2's turn"))
+      : step === 3
+        ? (phase < 2 ? message("玩家 2 选择毒药格", "플레이어 2가 독약 칸을 골라요", "P2 chooses poison") : message("玩家 2 淘汰，剩余玩家继续", "P2가 탈락하고 남은 플레이어가 계속해요", "P2 is out. The others keep playing."))
+        : phase < 1
+          ? message("P1、P2、P3 开始游戏", "P1, P2, P3이 게임을 시작해요", "P1, P2, and P3 start playing.")
+          : phase < 2
+            ? message("P1 选择安全格", "P1이 안전한 칸을 골라요", "P1 chooses a safe tile.")
+            : phase < 3
+              ? message("P2 中毒淘汰", "P2가 독약을 골라 탈락해요", "P2 finds poison and is out.")
+              : phase < 4
+                ? message("毒药用完，重新投毒", "독약이 없어서 다시 숨겨요", "No poison left. Hide new poison.")
+                : phase < 5
+                  ? message("P1 中毒淘汰", "P1이 독약을 골라 탈락해요", "P1 finds poison and is out.")
+                  : message("🏆 P3 获胜", "🏆 P3 승리", "🏆 P3 wins");
+  const p2Out = (step === 3 && phase > 1) || (step === 4 && phase >= 2);
+  const p1Out = step === 4 && phase >= 4;
   return <div className={`potion-rules-demo-stage potion-rules-demo-step-${step}`} data-phase={phase}>
-    <div className="potion-demo-players"><span className="potion-player-1">{language === "zh" ? "玩家 1" : "P1"}</span><span className={`potion-player-2 ${step === 3 && phase > 1 ? "out" : ""}`}>{language === "zh" ? "玩家 2" : "P2"}</span>{step === 3 && <span className="potion-player-3">{language === "zh" ? "玩家 3" : "P3"}</span>}</div>
-    <div className="potion-demo-board">{tiles.map((tile, index) => <div key={tile} className={`potion-demo-tile ${step === 1 && index === 2 && phase > 0 ? "poison" : ""} ${step === 2 && index === 2 && phase > 0 ? "selected potion-player-1" : ""} ${step === 3 && index === 1 && phase > 0 ? "poison potion-player-2" : ""}`}>{tile}{step === 1 && index === 2 && phase > 0 && <CourseImage src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />}{step === 2 && index === 2 && phase > 1 && <i>✓</i>}{step === 3 && index === 1 && phase > 1 && <i>☠</i>}</div>)}</div>
+    <div className="potion-demo-players"><span className={`potion-player-1 ${p1Out ? "out" : ""}`}>{language === "zh" ? "玩家 1" : "P1"}</span><span className={`potion-player-2 ${p2Out ? "out" : ""}`}>{language === "zh" ? "玩家 2" : "P2"}</span>{step >= 3 && <span className={`potion-player-3 ${step === 4 && phase >= 5 ? "winner" : ""}`}>{language === "zh" ? "玩家 3" : "P3"}</span>}</div>
+    <div className="potion-demo-board">{tiles.map((tile, index) => {
+      const hiding = step === 1 && index === 2 && phase > 0;
+      const p1Safe = (step === 2 && index === 2 && phase > 0) || (step === 4 && index === 2 && phase >= 1);
+      const p2Poison = (step === 3 && index === 1 && phase > 0) || (step === 4 && index === 1 && phase >= 2);
+      const p1Poison = step === 4 && index === 0 && phase >= 4;
+      return <div key={tile} className={`potion-demo-tile ${(hiding || p2Poison || p1Poison) ? "poison" : ""} ${p1Safe ? "selected potion-player-1" : ""}`}>{tile}{hiding && <CourseImage src="/assets/games/pinyin-poison/poison-bottle.png" alt="" />}{p1Safe && <i>✓</i>}{(p2Poison || p1Poison) && <i>☠</i>}</div>;
+    })}</div>
     <strong>{status}</strong>
   </div>;
 }
@@ -4218,7 +4330,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     <section className="pinyin-beat-game">
       <audio ref={trackRef} src="/audio/games/pinyin-beat-bpmf-reference.m4a" preload="auto" />
       <header className="beat-game-toolbar">
-        <button className="beat-back-button" onClick={exitBeatChallenge} aria-label={status === "setup" ? copy.back : copy.backToSetup} title={status === "setup" ? copy.back : copy.backToSetup}><img src="/icons/arrow-back.png" alt="" /></button>
+        <CartoonArrowButton direction="back" label={status === "setup" ? copy.back : copy.backToSetup} onClick={exitBeatChallenge} className="beat-back-button" />
         <div className="beat-toolbar-copy"><h3>{copy.title}</h3><span className="beat-round-badge">{copy.round} {timeline.round} / 5</span>{category === "mixed" && status !== "setup" && <span className="beat-content-badge">{mixedContentLabel}</span>}</div>
         <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
         <strong>{copy.difficulties[difficultyIndex]} · {roundBpm} {copy.bpm}</strong>
@@ -4474,22 +4586,38 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
     return <button className="potion-sound-toggle" onClick={() => sound.setMuted((value) => !value)} aria-label={sound.muted ? copy.soundOff : copy.soundOn} title={sound.muted ? copy.soundOff : copy.soundOn}>{sound.muted ? "🔇" : "🔊"}</button>;
   }
 
+  function returnToSetup() {
+    setExitConfirm(false);
+    setRulesOpen(false);
+    setStatus("setup");
+  }
+
+  function handleBackNavigation() {
+    if (status === "setup") {
+      onExit();
+      return;
+    }
+    if (status === "result") {
+      returnToSetup();
+      return;
+    }
+    setExitConfirm(true);
+  }
+
   function renderExitControl() {
     return <>
       <div className="potion-game-toolbar">
-        <button className="potion-exit-button potion-icon-button" onClick={() => setExitConfirm(true)} aria-label={copy.exit} title={copy.exit}>
-          <img src="/icons/arrow-back.png" alt="" />
-        </button>
+        <CartoonArrowButton direction="back" label={copy.exit} onClick={handleBackNavigation} className="potion-exit-button potion-icon-button" />
         <div className="potion-game-tools">
           <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
           {renderSoundToggle()}
         </div>
       </div>
-      {rulesOpen && <PotionRulesModal title={copy.title} mode={mode} language={language} startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
+      {rulesOpen && <PotionRulesModal title={copy.title} language={language} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
       {exitConfirm && (
         <div className="potion-exit-confirm" role="dialog" aria-modal="true" aria-label={copy.exitPrompt}>
           <p>{copy.exitPrompt}</p>
-          <div><button className="potion-secondary-button" onClick={() => setExitConfirm(false)}>{copy.continueGame}</button><button className="potion-start-button" onClick={onExit}>{copy.endAndReturn}</button></div>
+          <div><button className="potion-secondary-button" onClick={() => setExitConfirm(false)}>{copy.continueGame}</button><button className="potion-start-button" onClick={returnToSetup}>{copy.endAndReturn}</button></div>
         </div>
       )}
     </>;
@@ -4571,7 +4699,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
           <h3>{winner !== null ? `${playerName(winner)} ${copy.winner}` : copy.draw}</h3>
           <p>{winner !== null ? (language === "zh" ? "最后的幸存者" : language === "ko" ? "마지막 생존자" : "Last player standing") : "所有拼音都安全地被吃掉了。"}</p>
           {winner !== null && loser !== null && <small>{language === "zh" ? "淘汰：" : language === "ko" ? "탈락: " : "Eliminated: "}{players.filter((player) => player.status === "eliminated").map((player) => playerName(player.id)).join(" · ")}</small>}
-          <div><button className="potion-start-button" onClick={startGame}>{copy.replay}</button><button className="potion-secondary-button" onClick={() => setStatus("setup")}>{copy.back}</button></div>
+          <div><button className="potion-start-button" onClick={startGame}>{copy.replay}</button><button className="potion-secondary-button" onClick={returnToSetup}>{copy.backToSetup}</button></div>
         </div>
         <div className="potion-result-art">
           {winner !== null && <CourseImage className="potion-result-cloud" src="/assets/games/pinyin-poison/poison-cloud.png" alt="" priority />}
@@ -4811,6 +4939,7 @@ export default function Home() {
   const [dailyPracticeCorrect, setDailyPracticeCorrect] = useState(false);
   const [dailyPracticeWrongId, setDailyPracticeWrongId] = useState<string | null>(null);
   const [dailyPracticeAudioStatus, setDailyPracticeAudioStatus] = useState("");
+  const [showDailyPhrasesAll, setShowDailyPhrasesAll] = useState(false);
   const [twisterDifficulty, setTwisterDifficulty] = useState<TwisterDifficulty>("easy");
   const [selectedTwisterId, setSelectedTwisterId] = useState(1);
   const [twisterSpeed, setTwisterSpeed] = useState<TwisterSpeed>("slow");
@@ -5544,7 +5673,10 @@ export default function Home() {
   function choosePractice(nextPractice: PracticeKind) {
     setPracticeLesson(nextPractice);
     setTypingResult("");
-    if (nextPractice === "dailySpeaking") resetDailyPractice();
+    if (nextPractice === "dailySpeaking") {
+      setShowDailyPhrasesAll(false);
+      resetDailyPractice();
+    }
     if (nextPractice === "typingWriting") setTypingStarted(false);
   }
 
@@ -5947,10 +6079,23 @@ export default function Home() {
   }
 
   function beginSayIt(topic: SpeakTopicKey) {
-    const patternIndex = selectedSpeakPatternIndices[topic] ?? 0;
+    if (topic === "verbs") {
+      setActiveSpeakTab("say");
+      setSpeakAudioStatus("");
+      return;
+    }
+    const selectedTopic = speakingTopics.find((item) => item.key === topic);
+    const selectedPatternIndex = selectedSpeakPatternIndices[topic] ?? 0;
+    const familyMemberPatternIndex = topic === "family" ? selectedTopic?.patterns.findIndex((pattern) => pattern.slot?.kind === "familyMember") ?? -1 : -1;
+    const patternIndex = familyMemberPatternIndex >= 0 ? familyMemberPatternIndex : selectedPatternIndex;
+    const selectedWordIndex = selectedSpeakWordIndices[topic] ?? 0;
+    const patternValues = { ...(speakSlotValues[topic] ?? {}) };
+    const nextValues = topic === "family"
+      ? { "family-member": patternValues["family-member"] ?? String(selectedWordIndex) }
+      : patternValues;
     setSayItPatternIndices((items) => ({ ...items, [topic]: patternIndex }));
-    setSayItSlotValues((values) => ({ ...values, [topic]: { ...(speakSlotValues[topic] ?? {}) } }));
-    setSayItFamilyMembers(speakFamilyMembers.map((member) => ({ ...member })));
+    setSayItSlotValues((values) => ({ ...values, [topic]: nextValues }));
+    setSayItFamilyMembers(topic === "family" ? [] : speakFamilyMembers.map((member) => ({ ...member })));
     setActiveSpeakTab("say");
     setSpeakAudioStatus("");
   }
@@ -5959,6 +6104,7 @@ export default function Home() {
     stopSpeakingRecording();
     clearSpeakingRecording();
     setSelectedSpeakWordIndices((items) => ({ ...items, [topic]: index }));
+    if (topic === "verbs" && activeSpeakTab === "say") return;
     if ((activeSpeakTab !== "pattern" && activeSpeakTab !== "say") || selectedSpeakTopic !== topic) return;
 
     const selectedTopic = speakingTopics.find((item) => item.key === topic);
@@ -6195,9 +6341,7 @@ export default function Home() {
             <div className="loanword-result-modal" role="dialog" aria-modal="true" aria-labelledby="loanword-result-title" onPointerDown={(event) => { if (event.target === event.currentTarget) closeLoanwordResult(); }}>
               <article className="loanword-result-dialog correct">
                 <header className="loanword-result-toolbar">
-                  <button type="button" className="loanword-modal-close potion-icon-button" onClick={() => { setLoanwordResultOpen(false); setLoanwordSelectedId(""); }} aria-label={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"} title={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"}>
-                    <img src="/icons/arrow-back.png" alt="" />
-                  </button>
+                  <CartoonArrowButton direction="back" label={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"} onClick={() => { setLoanwordResultOpen(false); setLoanwordSelectedId(""); }} className="loanword-modal-close potion-icon-button" />
                 </header>
                 <CourseImage className="loanword-result-image" src={currentItem.image} alt={currentItem.zh} loading="eager" priority />
                 <div className="loanword-result-copy">
@@ -6210,9 +6354,7 @@ export default function Home() {
                   <button className="loanword-listen-button" onClick={() => speak(currentItem.zh)} aria-label={challengeUi.readAloud} title={challengeUi.readAloud}>
                     <img src="/icons/listen.png" alt="" />
                   </button>
-                  <button className="loanword-next-button potion-icon-button" onClick={nextLoanwordQuestion} aria-label={challengeUi.next} title={challengeUi.next}>
-                    <img src="/icons/arrow-next.png" alt="" />
-                  </button>
+                  <CartoonArrowButton direction="next" label={challengeUi.next} onClick={nextLoanwordQuestion} className="loanword-next-button potion-icon-button" />
                 </div>
               </article>
             </div>
@@ -6352,6 +6494,8 @@ export default function Home() {
 
     if (practiceLesson === "dailySpeaking") {
       const pair = dailyDialoguePairs[dailyPracticeIndex] ?? dailyDialoguePairs[0];
+      const dailyTopic = speakingTopics.find((topic) => topic.key === "daily");
+      const phraseOrdinal = (phraseId: string) => Object.keys(dailyDialoguePhrases).indexOf(phraseId) + 1;
       const prompt = dailyDialoguePhrases[pair.promptId];
       const visiblePrompt = dailyPracticePhase === "listen" ? prompt : dailyDialoguePhrases[pair.responseIds[0]];
       const optionIds = dailyPracticePhase === "listen" ? pair.listenOptionIds : pair.reverseOptionIds;
@@ -6365,8 +6509,49 @@ export default function Home() {
       const atLastQuestion = dailyPracticePhase === "reverse" && dailyPracticeIndex === dailyDialoguePairs.length - 1;
       return (
         <>
-          {panelHeading}
-          <section className={`daily-dialogue-practice ${dailyPracticeCorrect ? "answered" : ""}`} aria-live="polite">
+          <div className="daily-practice-heading-row">
+            {panelHeading}
+            <button className="daily-phrases-all-toggle" onClick={() => setShowDailyPhrasesAll((visible) => !visible)}>
+              {showDailyPhrasesAll
+                ? (language === "zh" ? "返回练习" : language === "ko" ? "연습으로" : "Back to practice")
+                : (language === "zh" ? "查看全部" : language === "ko" ? "전체 보기" : "View all")}
+            </button>
+          </div>
+          {showDailyPhrasesAll ? (
+            <section className="daily-phrases-all-view" aria-label={language === "zh" ? "日常用语总览" : language === "ko" ? "일상 표현 전체" : "All daily phrases"}>
+              {dailyPhraseReviewGroups.map((group) => (
+                <section className="daily-phrase-review-group" key={group.id}>
+                  <h3>{group.label[language]}</h3>
+                  <div className="daily-phrase-review-grid">
+                    {group.phraseIds.map((phraseId) => {
+                      const phrase = dailyDialoguePhrases[phraseId];
+                      const translation = dailyTopic?.items.find((item) => item.word === phrase.zh)?.meaning[language];
+                      return (
+                        <article className="daily-phrase-review-card" key={phraseId}>
+                          <span className="daily-phrase-review-number">{String(phraseOrdinal(phraseId)).padStart(2, "0")}</span>
+                          <div>
+                            <p>{renderPinyinText(phrase.pinyin)}</p>
+                            <h4>{phrase.zh}</h4>
+                            {language !== "zh" && translation && <small>{translation}</small>}
+                          </div>
+                          <button
+                            className="daily-phrase-review-audio"
+                            onClick={() => playDailyDialogueAudio([phrase])}
+                            aria-label={ui.listen}
+                            title={ui.listen}
+                          >
+                            <img src="/icons/listen.png" alt="" />
+                          </button>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+              {dailyPracticeAudioStatus && <small className="daily-dialogue-audio-status">{dailyPracticeAudioStatus}</small>}
+            </section>
+          ) : <>
+            <section className={`daily-dialogue-practice ${dailyPracticeCorrect ? "answered" : ""}`} aria-live="polite">
             <header>
               <span>{dailyPracticeIndex + 1} / {dailyDialoguePairs.length}</span>
               <small>{dailyPracticePhase === "listen" ? (language === "zh" ? "听一听" : language === "ko" ? "듣고 고르기" : "Listen and choose") : (language === "zh" ? "看一看" : language === "ko" ? "보고 고르기" : "Look and choose")}</small>
@@ -6429,12 +6614,13 @@ export default function Home() {
               </div>
             )}
             {!dailyPracticeCorrect && dailyPracticeAudioStatus && <small className="daily-dialogue-audio-status">{dailyPracticeAudioStatus}</small>}
-          </section>
-          <div className="daily-dialogue-nav">
-            <CartoonArrowButton direction="back" label={lessonSlideUi[language].previous} onClick={() => moveDailyPractice(-1)} disabled={atFirstQuestion} />
-            <span>{dailyPracticeIndex + 1} / {dailyDialoguePairs.length}</span>
-            <CartoonArrowButton direction="next" label={lessonSlideUi[language].next} onClick={() => moveDailyPractice(1)} disabled={atLastQuestion} />
-          </div>
+            </section>
+            <div className="daily-dialogue-nav">
+              <CartoonArrowButton direction="back" label={lessonSlideUi[language].previous} onClick={() => moveDailyPractice(-1)} disabled={atFirstQuestion} />
+              <span>{dailyPracticeIndex + 1} / {dailyDialoguePairs.length}</span>
+              <CartoonArrowButton direction="next" label={lessonSlideUi[language].next} onClick={() => moveDailyPractice(1)} disabled={atLastQuestion} />
+            </div>
+          </>}
         </>
       );
     }
@@ -6567,14 +6753,12 @@ export default function Home() {
       return (
         <>
           <div className="typing-practice-toolbar">
-            <button
+            <CartoonArrowButton
+              direction="back"
               className="typing-return-button"
               onClick={() => { setTypingStarted(false); setTypingTimerRunning(false); setTypingResult(""); }}
-              aria-label={language === "zh" ? "返回打字练习首页" : language === "ko" ? "타자 연습 홈으로" : "Back to typing practice"}
-              title={language === "zh" ? "返回" : language === "ko" ? "돌아가기" : "Back"}
-            >
-              <img src="/icons/arrow-back.png" alt="" />
-            </button>
+              label={language === "zh" ? "返回打字练习首页" : language === "ko" ? "타자 연습 홈으로" : "Back to typing practice"}
+            />
             <h2>{ui.labels.typingWriting}</h2>
             <button className="game-rules-trigger" onClick={() => setTypingRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
           </div>
@@ -6679,7 +6863,7 @@ export default function Home() {
 
             <div className="typing-action-row">
               <button className="typing-icon-action" onClick={submitTypingExercise} aria-label={t.checkAnswer} title={t.checkAnswer}>✓</button>
-              <button className="typing-next-action" onClick={nextTypingExercise} disabled={!showResult} aria-label={ui.next} title={ui.next}><img src="/icons/arrow-next.png" alt="" /></button>
+              <CartoonArrowButton direction="next" label={ui.next} onClick={nextTypingExercise} disabled={!showResult} className="typing-next-action" />
             </div>
             <div className={`typing-result-bar ${showResult ? (isCorrect ? "correct" : "wrong") : ""}`} aria-live="polite">
               {showResult && <>
@@ -7721,10 +7905,18 @@ export default function Home() {
       const activePatternResult = speakInputComposing
         ? { ...rawPatternResult, hanzi: activePattern.zh, writtenPinyin: activePattern.pinyin, displayPinyin: activePattern.pinyin, validationState: "empty" as const, audioPinyin: undefined }
         : rawPatternResult;
-      const sayItPatternIndex = Math.min(sayItPatternIndices[topic.key] ?? patternIndex, topic.patterns.length - 1);
+      const isVerbTopic = topic.key === "verbs";
+      const familySayItPatternIndex = topic.key === "family" ? topic.patterns.findIndex((pattern) => pattern.slot?.kind === "familyMember") : -1;
+      const sayItPatternIndex = isVerbTopic
+        ? 0
+        : familySayItPatternIndex >= 0
+          ? familySayItPatternIndex
+          : Math.min(sayItPatternIndices[topic.key] ?? patternIndex, topic.patterns.length - 1);
       const sayItPattern = topic.patterns[sayItPatternIndex];
       const sayItTopicSlotValues = sayItSlotValues[topic.key] ?? {};
-      const rawSayItResult = buildSpeakingPatternResult(topic, sayItPattern, sayItTopicSlotValues, sayItFamilyMembers, language);
+      const rawSayItResult = isVerbTopic ? null : buildSpeakingPatternResult(topic, sayItPattern, sayItTopicSlotValues, sayItFamilyMembers, language);
+      const sayItItemIndex = isVerbTopic ? wordIndex : Number(sayItTopicSlotValues[sayItPattern.slot?.id ?? ""] ?? wordIndex);
+      const sayItItem = topic.items[sayItItemIndex] ?? activeWord;
       const sayResult: SpeakPatternResult = topic.key === "daily"
         ? {
           hanzi: activeWord.sentence.zh,
@@ -7734,7 +7926,24 @@ export default function Home() {
           audioPinyin: activeWord.sentence.audioPinyin,
           validationState: "complete",
         }
-        : rawSayItResult;
+        : isVerbTopic
+          ? {
+            hanzi: activeWord.sentence.zh,
+            writtenPinyin: activeWord.sentence.pinyin,
+            displayPinyin: activeWord.sentence.pinyin,
+            translation: activeWord.sentence.meaning[language],
+            audioPinyin: activeWord.sentence.audioPinyin,
+            validationState: "complete",
+          }
+        : topic.key === "family" && rawSayItResult?.validationState === "complete"
+          ? { ...rawSayItResult!, audioPinyin: sayItItem.sentence.audioPinyin }
+          : rawSayItResult ?? {
+            hanzi: sayItPattern.zh,
+            writtenPinyin: sayItPattern.pinyin,
+            displayPinyin: sayItPattern.pinyin,
+            translation: sayItPattern.meaning[language],
+            validationState: "empty" as const,
+          };
       const currentResult = activeSpeakTab === "say" ? sayResult : activeSpeakTab === "pattern" ? activePatternResult : null;
       const currentAudioPinyin = currentResult?.validationState === "complete" ? currentResult.audioPinyin : activeSpeakTab === "vocabulary" ? activeWord.audioPinyin : undefined;
       const playCurrentSpeakingAudio = () => {
@@ -7768,12 +7977,12 @@ export default function Home() {
               <CartoonArrowButton direction="back" label={ui.back} onClick={() => { stopSpeakingRecording(); clearSpeakingRecording(); setSelectedSpeakTopic(null); }} className="back-chip" />
               <h2>{topic.label[language]}</h2>
             </div>
-            <div className="speak-audio-control">
-            <button className="speak-global-audio" onClick={playCurrentSpeakingAudio} aria-label={t.speak} title={t.speak}>
-              <img src="/icons/listen.png" alt="" />
-            </button>
+            {!(activeSpeakTab === "say" && (topic.key === "family" || topic.key === "verbs")) && <div className="speak-audio-control">
+              <button className="speak-global-audio" onClick={playCurrentSpeakingAudio} aria-label={t.speak} title={t.speak}>
+                <img src="/icons/listen.png" alt="" />
+              </button>
               {speakAudioStatus && <span role="status">{speakAudioStatus}</span>}
-            </div>
+            </div>}
           </div>
 
           <div className="speak-view-tabs" role="tablist" aria-label={topic.label[language]}>
@@ -7903,7 +8112,9 @@ export default function Home() {
               )}
 
               {activeSpeakTab === "say" && (
-                <article className="speak-sentence-card speak-sentence-focus">
+                <article className={`speak-sentence-card speak-sentence-focus say-it-result-card ${topic.key === "family" ? "family-say-it-result" : ""} ${topic.key === "verbs" ? "verb-say-it-result" : ""}`}>
+                  {(topic.key === "family" || topic.key === "verbs") && <button className="say-it-audio-button" onClick={playCurrentSpeakingAudio} disabled={!currentAudioPinyin} aria-label={t.speak} title={currentAudioPinyin ? t.speak : "录音暂未提供"}><img src="/icons/listen.png" alt="" /></button>}
+                  {(topic.key === "family" || topic.key === "verbs") && speakAudioStatus && <span className="say-it-audio-status" role="status">{speakAudioStatus}</span>}
                   {sayResult.validationState === "complete" ? (
                     <>
                       <p data-pinyin-zoom={sayResult.displayPinyin} data-pinyin-speech={sayResult.hanzi} role="button" tabIndex={0}>{renderPinyinText(sayResult.displayPinyin)}</p>
