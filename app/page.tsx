@@ -3502,17 +3502,17 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const copy = {
     zh: {
       title: "拼音节奏挑战", mode: ["课堂模式", "单人模式"], categories: ["声母", "单韵母", "复韵母", "前鼻韵母", "后鼻韵母", "三拼音节韵母", "整体认读", "声调", "综合"], mixedLabel: "综合内容", mixedContent: { initialsFinals: "声母 / 韵母", syllables: "音节", tonedSyllables: "带声调音节" },
-      group: "声母分组", mixed: "混合挑战", start: "开始", pause: "暂停", resume: "继续", replay: "重播", speed: "速度", recorded: "本轮录音已保存", playback: "回听", record: "录音", stop: "停止录音", complete: "完成", next: "下一轮",
+      group: "声母分组", mixed: "混合挑战", preview: "本轮预览", reshuffle: "重新洗牌", start: "开始", pause: "暂停", resume: "继续", replay: "重播", speed: "速度", recorded: "本轮录音已保存", playback: "回听", record: "录音", stop: "停止录音", complete: "完成", next: "下一轮",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "停", back: "返回游戏列表", backToSetup: "返回设置",
     },
     ko: {
       title: "병음 리듬 챌린지", mode: ["수업 모드", "개인 모드"], categories: ["성모", "단운모", "복운모", "앞비음", "뒤비음", "삼합 운모", "전체 인식", "성조", "혼합"], mixedLabel: "혼합 내용", mixedContent: { initialsFinals: "성모 / 운모", syllables: "음절", tonedSyllables: "성조 음절" },
-      group: "성모 그룹", mixed: "혼합 도전", start: "시작", pause: "일시정지", resume: "계속", replay: "다시", speed: "속도", recorded: "이번 라운드 녹음이 저장되었어요", playback: "다시 듣기", record: "녹음", stop: "녹음 종료", complete: "완료", next: "다음 라운드",
+      group: "성모 그룹", mixed: "혼합 도전", preview: "이번 라운드", reshuffle: "다시 섞기", start: "시작", pause: "일시정지", resume: "계속", replay: "다시", speed: "속도", recorded: "이번 라운드 녹음이 저장되었어요", playback: "다시 듣기", record: "녹음", stop: "녹음 종료", complete: "완료", next: "다음 라운드",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "멈춤", back: "게임 목록으로", backToSetup: "설정으로 돌아가기",
     },
     en: {
       title: "Pinyin Beat Challenge", mode: ["Classroom", "Solo"], categories: ["Initials", "Simple finals", "Compound finals", "Front nasal", "Back nasal", "Tripartite finals", "Whole syllables", "Tones", "Mixed"], mixedLabel: "Mixed content", mixedContent: { initialsFinals: "Initials / finals", syllables: "Syllables", tonedSyllables: "Toned syllables" },
-      group: "Initial group", mixed: "Mixed challenge", start: "Start", pause: "Pause", resume: "Resume", replay: "Replay", speed: "Speed", recorded: "Round recording saved", playback: "Playback", record: "Record", stop: "Stop recording", complete: "Complete", next: "Next round",
+      group: "Initial group", mixed: "Mixed challenge", preview: "Round preview", reshuffle: "Reshuffle", start: "Start", pause: "Pause", resume: "Resume", replay: "Replay", speed: "Speed", recorded: "Round recording saved", playback: "Playback", record: "Record", stop: "Stop recording", complete: "Complete", next: "Next round",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "Stop", back: "Back to games", backToSetup: "Back to setup",
     },
   }[language];
@@ -3526,7 +3526,9 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const [difficulty, setDifficulty] = useState<BeatDifficulty>("easy");
   const [status, setStatus] = useState<BeatGameStatus>("setup");
   const [speedOffset, setSpeedOffset] = useState(0);
-  const [sessionDeck, setSessionDeck] = useState<string[][]>([]);
+  const [sessionDeck, setSessionDeck] = useState<string[][]>(() => createBeatSessionDeck("initials", 0, "easy", "initialsFinals"));
+  const [sessionDeckConfig, setSessionDeckConfig] = useState("initials:0:easy:initialsFinals");
+  const [sessionSeed, setSessionSeed] = useState(0);
   const [mediaTime, setMediaTime] = useState(0);
   const [showDebug, setShowDebug] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("rhythmDebug"));
   const [recording, setRecording] = useState(false);
@@ -3538,6 +3540,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const streamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
   const recordingUrlRef = useRef("");
+  const previousRoundSignatureRef = useRef({ config: "", signature: "" });
 
   const bpm = Math.max(75, bpmByDifficulty[difficulty] + speedOffset);
   const roundBpm = bpm;
@@ -3558,6 +3561,9 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const activeCellId = timeline.activeCue?.cellId ?? "none";
   const displayTiles = sessionDeck[timeline.round - 1] ?? [];
   const mixedContentLabel = `${copy.mixed} · ${copy.mixedContent[mixedContent]}`;
+  const currentSessionConfig = `${category}:${initialGroup}:${difficulty}:${mixedContent}`;
+  const hasCurrentSessionDeck = sessionDeckConfig === currentSessionConfig && sessionDeck.length === 5;
+  const previewItems = hasCurrentSessionDeck ? (sessionDeck[0] ?? []).slice(0, 6) : [];
   const visibleTileCount = timeline.phase === "preview" && timeline.roundData.preparation.kind === "sequential"
     ? Math.max(0, Math.min(8, Math.ceil(((mediaTime - timeline.roundData.preparation.startSeconds) / (timeline.roundData.preparation.endSeconds - timeline.roundData.preparation.startSeconds)) * 8)))
     : 8;
@@ -3678,22 +3684,57 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const beginSetup = () => {
-    const nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
-    setSessionDeck(nextDeck);
-    if (process.env.NODE_ENV !== "production") {
-      const bucketPools = beatBucketPools();
-      const distribution = Object.fromEntries(Object.entries(bucketPools).map(([key, pool]) => [key, nextDeck.flat().filter((item) => pool.includes(item)).length]));
-      const sessionPool = category === "mixed"
-        ? getMixedBeatSessionPool(mixedContent, difficulty)
-        : beatPool(category, initialGroup);
-      console.info("Pinyin rhythm session", {
-        sessionPoolLength: sessionPool.length,
-        roundItems: nextDeck,
-        usedIds: [...new Set(nextDeck.flat())],
-        distribution,
-      });
+  function logBeatSession(nextDeck: string[][]) {
+    if (process.env.NODE_ENV === "production") return;
+    const bucketPools = beatBucketPools();
+    const distribution = Object.fromEntries(Object.entries(bucketPools).map(([key, pool]) => [key, nextDeck.flat().filter((item) => pool.includes(item)).length]));
+    const sessionPool = category === "mixed"
+      ? getMixedBeatSessionPool(mixedContent, difficulty)
+      : beatPool(category, initialGroup);
+    console.info("Pinyin rhythm session", {
+      sessionPoolLength: sessionPool.length,
+      roundItems: nextDeck,
+      usedIds: [...new Set(nextDeck.flat())],
+      distribution,
+    });
+  }
+
+  function reshuffleSession(compareRoundIndex = 0) {
+    const previousSignature = sessionDeckConfig === currentSessionConfig
+      ? (sessionDeck[compareRoundIndex] ?? []).join("|")
+      : previousRoundSignatureRef.current.config === currentSessionConfig
+        ? previousRoundSignatureRef.current.signature
+        : "";
+    let nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
+    let nextSignature = (nextDeck[compareRoundIndex] ?? []).join("|");
+
+    for (let attempt = 0; attempt < 5 && previousSignature && nextSignature === previousSignature; attempt += 1) {
+      nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
+      nextSignature = (nextDeck[compareRoundIndex] ?? []).join("|");
     }
+
+    previousRoundSignatureRef.current = { config: currentSessionConfig, signature: nextSignature };
+    setSessionDeck(nextDeck);
+    setSessionDeckConfig(currentSessionConfig);
+    setSessionSeed((value) => value + 1);
+    logBeatSession(nextDeck);
+    return nextDeck;
+  }
+
+  function reshuffleCurrentRound() {
+    const currentRoundIndex = Math.max(0, timeline.round - 1);
+    reshuffleSession(currentRoundIndex);
+    clearBeatClock();
+    const track = trackRef.current;
+    track?.pause();
+    const roundStart = status === "ready" ? 0 : pinyinRhythmReference.rounds[currentRoundIndex].preparation.startSeconds;
+    if (track) track.currentTime = roundStart;
+    setMediaTime(roundStart);
+    setStatus(status === "ready" ? "ready" : "paused");
+  }
+
+  const beginSetup = () => {
+    if (!hasCurrentSessionDeck) reshuffleSession();
     setStatus("ready");
     window.requestAnimationFrame(() => startReferencePlayback(true));
   };
@@ -3713,7 +3754,8 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
         {category === "mixed" && <div className="beat-mixed-options"><strong>{copy.mixedLabel}</strong><div className="beat-segment" role="group" aria-label={copy.mixedLabel}>{(["initialsFinals", "syllables", "tonedSyllables"] as BeatMixedContent[]).map((item) => <button key={item} className={mixedContent === item ? "active" : ""} onClick={() => setMixedContent(item)}>{copy.mixedContent[item]}</button>)}</div></div>}
         {category === "initials" && <label className="beat-select-label">{copy.group}<select value={initialGroup} onChange={(event) => setInitialGroup(Number(event.target.value))}>{beatInitialGroups.map((group, index) => <option value={index} key={group.join("-")}>{group.join(" ")}</option>)}<option value={beatInitialGroups.length}>{copy.mixed}</option></select></label>}
         <div className="beat-segment" role="group" aria-label={copy.title}>{(["easy", "normal", "hard"] as BeatDifficulty[]).map((item, index) => <button key={item} className={difficulty === item ? "active" : ""} onClick={() => setDifficulty(item)}>{copy.difficulties[index]}<small>{bpmByDifficulty[item]} BPM</small></button>)}</div>
-        <button className="beat-start-button" onClick={beginSetup}>{copy.start}</button>
+        <div className="beat-preview" key={sessionSeed}><small>{copy.preview}</small><span>{previewItems.length ? previewItems.join(" · ") : "—"}</span></div>
+        <div className="beat-setup-actions"><button className="beat-reshuffle-button" onClick={() => reshuffleSession()}>🔀 {copy.reshuffle}</button><button className="beat-start-button" onClick={beginSetup}>{copy.start}</button></div>
       </div>}
 
       {status !== "setup" && <>
@@ -3728,6 +3770,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
           {status === "ready" && <button className="beat-start-button" onClick={() => startReferencePlayback(true)}>{copy.start}</button>}
           {status === "running" && <button onClick={pauseRound}>{copy.pause}</button>}
           {status === "paused" && <button className="beat-start-button" onClick={() => startReferencePlayback(false)}>{copy.resume}</button>}
+          {(status === "ready" || status === "paused") && <button className="beat-reshuffle-button" onClick={reshuffleCurrentRound} aria-label={copy.reshuffle} title={copy.reshuffle}>🔀</button>}
           <button onClick={() => startReferencePlayback(true)}>{copy.replay}</button>
           <span>{copy.speed}</span><button onClick={() => setSpeedOffset((value) => Math.max(-15, value - 5))} aria-label={`${copy.speed} -`}>−</button><strong className="beat-speed-readout">{roundBpm} {copy.bpm}</strong><button onClick={() => setSpeedOffset((value) => Math.min(15, value + 5))} aria-label={`${copy.speed} +`}>+</button>
           {mode === "solo" && <button onClick={toggleRecording}>{recording ? copy.stop : copy.record}</button>}

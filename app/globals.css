@@ -3408,6 +3408,13 @@ body {
 .custom-main-card .beat-select-label select { min-height: 42px; padding: 0 12px; border: 1px solid #d7e4ee; border-radius: 7px; background: #fff; color: #3d5872; font: inherit; }
 .custom-main-card .beat-start-button { min-height: 52px; padding: 10px 28px; border: 1px solid #9cdab5; border-radius: 999px; background: #e4f8ea; color: #28764c; box-shadow: 0 4px 0 #bfe3cb; font-size: 18px; font-weight: 900; }
 .custom-main-card .beat-setup .beat-start-button { width: min(260px, 100%); justify-self: center; }
+.custom-main-card .beat-preview { display: grid; width: min(100%, 620px); gap: 4px; justify-self: center; padding: 10px 14px; box-sizing: border-box; border: 1px solid #dce8f2; border-radius: 12px; background: #fbfdff; color: #526b81; }
+.custom-main-card .beat-preview small { color: #71859a; font-size: 12px; font-weight: 850; }
+.custom-main-card .beat-preview span { overflow: hidden; color: #45627a; font-family: var(--font-hand); font-size: clamp(17px, 2vw, 21px); font-weight: 850; line-height: 1.2; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+.custom-main-card .beat-setup-actions { display: flex; width: min(100%, 480px); justify-self: center; align-items: center; justify-content: center; gap: 12px; }
+.custom-main-card .beat-setup-actions .beat-start-button { width: min(230px, 100%); }
+.custom-main-card .beat-reshuffle-button { min-height: 44px; padding: 8px 15px; border: 1px solid #d4dff1; border-radius: 12px; background: #f7faff; color: #556d93; box-shadow: 0 3px 0 #dfe8f3; font-weight: 850; white-space: nowrap; }
+.custom-main-card .beat-reshuffle-button:hover { border-color: #b8c9e5; background: #edf5ff; }
 .custom-main-card .beat-cue-counter { display: none; }
 .custom-main-card .beat-board-frame { display: grid; box-sizing: border-box; width: min(100%, 760px); min-height: 352px; margin: 0 auto; padding: 16px; place-items: center; border: 1.5px solid #d8e7f3; border-radius: 20px; background: linear-gradient(180deg, #fcfeff 0%, #f5fafe 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65); }
 .custom-main-card .beat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); width: 100%; min-height: 316px; overflow: visible; background: transparent; gap: 16px; }
@@ -3454,6 +3461,8 @@ body {
   .custom-main-card .beat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 220px; gap: 8px; }
   .custom-main-card .beat-tile { font-size: clamp(29px, 9vw, 46px); }
   .custom-main-card .beat-controls { flex-wrap: wrap; }
+  .custom-main-card .beat-setup-actions { flex-wrap: wrap; }
+  .custom-main-card .beat-setup-actions .beat-start-button { width: min(260px, 100%); }
 }
 
 .custom-main-card .pinyin-potion-game { position: relative; }
