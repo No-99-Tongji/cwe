@@ -82,6 +82,7 @@ type PotionBoardSize = "small" | "standard" | "large";
 type PotionGameStatus = "setup" | "poisonSetup" | "play" | "selected" | "safe" | "poison" | "result";
 type PotionPlayer = "a" | "b";
 type BeatContentCategory = "initials" | "simpleFinals" | "compoundFinals" | "frontNasal" | "backNasal" | "tripleFinals" | "overall" | "tones" | "mixed";
+type BeatMixedContent = "initialsFinals" | "syllables" | "tonedSyllables";
 type BeatDifficulty = "easy" | "normal" | "hard";
 type BeatMode = "classroom" | "solo";
 type BeatGameStatus = "setup" | "ready" | "running" | "paused" | "done";
@@ -3372,6 +3373,62 @@ function beatBucketPools(): Record<BeatDeckBucket, string[]> {
 
 type BeatVisualCategory = "initials" | "simple-finals" | "compound-finals" | "front-nasal" | "back-nasal" | "triple-final" | "overall" | "tones";
 
+const beatEasyInitials = new Set(["b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "y", "w"]);
+
+function beatSyllableEntry(syllable: string) {
+  return syllableRows.flatMap((row) => Object.entries(row.cells).map(([initial, value]) => ({ initial, row, value }))).find((entry) => entry.value === syllable);
+}
+
+function isBeatSyllableAllowed(syllable: string, difficulty: BeatDifficulty) {
+  const entry = beatSyllableEntry(syllable);
+  if (!entry) return false;
+  if (difficulty === "hard") return true;
+  if (difficulty === "normal") return entry.row.group !== "triple";
+  return (entry.row.group === "single" || entry.row.group === "compound") && beatEasyInitials.has(entry.initial);
+}
+
+function legalBeatSyllables(difficulty: BeatDifficulty) {
+  return syllableRows.flatMap((row) => Object.entries(row.cells).flatMap(([initial, syllable]) => {
+    const key = `${initial}+${row.final}`;
+    return !rareSpellCombinations.has(key) && isBeatSyllableAllowed(syllable, difficulty) ? [syllable] : [];
+  }));
+}
+
+type LearnedTonedBeatSyllable = {
+  syllable: string;
+  sourceWord: string;
+  sourcePinyin: string;
+  base: string;
+};
+
+const learnedTonedBeatSyllables = Array.from(learnedVocabulary.reduce((items, word) => {
+  const sourcePinyin = typingAnswer(word);
+  word.syllables.forEach((part) => {
+    const syllable = applyToneMark(part.base, part.tone).normalize("NFC");
+    if (!items.has(syllable)) items.set(syllable, { syllable, sourceWord: word.zh, sourcePinyin, base: part.base });
+  });
+  return items;
+}, new Map<string, LearnedTonedBeatSyllable>()).values());
+
+function createBalancedBeatSessionDeck(primaryPool: string[], secondaryPool: string[]) {
+  const primary = createBeatDeckDrawer(primaryPool);
+  const secondary = createBeatDeckDrawer(secondaryPool);
+  return Array.from({ length: 5 }, () => shuffle([...primary.draw(4), ...secondary.draw(4)]));
+}
+
+function createMixedBeatSessionDeck(content: BeatMixedContent, difficulty: BeatDifficulty) {
+  if (content === "initialsFinals") {
+    return createBalancedBeatSessionDeck([...initials], Object.values(finalCategoryData).flat());
+  }
+  if (content === "syllables") {
+    const drawer = createBeatDeckDrawer(legalBeatSyllables(difficulty));
+    return Array.from({ length: 5 }, () => drawer.draw(8));
+  }
+  const learnedPool = learnedTonedBeatSyllables.filter((item) => isBeatSyllableAllowed(item.base, difficulty)).map((item) => item.syllable);
+  const drawer = createBeatDeckDrawer(learnedPool.length ? learnedPool : learnedTonedBeatSyllables.map((item) => item.syllable));
+  return Array.from({ length: 5 }, () => drawer.draw(8));
+}
+
 function beatVisualCategory(item: string): BeatVisualCategory {
   if (initials.includes(item)) return "initials";
   if (languagePack.finals.simple.includes(item)) return "simple-finals";
@@ -3379,6 +3436,12 @@ function beatVisualCategory(item: string): BeatVisualCategory {
   if (languagePack.finals.frontNasal.includes(item)) return "front-nasal";
   if (languagePack.finals.backNasal.includes(item)) return "back-nasal";
   if (languagePack.finals.triple.includes(item)) return "triple-final";
+  const syllable = beatSyllableEntry(item);
+  if (syllable?.row.group === "single") return "simple-finals";
+  if (syllable?.row.group === "compound") return "compound-finals";
+  if (syllable?.row.group === "frontNasal") return "front-nasal";
+  if (syllable?.row.group === "backNasal") return "back-nasal";
+  if (syllable?.row.group === "triple") return "triple-final";
   if (languagePack.specialReadings.includes(item)) return "overall";
   return "tones";
 }
@@ -3411,39 +3474,27 @@ function createBeatDeckDrawer(sessionPool: string[]) {
   };
 }
 
-function createBeatSessionDeck(category: BeatContentCategory, initialGroup: number) {
-  if (category !== "mixed") {
-    const sessionPool = beatPool(category, initialGroup);
-    const drawer = createBeatDeckDrawer(sessionPool);
-    return Array.from({ length: 5 }, () => drawer.draw(8));
-  }
-
-  const pools = beatBucketPools();
-  const drawers = Object.fromEntries(Object.entries(pools).map(([key, pool]) => [key, createBeatDeckDrawer(pool)])) as Record<BeatDeckBucket, ReturnType<typeof createBeatDeckDrawer>>;
-  const roundBuckets: BeatDeckBucket[][] = [
-    ["initials", "simpleFinals", "initials", "simpleFinals", "initials", "simpleFinals", "initials", "simpleFinals"],
-    ["initials", "simpleFinals", "compoundFinals", "compoundFinals", "initials", "simpleFinals", "compoundFinals", "initials"],
-    ["initials", "simpleFinals", "compoundFinals", "nasalFinals", "overall", "initials", "nasalFinals", "overall"],
-    ["initials", "simpleFinals", "compoundFinals", "nasalFinals", "tripleFinals", "overall", "initials", "tripleFinals"],
-    ["initials", "simpleFinals", "compoundFinals", "nasalFinals", "tripleFinals", "overall", "tones", "tones"],
-  ];
-  return roundBuckets.map((buckets) => buckets.map((bucket) => drawers[bucket].draw(1)[0]));
+function createBeatSessionDeck(category: BeatContentCategory, initialGroup: number, difficulty: BeatDifficulty, mixedContent: BeatMixedContent) {
+  if (category === "mixed") return createMixedBeatSessionDeck(mixedContent, difficulty);
+  const sessionPool = beatPool(category, initialGroup);
+  const drawer = createBeatDeckDrawer(sessionPool);
+  return Array.from({ length: 5 }, () => drawer.draw(8));
 }
 
 function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit: () => void }) {
   const copy = {
     zh: {
-      title: "拼音节奏挑战", mode: ["课堂模式", "单人模式"], categories: ["声母", "单韵母", "复韵母", "前鼻韵母", "后鼻韵母", "三拼音节韵母", "整体认读", "声调", "综合"],
+      title: "拼音节奏挑战", mode: ["课堂模式", "单人模式"], categories: ["声母", "单韵母", "复韵母", "前鼻韵母", "后鼻韵母", "三拼音节韵母", "整体认读", "声调", "综合"], mixedLabel: "综合内容", mixedContent: { initialsFinals: "声母 / 韵母", syllables: "音节", tonedSyllables: "带声调音节" },
       group: "声母分组", mixed: "混合挑战", start: "开始", pause: "暂停", resume: "继续", replay: "重播", speed: "速度", recorded: "本轮录音已保存", playback: "回听", record: "录音", stop: "停止录音", complete: "完成", next: "下一轮",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "停", back: "返回游戏列表", backToSetup: "返回设置",
     },
     ko: {
-      title: "병음 리듬 챌린지", mode: ["수업 모드", "개인 모드"], categories: ["성모", "단운모", "복운모", "앞비음", "뒤비음", "삼합 운모", "전체 인식", "성조", "혼합"],
+      title: "병음 리듬 챌린지", mode: ["수업 모드", "개인 모드"], categories: ["성모", "단운모", "복운모", "앞비음", "뒤비음", "삼합 운모", "전체 인식", "성조", "혼합"], mixedLabel: "혼합 내용", mixedContent: { initialsFinals: "성모 / 운모", syllables: "음절", tonedSyllables: "성조 음절" },
       group: "성모 그룹", mixed: "혼합 도전", start: "시작", pause: "일시정지", resume: "계속", replay: "다시", speed: "속도", recorded: "이번 라운드 녹음이 저장되었어요", playback: "다시 듣기", record: "녹음", stop: "녹음 종료", complete: "완료", next: "다음 라운드",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "멈춤", back: "게임 목록으로", backToSetup: "설정으로 돌아가기",
     },
     en: {
-      title: "Pinyin Beat Challenge", mode: ["Classroom", "Solo"], categories: ["Initials", "Simple finals", "Compound finals", "Front nasal", "Back nasal", "Tripartite finals", "Whole syllables", "Tones", "Mixed"],
+      title: "Pinyin Beat Challenge", mode: ["Classroom", "Solo"], categories: ["Initials", "Simple finals", "Compound finals", "Front nasal", "Back nasal", "Tripartite finals", "Whole syllables", "Tones", "Mixed"], mixedLabel: "Mixed content", mixedContent: { initialsFinals: "Initials / finals", syllables: "Syllables", tonedSyllables: "Toned syllables" },
       group: "Initial group", mixed: "Mixed challenge", start: "Start", pause: "Pause", resume: "Resume", replay: "Replay", speed: "Speed", recorded: "Round recording saved", playback: "Playback", record: "Record", stop: "Stop recording", complete: "Complete", next: "Next round",
       difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "Stop", back: "Back to games", backToSetup: "Back to setup",
     },
@@ -3453,6 +3504,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const categoryKeys: BeatContentCategory[] = ["initials", "simpleFinals", "compoundFinals", "frontNasal", "backNasal", "tripleFinals", "overall", "tones", "mixed"];
   const [mode, setMode] = useState<BeatMode>("classroom");
   const [category, setCategory] = useState<BeatContentCategory>("initials");
+  const [mixedContent, setMixedContent] = useState<BeatMixedContent>("initialsFinals");
   const [initialGroup, setInitialGroup] = useState(0);
   const [difficulty, setDifficulty] = useState<BeatDifficulty>("easy");
   const [status, setStatus] = useState<BeatGameStatus>("setup");
@@ -3488,6 +3540,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const activeTileIndex = timeline.activeCue?.cellIndex ?? -1;
   const activeCellId = timeline.activeCue?.cellId ?? "none";
   const displayTiles = sessionDeck[timeline.round - 1] ?? [];
+  const mixedContentLabel = `${copy.mixed} · ${copy.mixedContent[mixedContent]}`;
   const visibleTileCount = timeline.phase === "preview" && timeline.roundData.preparation.kind === "sequential"
     ? Math.max(0, Math.min(8, Math.ceil(((mediaTime - timeline.roundData.preparation.startSeconds) / (timeline.roundData.preparation.endSeconds - timeline.roundData.preparation.startSeconds)) * 8)))
     : 8;
@@ -3609,7 +3662,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   }, []);
 
   const beginSetup = () => {
-    const nextDeck = createBeatSessionDeck(category, initialGroup);
+    const nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
     setSessionDeck(nextDeck);
     if (process.env.NODE_ENV !== "production") {
       const bucketPools = beatBucketPools();
@@ -3625,13 +3678,14 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
       <audio ref={trackRef} src="/audio/games/pinyin-beat-bpmf-reference.m4a" preload="auto" />
       <header className="beat-game-toolbar">
         <button className="beat-back-button" onClick={exitBeatChallenge} aria-label={status === "setup" ? copy.back : copy.backToSetup} title={status === "setup" ? copy.back : copy.backToSetup}><img src="/icons/arrow-back.png" alt="" /></button>
-        <div><h3>{copy.title}</h3><span>{copy.round} {timeline.round} / 5</span></div>
+        <div className="beat-toolbar-copy"><h3>{copy.title}</h3><span className="beat-round-badge">{copy.round} {timeline.round} / 5</span>{category === "mixed" && status !== "setup" && <span className="beat-content-badge">{mixedContentLabel}</span>}</div>
         <strong>{copy.difficulties[difficultyIndex]} · {roundBpm} {copy.bpm}</strong>
       </header>
 
       {status === "setup" && <div className="beat-setup">
         <div className="beat-segment" role="group" aria-label={copy.title}>{(["classroom", "solo"] as BeatMode[]).map((item, index) => <button key={item} className={mode === item ? "active" : ""} onClick={() => setMode(item)}>{copy.mode[index]}</button>)}</div>
         <div className="beat-choice-grid" role="group" aria-label={copy.title}>{categoryKeys.map((item, index) => <button key={item} className={`beat-category-${item} ${category === item ? "active" : ""}`} onClick={() => setCategory(item)}>{copy.categories[index]}</button>)}</div>
+        {category === "mixed" && <div className="beat-mixed-options"><strong>{copy.mixedLabel}</strong><div className="beat-segment" role="group" aria-label={copy.mixedLabel}>{(["initialsFinals", "syllables", "tonedSyllables"] as BeatMixedContent[]).map((item) => <button key={item} className={mixedContent === item ? "active" : ""} onClick={() => setMixedContent(item)}>{copy.mixedContent[item]}</button>)}</div></div>}
         {category === "initials" && <label className="beat-select-label">{copy.group}<select value={initialGroup} onChange={(event) => setInitialGroup(Number(event.target.value))}>{beatInitialGroups.map((group, index) => <option value={index} key={group.join("-")}>{group.join(" ")}</option>)}<option value={beatInitialGroups.length}>{copy.mixed}</option></select></label>}
         <div className="beat-segment" role="group" aria-label={copy.title}>{(["easy", "normal", "hard"] as BeatDifficulty[]).map((item, index) => <button key={item} className={difficulty === item ? "active" : ""} onClick={() => setDifficulty(item)}>{copy.difficulties[index]}<small>{bpmByDifficulty[item]} BPM</small></button>)}</div>
         <button className="beat-start-button" onClick={beginSetup}>{copy.start}</button>

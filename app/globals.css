@@ -3371,8 +3371,10 @@ body {
 .custom-main-card .pinyin-beat-game { position: relative; width: min(100%, 980px); min-height: 560px; margin: 0 auto; padding: 20px 28px 26px; border: 1.5px solid #d9e8f3; border-radius: 24px; background: #fff; box-shadow: 0 12px 30px rgba(190, 211, 228, .22); }
 .custom-main-card .beat-game-toolbar { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 62px; padding-bottom: 14px; border-bottom: 1px solid #dce8f2; }
 .custom-main-card .beat-game-toolbar h3 { margin: 0; color: #304960; font-size: clamp(26px, 3.2vw, 38px); line-height: 1.15; }
-.custom-main-card .beat-game-toolbar div { display: flex; min-width: 0; align-items: center; gap: 12px; }
-.custom-main-card .beat-game-toolbar span { display: inline-flex; min-height: 30px; align-items: center; padding: 3px 10px; border: 1px solid #cde5f4; border-radius: 999px; background: #eff9ff; color: #237da8; font-size: 13px; font-weight: 850; white-space: nowrap; }
+.custom-main-card .beat-game-toolbar .beat-toolbar-copy { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.custom-main-card .beat-game-toolbar .beat-round-badge,
+.custom-main-card .beat-game-toolbar .beat-content-badge { display: inline-flex; min-height: 30px; align-items: center; padding: 3px 10px; border: 1px solid #cde5f4; border-radius: 999px; background: #eff9ff; color: #237da8; font-size: 13px; font-weight: 850; white-space: nowrap; }
+.custom-main-card .beat-game-toolbar .beat-content-badge { border-color: #ded7fa; background: #f5f2ff; color: #6658dd; }
 .custom-main-card .beat-game-toolbar > strong { align-self: center; padding: 8px 12px; border: 1px solid #f1d88c; border-radius: 999px; background: #fff7dd; color: #9d6a00; font-size: 14px; white-space: nowrap; }
 .custom-main-card .beat-back-button { display: grid; width: 52px; height: 52px; padding: 4px; place-items: center; border: 0; background: transparent; box-shadow: none; }
 .custom-main-card .beat-back-button img { width: 100%; height: 100%; object-fit: contain; }
@@ -3381,7 +3383,7 @@ body {
 .custom-main-card .beat-segment button { display: grid; min-height: 46px; gap: 2px; place-items: center; border: 0; border-radius: 6px; background: transparent; color: #61758a; box-shadow: none; font-weight: 800; }
 .custom-main-card .beat-segment button small { font-size: 12px; font-weight: 800; }
 .custom-main-card .beat-segment button.active { background: #fff; color: #1689b9; box-shadow: 0 3px 0 #d5e3ef; }
-.custom-main-card .beat-choice-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.custom-main-card .beat-choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .custom-main-card .beat-choice-grid button { --beat-accent: #6658dd; min-height: 58px; padding: 7px; border: 1.5px solid color-mix(in srgb, var(--beat-accent) 28%, #d6e4ef); border-radius: 12px; background: #fff; color: color-mix(in srgb, var(--beat-accent) 78%, #304960); box-shadow: 0 3px 0 rgba(218, 230, 239, .82); font-size: 15px; font-weight: 800; transition: border-color 150ms ease-out, background 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out; }
 .custom-main-card .beat-choice-grid button.active { border-color: var(--beat-accent); background: color-mix(in srgb, var(--beat-accent) 8%, #fff); color: var(--beat-accent); box-shadow: 0 3px 0 color-mix(in srgb, var(--beat-accent) 20%, #d6e4ef); }
 .custom-main-card .beat-category-initials { --beat-accent: #20a8e5; }
@@ -3398,6 +3400,10 @@ body {
 .custom-main-card .beat-category-overall,
 .custom-main-card .beat-category-mixed { --beat-accent: #6658dd; }
 .custom-main-card .beat-category-tones { --beat-accent: #f3b52b; }
+.custom-main-card .beat-mixed-options { display: grid; width: min(100%, 580px); gap: 7px; justify-self: center; }
+.custom-main-card .beat-mixed-options > strong { color: #526b81; font-size: 14px; font-weight: 850; }
+.custom-main-card .beat-mixed-options .beat-segment { padding: 5px; border-color: #d9d3f4; background: #f8f6ff; }
+.custom-main-card .beat-mixed-options .beat-segment button.active { border: 1px solid #6658dd; background: #fff7dd; color: #6658dd; box-shadow: 0 3px 0 #e4ddf8; }
 .custom-main-card .beat-select-label { display: grid; width: min(100%, 420px); gap: 7px; justify-self: center; color: #60748a; font-size: 14px; font-weight: 800; }
 .custom-main-card .beat-select-label select { min-height: 42px; padding: 0 12px; border: 1px solid #d7e4ee; border-radius: 7px; background: #fff; color: #3d5872; font: inherit; }
 .custom-main-card .beat-start-button { min-height: 52px; padding: 10px 28px; border: 1px solid #9cdab5; border-radius: 999px; background: #e4f8ea; color: #28764c; box-shadow: 0 4px 0 #bfe3cb; font-size: 18px; font-weight: 900; }
