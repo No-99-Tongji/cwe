@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
+import { pinyinRhythmReference } from "./pinyin-rhythm-reference-cues";
 
 type Language = "zh" | "ko" | "en";
 type Section = "learn" | "practice" | "progress";
@@ -3360,41 +3361,35 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     zh: {
       title: "拼音节奏挑战", mode: ["课堂模式", "单人模式"], categories: ["声母", "单韵母", "复韵母", "前鼻韵母", "后鼻韵母", "整体认读", "声调", "综合"],
       group: "声母分组", mixed: "混合挑战", start: "开始", pause: "暂停", resume: "继续", replay: "重播", speed: "速度", recorded: "本轮录音已保存", playback: "回听", record: "录音", stop: "停止录音", complete: "完成", next: "下一轮",
-      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "停", back: "返回游戏列表",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", referenceTiming: "原片时序", stop: "停", back: "返回游戏列表",
     },
     ko: {
       title: "병음 리듬 챌린지", mode: ["수업 모드", "개인 모드"], categories: ["성모", "단운모", "복운모", "앞비음", "뒤비음", "전체 인식", "성조", "혼합"],
       group: "성모 그룹", mixed: "혼합 도전", start: "시작", pause: "일시정지", resume: "계속", replay: "다시", speed: "속도", recorded: "이번 라운드 녹음이 저장되었어요", playback: "다시 듣기", record: "녹음", stop: "녹음 종료", complete: "완료", next: "다음 라운드",
-      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "멈춤", back: "게임 목록으로",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", referenceTiming: "원본 타이밍", stop: "멈춤", back: "게임 목록으로",
     },
     en: {
       title: "Pinyin Beat Challenge", mode: ["Classroom", "Solo"], categories: ["Initials", "Simple finals", "Compound finals", "Front nasal", "Back nasal", "Whole syllables", "Tones", "Mixed"],
       group: "Initial group", mixed: "Mixed challenge", start: "Start", pause: "Pause", resume: "Resume", replay: "Replay", speed: "Speed", recorded: "Round recording saved", playback: "Playback", record: "Record", stop: "Stop recording", complete: "Complete", next: "Next round",
-      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", stop: "Stop", back: "Back to games",
+      difficulties: ["Easy", "Normal", "Hard"], round: "Round", bpm: "BPM", referenceTiming: "Reference timing", stop: "Stop", back: "Back to games",
     },
   }[language];
   const bpmByDifficulty: Record<BeatDifficulty, number> = { easy: 96, normal: 126, hard: 152 };
   const referenceBpm = 96;
-  const cuesPerRound = 8;
-  const roundDuration = 6;
   const categoryKeys: BeatContentCategory[] = ["initials", "simpleFinals", "compoundFinals", "frontNasal", "backNasal", "overall", "tones", "mixed"];
   const [mode, setMode] = useState<BeatMode>("classroom");
   const [category, setCategory] = useState<BeatContentCategory>("initials");
   const [initialGroup, setInitialGroup] = useState(0);
   const [difficulty, setDifficulty] = useState<BeatDifficulty>("easy");
-  const [round, setRound] = useState(1);
-  const [tiles, setTiles] = useState<string[]>([]);
-  const [beatOrder, setBeatOrder] = useState<number[]>([]);
-  const [beatIndex, setBeatIndex] = useState(-1);
   const [status, setStatus] = useState<BeatGameStatus>("setup");
   const [speedOffset, setSpeedOffset] = useState(0);
+  const [mediaTime, setMediaTime] = useState(0);
+  const [showDebug, setShowDebug] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("rhythmDebug"));
   const [recording, setRecording] = useState(false);
   const [recorded, setRecorded] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState("");
   const trackRef = useRef<HTMLAudioElement | null>(null);
   const animationFrameRef = useRef<number | null>(null);
-  const beatOrderRef = useRef<number[]>([]);
-  const beatIndexRef = useRef(-1);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const recordingChunksRef = useRef<Blob[]>([]);
@@ -3402,16 +3397,36 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
 
   const bpm = Math.max(75, bpmByDifficulty[difficulty] + speedOffset);
   const roundBpm = bpm;
-  const activeTileIndex = beatIndex >= 0 ? beatOrder[beatIndex] : -1;
+  const timeline = useMemo(() => {
+    if (mediaTime < pinyinRhythmReference.intro.endSeconds) return { phase: "intro" as const, round: 1, activeCue: null, roundData: pinyinRhythmReference.rounds[0] };
+    const roundData = pinyinRhythmReference.rounds.find((item) => mediaTime >= item.preparation.startSeconds && mediaTime < item.reading.endSeconds);
+    if (!roundData) return { phase: "complete" as const, round: 5, activeCue: null, roundData: pinyinRhythmReference.rounds[4] };
+    if (mediaTime < roundData.preparation.endSeconds) return { phase: "preview" as const, round: roundData.round, activeCue: null, roundData };
+    return {
+      phase: "reading" as const,
+      round: roundData.round,
+      activeCue: roundData.reading.cues.find((cue) => mediaTime >= cue.onSeconds && mediaTime < cue.offSeconds) ?? null,
+      roundData,
+    };
+  }, [mediaTime]);
+  const activeTileIndex = timeline.activeCue?.cellIndex ?? -1;
+  const activeCellId = timeline.activeCue?.cellId ?? "none";
+  const sourceTokens = useMemo(() => {
+    const pool = beatPool(category, initialGroup);
+    return Array.from({ length: 4 }, (_, index) => pool[index % pool.length]);
+  }, [category, initialGroup]);
+  const displayTiles = useMemo(() => {
+    if (category === "initials" && initialGroup === 0) return [...timeline.roundData.cells];
+    const referenceTokens = ["b", "p", "m", "f"];
+    return timeline.roundData.cells.map((token) => sourceTokens[referenceTokens.indexOf(token)]);
+  }, [category, initialGroup, sourceTokens, timeline.roundData]);
+  const visibleTileCount = timeline.phase === "preview" && timeline.roundData.preparation.kind === "sequential"
+    ? Math.max(0, Math.min(8, Math.ceil(((mediaTime - timeline.roundData.preparation.startSeconds) / (timeline.roundData.preparation.endSeconds - timeline.roundData.preparation.startSeconds)) * 8)))
+    : 8;
 
   function clearBeatClock() {
     if (animationFrameRef.current !== null) window.cancelAnimationFrame(animationFrameRef.current);
     animationFrameRef.current = null;
-  }
-
-  function updateBeatIndex(nextIndex: number) {
-    beatIndexRef.current = nextIndex;
-    setBeatIndex(nextIndex);
   }
 
   function stopRecording() {
@@ -3421,64 +3436,38 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     setRecording(false);
   }
 
-  function createRound(nextRound: number) {
-    const basePool = beatPool(category, initialGroup);
-    const source = Array.from({ length: 4 }, (_, index) => basePool[(index + nextRound - 1) % basePool.length]);
-    const nextTiles = source.flatMap((item) => [item, item]);
-    if ((difficulty === "hard" || nextRound >= 4) && nextTiles.length === 8) nextTiles[nextTiles.length - 1] = "×";
-    const nextOrder = Array.from({ length: cuesPerRound }, (_, index) => index);
-    setTiles(nextTiles);
-    beatOrderRef.current = nextOrder;
-    setBeatOrder(nextOrder);
-    updateBeatIndex(-1);
-    setRecorded(false);
-  }
-
-  function finishRound() {
+  function runAudioClock() {
     clearBeatClock();
-    trackRef.current?.pause();
-    stopRecording();
-    updateBeatIndex(-1);
-    if (round >= 5) {
-      setStatus("done");
-      return;
-    }
-    const nextRound = round + 1;
-    setRound(nextRound);
-    createRound(nextRound);
-    setStatus("ready");
-    window.requestAnimationFrame(() => startRound(true));
-  }
-
-  function runBeatClock() {
-    clearBeatClock();
-    const syncBeat = () => {
+    const syncFromAudio = () => {
       const track = trackRef.current;
       if (!track || track.paused) return;
-      if (track.ended || track.currentTime >= roundDuration - 0.01) {
-        finishRound();
+      const nextTime = Math.min(track.currentTime, pinyinRhythmReference.durationSeconds);
+      setMediaTime(nextTime);
+      if (track.ended || nextTime >= pinyinRhythmReference.rounds[4].reading.endSeconds) {
+        clearBeatClock();
+        track.pause();
+        stopRecording();
+        setStatus("done");
         return;
       }
-      const nextIndex = Math.min(cuesPerRound - 1, Math.floor(track.currentTime / (roundDuration / cuesPerRound)));
-      if (nextIndex !== beatIndexRef.current) updateBeatIndex(nextIndex);
-      animationFrameRef.current = window.requestAnimationFrame(syncBeat);
+      animationFrameRef.current = window.requestAnimationFrame(syncFromAudio);
     };
-    animationFrameRef.current = window.requestAnimationFrame(syncBeat);
+    animationFrameRef.current = window.requestAnimationFrame(syncFromAudio);
   }
 
-  function startRound(fromBeginning = true) {
-    if (!beatOrderRef.current.length) createRound(round);
+  function startReferencePlayback(fromBeginning = true) {
     const track = trackRef.current;
     if (!track) return;
     if (fromBeginning) {
       clearBeatClock();
       track.currentTime = 0;
-      updateBeatIndex(-1);
+      setMediaTime(0);
+      setRecorded(false);
     }
     track.playbackRate = roundBpm / referenceBpm;
     void track.play().then(() => {
       setStatus("running");
-      runBeatClock();
+      runAudioClock();
     }).catch(() => undefined);
   }
 
@@ -3486,17 +3475,6 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     clearBeatClock();
     trackRef.current?.pause();
     setStatus("paused");
-  }
-
-  function nextRound() {
-    if (round >= 5) {
-      setStatus("setup");
-      return;
-    }
-    const next = round + 1;
-    setRound(next);
-    createRound(next);
-    setStatus("ready");
   }
 
   async function toggleRecording() {
@@ -3542,20 +3520,26 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     if (track) track.playbackRate = roundBpm / referenceBpm;
   }, [roundBpm]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.shiftKey && event.key.toLowerCase() === "d") setShowDebug((current) => !current);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const beginSetup = () => {
-    setRound(1);
-    createRound(1);
     setStatus("ready");
-    window.requestAnimationFrame(() => startRound(true));
+    window.requestAnimationFrame(() => startReferencePlayback(true));
   };
 
   return (
     <section className="pinyin-beat-game">
-      <audio ref={trackRef} src="/audio/games/pinyin-beat-bpmf-loop.m4a" preload="auto" />
+      <audio ref={trackRef} src="/audio/games/pinyin-beat-bpmf-reference.m4a" preload="auto" />
       <header className="beat-game-toolbar">
         <button className="beat-back-button" onClick={onExit} aria-label={copy.back} title={copy.back}><img src="/icons/arrow-back.png" alt="" /></button>
-        <div><h3>{copy.title}</h3><span>{copy.round} {round} / 5</span></div>
-        <strong>{roundBpm} {copy.bpm}</strong>
+        <div><h3>{copy.title}</h3><span>{copy.round} {timeline.round} / 5</span></div>
+        <strong>{copy.referenceTiming}</strong>
       </header>
 
       {status === "setup" && <div className="beat-setup">
@@ -3567,22 +3551,23 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
       </div>}
 
       {status !== "setup" && <>
-        <div className="beat-cue-counter" aria-label={`${copy.round} ${round} / 5`}>{round} / 5</div>
-        <div className="beat-board-frame">
+        <div className="beat-cue-counter" aria-label={`${copy.round} ${timeline.round} / 5`}>{timeline.round} / 5</div>
+        <div className={`beat-board-frame beat-phase-${timeline.phase}`}>
           <div className="beat-grid" role="grid" aria-label={copy.title}>
-            {tiles.map((tile, index) => <div key={`${tile}-${index}`} role="gridcell" className={`beat-tile ${activeTileIndex === index ? "active" : ""} ${tile === "×" ? "stop" : ""}`}>{activeTileIndex === index && <span className="beat-cue-ring" key={`cue-${beatIndex}`} aria-hidden="true" />}{tile === "×" ? <><b>×</b><small>{copy.stop}</small></> : renderPinyinText(tile)}</div>)}
+            {timeline.phase !== "intro" && displayTiles.map((tile, index) => <div key={`cell-${index}`} role="gridcell" data-cell-id={timeline.roundData.reading.cues[index].cellId} className={`beat-tile ${index < visibleTileCount ? "revealed" : "pending"} ${activeTileIndex === index ? "active" : ""}`}>{activeTileIndex === index && <span className="beat-cue-ring" key={`cue-${activeCellId}`} aria-hidden="true" />}{renderPinyinText(tile)}</div>)}
           </div>
         </div>
+        {showDebug && <aside className="beat-debug" aria-live="polite">t {mediaTime.toFixed(3)} | {timeline.phase} | r{timeline.round} | {timeline.activeCue ? timeline.activeCue.cellIndex + 1 : "-"}</aside>}
         <footer className="beat-controls">
-          {status === "ready" && <button className="beat-start-button" onClick={() => startRound(true)}>{copy.start}</button>}
+          {status === "ready" && <button className="beat-start-button" onClick={() => startReferencePlayback(true)}>{copy.start}</button>}
           {status === "running" && <button onClick={pauseRound}>{copy.pause}</button>}
-          {status === "paused" && <button className="beat-start-button" onClick={() => startRound(false)}>{copy.resume}</button>}
-          <button onClick={() => startRound(true)}>{copy.replay}</button>
+          {status === "paused" && <button className="beat-start-button" onClick={() => startReferencePlayback(false)}>{copy.resume}</button>}
+          <button onClick={() => startReferencePlayback(true)}>{copy.replay}</button>
           <span>{copy.speed}</span><button onClick={() => setSpeedOffset((value) => Math.max(-15, value - 5))} aria-label={`${copy.speed} -`}>−</button><button onClick={() => setSpeedOffset((value) => Math.min(15, value + 5))} aria-label={`${copy.speed} +`}>+</button>
           {mode === "solo" && <button onClick={toggleRecording}>{recording ? copy.stop : copy.record}</button>}
           {recorded && <small className="beat-recorded">✓ {copy.recorded}</small>}
           {recordingUrl && <label className="beat-playback">{copy.playback}<audio controls src={recordingUrl} /></label>}
-          {status === "done" && <><strong className="beat-finish">✓ {copy.complete}</strong><button className="beat-start-button" onClick={nextRound}>{round < 5 ? copy.next : copy.start}</button></>}
+          {status === "done" && <><strong className="beat-finish">✓ {copy.complete}</strong><button className="beat-start-button" onClick={() => startReferencePlayback(true)}>{copy.start}</button></>}
         </footer>
       </>}
     </section>
