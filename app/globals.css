@@ -3064,18 +3064,6 @@ body {
   border-color: rgba(247, 194, 33, 0.48);
 }
 
-.custom-main-card .detail-actions .zoom-action {
-  flex: 0 0 auto;
-  color: #168fc9;
-  font-size: 25px;
-  line-height: 1;
-}
-
-.custom-main-card .detail-actions .zoom-action:hover {
-  border-color: #66bee8;
-  background: #eefaff;
-}
-
 .custom-main-card .pronunciation-panel {
   display: grid;
   align-content: center;
@@ -17118,4 +17106,206 @@ body {
 
 @media (max-width: 760px) {
   .custom-main-card .final-category-card > strong { font-size: clamp(15px, 5.2vw, 24px); }
+}
+
+/* Final-category headers reserve independent space for the title and count. */
+.custom-main-card .final-category-card {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+}
+
+.custom-main-card .final-category-card > .final-category-card-header {
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) 50px;
+  align-items: start;
+  gap: 12px;
+}
+
+.custom-main-card .final-category-card > .final-category-card-header > strong,
+.custom-main-card .final-category-triple > .final-category-card-header > strong {
+  display: block;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  overflow: visible;
+  color: #263444;
+  font-size: clamp(22px, 2.1vw, 34px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.custom-main-card .final-category-triple > .final-category-card-header > strong {
+  font-size: clamp(20px, 1.86vw, 30px);
+}
+
+.custom-main-card .final-category-card > .final-category-card-header > .final-count {
+  position: static;
+  justify-self: end;
+  display: grid;
+  width: 50px;
+  min-width: 50px;
+  height: 50px;
+  place-items: center;
+  border-radius: 16px;
+}
+
+/* Presentation is a portal, so it never inherits the normal sidebar grid. */
+body.presentation-open {
+  overflow: hidden;
+}
+
+.presentation-mode .custom-header,
+.presentation-mode .custom-layout {
+  display: none;
+}
+
+#presentation-root.presentation-root--active {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999;
+  display: grid !important;
+  width: 100vw !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  grid-template-rows: 56px minmax(0, 1fr);
+  margin: 0 !important;
+  padding: 0 clamp(18px, 3vw, 48px) clamp(18px, 3vh, 36px) !important;
+  box-sizing: border-box;
+  overflow: hidden !important;
+  transform: none !important;
+  translate: none !important;
+  background: #f7fbff;
+}
+
+#presentation-root.presentation-root--active .presentation-controls {
+  position: static;
+  z-index: 1;
+  display: flex;
+  width: min(94vw, 1600px);
+  min-width: 0;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 4px;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid #dce8f2;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+#presentation-root.presentation-root--active .presentation-controls > strong {
+  min-width: 0;
+  overflow: hidden;
+  color: #43556a;
+  font-size: clamp(18px, 1.6vw, 24px);
+  font-weight: 900;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#presentation-root.presentation-root--active .presentation-controls .presentation-exit {
+  display: grid;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #d7e4ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #567086;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: none;
+}
+
+#presentation-root.presentation-root--active .presentation-stage {
+  width: min(94vw, 1600px) !important;
+  max-width: 94vw !important;
+  height: min(calc(100dvh - 76px), 900px) !important;
+  max-height: calc(100dvh - 76px) !important;
+  min-height: 0;
+  margin: auto !important;
+  padding: clamp(20px, 2.5vh, 42px) clamp(24px, 4vw, 72px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #dbe8f4;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 18px 52px rgba(56, 89, 124, 0.12);
+}
+
+#presentation-root.presentation-root--active .presentation-content {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+#presentation-root.presentation-root--active .presentation-content::-webkit-scrollbar {
+  display: none;
+}
+
+#presentation-root.presentation-root--active .lesson-area {
+  width: min(100%, 1320px);
+  min-height: 100%;
+  margin: 0 auto;
+}
+
+#presentation-root.presentation-root--active .section-heading h2,
+#presentation-root.presentation-root--active .practice-page-heading h2 {
+  font-size: clamp(34px, 3vw, 52px);
+}
+
+#presentation-root.presentation-root--active .speak-topic-layout {
+  min-height: 100%;
+  grid-template-columns: minmax(260px, 38fr) minmax(0, 62fr);
+}
+
+#presentation-root.presentation-root--active .speak-word-focus p,
+#presentation-root.presentation-root--active .say-it-result-card .say-it-pinyin {
+  font-size: clamp(46px, 5vw, 84px);
+}
+
+#presentation-root.presentation-root--active .speak-word-focus h3,
+#presentation-root.presentation-root--active .say-it-result-card .say-it-hanzi {
+  font-size: clamp(52px, 6vw, 96px);
+}
+
+#presentation-root.presentation-root--active .final-category-cards {
+  max-width: min(100%, 1420px);
+  grid-auto-rows: minmax(220px, 1fr);
+  gap: clamp(24px, 2vw, 32px);
+}
+
+@media (max-width: 820px) {
+  #presentation-root.presentation-root--active {
+    padding: 0 12px 12px !important;
+  }
+
+  #presentation-root.presentation-root--active .presentation-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 20px;
+    border-radius: 16px;
+  }
+
+  #presentation-root.presentation-root--active .speak-topic-layout {
+    grid-template-columns: 1fr;
+  }
 }

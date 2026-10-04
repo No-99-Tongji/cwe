@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
 import { pinyinRhythmReference } from "./pinyin-rhythm-reference-cues";
@@ -101,29 +102,6 @@ type PotionBoardCell = {
   label: string;
   audioText?: string;
 };
-const presentationLessonOrder: LessonKind[] = [
-  "knowIntro",
-  "toneIntro",
-  "initials",
-  "finals",
-  "overall",
-  "neutralTone",
-  "toneSandhi",
-  "spellLab",
-  "speak",
-  "rules",
-  "syllableChart",
-];
-const presentationPracticeOrder: PracticeKind[] = [
-  "loanwordListening",
-  "tongueTwisterReading",
-  "dailySpeaking",
-  "selfIntroSpeaking",
-  "typingWriting",
-  "playGameList",
-  "playComingSoon",
-  "playBeatChallenge",
-];
 type PinyinZoomState = {
   display: string;
   speech: string;
@@ -5868,22 +5846,30 @@ export default function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    document.body.classList.toggle("presentation-open", isPresenting);
+    return () => document.body.classList.remove("presentation-open");
+  }, [isPresenting]);
+
   async function togglePresentation() {
     if (isPresenting) {
-      setIsPresenting(false);
-      if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
+      if (document.fullscreenElement) {
+        await document.exitFullscreen().catch(() => setIsPresenting(false));
+      } else {
+        setIsPresenting(false);
+      }
       return;
     }
 
+    flushSync(() => setIsPresenting(true));
     const root = presentationRootRef.current;
     if (!root) return;
 
     try {
       await root.requestFullscreen?.();
     } catch {
-      // Keep the fixed presentation root as a usable fallback when fullscreen is unavailable.
+      // The portal remains a full-window classroom layout when the browser blocks fullscreen.
     }
-    setIsPresenting(true);
   }
 
   function openPinyinZoom(display: string, speech = display, showTones = false, audio?: string, speakWhenAudioMissing = false) {
@@ -6991,20 +6977,6 @@ export default function Home() {
     }
   }
 
-  function changePresentationContent(direction: -1 | 1) {
-    if (section === "learn") {
-      const currentIndex = presentationLessonOrder.indexOf(lesson);
-      const nextIndex = (currentIndex + direction + presentationLessonOrder.length) % presentationLessonOrder.length;
-      chooseLesson(presentationLessonOrder[nextIndex]);
-      return;
-    }
-    if (section === "practice") {
-      const currentIndex = presentationPracticeOrder.indexOf(practiceLesson);
-      const nextIndex = (currentIndex + direction + presentationPracticeOrder.length) % presentationPracticeOrder.length;
-      choosePractice(presentationPracticeOrder[nextIndex]);
-    }
-  }
-
   function renderFinalStudy(category: FinalCategoryKey) {
     const finals = finalCategoryData[category] ?? [];
     const fallbackFinal = simpleFinals[0] ?? "a";
@@ -7039,13 +7011,10 @@ export default function Home() {
         )}
         <article className={`final-study-card final-study-${category}`}>
           <div className={`final-letter-panel final-letter-panel-${category}`}>
-            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} data-pinyin-interaction="zoom" role="button" tabIndex={0}>{renderPinyinText(activeFinal)}</h3>
+            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal}>{renderPinyinText(activeFinal)}</h3>
             <div className="detail-actions">
               <button className="icon-action listen-action" onClick={() => playFinalAudio(activeFinal)} aria-label={t.speak} title={t.speak}>
                 <img src="/icons/listen.png" alt="" />
-              </button>
-              <button className="icon-action zoom-action" onClick={() => openPinyinZoom(activeFinal, activeFinal, false, finalRecordingPath(activeFinal))} aria-label={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"} title={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"}>
-                <span aria-hidden="true">🔍</span>
               </button>
               <button className="icon-action learned-action" onClick={() => markLearned(`final-${activeFinal}`)} aria-label={learned.includes(`final-${activeFinal}`) ? t.completed : t.learned}>
                 <img src="/icons/check.png" alt="" />
@@ -8409,18 +8378,12 @@ export default function Home() {
                 data-pinyin-zoom={selectedCard}
                 data-pinyin-speech={selectedCard}
                 data-pinyin-audio={`/audio/initials/${selectedCard}.mp3`}
-                data-pinyin-interaction="zoom"
-                role="button"
-                tabIndex={0}
               >
                 {selectedCard}
               </h3>
               <div className="detail-actions">
                 <button className="icon-action listen-action" onClick={() => playInitialAudio(selectedCard)} aria-label={t.speak} title={t.speak}>
                   <img src="/icons/listen.png" alt="" />
-                </button>
-                <button className="icon-action zoom-action" onClick={() => openPinyinZoom(selectedCard, selectedCard, false, `/audio/initials/${selectedCard}.mp3`)} aria-label={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"} title={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"}>
-                  <span aria-hidden="true">🔍</span>
                 </button>
                 <button className="icon-action learned-action" onClick={() => markLearned(`initial-${selectedCard}`)} aria-label={learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}>
                   <img src="/icons/check.png" alt="" />
@@ -8493,13 +8456,10 @@ export default function Home() {
           </div>
           <article className="overall-study-card">
             <div className="overall-letter-panel">
-            <h3 className={selectedOverall.length >= 4 ? "overall-letter long" : selectedOverall.length === 3 ? "overall-letter medium" : "overall-letter"} data-pinyin-zoom={selectedOverall} data-pinyin-speech={selectedOverall} data-pinyin-interaction="zoom" role="button" tabIndex={0}>{selectedOverall}</h3>
+            <h3 className={selectedOverall.length >= 4 ? "overall-letter long" : selectedOverall.length === 3 ? "overall-letter medium" : "overall-letter"} data-pinyin-zoom={selectedOverall} data-pinyin-speech={selectedOverall}>{selectedOverall}</h3>
             <div className="detail-actions">
                 <button className="icon-action listen-action" onClick={() => playPinyinAudio(selectedOverall)} aria-label={t.speak} title={t.speak}>
                   <img src="/icons/listen.png" alt="" />
-                </button>
-                <button className="icon-action zoom-action" onClick={() => openPinyinZoom(selectedOverall, selectedOverall, false, pinyinRecordingPath(selectedOverall))} aria-label={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"} title={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"}>
-                  <span aria-hidden="true">🔍</span>
                 </button>
                 <button className="icon-action learned-action" onClick={() => markLearned(`overall-${selectedOverall}`)} aria-label={learned.includes(`overall-${selectedOverall}`) ? t.completed : t.learned}>
                   <img src="/icons/check.png" alt="" />
@@ -9134,8 +9094,10 @@ export default function Home() {
                 const items = finalCategoryData[key];
                 return (
                   <button key={key} className={`final-category-card final-category-${key}`} onClick={() => openFinalCategory(key)}>
-                    <span className="final-count">{items.length}</span>
-                    <strong>{finalCategoryTitle(key)}</strong>
+                    <span className="final-category-card-header">
+                      <strong>{finalCategoryTitle(key)}</strong>
+                      <span className="final-count">{items.length}</span>
+                    </span>
                     <span className={`final-items final-items-${key}`}>
                       {finalOverviewRows[key].map((row, rowIndex) => (
                         <span className="final-items-row" key={`${key}-row-${rowIndex}`}>
@@ -9154,7 +9116,6 @@ export default function Home() {
   }
 
   const presentationLabels = presentationUi[language];
-  const presentationSandhiCopy = toneSandhiUi[language];
   const presentationLessonLabels: Record<LessonKind, string> = {
     knowIntro: n.knowIntro,
     toneIntro: n.toneIntro,
@@ -9175,6 +9136,39 @@ export default function Home() {
     : section === "practice"
       ? practiceItemText(practiceLesson)
       : t.progress;
+  const classroomContent = (
+    <>
+      {audioRetrySource && (
+        <button className="media-retry-banner" onClick={() => playRecordedAudio(audioRetrySource)}>
+          {language === "zh"
+            ? "音频加载失败，点击重试"
+            : language === "ko"
+              ? "오디오를 불러오지 못했습니다. 다시 시도하세요."
+              : "Audio could not load. Click to retry."}
+        </button>
+      )}
+      <div className="presentation-stage">
+        <div className="presentation-content">
+          {section === "learn" && <div className="lesson-area">{renderLearningPanel()}</div>}
+          {section === "practice" && <div className="lesson-area practice-area">{renderPracticePanel()}</div>}
+          {section === "progress" && (
+            <section className="progress-layout">
+              <article className="progress-card"><h2>{t.progress}</h2><div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}><span>{progressPct}%</span></div><p>{t.learnedLabel}: {learned.length} / {totalCards}</p><p>{t.databaseReady}</p></article>
+              <article className="progress-card account-card">
+                <h2>{t.account}</h2>
+                {account ? <><p>{account}</p><button onClick={() => { setAccount(""); window.localStorage.removeItem("pinyin-account"); }}>{t.signOut}</button></> : <>
+                  <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.email} type="email" />
+                  <input value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.password} type="password" />
+                  <div className="split-actions"><button onClick={() => auth("signin")}>{t.loginAction}</button><button className="secondary" onClick={() => auth("signup")}>{t.createAccount}</button></div>
+                  {authMessage && <strong className="auth-message">{authMessage}</strong>}
+                </>}
+              </article>
+            </section>
+          )}
+        </div>
+      </div>
+    </>
+  );
 
   return (
     <main
@@ -9333,84 +9327,21 @@ export default function Home() {
           </article>
         </aside>
 
-        <section
-          id="presentation-root"
-          ref={presentationRootRef}
-          className={`custom-main-card ${isPresenting ? "presentation-root--active" : ""}`}
-        >
-          {isPresenting && (
-            <div className="presentation-controls" role="toolbar" aria-label={presentationLabels.toolbar}>
-              <div className="presentation-content-switch">
-                <CartoonArrowButton direction="back" label="Previous module" onClick={() => changePresentationContent(-1)} />
-                <strong>{presentationCurrentLabel}</strong>
-                <CartoonArrowButton direction="next" label="Next module" onClick={() => changePresentationContent(1)} />
-              </div>
-              <div className="presentation-section-switch" role="tablist" aria-label="Section">
-                <button type="button" className={section === "learn" ? "active" : ""} onClick={() => setSection("learn")} role="tab" aria-selected={section === "learn"}>{n.learn}</button>
-                <button type="button" className={section === "practice" ? "active" : ""} onClick={() => setSection("practice")} role="tab" aria-selected={section === "practice"}>{n.practice}</button>
-              </div>
-              {section === "learn" && lesson === "toneSandhi" && (
-                <>
-                  <div className="presentation-sandhi-switch" role="tablist" aria-label={presentationSandhiCopy.title}>
-                    {(["third", "bu", "yi"] as ToneSandhiTopic[]).map((topic, index) => (
-                      <button
-                        type="button"
-                        key={topic}
-                        className={toneSandhiTopic === topic ? "active" : ""}
-                        onClick={() => {
-                          setToneSandhiTopic(topic);
-                          setToneSandhiStage("learn");
-                          setToneSandhiPracticeIndex(0);
-                        }}
-                        role="tab"
-                        aria-selected={toneSandhiTopic === topic}
-                      >
-                        {presentationSandhiCopy.topics[index]}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="presentation-sandhi-switch" role="tablist" aria-label={presentationSandhiCopy.topics[toneSandhiTopic === "third" ? 0 : toneSandhiTopic === "bu" ? 1 : 2]}>
-                    <button type="button" className={toneSandhiStage === "learn" ? "active" : ""} onClick={() => setToneSandhiStage("learn")} role="tab" aria-selected={toneSandhiStage === "learn"}>{presentationSandhiCopy.learn}</button>
-                    <button type="button" className={toneSandhiStage === "practice" ? "active" : ""} onClick={() => { setToneSandhiPracticeIndex(0); setToneSandhiStage("practice"); }} role="tab" aria-selected={toneSandhiStage === "practice"}>{presentationSandhiCopy.practice}</button>
-                  </div>
-                </>
-              )}
-              <button type="button" className="presentation-exit" onClick={togglePresentation} aria-label={presentationLabels.exit} title={presentationLabels.exit}>
-                <span aria-hidden="true">×</span>
-              </button>
-            </div>
-          )}
-          {audioRetrySource && (
-            <button className="media-retry-banner" onClick={() => playRecordedAudio(audioRetrySource)}>
-              {language === "zh"
-                ? "音频加载失败，点击重试"
-                : language === "ko"
-                  ? "오디오를 불러오지 못했습니다. 다시 시도하세요."
-                  : "Audio could not load. Click to retry."}
-            </button>
-          )}
-          <div className="presentation-stage">
-            <div className="presentation-content">
-              {section === "learn" && <div className="lesson-area">{renderLearningPanel()}</div>}
-              {section === "practice" && <div className="lesson-area practice-area">{renderPracticePanel()}</div>}
-              {section === "progress" && (
-              <section className="progress-layout">
-                <article className="progress-card"><h2>{t.progress}</h2><div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}><span>{progressPct}%</span></div><p>{t.learnedLabel}: {learned.length} / {totalCards}</p><p>{t.databaseReady}</p></article>
-                <article className="progress-card account-card">
-                  <h2>{t.account}</h2>
-                  {account ? <><p>{account}</p><button onClick={() => { setAccount(""); window.localStorage.removeItem("pinyin-account"); }}>{t.signOut}</button></> : <>
-                    <input value={email} onChange={(event) => setEmail(event.target.value)} placeholder={t.email} type="email" />
-                    <input value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t.password} type="password" />
-                    <div className="split-actions"><button onClick={() => auth("signin")}>{t.loginAction}</button><button className="secondary" onClick={() => auth("signup")}>{t.createAccount}</button></div>
-                    {authMessage && <strong className="auth-message">{authMessage}</strong>}
-                  </>}
-                </article>
-              </section>
-              )}
-            </div>
-          </div>
-        </section>
+        {!isPresenting && <section className="custom-main-card">{classroomContent}</section>}
       </section>
+
+      {isPresenting && createPortal(
+        <section id="presentation-root" ref={presentationRootRef} className="presentation-root--active">
+          <div className="presentation-controls" role="toolbar" aria-label={presentationLabels.toolbar}>
+            <strong>{presentationCurrentLabel}</strong>
+            <button type="button" className="presentation-exit" onClick={togglePresentation} aria-label={presentationLabels.exit} title={presentationLabels.exit}>
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
+          {classroomContent}
+        </section>,
+        document.body,
+      )}
 
       {showDailyQuest && (
         <div className="daily-quest-backdrop" role="presentation" onMouseDown={() => setShowDailyQuest(false)}>
