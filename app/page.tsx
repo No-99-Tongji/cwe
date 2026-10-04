@@ -5756,8 +5756,15 @@ export default function Home() {
       return;
     }
 
+    const root = presentationRootRef.current;
+    if (!root) return;
+
+    try {
+      await root.requestFullscreen?.();
+    } catch {
+      // Keep the fixed presentation root as a usable fallback when fullscreen is unavailable.
+    }
     setIsPresenting(true);
-    await presentationRootRef.current?.requestFullscreen?.().catch(() => undefined);
   }
 
   function openPinyinZoom(display: string, speech = display, showTones = false, audio?: string, speakWhenAudioMissing = false) {
@@ -9038,53 +9045,10 @@ export default function Home() {
 
   return (
     <main
-      ref={presentationRootRef}
       className={`app-shell custom-shell ${isPresenting ? "presentation-mode" : ""}`}
       onClickCapture={handlePinyinClick}
       onKeyDownCapture={handlePinyinKeyDown}
     >
-      {isPresenting && (
-        <div className="presentation-controls" role="toolbar" aria-label={presentationLabels.toolbar}>
-          <div className="presentation-content-switch">
-            <CartoonArrowButton direction="back" label="Previous module" onClick={() => changePresentationContent(-1)} />
-            <strong>{presentationCurrentLabel}</strong>
-            <CartoonArrowButton direction="next" label="Next module" onClick={() => changePresentationContent(1)} />
-          </div>
-          <div className="presentation-section-switch" role="tablist" aria-label="Section">
-            <button type="button" className={section === "learn" ? "active" : ""} onClick={() => setSection("learn")} role="tab" aria-selected={section === "learn"}>{n.learn}</button>
-            <button type="button" className={section === "practice" ? "active" : ""} onClick={() => setSection("practice")} role="tab" aria-selected={section === "practice"}>{n.practice}</button>
-          </div>
-          {section === "learn" && lesson === "toneSandhi" && (
-            <>
-              <div className="presentation-sandhi-switch" role="tablist" aria-label={presentationSandhiCopy.title}>
-                {(["third", "bu", "yi"] as ToneSandhiTopic[]).map((topic, index) => (
-                  <button
-                    type="button"
-                    key={topic}
-                    className={toneSandhiTopic === topic ? "active" : ""}
-                    onClick={() => {
-                      setToneSandhiTopic(topic);
-                      setToneSandhiStage("learn");
-                      setToneSandhiPracticeIndex(0);
-                    }}
-                    role="tab"
-                    aria-selected={toneSandhiTopic === topic}
-                  >
-                    {presentationSandhiCopy.topics[index]}
-                  </button>
-                ))}
-              </div>
-              <div className="presentation-sandhi-switch" role="tablist" aria-label={presentationSandhiCopy.topics[toneSandhiTopic === "third" ? 0 : toneSandhiTopic === "bu" ? 1 : 2]}>
-                <button type="button" className={toneSandhiStage === "learn" ? "active" : ""} onClick={() => setToneSandhiStage("learn")} role="tab" aria-selected={toneSandhiStage === "learn"}>{presentationSandhiCopy.learn}</button>
-                <button type="button" className={toneSandhiStage === "practice" ? "active" : ""} onClick={() => { setToneSandhiPracticeIndex(0); setToneSandhiStage("practice"); }} role="tab" aria-selected={toneSandhiStage === "practice"}>{presentationSandhiCopy.practice}</button>
-              </div>
-            </>
-          )}
-          <button type="button" className="presentation-exit" onClick={togglePresentation} aria-label={presentationLabels.exit} title={presentationLabels.exit}>
-            <span aria-hidden="true">×</span>
-          </button>
-        </div>
-      )}
       <header className="custom-header">
         <div className="brand-lockup">
           <img className="logo-image" src="/cwe-logo.jpeg" alt="CWE logo" />
@@ -9236,7 +9200,53 @@ export default function Home() {
           </article>
         </aside>
 
-        <section className="custom-main-card">
+        <section
+          id="presentation-root"
+          ref={presentationRootRef}
+          className={`custom-main-card ${isPresenting ? "presentation-root--active" : ""}`}
+        >
+          {isPresenting && (
+            <div className="presentation-controls" role="toolbar" aria-label={presentationLabels.toolbar}>
+              <div className="presentation-content-switch">
+                <CartoonArrowButton direction="back" label="Previous module" onClick={() => changePresentationContent(-1)} />
+                <strong>{presentationCurrentLabel}</strong>
+                <CartoonArrowButton direction="next" label="Next module" onClick={() => changePresentationContent(1)} />
+              </div>
+              <div className="presentation-section-switch" role="tablist" aria-label="Section">
+                <button type="button" className={section === "learn" ? "active" : ""} onClick={() => setSection("learn")} role="tab" aria-selected={section === "learn"}>{n.learn}</button>
+                <button type="button" className={section === "practice" ? "active" : ""} onClick={() => setSection("practice")} role="tab" aria-selected={section === "practice"}>{n.practice}</button>
+              </div>
+              {section === "learn" && lesson === "toneSandhi" && (
+                <>
+                  <div className="presentation-sandhi-switch" role="tablist" aria-label={presentationSandhiCopy.title}>
+                    {(["third", "bu", "yi"] as ToneSandhiTopic[]).map((topic, index) => (
+                      <button
+                        type="button"
+                        key={topic}
+                        className={toneSandhiTopic === topic ? "active" : ""}
+                        onClick={() => {
+                          setToneSandhiTopic(topic);
+                          setToneSandhiStage("learn");
+                          setToneSandhiPracticeIndex(0);
+                        }}
+                        role="tab"
+                        aria-selected={toneSandhiTopic === topic}
+                      >
+                        {presentationSandhiCopy.topics[index]}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="presentation-sandhi-switch" role="tablist" aria-label={presentationSandhiCopy.topics[toneSandhiTopic === "third" ? 0 : toneSandhiTopic === "bu" ? 1 : 2]}>
+                    <button type="button" className={toneSandhiStage === "learn" ? "active" : ""} onClick={() => setToneSandhiStage("learn")} role="tab" aria-selected={toneSandhiStage === "learn"}>{presentationSandhiCopy.learn}</button>
+                    <button type="button" className={toneSandhiStage === "practice" ? "active" : ""} onClick={() => { setToneSandhiPracticeIndex(0); setToneSandhiStage("practice"); }} role="tab" aria-selected={toneSandhiStage === "practice"}>{presentationSandhiCopy.practice}</button>
+                  </div>
+                </>
+              )}
+              <button type="button" className="presentation-exit" onClick={togglePresentation} aria-label={presentationLabels.exit} title={presentationLabels.exit}>
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          )}
           {audioRetrySource && (
             <button className="media-retry-banner" onClick={() => playRecordedAudio(audioRetrySource)}>
               {language === "zh"

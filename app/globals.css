@@ -16497,6 +16497,49 @@ body {
   font-size: clamp(52px, 6vw, 92px);
 }
 
+/* The fullscreen target is intentionally the lesson root, never the shell that owns the sidebar grid. */
+#presentation-root.presentation-root--active {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999;
+  display: flex !important;
+  width: 100vw !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  padding: clamp(72px, 8vh, 104px) clamp(18px, 3vw, 48px) clamp(18px, 3vh, 36px) !important;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden !important;
+  transform: none !important;
+  translate: none !important;
+  background: #f7fbff;
+}
+
+#presentation-root.presentation-root--active:fullscreen {
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+}
+
+#presentation-root.presentation-root--active .presentation-stage {
+  width: min(94vw, 1600px) !important;
+  max-width: 94vw !important;
+  height: min(calc(100dvh - clamp(104px, 13vh, 140px)), 900px) !important;
+  max-height: calc(100dvh - clamp(104px, 13vh, 140px)) !important;
+  margin: 0 auto !important;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+#presentation-root.presentation-root--active .presentation-content {
+  min-width: 0;
+  min-height: 0;
+}
+
 .daily-quest-summary {
   display: flex;
   align-items: center;
