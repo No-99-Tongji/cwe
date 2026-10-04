@@ -257,9 +257,9 @@ function renderPinyinText(text: string) {
   const normalized = text.normalize("NFC");
   return (
     <span className="pinyin-token">
-      {normalized.split(/([üǖǘǚǜÀ])/gu).map((part, index) => (
-        part === "À"
-          ? <span className="pinyin-capital-a4" key={`${part}-${index}`}>{part}</span>
+      {normalized.split(/([üǖǘǚǜĀÁǍĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ])/gu).map((part, index) => (
+        /[ĀÁǍĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]/u.test(part)
+          ? <span className="pinyin-capital-diacritic" key={`${part}-${index}`}>{part}</span>
           : /[üǖǘǚǜ]/u.test(part)
           ? <span className="pinyin-umlaut-glyph" key={`${part}-${index}`}>{part}</span>
           : part
@@ -1116,13 +1116,12 @@ const loanwordItems: Array<{
   { id: "harry-potter", zh: "哈利·波特", pinyin: "Hālì Bōtè", audio: "/audio/loanwords/harry-potter.mp3", image: "/assets/loanwords/cutouts/harry-potter.png", levels: { kids: 3, adult: 2 }, meaning: localized("哈利·波特", "해리 포터", "Harry Potter") },
   { id: "judy-nick", zh: "朱迪 & 尼克", pinyin: "Zhūdí & Níkè", audio: "/audio/loanwords/judy-nick.mp3", image: "/assets/loanwords/cutouts/judy-nick.png", levels: { kids: 3 }, meaning: localized("朱迪 & 尼克", "주디 & 닉", "Judy & Nick") },
   { id: "mgm", zh: "米高梅", pinyin: "Mǐgāoméi", audio: "/audio/loanwords/mgm-lion-intro.mp3", image: "/assets/loanwords/cutouts/mgm.png", levels: { adult: 3 }, meaning: localized("米高梅", "MGM", "MGM") },
-  { id: "fox", zh: "二十世纪福克斯", pinyin: "Èrshí Shìjì Fúkèsī", audio: "/audio/loanwords/fox-intro.mp3", image: "/assets/loanwords/cutouts/fox.png", levels: { adult: 3 }, meaning: localized("二十世纪福克斯", "20세기 폭스", "20th Century Fox") },
+  { id: "fox", zh: "福克斯", pinyin: "Fúkèsī", audio: "/audio/loanwords/fox-intro.mp3", image: "/assets/loanwords/cutouts/fox.png", levels: { adult: 3 }, meaning: localized("福克斯", "폭스", "Fox") },
   { id: "titanic", zh: "泰坦尼克号", pinyin: "Tàitǎnníkèhào", audio: "/audio/loanwords/titanic.mp3", image: "/assets/loanwords/cutouts/titanic.png", levels: { adult: 3 }, meaning: localized("泰坦尼克号", "타이타닉", "Titanic") },
   { id: "jurassic-park", zh: "侏罗纪公园", pinyin: "Zhūluójì Gōngyuán", audio: "/audio/loanwords/jurassic-park.mp3", image: "/assets/loanwords/cutouts/jurassic-park.png", levels: { adult: 2 }, meaning: localized("侏罗纪公园", "쥬라기 공원", "Jurassic Park") },
 ];
 
 const loanwordPinyinLines: Partial<Record<(typeof loanwordItems)[number]["id"], string[]>> = {
-  fox: ["Èrshí Shìjì", "Fúkèsī"],
   titanic: ["Tàitǎnní", "kèhào"],
   "jurassic-park": ["Zhūluójì", "Gōngyuán"],
   "judy-nick": ["Zhūdí & Níkè"],
@@ -3754,6 +3753,7 @@ function beatSyllableEntry(syllable: string) {
 }
 
 function isBeatSyllableAllowed(syllable: string, difficulty: BeatDifficulty) {
+  if (syllable === "er") return difficulty !== "easy";
   const entry = beatSyllableEntry(syllable);
   if (!entry) return false;
   if (difficulty === "hard") return true;
@@ -3768,22 +3768,163 @@ function legalBeatSyllables(difficulty: BeatDifficulty) {
   }));
 }
 
-type LearnedTonedBeatSyllable = {
-  syllable: string;
+type RhythmPoolSource = "lesson-inventory" | "learning-vocabulary";
+type RhythmPoolItem = {
+  id: string;
+  label: string;
+  syllableCount: 1;
+  source: RhythmPoolSource;
+  initial?: string;
+  final?: string;
   sourceWord: string;
   sourcePinyin: string;
-  base: string;
+  sourceVocabularyId?: string;
 };
 
-function getLearnedTonedBeatSyllables() {
-  return Array.from(learnedVocabulary.reduce((items, word) => {
-    const sourcePinyin = typingAnswer(word);
-    word.syllables.forEach((part) => {
-      const syllable = applyToneMark(part.base, part.tone).normalize("NFC");
-      if (!items.has(syllable)) items.set(syllable, { syllable, sourceWord: word.zh, sourcePinyin, base: part.base });
+type RhythmPoolBuild = {
+  items: RhythmPoolItem[];
+  source: RhythmPoolSource;
+  count: number;
+};
+
+type RhythmPoolConfig = {
+  category: BeatContentCategory;
+  initialGroup: number;
+  comprehensiveMode: BeatMixedContent;
+  difficulty: BeatDifficulty;
+};
+
+const pinyinBaseCharacters: Record<string, string> = {
+  "ā": "a", "á": "a", "ǎ": "a", "à": "a", "Ā": "a", "Á": "a", "Ǎ": "a", "À": "a",
+  "ē": "e", "é": "e", "ě": "e", "è": "e", "Ē": "e", "É": "e", "Ě": "e", "È": "e",
+  "ī": "i", "í": "i", "ǐ": "i", "ì": "i", "Ī": "i", "Í": "i", "Ǐ": "i", "Ì": "i",
+  "ō": "o", "ó": "o", "ǒ": "o", "ò": "o", "Ō": "o", "Ó": "o", "Ǒ": "o", "Ò": "o",
+  "ū": "u", "ú": "u", "ǔ": "u", "ù": "u", "Ū": "u", "Ú": "u", "Ǔ": "u", "Ù": "u",
+  "ü": "ü", "ǖ": "ü", "ǘ": "ü", "ǚ": "ü", "ǜ": "ü", "Ü": "ü", "Ǖ": "ü", "Ǘ": "ü", "Ǚ": "ü", "Ǜ": "ü",
+};
+
+function pinyinBaseCharacter(character: string) {
+  return pinyinBaseCharacters[character] ?? character.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("en-US");
+}
+
+function rhythmSyllableInventory() {
+  return syllableRows.flatMap((row) => {
+    const cells = Object.entries(row.cells).flatMap(([initial, syllable]) => {
+      const key = `${initial}+${row.final}`;
+      return rareSpellCombinations.has(key) ? [] : [{ initial, final: row.final, syllable }];
     });
-    return items;
-  }, new Map<string, LearnedTonedBeatSyllable>()).values());
+    return row.final === "er" ? [...cells, { initial: "", final: "er", syllable: "er" }] : cells;
+  });
+}
+
+// The formal rhythm game only ever draws one legal pinyin syllable per tile.
+// Keep this separate from the fixed b/p/m/f rule-demo board below.
+const FULL_VALID_SINGLE_SYLLABLES = rhythmSyllableInventory();
+const rhythmSyllableBases = [...new Set(FULL_VALID_SINGLE_SYLLABLES.map((item) => item.syllable))].sort((left, right) => right.length - left.length);
+
+function isSingleRhythmSyllable(label: string) {
+  const base = Array.from(label.normalize("NFC")).map(pinyinBaseCharacter).join("");
+  return rhythmSyllableBases.includes(base)
+    || (base.endsWith("r") && rhythmSyllableBases.includes(base.slice(0, -1)));
+}
+
+function splitLearningPinyin(sourcePinyin: string) {
+  const tokens = sourcePinyin.normalize("NFC").match(/[A-Za-züÜĀÁǍÀāáǎàĒÉĚÈēéěèĪÍǏÌīíǐìŌÓǑÒōóǒòŪÚǓÙūúǔùǕǗǙǛǖǘǚǜ]+/gu) ?? [];
+  return tokens.flatMap((token) => {
+    const characters = Array.from(token);
+    const base = characters.map(pinyinBaseCharacter).join("");
+    const memo = new Map<number, Array<{ start: number; end: number }> | null>();
+    const findParts = (offset: number): Array<{ start: number; end: number }> | null => {
+      if (offset === base.length) return [[]];
+      if (memo.has(offset)) return memo.get(offset) ?? null;
+      for (const candidate of rhythmSyllableBases) {
+        if (!base.startsWith(candidate, offset)) continue;
+        const tail = findParts(offset + candidate.length);
+        if (tail) {
+          const result = [{ start: offset, end: offset + candidate.length }, ...tail];
+          memo.set(offset, result);
+          return result;
+        }
+      }
+      memo.set(offset, null);
+      return null;
+    };
+    const parts = findParts(0);
+    if (parts) return parts.map(({ start, end }) => characters.slice(start, end).join(""));
+    // Erhua such as wánr is still one spoken syllable. Any other unmatched
+    // token is intentionally omitted instead of becoming a multi-syllable tile.
+    return isSingleRhythmSyllable(token) ? [token] : [];
+  });
+}
+
+function getLearnedTonedBeatSyllables() {
+  const items = new Map<string, RhythmPoolItem>();
+  const addWord = (sourceWord: string, sourcePinyin: string, sourceVocabularyId: string) => {
+    splitLearningPinyin(sourcePinyin).forEach((syllable, index) => {
+      const label = syllable.normalize("NFC");
+      if (!isSingleRhythmSyllable(label)) return;
+      if (!items.has(label)) {
+        items.set(label, {
+          id: `learning:${sourceVocabularyId}:${index}:${label}`,
+          label,
+          syllableCount: 1,
+          source: "learning-vocabulary",
+          sourceWord,
+          sourcePinyin,
+          sourceVocabularyId,
+        });
+      }
+    });
+  };
+
+  speakingTopics.forEach((topic) => topic.items.forEach((item, index) => addWord(item.word, item.pinyin, `speak:${topic.key}:${index}`)));
+  learnedVocabulary.forEach((item) => addWord(item.zh, typingAnswer(item), `typing:${item.id}`));
+  return [...items.values()];
+}
+
+function buildRhythmPool(config: RhythmPoolConfig): RhythmPoolBuild {
+  if (config.category === "mixed" && config.comprehensiveMode === "syllables") {
+    const items = FULL_VALID_SINGLE_SYLLABLES
+      .filter((item) => isBeatSyllableAllowed(item.syllable, config.difficulty))
+      .map((item) => ({
+        id: `syllable:${item.syllable}`,
+        label: item.syllable,
+        syllableCount: 1 as const,
+        source: "lesson-inventory" as const,
+        initial: item.initial,
+        final: item.final,
+        sourceWord: item.syllable,
+        sourcePinyin: item.syllable,
+      }));
+    return { items, source: "lesson-inventory", count: items.length };
+  }
+
+  if (config.category === "mixed" && config.comprehensiveMode === "tonedSyllables") {
+    const items = getLearnedTonedBeatSyllables().filter((item) => {
+      const base = Array.from(item.label).map(pinyinBaseCharacter).join("");
+      return config.difficulty === "hard" || isBeatSyllableAllowed(base, config.difficulty);
+    });
+    return { items, source: "learning-vocabulary", count: items.length };
+  }
+
+  const labels = config.category === "mixed" && config.comprehensiveMode === "initialsFinals"
+    ? [...initials, ...Object.values(finalCategoryData).flat()]
+    : beatPool(config.category, config.initialGroup);
+  const items = uniqueBeatItems(labels).map((label) => ({
+    id: `lesson:${label}`,
+    label,
+    syllableCount: 1 as const,
+    source: "lesson-inventory" as const,
+    sourceWord: label,
+    sourcePinyin: label,
+  }));
+  return { items, source: "lesson-inventory", count: items.length };
+}
+
+function assertRhythmSingleSyllablePool(items: RhythmPoolItem[], source: RhythmPoolSource) {
+  if (process.env.NODE_ENV === "production") return;
+  const invalid = items.find((item) => item.syllableCount !== 1 || !isSingleRhythmSyllable(item.label));
+  if (invalid) throw new Error(`Pinyin rhythm ${source} pool contains a non-single-syllable tile: ${invalid.label}`);
 }
 
 function shuffleBeatItems<T>(items: T[]) {
@@ -3870,16 +4011,26 @@ function chunkBeatRounds(items: string[]) {
   return Array.from({ length: 5 }, (_, roundIndex) => items.slice(roundIndex * 8, (roundIndex + 1) * 8));
 }
 
+function refillBeatCoverageDeck(pool: string[], state: BeatCoverageState, avoidIds: Set<string>) {
+  const nextCycle = shuffleBeatItems(pool);
+  // Finish the current round with unseen cards whenever a new coverage cycle begins mid-session.
+  state.remainingIds = pool.length >= beatCoverageSlots
+    ? [...nextCycle.filter((item) => !avoidIds.has(item)), ...nextCycle.filter((item) => avoidIds.has(item))]
+    : nextCycle;
+  state.usedIds = [];
+  state.cycleNumber += 1;
+}
+
 function createCoveredBeatSessionDeck(content: Extract<BeatMixedContent, "syllables" | "tonedSyllables">, difficulty: BeatDifficulty) {
-  const pool = uniqueBeatItems(getMixedBeatSessionPool(content, difficulty));
+  const poolBuild = buildRhythmPool({ category: "mixed", initialGroup: 0, comprehensiveMode: content, difficulty });
+  assertRhythmSingleSyllablePool(poolBuild.items, poolBuild.source);
+  const pool = uniqueBeatItems(poolBuild.items.map((item) => item.label));
   const state = getBeatCoverageState(content, difficulty, pool);
   const sessionItems: string[] = [];
 
   while (sessionItems.length < beatCoverageSlots && pool.length) {
     if (!state.remainingIds.length) {
-      state.remainingIds = shuffleBeatItems(pool);
-      state.usedIds = [];
-      state.cycleNumber += 1;
+      refillBeatCoverageDeck(pool, state, new Set(sessionItems));
     }
 
     const item = state.remainingIds.shift();
@@ -3888,7 +4039,10 @@ function createCoveredBeatSessionDeck(content: Extract<BeatMixedContent, "syllab
     state.usedIds.push(item);
   }
 
-  saveBeatCoverageState(content, difficulty, state);
+  if (process.env.NODE_ENV !== "production" && pool.length >= beatCoverageSlots && new Set(sessionItems).size !== beatCoverageSlots) {
+    throw new Error("Pinyin rhythm coverage deck repeated a full-pool item before 40 slots were filled.");
+  }
+
   return {
     rounds: chunkBeatRounds(sessionItems),
     coverage: {
@@ -3897,6 +4051,7 @@ function createCoveredBeatSessionDeck(content: Extract<BeatMixedContent, "syllab
       usedCount: state.usedIds.length,
       cycleNumber: state.cycleNumber,
     } satisfies BeatCoverageSnapshot,
+    state,
   };
 }
 
@@ -3906,22 +4061,15 @@ function createBalancedBeatSessionDeck(primaryPool: string[], secondaryPool: str
   return Array.from({ length: 5 }, () => shuffleBeatItems([...primary.draw(4), ...secondary.draw(4)]));
 }
 
-function getMixedBeatSessionPool(content: BeatMixedContent, difficulty: BeatDifficulty) {
-  if (content === "initialsFinals") return [...initials, ...Object.values(finalCategoryData).flat()];
-  if (content === "syllables") return legalBeatSyllables(difficulty);
-
-  const learnedTonedSyllables = getLearnedTonedBeatSyllables();
-  const difficultyPool = learnedTonedSyllables
-    .filter((item) => isBeatSyllableAllowed(item.base, difficulty))
-    .map((item) => item.syllable);
-  return difficultyPool;
-}
-
 function createMixedBeatSessionDeck(content: BeatMixedContent, difficulty: BeatDifficulty) {
+  const poolBuild = buildRhythmPool({ category: "mixed", initialGroup: 0, comprehensiveMode: content, difficulty });
+  if (content === "syllables" || content === "tonedSyllables") assertRhythmSingleSyllablePool(poolBuild.items, poolBuild.source);
   if (content === "initialsFinals") {
-    return createBalancedBeatSessionDeck([...initials], Object.values(finalCategoryData).flat());
+    const initialsPool = poolBuild.items.filter((item) => initials.includes(item.label)).map((item) => item.label);
+    const finalsPool = poolBuild.items.filter((item) => !initials.includes(item.label)).map((item) => item.label);
+    return createBalancedBeatSessionDeck(initialsPool, finalsPool);
   }
-  const drawer = createBeatDeckDrawer(getMixedBeatSessionPool(content, difficulty));
+  const drawer = createBeatDeckDrawer(poolBuild.items.map((item) => item.label));
   return Array.from({ length: 5 }, () => drawer.draw(8));
 }
 
@@ -3972,12 +4120,15 @@ function createBeatDeckDrawer(sessionPool: string[]) {
 
 function createBeatSessionDeck(category: BeatContentCategory, initialGroup: number, difficulty: BeatDifficulty, mixedContent: BeatMixedContent) {
   if (category === "mixed") return createMixedBeatSessionDeck(mixedContent, difficulty);
-  const sessionPool = beatPool(category, initialGroup);
+  const poolBuild = buildRhythmPool({ category, initialGroup, comprehensiveMode: mixedContent, difficulty });
+  const sessionPool = poolBuild.items.map((item) => item.label);
   const drawer = createBeatDeckDrawer(sessionPool);
   return Array.from({ length: 5 }, () => drawer.draw(8));
 }
 
 type RuleDemoType = "typing" | "beat" | "potion";
+// The rules modal intentionally uses a fixed teaching sequence. Formal rounds only use buildRhythmPool().
+const RHYTHM_RULES_DEMO_ITEMS = ["b", "p", "m", "f", "d", "t", "n", "l"] as const;
 
 function RuleDemo({ type, step }: { type: RuleDemoType; step: number }) {
   if (type === "typing") {
@@ -3989,15 +4140,106 @@ function RuleDemo({ type, step }: { type: RuleDemoType; step: number }) {
   return <span className="rule-demo rule-demo-potion" data-step={step} aria-hidden="true"><i>✦</i><b /><strong>✓</strong></span>;
 }
 
-function GameRules({ title, summary, steps, demo, startLabel, onStart, onClose }: { title: string; summary?: string; steps: string[]; demo: RuleDemoType; startLabel: string; onStart: () => void; onClose: () => void }) {
+function GameRulesDemoStage({ demo, step, detail, replayKey }: { demo: RuleDemoType; step: number; detail: string; replayKey: number }) {
+  return <div className="game-rules-demo-stage" key={replayKey}><RuleDemo type={demo} step={step + 1} /><strong>{detail}</strong></div>;
+}
+
+function RhythmRulesDemo({ language, replayKey, muted }: { language: Language; replayKey: number; muted: boolean }) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const [mediaTime, setMediaTime] = useState(0);
+  const [playbackBlocked, setPlaybackBlocked] = useState(false);
+  const demoRound = pinyinRhythmReference.rounds[0];
+  const demoEndSeconds = demoRound.reading.endSeconds;
+
+  const stopClock = () => {
+    if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
+    frameRef.current = null;
+  };
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    stopClock();
+    audio.pause();
+    audio.currentTime = 0;
+    audio.playbackRate = 1;
+    audio.muted = muted;
+    setMediaTime(0);
+    setPlaybackBlocked(false);
+
+    const readClock = () => {
+      const nextTime = Math.min(audio.currentTime, demoEndSeconds);
+      setMediaTime(nextTime);
+      if (audio.currentTime >= demoEndSeconds) {
+        audio.pause();
+        audio.currentTime = demoEndSeconds;
+        frameRef.current = null;
+        return;
+      }
+      frameRef.current = window.requestAnimationFrame(readClock);
+    };
+
+    void audio.play().then(() => {
+      frameRef.current = window.requestAnimationFrame(readClock);
+    }).catch(() => {
+      setPlaybackBlocked(true);
+    });
+
+    return () => {
+      stopClock();
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [muted, replayKey]);
+
+  const cue = demoRound.reading.cues.find((item) => mediaTime >= item.onSeconds && mediaTime < item.offSeconds);
+  const isIntro = mediaTime < pinyinRhythmReference.intro.endSeconds;
+  const isPreview = !isIntro && mediaTime < demoRound.reading.startSeconds;
+  const isFinished = mediaTime >= demoEndSeconds;
+  const message = isFinished
+    ? (language === "zh" ? "完成一轮" : language === "ko" ? "한 라운드 완료" : "Round complete")
+    : isIntro
+      ? (language === "zh" ? "先看一轮节奏提示" : language === "ko" ? "먼저 한 번의 박자 안내를 봐요" : "Watch one beat preview")
+      : isPreview
+        ? (language === "zh" ? "记住格子的位置和顺序" : language === "ko" ? "칸의 위치와 순서를 기억해요" : "Remember the tile order")
+        : (language === "zh" ? "跟着高亮格子读拼音" : language === "ko" ? "강조된 칸을 따라 병음을 읽어요" : "Read the highlighted pinyin tile");
+
+  return (
+    <div className="game-rules-demo-stage beat-rules-demo-stage" data-phase={isIntro ? "intro" : isPreview ? "preview" : isFinished ? "complete" : "reading"}>
+      <audio ref={audioRef} src="/audio/games/pinyin-beat-bpmf-reference.m4a" preload="auto" />
+      <div className="beat-rules-demo-grid" aria-label={message}>
+        {RHYTHM_RULES_DEMO_ITEMS.map((tile, index) => <span key={`${tile}-${index}`} className={cue?.cellIndex === index ? "active" : ""}>{renderPinyinText(tile)}</span>)}
+      </div>
+      <strong>{message}</strong>
+      {playbackBlocked && !muted && <small>{language === "zh" ? "请点击重播演示以播放节奏音轨。" : language === "ko" ? "데모 다시 보기를 눌러 리듬 음원을 재생하세요." : "Select Replay demo to start the rhythm track."}</small>}
+    </div>
+  );
+}
+
+function GameRules({ title, summary, steps, demo, language, startLabel, closeLabel = "Close", demoLabel = "Demo", replayLabel = "Replay demo", onStart, onClose }: { title: string; summary?: string; steps: string[]; demo: RuleDemoType; language: Language; startLabel: string; closeLabel?: string; demoLabel?: string; replayLabel?: string; onStart: () => void; onClose: () => void }) {
+  const [replayKey, setReplayKey] = useState(0);
+  const [demoMuted, setDemoMuted] = useState(false);
+  const replay = () => setReplayKey((value) => value + 1);
   return (
     <div className="game-rules-overlay" role="dialog" aria-modal="true" aria-label={`${title} 规则`}>
-      <section className="game-rules-card">
-        <button className="game-rules-close" onClick={onClose} aria-label="关闭">×</button>
-        <h3>{title}</h3>
-        {summary && <p className="game-rules-summary">{summary}</p>}
-        <div className="game-rules-steps">{steps.slice(0, 3).map((step, index) => <div className="game-rules-step" key={step}><i>{index + 1}</i><p>{step}</p><RuleDemo type={demo} step={index + 1} /></div>)}</div>
-        <button className="game-rules-start" onClick={onStart}>{startLabel}</button>
+      <section className="game-rules-card game-rules-standard">
+        <header className="game-rules-header">
+          <div><h3>{title}</h3>{summary && <p className="game-rules-summary">{summary}</p>}</div>
+          <button className="game-rules-close" onClick={onClose} aria-label={closeLabel}>×</button>
+        </header>
+        <main className="game-rules-main">
+          <section className="game-rules-steps" aria-label="Steps">
+            {steps.map((item, index) => <article className="game-rules-step" key={item}><i>{index + 1}</i><span>{item}</span></article>)}
+          </section>
+          <section className="game-rules-preview">
+            <div className="game-rules-preview-heading"><h4>{demoLabel}</h4><div><button className="game-rules-sound-toggle" onClick={() => setDemoMuted((value) => !value)} aria-label={demoMuted ? "Sound off" : "Sound on"}>{demoMuted ? "🔇" : "🔊"}</button><button onClick={replay}>↻ {replayLabel}</button></div></div>
+            {demo === "beat"
+              ? <RhythmRulesDemo language={language} replayKey={replayKey} muted={demoMuted} />
+              : <GameRulesDemoStage demo={demo} step={0} detail={steps[0] ?? ""} replayKey={replayKey} />}
+          </section>
+        </main>
+        <footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{startLabel}</button><button className="game-rules-cancel" onClick={onClose}>{closeLabel}</button></footer>
       </section>
     </div>
   );
@@ -4041,7 +4283,13 @@ const typingRulesConfig: Record<TypingMode, {
   },
 };
 
-function TypingRulesDemo({ level, step }: { level: TypingMode; step: number }) {
+const typingDemoAudio: Record<TypingMode, string> = {
+  beginner: "mǎ",
+  intermediate: "píng guǒ",
+  advanced: "zhōng guó rén",
+};
+
+function TypingRulesDemo({ level, step, onPlayAudio }: { level: TypingMode; step: number; onPlayAudio: () => void }) {
   const isBeginner = level === "beginner";
   const isIntermediate = level === "intermediate";
   const typedText = isIntermediate ? "ping2guo3" : "zhong1guo2ren2";
@@ -4055,7 +4303,7 @@ function TypingRulesDemo({ level, step }: { level: TypingMode; step: number }) {
         </div>
         <div className="typing-demo-body">
           {level !== "advanced" && <span className="typing-demo-clue">{isBeginner ? "🔤" : "🍎"}</span>}
-          <button className="typing-demo-audio" type="button" tabIndex={-1} aria-hidden="true">🔊</button>
+          <button className="typing-demo-audio" type="button" onClick={onPlayAudio} aria-label="播放演示音频">🔊</button>
           {isBeginner && <div className="typing-demo-tone-word"><b>ma</b><span>选择声调</span><div><i>1</i><i>2</i><i className="selected">3</i><i>4</i><i>0</i></div></div>}
           {isIntermediate && <div className="typing-demo-input"><span>{typedText}</span><i /></div>}
           {level === "advanced" && <div className="typing-demo-input"><span>{typedText}</span><i /></div>}
@@ -4066,10 +4314,11 @@ function TypingRulesDemo({ level, step }: { level: TypingMode; step: number }) {
   );
 }
 
-function TypingRulesModal({ language, level, onLevelChange, onStart, onClose }: {
+function TypingRulesModal({ language, level, onLevelChange, onPlayDemo, onStart, onClose }: {
   language: Language;
   level: TypingMode;
   onLevelChange: (level: TypingMode) => void;
+  onPlayDemo: (pinyin: string) => void;
   onStart: (level: TypingMode) => void;
   onClose: () => void;
 }) {
@@ -4079,6 +4328,7 @@ function TypingRulesModal({ language, level, onLevelChange, onStart, onClose }: 
   const replay = () => {
     setStep(0);
     setReplayKey((value) => value + 1);
+    onPlayDemo(typingDemoAudio[level]);
   };
 
   useEffect(() => {
@@ -4122,7 +4372,7 @@ function TypingRulesModal({ language, level, onLevelChange, onStart, onClose }: 
           </section>
           <section className="typing-rules-preview">
             <div className="typing-rules-preview-heading"><h4>{demoLabel}</h4><button onClick={replay}>↻ {replayLabel}</button></div>
-            <TypingRulesDemo level={level} step={step} />
+            <TypingRulesDemo level={level} step={step} onPlayAudio={() => onPlayDemo(typingDemoAudio[level])} />
           </section>
         </div>
         <footer><button className="typing-rules-start" onClick={() => onStart(level)}>Start {config.label}</button><button className="typing-rules-cancel" onClick={onClose}>{closeLabel}</button></footer>
@@ -4132,83 +4382,76 @@ function TypingRulesModal({ language, level, onLevelChange, onStart, onClose }: 
 }
 
 function PotionRulesModal({ title, language, onStart, onClose }: { title: string; language: Language; onStart: () => void; onClose: () => void }) {
-  const [activeStep, setActiveStep] = useState<1 | 2 | 3 | 4 | null>(null);
   const [demoPhase, setDemoPhase] = useState(0);
   const timers = useRef<number[]>([]);
   const clearTimers = () => { timers.current.forEach(window.clearTimeout); timers.current = []; };
-  const runDemo = (step: 1 | 2 | 3 | 4) => {
-    clearTimers();
-    setActiveStep(step);
-    setDemoPhase(0);
-    const phases = step === 4 ? [1200, 2600, 4300, 6000, 7700] : [260, step === 1 ? 1800 : 1350];
-    phases.forEach((delay, index) => timers.current.push(window.setTimeout(() => setDemoPhase(index + 1), delay)));
-  };
   const runFullDemo = () => {
     clearTimers();
-    setActiveStep(4);
     setDemoPhase(0);
     [1600, 3400, 5600, 8200, 12000].forEach((delay, index) => timers.current.push(window.setTimeout(() => setDemoPhase(index + 1), delay)));
   };
-  useEffect(() => () => clearTimers(), []);
+  useEffect(() => {
+    runFullDemo();
+    return clearTimers;
+  }, []);
   const content = language === "zh"
     ? {
       subtitle: "轮流选拼音，小心毒药。",
-      fullDemo: "完整演示",
+      replay: "重播演示",
       start: "开始游戏",
-      demo: "演示",
-      prompt: "点击左侧 ▶ 演示，看看这一环怎么玩",
+      close: "关闭",
       steps: [
         ["① 藏毒药", "系统偷偷藏好毒药"],
         ["② 轮流选择", "读出拼音，再选择一格"],
         ["③ 踩中毒药", "踩中毒药的玩家淘汰"],
-        ["④ 获胜", "最后留下的玩家获胜", "毒药用完后重新投毒，继续游戏。"],
+        ["④ 获胜", "最后留下的玩家获胜"],
       ],
     }
     : language === "ko"
       ? {
         subtitle: "번갈아 병음을 고르고 독약을 피하세요.",
-        fullDemo: "전체 데모",
+        replay: "데모 다시 보기",
         start: "게임 시작",
-        demo: "데모",
-        prompt: "왼쪽 ▶ 데모를 눌러 진행을 확인하세요",
+        close: "닫기",
         steps: [
           ["① 독약 숨기기", "시스템이 몰래 독약을 숨겨요"],
           ["② 차례대로 고르기", "병음을 읽고 한 칸을 골라요"],
           ["③ 독약을 고르면 탈락", "독약 칸을 고르면 탈락해요"],
-          ["④ 마지막 플레이어가 승리", "마지막까지 남은 플레이어가 이겨요", "독약이 없으면 새로 숨기고 계속해요."],
+          ["④ 마지막 플레이어가 승리", "마지막까지 남은 플레이어가 이겨요"],
         ],
       }
       : {
         subtitle: "Choose carefully. Avoid the poison.",
-        fullDemo: "Full demo",
+        replay: "Replay demo",
         start: "Start game",
-        demo: "Demo",
-        prompt: "Choose a demo to see how it works",
+        close: "Close",
         steps: [
           ["① Hide the poison", "The system secretly hides the poison."],
           ["② Take turns", "Read a pinyin tile and choose it."],
           ["③ Poison = eliminated", "Choose a poison tile and you are out."],
-          ["④ Last player wins", "The last player remaining wins.", "No poison left? Hide new poison and keep playing."],
+          ["④ Last player wins", "The last player remaining wins."],
         ],
       };
   return (
     <div className="game-rules-overlay potion-rules-overlay" role="dialog" aria-modal="true" aria-label={`${title} 规则`}>
       <section className="potion-rules-card">
-        <header className="potion-rules-header"><div><h3>{title}</h3><p>{content.subtitle}</p></div><div className="potion-rules-header-actions"><button className="potion-rules-full-demo" onClick={runFullDemo}>▶ {content.fullDemo}</button><button className="game-rules-close" onClick={onClose} aria-label="关闭">×</button></div></header>
+        <header className="potion-rules-header"><div><h3>{title}</h3><p>{content.subtitle}</p></div><div className="potion-rules-header-actions"><button className="game-rules-close" onClick={onClose} aria-label="关闭">×</button></div></header>
         <main className="potion-rules-layout">
           <div className="potion-rules-step-list">
-            {content.steps.map(([heading, detail, helper], index) => <article key={heading} className={activeStep === index + 1 ? "active" : ""}><div><strong>{heading}</strong><p>{detail}</p>{helper && <small>{helper}</small>}</div><button onClick={() => runDemo((index + 1) as 1 | 2 | 3 | 4)}>▶ {content.demo}</button></article>)}
+            {content.steps.map(([heading, detail]) => <article key={heading}><div><strong>{heading}</strong><p>{detail}</p></div></article>)}
           </div>
-          <PotionRulesDemo step={activeStep} phase={demoPhase} prompt={content.prompt} language={language} />
+          <section className="potion-rules-preview">
+            <div className="potion-rules-preview-heading"><h4>{language === "zh" ? "演示" : language === "ko" ? "데모" : "Demo"}</h4><button onClick={runFullDemo}>↻ {content.replay}</button></div>
+            <PotionRulesDemo step={4} phase={demoPhase} language={language} />
+          </section>
         </main>
-        <footer className="potion-rules-footer"><button className="game-rules-start" onClick={onStart}>{content.start}</button></footer>
+        <footer className="potion-rules-footer"><button className="game-rules-start" onClick={onStart}>{content.start}</button><button className="game-rules-cancel" onClick={onClose}>{content.close}</button></footer>
       </section>
     </div>
   );
 }
 
-function PotionRulesDemo({ step, phase, prompt, language }: { step: 1 | 2 | 3 | 4 | null; phase: number; prompt: string; language: Language }) {
-  if (!step) return <div className="potion-rules-demo-stage potion-rules-demo-empty"><span>▶</span><p>{prompt}</p></div>;
+function PotionRulesDemo({ step, phase, language }: { step: 1 | 2 | 3 | 4; phase: number; language: Language }) {
   const tiles = ["b", "p", "m", "f"];
   const message = (zh: string, ko: string, en: string) => language === "zh" ? zh : language === "ko" ? ko : en;
   const status = step === 1
@@ -4309,6 +4552,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   const displayTiles = sessionDeck[timeline.round - 1] ?? [];
   const mixedContentLabel = `${copy.mixed} · ${copy.mixedContent[mixedContent]}`;
   const currentSessionConfig = `${category}:${initialGroup}:${difficulty}:${mixedContent}`;
+  const currentPool = buildRhythmPool({ category, initialGroup, comprehensiveMode: mixedContent, difficulty });
   const hasCurrentSessionDeck = sessionDeckConfig === currentSessionConfig && sessionDeck.length === 5;
   const previewItems = hasCurrentSessionDeck ? (sessionDeck[0] ?? []).slice(0, 6) : [];
   const visibleTileCount = timeline.phase === "preview" && timeline.roundData.preparation.kind === "sequential"
@@ -4431,20 +4675,61 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  function logBeatSession(nextDeck: string[][], nextCoverage: BeatCoverageSnapshot | null) {
+  function logBeatSession(
+    nextDeck: string[][],
+    nextCoverage: BeatCoverageSnapshot | null,
+    config: RhythmPoolConfig = { category, initialGroup, comprehensiveMode: mixedContent, difficulty },
+  ) {
     if (process.env.NODE_ENV === "production") return;
     const bucketPools = beatBucketPools();
     const distribution = Object.fromEntries(Object.entries(bucketPools).map(([key, pool]) => [key, nextDeck.flat().filter((item) => pool.includes(item)).length]));
-    const sessionPool = category === "mixed"
-      ? getMixedBeatSessionPool(mixedContent, difficulty)
-      : beatPool(category, initialGroup);
+    const sessionPool = buildRhythmPool(config);
     console.info("Pinyin rhythm session", {
-      sessionPoolLength: sessionPool.length,
+      sessionPoolLength: sessionPool.count,
+      source: sessionPool.source,
       roundItems: nextDeck,
       usedIds: [...new Set(nextDeck.flat())],
       distribution,
       coverage: nextCoverage,
     });
+  }
+
+  function replaceSetupSession(config: RhythmPoolConfig) {
+    const configKey = `${config.category}:${config.initialGroup}:${config.difficulty}:${config.comprehensiveMode}`;
+    const preservesCoverage = config.category === "mixed" && usesBeatCoverage(config.comprehensiveMode);
+    let nextDeck: string[][];
+    let nextCoverage: BeatCoverageSnapshot | null = null;
+
+    if (preservesCoverage) {
+      const coveredSession = createCoveredBeatSessionDeck(config.comprehensiveMode, config.difficulty);
+      nextDeck = coveredSession.rounds;
+      nextCoverage = coveredSession.coverage;
+      saveBeatCoverageState(config.comprehensiveMode, config.difficulty, coveredSession.state);
+    } else {
+      nextDeck = createBeatSessionDeck(config.category, config.initialGroup, config.difficulty, config.comprehensiveMode);
+    }
+
+    previousRoundSignatureRef.current = { config: configKey, signature: (nextDeck[0] ?? []).join("|") };
+    setSessionDeck(nextDeck);
+    setSessionDeckConfig(configKey);
+    setSessionSeed((value) => value + 1);
+    setCoverageSnapshot(nextCoverage);
+    logBeatSession(nextDeck, nextCoverage, config);
+  }
+
+  function updateSetupConfig(overrides: Partial<RhythmPoolConfig>) {
+    const config = {
+      category,
+      initialGroup,
+      comprehensiveMode: mixedContent,
+      difficulty,
+      ...overrides,
+    } satisfies RhythmPoolConfig;
+    setCategory(config.category);
+    setInitialGroup(config.initialGroup);
+    setMixedContent(config.comprehensiveMode);
+    setDifficulty(config.difficulty);
+    replaceSetupSession(config);
   }
 
   function reshuffleSession(compareRoundIndex = 0) {
@@ -4454,17 +4739,15 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
         ? previousRoundSignatureRef.current.signature
         : "";
     const preservesCoverage = category === "mixed" && usesBeatCoverage(mixedContent);
-    const canReorderCurrentSession = preservesCoverage && sessionDeckConfig === currentSessionConfig && sessionDeck.flat().length === beatCoverageSlots;
     let nextCoverage: BeatCoverageSnapshot | null = null;
+    let nextCoverageState: BeatCoverageState | null = null;
     let nextDeck: string[][];
 
-    if (canReorderCurrentSession) {
-      nextDeck = chunkBeatRounds(shuffleBeatItems(sessionDeck.flat()));
-      nextCoverage = coverageSnapshot;
-    } else if (preservesCoverage) {
+    if (preservesCoverage) {
       const coveredSession = createCoveredBeatSessionDeck(mixedContent, difficulty);
       nextDeck = coveredSession.rounds;
       nextCoverage = coveredSession.coverage;
+      nextCoverageState = coveredSession.state;
     } else {
       nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
     }
@@ -4480,6 +4763,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
       nextSignature = (nextDeck[compareRoundIndex] ?? []).join("|");
     }
 
+    if (nextCoverageState) saveBeatCoverageState(mixedContent, difficulty, nextCoverageState);
     previousRoundSignatureRef.current = { config: currentSessionConfig, signature: nextSignature };
     setSessionDeck(nextDeck);
     setSessionDeckConfig(currentSessionConfig);
@@ -4516,14 +4800,14 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
         <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
         <strong>{copy.difficulties[difficultyIndex]} · {roundBpm} {copy.bpm}</strong>
       </header>
-      {rulesOpen && <GameRules title={copy.title} summary={language === "zh" ? "跟着高亮格子的顺序读拼音。" : language === "ko" ? "강조된 칸의 순서에 맞춰 병음을 읽어요." : "Read each pinyin tile in the highlighted order."} steps={language === "zh" ? ["先看一轮节奏提示", "记住格子的位置和顺序", "跟着节拍完成一轮"] : language === "ko" ? ["먼저 한 번의 박자 안내를 봐요", "칸의 위치와 순서를 기억해요", "박자에 맞춰 한 라운드를 완성해요"] : ["Watch one beat preview", "Remember the tile order", "Complete one round to the beat"]} demo="beat" startLabel={copy.start} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") beginSetup(); }} />}
+      {rulesOpen && <GameRules title={copy.title} summary={language === "zh" ? "跟着高亮格子的顺序读拼音。" : language === "ko" ? "강조된 칸의 순서에 맞춰 병음을 읽어요." : "Read each pinyin tile in the highlighted order."} steps={language === "zh" ? ["先看一轮节奏提示", "记住格子的位置和顺序", "跟着节拍完成一轮"] : language === "ko" ? ["먼저 한 번의 박자 안내를 봐요", "칸의 위치와 순서를 기억해요", "박자에 맞춰 한 라운드를 완성해요"] : ["Watch one beat preview", "Remember the tile order", "Complete one round to the beat"]} demo="beat" language={language} startLabel={copy.start} closeLabel={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"} demoLabel={language === "zh" ? "演示" : language === "ko" ? "데모" : "Demo"} replayLabel={language === "zh" ? "重播演示" : language === "ko" ? "데모 다시 보기" : "Replay demo"} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") beginSetup(); }} />}
 
       {status === "setup" && <div className="beat-setup">
         <div className="beat-segment" role="group" aria-label={copy.title}>{(["classroom", "solo"] as BeatMode[]).map((item, index) => <button key={item} className={mode === item ? "active" : ""} onClick={() => setMode(item)}>{copy.mode[index]}</button>)}</div>
-        <div className="beat-choice-grid" role="group" aria-label={copy.title}>{categoryKeys.map((item, index) => <button key={item} className={`beat-category-${item} ${category === item ? "active" : ""}`} onClick={() => setCategory(item)}>{copy.categories[index]}</button>)}</div>
-        {category === "mixed" && <div className="beat-mixed-options"><strong>{copy.mixedLabel}</strong><div className="beat-segment" role="group" aria-label={copy.mixedLabel}>{(["initialsFinals", "syllables", "tonedSyllables"] as BeatMixedContent[]).map((item) => <button key={item} className={mixedContent === item ? "active" : ""} onClick={() => setMixedContent(item)}>{copy.mixedContent[item]}</button>)}</div></div>}
-        {category === "initials" && <label className="beat-select-label">{copy.group}<select value={initialGroup} onChange={(event) => setInitialGroup(Number(event.target.value))}>{beatInitialGroups.map((group, index) => <option value={index} key={group.join("-")}>{group.join(" ")}</option>)}<option value={beatInitialGroups.length}>{copy.mixed}</option></select></label>}
-        <div className="beat-segment" role="group" aria-label={copy.title}>{(["easy", "normal", "hard"] as BeatDifficulty[]).map((item, index) => <button key={item} className={difficulty === item ? "active" : ""} onClick={() => setDifficulty(item)}>{copy.difficulties[index]}<small>{bpmByDifficulty[item]} BPM</small></button>)}</div>
+        <div className="beat-choice-grid" role="group" aria-label={copy.title}>{categoryKeys.map((item, index) => <button key={item} className={`beat-category-${item} ${category === item ? "active" : ""}`} onClick={() => updateSetupConfig({ category: item })}>{copy.categories[index]}</button>)}</div>
+        {category === "mixed" && <div className="beat-mixed-options"><strong>{copy.mixedLabel}</strong><div className="beat-segment" role="group" aria-label={copy.mixedLabel}>{(["initialsFinals", "syllables", "tonedSyllables"] as BeatMixedContent[]).map((item) => <button key={item} className={mixedContent === item ? "active" : ""} onClick={() => updateSetupConfig({ comprehensiveMode: item })}>{copy.mixedContent[item]}</button>)}</div></div>}
+        {category === "initials" && <label className="beat-select-label">{copy.group}<select value={initialGroup} onChange={(event) => updateSetupConfig({ initialGroup: Number(event.target.value) })}>{beatInitialGroups.map((group, index) => <option value={index} key={group.join("-")}>{group.join(" ")}</option>)}<option value={beatInitialGroups.length}>{copy.mixed}</option></select></label>}
+        <div className="beat-segment" role="group" aria-label={copy.title}>{(["easy", "normal", "hard"] as BeatDifficulty[]).map((item, index) => <button key={item} className={difficulty === item ? "active" : ""} onClick={() => updateSetupConfig({ difficulty: item })}>{copy.difficulties[index]}<small>{bpmByDifficulty[item]} BPM</small></button>)}</div>
         <div className="beat-preview" key={sessionSeed}><small>{copy.preview}</small><span>{previewItems.length ? previewItems.join(" · ") : "—"}</span></div>
         <div className="beat-setup-actions"><button className="beat-reshuffle-button" onClick={() => reshuffleSession()}>🔀 {copy.reshuffle}</button><button className="beat-start-button" onClick={beginSetup}>{copy.start}</button></div>
       </div>}
@@ -4535,7 +4819,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
             {timeline.phase !== "intro" && displayTiles.map((tile, index) => <div key={`cell-${index}`} role="gridcell" data-cell-id={timeline.roundData.reading.cues[index].cellId} className={`beat-tile beat-category-${beatVisualCategory(tile)} ${index < visibleTileCount ? "revealed" : "pending"} ${activeTileIndex === index ? "active" : ""}`}>{activeTileIndex === index && <span className="beat-cue-ring" key={`cue-${activeCellId}`} aria-hidden="true" />}{renderPinyinText(tile)}</div>)}
           </div>
         </div>
-        {showDebug && <aside className="beat-debug" aria-live="polite">t {mediaTime.toFixed(3)} | {timeline.phase} | r{timeline.round} | {timeline.activeCue ? timeline.activeCue.cellIndex + 1 : "-"}{coverageSnapshot && <> | pool {coverageSnapshot.poolSize} | remaining {coverageSnapshot.remainingCount} | used {coverageSnapshot.usedCount} | cycle {coverageSnapshot.cycleNumber}</>}</aside>}
+        {showDebug && <aside className="beat-debug" aria-live="polite">t {mediaTime.toFixed(3)} | {timeline.phase} | r{timeline.round} | {timeline.activeCue ? timeline.activeCue.cellIndex + 1 : "-"} | {currentPool.source}{coverageSnapshot && <> | pool {coverageSnapshot.poolSize} | remaining {coverageSnapshot.remainingCount} | used {coverageSnapshot.usedCount} | cycle {coverageSnapshot.cycleNumber}</>}</aside>}
         <footer className="beat-controls">
           {status === "ready" && <button className="beat-start-button" onClick={() => startReferencePlayback(true)}>{copy.start}</button>}
           {status === "running" && <button onClick={pauseRound}>{copy.pause}</button>}
@@ -5892,7 +6176,7 @@ export default function Home() {
 
   function renderLoanwordPinyin(item: (typeof loanwordItems)[number]) {
     const lines = loanwordPinyinLines[item.id] ?? [item.pinyin];
-    return lines.map((line, index) => <span key={`${item.id}-${line}-${index}`}>{renderPinyinText(line)}</span>);
+    return lines.map((line, index) => <span key={`${item.id}-${line}-${index}`}>{line}</span>);
   }
 
   function resetLoanwordChallenge(mode = loanwordMode, audience = loanwordAudience, level = loanwordLevel) {
@@ -6109,8 +6393,14 @@ export default function Home() {
   }
 
   function openFinalCategory(key: FinalCategoryKey) {
+    const finals = finalCategoryData[key];
+    if (!finals?.length) {
+      setSelectedFinalCategory(null);
+      setSelectedFinal(simpleFinals[0] ?? "a");
+      return;
+    }
     setSelectedFinalCategory(key);
-    setSelectedFinal(finalCategoryData[key][0]);
+    setSelectedFinal(finals[0]);
   }
 
   function revealKnowPart(part: KnowPart) {
@@ -6398,8 +6688,9 @@ export default function Home() {
   }
 
   function renderFinalStudy(category: FinalCategoryKey) {
-    const finals = finalCategoryData[category];
-    const activeFinal = finals.includes(selectedFinal) ? selectedFinal : finals[0];
+    const finals = finalCategoryData[category] ?? [];
+    const fallbackFinal = simpleFinals[0] ?? "a";
+    const activeFinal = finals.includes(selectedFinal) ? selectedFinal : finals[0] ?? fallbackFinal;
     const renderFinalButton = (item: string) => (
       <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => selectFinalForStudy(item)}>
         {renderPinyinText(item)}
@@ -6410,7 +6701,7 @@ export default function Home() {
     return (
       <>
         <div className="section-heading final-detail-heading">
-          <CartoonArrowButton direction="back" label={ui.back} onClick={() => setSelectedFinalCategory(null)} className="back-chip" />
+          <CartoonArrowButton direction="back" label={t.back} onClick={() => setSelectedFinalCategory(null)} className="back-chip" />
           <h2>{finalCategoryTitle(category)}</h2>
           <span>{finals.length}</span>
         </div>
@@ -6901,6 +7192,7 @@ export default function Home() {
         language={language}
         level={typingRulesPreview}
         onLevelChange={setTypingRulesPreview}
+        onPlayDemo={playPinyinSequence}
         onClose={() => setTypingRulesOpen(false)}
         onStart={(mode) => {
           setTypingRulesOpen(false);
@@ -7560,7 +7852,13 @@ export default function Home() {
                           <img src="/icons/listen.png" alt="" />
                         </button>
                       </div>
-                      <p><span data-pinyin-zoom={thirdPracticeItem.written} data-pinyin-speech={thirdPracticeItem.word} role="button" tabIndex={0}>{thirdPracticeItem.written}</span></p>
+                      <p className="sandhi-practice-pinyin" aria-label={language === "zh" ? "判断第一个音节的声调" : "Decide the first syllable tone"}>
+                        {thirdPracticeItem.written.split(/\s+/u).map((syllable, index) => (
+                          <span key={`${thirdPracticeItem.id}-${syllable}`} className={index === 0 ? "tone-to-judge" : ""}>
+                            {renderPinyinText(index === 0 ? stripDisplayTone(syllable) : syllable)}
+                          </span>
+                        ))}
+                      </p>
                       <div className="sandhi-choice-row">
                         {thirdPracticeItem.choices.map((choice, choiceIndex) => (
                           <button

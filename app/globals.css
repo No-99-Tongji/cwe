@@ -12861,10 +12861,19 @@ body {
   margin-top: 14px;
 }
 
-.custom-main-card .sandhi-third-practice .sandhi-practice-card > p span:first-child {
-  color: #4d88b4;
+.custom-main-card .sandhi-third-practice .sandhi-practice-card > p.sandhi-practice-pinyin > span {
   font-family: var(--font-hand);
   font-size: clamp(28px, 3vw, 34px);
+  line-height: 1.15;
+}
+
+.custom-main-card .sandhi-third-practice .sandhi-practice-card > p.sandhi-practice-pinyin > .tone-to-judge {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #d64c59;
+  font-weight: 650;
 }
 
 .custom-main-card .bu-sandhi-rule-card {
@@ -15827,7 +15836,6 @@ body {
 
 .potion-rules-card h3 { margin: 0; color: #2e4962; font-size: 27px; }
 .potion-rules-card header p { margin: 6px 0 0; color: #71869a; }
-.potion-rules-full-demo { flex: 0 0 auto; min-height: 38px; border-color: #e6c95f; background: #fff8d9; color: #926f13; }
 
 .potion-rules-layout {
   display: grid;
@@ -15872,7 +15880,6 @@ body {
 @media (max-width: 760px) {
   .potion-rules-card { padding: 24px 18px; }
   .potion-rules-card > header { display: grid; padding-right: 34px; }
-  .potion-rules-full-demo { justify-self: start; }
   .potion-rules-layout { grid-template-columns: 1fr; }
   .potion-rules-demo-stage { min-height: 245px; }
 }
@@ -15889,11 +15896,153 @@ body {
   .custom-main-card .potion-game-tools .potion-sound-toggle { flex-basis: 40px; width: 40px; height: 40px; }
 }
 
-/* Keep the established pinyin face; only capital A with tone four uses a local fallback. */
-.pinyin-capital-a4 {
-  font-family: "Kaiti SC", "STKaiti", "KaiTi", var(--font-hand);
+/* Keep capital tone marks in the established pinyin face before using any fallback. */
+.pinyin-capital-diacritic {
+  font-family: var(--font-hand), "Kaiti SC", "STKaiti", "KaiTi";
   font-style: normal;
   font-synthesis: none;
+}
+
+
+/* The game rules share the Typing Practice information hierarchy: steps left,
+   an immediately understandable interaction preview right, and stable actions below. */
+.game-rules-card.game-rules-standard {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(980px, calc(100vw - 64px));
+  max-height: calc(100dvh - 64px);
+  padding: 0;
+  overflow: auto;
+}
+
+.game-rules-standard .game-rules-header {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 26px 30px 14px;
+}
+
+.game-rules-standard .game-rules-header > div,
+.game-rules-standard .game-rules-main,
+.game-rules-standard .game-rules-preview,
+.game-rules-standard .game-rules-steps { min-width: 0; }
+.game-rules-standard .game-rules-close { position: static; flex: 0 0 38px; width: 38px; height: 38px; }
+.game-rules-standard .game-rules-summary { margin: 7px 0 0; max-width: 650px; }
+
+.game-rules-standard .game-rules-main {
+  display: grid;
+  grid-template-columns: minmax(0, .78fr) minmax(0, 1fr);
+  gap: 22px;
+  padding: 22px 30px;
+}
+
+.game-rules-standard .game-rules-steps { display: grid; align-content: start; gap: 10px; }
+.game-rules-standard .game-rules-step {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  padding: 13px 14px;
+  align-items: center;
+  border: 1px solid #d8e6ef;
+  border-radius: 10px;
+  background: #fbfdff;
+  color: #36536b;
+  box-shadow: none;
+  text-align: left;
+}
+.game-rules-standard .game-rules-step.active { border-color: #90cee9; background: #eef9ff; }
+.game-rules-standard .game-rules-step > span { min-width: 0; font-size: 15px; font-weight: 750; line-height: 1.4; }
+
+.game-rules-standard .game-rules-preview,
+.potion-rules-preview {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #d9eaf4;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fafdff, #f1f8fd);
+}
+.game-rules-preview-heading,
+.potion-rules-preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.game-rules-preview-heading > div { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; }
+.game-rules-preview-heading h4,
+.potion-rules-preview-heading h4 { margin: 0; color: #294c69; font-size: 20px; }
+.game-rules-preview-heading button,
+.potion-rules-preview-heading button {
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid #c8deec;
+  border-radius: 7px;
+  background: #fff;
+  color: #397595;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.game-rules-preview-heading .game-rules-sound-toggle { display: grid; width: 32px; min-width: 32px; padding: 0; place-items: center; font-size: 15px; }
+.game-rules-demo-stage {
+  display: grid;
+  min-width: 0;
+  min-height: 250px;
+  align-content: center;
+  justify-items: center;
+  gap: 20px;
+  padding: 18px;
+  border: 1px solid #cbdfea;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(202, 221, 234, .6);
+}
+.game-rules-demo-stage > strong { color: #547087; font-size: 15px; line-height: 1.4; text-align: center; }
+.beat-rules-demo-stage > small { color: #8a6c28; font-size: 12px; font-weight: 750; line-height: 1.4; text-align: center; }
+.beat-rules-demo-grid { display: grid; width: min(100%, 330px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.beat-rules-demo-grid > span {
+  display: grid;
+  min-width: 0;
+  min-height: 52px;
+  place-items: center;
+  border: 1.5px solid #d6e4f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #385a74;
+  font-family: var(--font-hand);
+  font-size: 28px;
+}
+.beat-rules-demo-grid > span.active { border-color: #e7c64a; background: #fff3bf; color: #9c7216; animation: game-rule-beat-pulse .8s ease-in-out infinite alternate; }
+@keyframes game-rule-beat-pulse { to { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(243, 205, 90, .16); } }
+
+.game-rules-standard .game-rules-footer,
+.potion-rules-footer { display: flex; justify-content: center; gap: 12px; padding: 16px 30px 24px; border-top: 1px solid #e2edf4; }
+.game-rules-standard .game-rules-start,
+.game-rules-cancel { min-height: 44px; padding: 9px 18px; border-radius: 9px; font-size: 15px; font-weight: 850; }
+.game-rules-standard .game-rules-start { min-width: 180px; border: 1px solid #7cc898; background: #e7f8ec; color: #287e4a; box-shadow: 0 3px 0 #c0e2cc; }
+.game-rules-cancel { min-width: 92px; border: 1px solid #d4e2ec; background: #fff; color: #617c90; box-shadow: none; }
+
+.potion-rules-preview { padding: 0; border: 0; background: transparent; }
+.potion-rules-preview .potion-rules-demo-stage { min-width: 0; }
+.potion-rules-footer { margin-top: 20px; }
+.potion-rules-footer .game-rules-cancel { align-self: center; }
+
+.custom-main-card :where(.final-category-card, .final-study-card, .sandhi-practice-card, .typing-rules-modal, .game-rules-card, .potion-rules-card) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  .game-rules-card.game-rules-standard { width: calc(100vw - 32px); max-height: calc(100dvh - 32px); }
+  .game-rules-standard .game-rules-header { padding: 20px 20px 12px; }
+  .game-rules-standard .game-rules-main { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 20px; }
+  .game-rules-standard .game-rules-footer,
+  .potion-rules-footer { padding: 14px 20px 20px; }
+  .game-rules-standard .game-rules-start { min-width: 0; flex: 1; }
+  .game-rules-demo-stage { min-height: 220px; }
 }
 
 /* Compact family members naturally instead of reserving space for future chips. */
@@ -16421,9 +16570,9 @@ body {
 .potion-rules-step-list { min-width: 0; gap: 10px; }
 
 .potion-rules-step-list article {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
+  gap: 0;
   width: 100%;
   min-width: 0;
   padding: 16px 18px;
@@ -16434,7 +16583,6 @@ body {
 .potion-rules-step-list article strong { display: block; font-size: 17px; line-height: 1.3; }
 .potion-rules-step-list article p { margin: 3px 0 0; color: #60778b; font-size: 16px; line-height: 1.35; overflow-wrap: normal; }
 .potion-rules-step-list article small { display: block; margin-top: 5px; color: #8092a1; font-size: 12px; line-height: 1.35; }
-.potion-rules-step-list article button { align-self: center; justify-self: end; }
 
 .potion-rules-demo-stage {
   min-width: 0;

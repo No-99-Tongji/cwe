@@ -134,7 +134,7 @@
 
 原始主题音乐已存在；此处补录显示答案时使用的中文名称：
 
-`皮卡丘 Píkǎqiū`、`马里奥 Mǎlǐ'ào`、`柯南 Kē'nán`、`艾莎公主 Àishā Gōngzhǔ`、`迪士尼 Díshìní`、`哆啦A梦 Duōlā A Mèng`、`哈利·波特 Hālì Bōtè`、`朱迪和尼克 Zhūdí hé Níkè`、`米高梅 Mǐgāoméi`、`二十世纪福克斯 Èrshí Shìjì Fúkèsī`、`泰坦尼克号 Tàitǎnníkèhào`、`侏罗纪公园 Zhūluójì Gōngyuán`。
+`皮卡丘 Píkǎqiū`、`马里奥 Mǎlǐ'ào`、`柯南 Kē'nán`、`艾莎公主 Àishā Gōngzhǔ`、`迪士尼 Díshìní`、`哆啦A梦 Duōlā A Mèng`、`哈利·波特 Hālì Bōtè`、`朱迪和尼克 Zhūdí hé Níkè`、`米高梅 Mǐgāoméi`、`福克斯 Fúkèsī`、`泰坦尼克号 Tàitǎnníkèhào`、`侏罗纪公园 Zhūluójì Gōngyuán`。
 
 ## 6. 绕口令：整段录音
 
