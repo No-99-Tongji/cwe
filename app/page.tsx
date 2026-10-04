@@ -179,6 +179,15 @@ type DailyDialoguePair = {
   reverseOptionIds: string[];
 };
 
+type DailyQuestState = {
+  date: string;
+  learnedItemIds: string[];
+  correctAnswerIds: string[];
+  studySeconds: number;
+  completedTasks: Array<"learning" | "practice" | "time">;
+  trophyAwarded: boolean;
+};
+
 type SpeakingPattern = {
   zh: string;
   pinyin: string;
@@ -317,22 +326,96 @@ function renderHanziLines(lines: readonly string[]) {
   ));
 }
 
-function CourseImage({
+const assetManifest = {
+  arrowBack: "/icons/arrow-back.png",
+  arrowNext: "/icons/arrow-next.png",
+  listen: "/icons/listen.png",
+  check: "/icons/check.png",
+  cross: "/assets/feedback/wrong.png",
+  trophy: "/assets/games/pinyin-poison/trophy.png",
+  witch: "/assets/games/pinyin-poison/witch-pig.png",
+  poisonPot: "/assets/games/pinyin-poison/poison-cauldron.png",
+  poisonBottle: "/assets/games/pinyin-poison/poison-bottle.png",
+  poisonCloud: "/assets/games/pinyin-poison/poison-cloud.png",
+  poisonSkull: "/assets/games/pinyin-poison/poison-skull.png",
+} as const;
+
+const CORE_ASSET_SOURCES = Object.values(assetManifest);
+
+function resolveAssetSource(src: string) {
+  return (assetManifest as Record<string, string>)[src] ?? src;
+}
+
+function localDayKey(now = new Date()) {
+  const offset = now.getTimezoneOffset() * 60_000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function createDailyQuest(date = localDayKey()): DailyQuestState {
+  return {
+    date,
+    learnedItemIds: [],
+    correctAnswerIds: [],
+    studySeconds: 0,
+    completedTasks: [],
+    trophyAwarded: false,
+  };
+}
+
+function normalizeDailyQuest(value: unknown): DailyQuestState {
+  if (!value || typeof value !== "object") return createDailyQuest();
+  const candidate = value as Partial<DailyQuestState>;
+  if (candidate.date !== localDayKey()) return createDailyQuest();
+  return {
+    date: candidate.date,
+    learnedItemIds: Array.isArray(candidate.learnedItemIds) ? candidate.learnedItemIds.filter((id): id is string => typeof id === "string") : [],
+    correctAnswerIds: Array.isArray(candidate.correctAnswerIds) ? candidate.correctAnswerIds.filter((id): id is string => typeof id === "string") : [],
+    studySeconds: Number.isFinite(candidate.studySeconds) ? Math.max(0, Math.floor(candidate.studySeconds!)) : 0,
+    completedTasks: Array.isArray(candidate.completedTasks)
+      ? candidate.completedTasks.filter((task): task is "learning" | "practice" | "time" => task === "learning" || task === "practice" || task === "time")
+      : [],
+    trophyAwarded: Boolean(candidate.trophyAwarded),
+  };
+}
+
+function countRecentTrophyDays(days: readonly string[], count = 7) {
+  const daySet = new Set(days);
+  return Array.from({ length: count }, (_, index) => {
+    const date = new Date();
+    date.setDate(date.getDate() - index);
+    return daySet.has(localDayKey(date));
+  }).filter(Boolean).length;
+}
+
+function countTrophyStreak(days: readonly string[]) {
+  const daySet = new Set(days);
+  let streak = 0;
+  const date = new Date();
+  while (daySet.has(localDayKey(date))) {
+    streak += 1;
+    date.setDate(date.getDate() - 1);
+  }
+  return streak;
+}
+
+function AppImage({
   src,
   alt,
   className = "",
   loading = "lazy",
   priority = false,
+  aspectRatio,
 }: {
   src: string;
   alt: string;
   className?: string;
   loading?: "eager" | "lazy";
   priority?: boolean;
+  aspectRatio?: string | number;
 }) {
   const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  const source = failed ? "/icons/book.png" : `${src}${attempt ? `${src.includes("?") ? "&" : "?"}retry=${attempt}` : ""}`;
+  const source = failed ? "/icons/book.png" : resolveAssetSource(src);
 
   useEffect(() => {
     setAttempt(0);
@@ -341,11 +424,14 @@ function CourseImage({
 
   return (
     <img
+      key={attempt}
       className={`${className} course-image ${failed ? "course-image-fallback" : ""}`.trim()}
       src={source}
       alt={alt}
       loading={priority ? "eager" : loading}
       fetchPriority={priority ? "high" : "auto"}
+      decoding="async"
+      style={aspectRatio ? { aspectRatio } : undefined}
       title={failed ? "图片加载失败，点击重试" : undefined}
       onClick={() => {
         if (!failed) return;
@@ -356,6 +442,8 @@ function CourseImage({
     />
   );
 }
+
+const CourseImage = AppImage;
 
 function AutoFitText({
   children,
@@ -1379,6 +1467,7 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("你好！", "Nǐ hǎo!", "👋", "안녕하세요!", "Hello!", "你好！", "Nǐ hǎo!", "안녕하세요!", "Hello!", { dialogueGroup: "greeting" }),
       speakingItem("您好！", "Nín hǎo!", "👋", "안녕하세요!", "Hello!", "您好！", "Nín hǎo!", "안녕하세요!", "Hello!", { dialogueGroup: "greeting" }),
       speakingItem("大家好！", "Dàjiā hǎo!", "👋", "여러분, 안녕하세요!", "Hello, everyone!", "大家好！", "Dàjiā hǎo!", "여러분, 안녕하세요!", "Hello, everyone!", { dialogueGroup: "greeting" }),
+      speakingItem("你们好！", "Nǐmen hǎo!", "👋", "여러분, 안녕하세요!", "Hello, everyone!", "你们好！", "Nǐmen hǎo!", "여러분, 안녕하세요!", "Hello, everyone!", { dialogueGroup: "greeting", audioPinyin: "Nǐ men hǎo" }),
       speakingItem("再见！", "Zàijiàn!", "👋", "안녕히 가세요!", "Goodbye!", "再见！", "Zàijiàn!", "안녕히 가세요!", "Goodbye!", { dialogueGroup: "goodbye" }),
       speakingItem("明天见！", "Míngtiān jiàn!", "👋", "내일 봐요!", "See you tomorrow!", "明天见！", "Míngtiān jiàn!", "내일 봐요!", "See you tomorrow!", { dialogueGroup: "goodbye" }),
       speakingItem("谢谢！", "Xièxie!", "🙏", "감사합니다!", "Thank you!", "谢谢！", "Xièxie!", "감사합니다!", "Thank you!", { dialogueGroup: "thanks" }),
@@ -1391,7 +1480,7 @@ const speakingTopics: SpeakingTopic[] = [
     ],
     patterns: [
       { zh: "很高兴认识你。", pinyin: "Hěn gāoxìng rènshi nǐ.", audioPinyin: "Hěn gāoxìng rèn shi nǐ", meaning: localized("很高兴认识你。", "만나서 반가워요.", "Nice to meet you.") },
-      { zh: "你好！ / 您好！ / 大家好！", pinyin: "Nǐ hǎo! / Nín hǎo! / Dàjiā hǎo!", meaning: localized("你好！ / 您好！ / 大家好！", "안녕하세요!", "Hello!") },
+      { zh: "你好！ / 您好！ / 大家好！ / 你们好！", pinyin: "Nǐ hǎo! / Nín hǎo! / Dàjiā hǎo! / Nǐmen hǎo!", meaning: localized("你好！ / 您好！ / 大家好！ / 你们好！", "안녕하세요!", "Hello!") },
       { zh: "再见！ / 明天见！", pinyin: "Zàijiàn! / Míngtiān jiàn!", meaning: localized("再见！ / 明天见！", "안녕! / 내일 봐요!", "Goodbye! / See you tomorrow!") },
       { zh: "A：谢谢！  B：不客气。", pinyin: "A: Xièxie!  B: Bú kèqi.", meaning: localized("A：谢谢！  B：不客气。", "A: 감사합니다!  B: 천만에요.", "A: Thank you! B: You're welcome.") },
       { zh: "A：对不起。  B：没关系。 / 没事儿。", pinyin: "A: Duìbuqǐ.  B: Méi guānxi. / Méi shìr.", meaning: localized("A：对不起。  B：没关系。 / 没事儿。", "A: 미안해요. B: 괜찮아요. / 문제없어요.", "A: Sorry. B: It's okay. / No problem.") },
@@ -1403,6 +1492,7 @@ const dailyDialoguePhrases: Record<string, DailyDialoguePhrase> = {
   hello: { id: "hello", zh: "你好！", pinyin: "Nǐ hǎo!", audioPinyin: "Nǐ hǎo" },
   politeHello: { id: "politeHello", zh: "您好！", pinyin: "Nín hǎo!", audioPinyin: "Nín hǎo" },
   groupHello: { id: "groupHello", zh: "大家好！", pinyin: "Dàjiā hǎo!", audioPinyin: "Dà jiā hǎo" },
+  youAllHello: { id: "youAllHello", zh: "你们好！", pinyin: "Nǐmen hǎo!", audioPinyin: "Nǐ men hǎo" },
   niceToMeet: { id: "niceToMeet", zh: "很高兴认识你。", pinyin: "Hěn gāoxìng rènshi nǐ.", audioPinyin: "Hěn gāo xìng rèn shi nǐ" },
   goodbye: { id: "goodbye", zh: "再见！", pinyin: "Zàijiàn!", audioPinyin: "Zài jiàn" },
   tomorrow: { id: "tomorrow", zh: "明天见！", pinyin: "Míngtiān jiàn!", audioPinyin: "Míng tiān jiàn" },
@@ -1418,6 +1508,7 @@ const dailyDialoguePairs: DailyDialoguePair[] = [
   { id: "hello", promptId: "hello", responseIds: ["hello"], listenOptionIds: ["politeHello", "hello", "goodbye"], reverseOptionIds: ["hello", "thanks", "goodbye"] },
   { id: "polite-hello", promptId: "politeHello", responseIds: ["politeHello"], listenOptionIds: ["hello", "politeHello", "goodbye"], reverseOptionIds: ["politeHello", "thanks", "goodbye"] },
   { id: "group-hello", promptId: "groupHello", responseIds: ["groupHello"], listenOptionIds: ["groupHello", "hello", "goodbye"], reverseOptionIds: ["groupHello", "thanks", "goodbye"] },
+  { id: "you-all-hello", promptId: "youAllHello", responseIds: ["youAllHello"], listenOptionIds: ["youAllHello", "hello", "goodbye"], reverseOptionIds: ["youAllHello", "thanks", "goodbye"] },
   { id: "nice-to-meet", promptId: "niceToMeet", responseIds: ["niceToMeet"], listenOptionIds: ["niceToMeet", "hello", "goodbye"], reverseOptionIds: ["niceToMeet", "thanks", "goodbye"] },
   { id: "goodbye", promptId: "goodbye", responseIds: ["goodbye"], listenOptionIds: ["hello", "goodbye", "thanks"], reverseOptionIds: ["goodbye", "hello", "thanks"] },
   { id: "tomorrow", promptId: "tomorrow", responseIds: ["tomorrow"], listenOptionIds: ["tomorrow", "goodbye", "thanks"], reverseOptionIds: ["tomorrow", "hello", "thanks"] },
@@ -1426,7 +1517,7 @@ const dailyDialoguePairs: DailyDialoguePair[] = [
 ];
 
 const dailyPhraseReviewGroups = [
-  { id: "greeting", label: localized("问候", "인사", "Greetings"), phraseIds: ["hello", "politeHello", "groupHello", "niceToMeet"] },
+  { id: "greeting", label: localized("问候", "인사", "Greetings"), phraseIds: ["hello", "politeHello", "groupHello", "youAllHello", "niceToMeet"] },
   { id: "goodbye", label: localized("告别", "작별", "Farewells"), phraseIds: ["goodbye", "tomorrow"] },
   { id: "thanks", label: localized("感谢", "감사", "Thanks"), phraseIds: ["thanks", "welcome"] },
   { id: "sorry", label: localized("道歉", "사과", "Apologies"), phraseIds: ["sorry", "excuseMe", "okay", "noProblem"] },
@@ -5326,7 +5417,6 @@ export default function Home() {
   const [focusedSyllable, setFocusedSyllable] = useState("ba");
   const [activeComparisonPinyin, setActiveComparisonPinyin] = useState("");
   const [isPresenting, setIsPresenting] = useState(false);
-  const [presentationScale, setPresentationScale] = useState(1.1);
   const presentationRootRef = useRef<HTMLElement | null>(null);
   const [lesson, setLesson] = useState<LessonKind>("initials");
   const [selectedCard, setSelectedCard] = useState("b");
@@ -5382,6 +5472,11 @@ export default function Home() {
   const mediaPreloadRef = useRef<Set<string>>(new Set());
   const [audioRetrySource, setAudioRetrySource] = useState("");
   const [learned, setLearned] = useState<string[]>([]);
+  const [dailyQuest, setDailyQuest] = useState<DailyQuestState>(() => createDailyQuest());
+  const [showDailyQuest, setShowDailyQuest] = useState(false);
+  const [showDailyTrophy, setShowDailyTrophy] = useState(false);
+  const [trophyCount, setTrophyCount] = useState(0);
+  const [trophyDays, setTrophyDays] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<Record<GroupKey, boolean>>({
     know: true,
     read: true,
@@ -5463,6 +5558,17 @@ export default function Home() {
   const n = navText[language];
   const totalCards = languagePack.initials.items.length + Object.values(languagePack.finals).reduce((sum, finals) => sum + finals.length, 0) + languagePack.specialReadings.length;
   const progressPct = Math.round((learned.length / totalCards) * 100);
+  const dailyTaskStatus = {
+    learned: dailyQuest.learnedItemIds.length >= 5,
+    correct: dailyQuest.correctAnswerIds.length >= 8,
+    time: dailyQuest.studySeconds >= 15 * 60,
+  };
+  const dailyTaskCount = Number(dailyTaskStatus.learned) + Number(dailyTaskStatus.correct) + Number(dailyTaskStatus.time);
+  const dailyQuestCopy = language === "zh"
+    ? { title: "每日任务", view: "查看全部", learning: "学习", practice: "练习", time: "学习时间", trophy: "今日奖杯", pending: `还差 ${3 - dailyTaskCount} 个任务`, complete: "今日任务完成！", earned: "获得 1 个奖杯", week: "本周", total: "累计", streak: "天连续学习", close: "关闭", minutes: "分钟" }
+    : language === "ko"
+      ? { title: "오늘의 과제", view: "전체 보기", learning: "학습", practice: "연습", time: "학습 시간", trophy: "오늘의 트로피", pending: `${3 - dailyTaskCount}개 과제 남음`, complete: "오늘의 과제를 완료했어요!", earned: "트로피 1개를 받았어요", week: "이번 주", total: "누적", streak: "일 연속 학습", close: "닫기", minutes: "분" }
+      : { title: "Daily quests", view: "View all", learning: "Learn", practice: "Practice", time: "Study time", trophy: "Today's trophy", pending: `${3 - dailyTaskCount} task${3 - dailyTaskCount === 1 ? "" : "s"} left`, complete: "Daily quests complete!", earned: "You earned 1 trophy", week: "This week", total: "Total", streak: "day learning streak", close: "Close", minutes: "min" };
   const bestScores = useMemo(
     () => [...history].sort((a, b) => a.seconds - b.seconds || a.errors - b.errors).slice(0, 5),
     [history],
@@ -5474,11 +5580,21 @@ export default function Home() {
     const savedHistory = window.localStorage.getItem("pinyin-history");
     const savedAccount = window.localStorage.getItem("pinyin-account");
     const savedSpeakCompleted = window.localStorage.getItem("pinyin-speak-completed");
+    const savedDailyQuest = window.localStorage.getItem("pinyin-daily-quest");
+    const savedTrophyCount = window.localStorage.getItem("pinyin-trophy-count");
+    const savedTrophyDays = window.localStorage.getItem("pinyin-trophy-days");
     if (savedLang) setLanguage(savedLang);
     if (savedLearned) setLearned(JSON.parse(savedLearned));
     if (savedHistory) setHistory(JSON.parse(savedHistory));
     if (savedAccount) setAccount(savedAccount);
     if (savedSpeakCompleted) setSpeakCompleted(JSON.parse(savedSpeakCompleted));
+    if (savedDailyQuest) {
+      try { setDailyQuest(normalizeDailyQuest(JSON.parse(savedDailyQuest))); } catch { setDailyQuest(createDailyQuest()); }
+    }
+    if (savedTrophyCount) setTrophyCount(Math.max(0, Number.parseInt(savedTrophyCount, 10) || 0));
+    if (savedTrophyDays) {
+      try { setTrophyDays(JSON.parse(savedTrophyDays).filter((day: unknown): day is string => typeof day === "string")); } catch { setTrophyDays([]); }
+    }
     resetGrid(3);
     // Keep the first listening prompt and its choices generated from the same round.
     resetLoanwordChallenge("levels", "kids", 1);
@@ -5513,6 +5629,40 @@ export default function Home() {
   useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learned)), [learned]);
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
   useEffect(() => window.localStorage.setItem("pinyin-speak-completed", JSON.stringify(speakCompleted)), [speakCompleted]);
+  useEffect(() => window.localStorage.setItem("pinyin-daily-quest", JSON.stringify(dailyQuest)), [dailyQuest]);
+  useEffect(() => window.localStorage.setItem("pinyin-trophy-count", String(trophyCount)), [trophyCount]);
+  useEffect(() => window.localStorage.setItem("pinyin-trophy-days", JSON.stringify(trophyDays)), [trophyDays]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      setDailyQuest((current) => {
+        const today = localDayKey();
+        const base = current.date === today ? current : createDailyQuest(today);
+        return { ...base, studySeconds: base.studySeconds + 15 };
+      });
+    }, 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const completedTasks = ([
+      dailyTaskStatus.learned ? "learning" : null,
+      dailyTaskStatus.correct ? "practice" : null,
+      dailyTaskStatus.time ? "time" : null,
+    ].filter(Boolean) as Array<"learning" | "practice" | "time">);
+    setDailyQuest((current) => current.completedTasks.join("|") === completedTasks.join("|")
+      ? current
+      : { ...current, completedTasks });
+  }, [dailyTaskStatus.correct, dailyTaskStatus.learned, dailyTaskStatus.time]);
+
+  useEffect(() => {
+    if (dailyTaskCount !== 3 || dailyQuest.trophyAwarded) return;
+    setDailyQuest((current) => current.trophyAwarded ? current : { ...current, trophyAwarded: true });
+    setTrophyCount((count) => count + 1);
+    setTrophyDays((days) => days.includes(localDayKey()) ? days : [...days, localDayKey()]);
+    setShowDailyTrophy(true);
+  }, [dailyQuest.trophyAwarded, dailyTaskCount]);
 
   useEffect(() => {
     if (lesson !== "spellLab") return;
@@ -5536,6 +5686,17 @@ export default function Home() {
   }, [lesson, selectedSpellInitial, selectedSpellFinal]);
 
   useEffect(() => {
+    CORE_ASSET_SOURCES.forEach((source) => {
+      const key = `image:${source}`;
+      if (mediaPreloadRef.current.has(key)) return;
+      mediaPreloadRef.current.add(key);
+      const image = new Image();
+      image.decoding = "async";
+      image.src = source;
+    });
+  }, []);
+
+  useEffect(() => {
     const selectedInitialIndex = languagePack.initials.items.indexOf(selectedCard);
     const nextInitial = languagePack.initials.items[(selectedInitialIndex + 1) % languagePack.initials.items.length];
     const imageSources = [
@@ -5548,7 +5709,12 @@ export default function Home() {
       "/assets/games/pinyin-poison/poison-bottle.png",
       lesson === "initials" ? (languagePack.initials.examples[selectedCard] ?? languagePack.initials.examples.b).image : undefined,
       lesson === "initials" ? (languagePack.initials.examples[nextInitial] ?? languagePack.initials.examples.b).image : undefined,
-      ...(section === "practice" && practiceLesson === "loanwordListening" ? loanwordItems.map((item) => item.image) : []),
+      ...(section === "practice" && practiceLesson === "loanwordListening"
+        ? [0, 1, 2].map((offset) => {
+          const id = loanwordQuestionOrder[(loanwordQuestionIndex + offset) % Math.max(loanwordQuestionOrder.length, 1)];
+          return loanwordItems.find((item) => item.id === id)?.image;
+        })
+        : []),
     ].filter((source): source is string => Boolean(source));
     const audioSources = [
       lesson === "initials" ? `/audio/initials/${selectedCard}.mp3` : undefined,
@@ -5571,7 +5737,7 @@ export default function Home() {
       audio.preload = "auto";
       mediaAudioCacheRef.current.set(source, audio);
     });
-  }, [lesson, practiceLesson, section, selectedCard, selectedFinal]);
+  }, [lesson, loanwordQuestionIndex, loanwordQuestionOrder, practiceLesson, section, selectedCard, selectedFinal]);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -5590,13 +5756,8 @@ export default function Home() {
       return;
     }
 
-    setPresentationScale(1.1);
     setIsPresenting(true);
     await presentationRootRef.current?.requestFullscreen?.().catch(() => undefined);
-  }
-
-  function changePresentationScale(delta: number) {
-    setPresentationScale((current) => Math.min(1.5, Math.max(0.8, Number((current + delta).toFixed(1)))));
   }
 
   function openPinyinZoom(display: string, speech = display, showTones = false, audio?: string, speakWhenAudioMissing = false) {
@@ -5980,6 +6141,29 @@ export default function Home() {
 
   function markLearned(id: string) {
     setLearned((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setDailyQuest((current) => {
+      const today = localDayKey();
+      const base = current.date === today ? current : createDailyQuest(today);
+      return base.learnedItemIds.includes(id)
+        ? base
+        : { ...base, learnedItemIds: [...base.learnedItemIds, id] };
+    });
+  }
+
+  function markDailyCorrect(id: string) {
+    setDailyQuest((current) => {
+      const today = localDayKey();
+      const base = current.date === today ? current : createDailyQuest(today);
+      return base.correctAnswerIds.includes(id)
+        ? base
+        : { ...base, correctAnswerIds: [...base.correctAnswerIds, id] };
+    });
+  }
+
+  function answerWordSandhi(type: "bu" | "yi", id: string, answer: number) {
+    setToneSandhiAnswers((answers) => ({ ...answers, [id]: answer }));
+    const item = wordSandhiPractice[type].find((candidate) => candidate.id === id);
+    if (item?.correct === answer) markDailyCorrect(`${type}-sandhi-${id}`);
   }
 
   function activateRule(ruleId: RuleId) {
@@ -5999,6 +6183,7 @@ export default function Home() {
 
     if (!correct) return;
     markLearned(`rule-${ruleId}`);
+    markDailyCorrect(`rule-${ruleId}-${questionIndex}`);
     const recording = pinyinRecordingPath(question.correct);
     if (recording) playRecordedAudio(recording);
   }
@@ -6134,6 +6319,7 @@ export default function Home() {
     if (validIds.includes(phraseId)) {
       setDailyPracticeCorrect(true);
       setDailyPracticeWrongId(null);
+      markDailyCorrect(`daily-dialogue-${pair.id}-${dailyPracticePhase}`);
       playCoinSound();
       return;
     }
@@ -6238,6 +6424,7 @@ export default function Home() {
       setLoanwordAnswered(true);
       setLoanwordResultOpen(true);
       setLoanwordScore((value) => value + 1);
+      markDailyCorrect(`loanword-${answerId}`);
       playCoinSound();
       return;
     }
@@ -6356,6 +6543,7 @@ export default function Home() {
       : normalizeTypingInput(typingInput) === typingNumericAnswer(typingExercise);
     setTypingTimerRunning(false);
     setTypingResult(correct ? "correct" : "wrong");
+    if (correct) markDailyCorrect(`typing-${typingMode}-${typingExercise.id}`);
   }
 
   useEffect(() => {
@@ -7674,7 +7862,10 @@ export default function Home() {
                       <button
                         key={String(answer)}
                         className={neutralQuestionAnswered && selectedNeutralAnswer === answer ? (answer === neutralPracticeItem.neutral ? "correct" : "wrong") : ""}
-                        onClick={() => setNeutralPracticeAnswers((answers) => ({ ...answers, [neutralPracticeItem.id]: answer }))}
+                        onClick={() => {
+                          setNeutralPracticeAnswers((answers) => ({ ...answers, [neutralPracticeItem.id]: answer }));
+                          if (answer === neutralPracticeItem.neutral) markDailyCorrect(`neutral-${neutralPracticeItem.id}`);
+                        }}
                       >
                         {answer ? neutralCopy.hasNeutral : neutralCopy.noNeutral}
                       </button>
@@ -7864,7 +8055,10 @@ export default function Home() {
                           <button
                             key={choice}
                             className={thirdPracticeAnswered && thirdPracticeAnswer === choiceIndex ? (choiceIndex === thirdPracticeItem.correct ? "correct" : "wrong") : ""}
-                            onClick={() => setToneSandhiAnswers((answers) => ({ ...answers, [thirdPracticeItem.id]: choiceIndex }))}
+                            onClick={() => {
+                              setToneSandhiAnswers((answers) => ({ ...answers, [thirdPracticeItem.id]: choiceIndex }));
+                              if (choiceIndex === thirdPracticeItem.correct) markDailyCorrect(`third-sandhi-${thirdPracticeItem.id}`);
+                            }}
                           >
                             <span>{choice}</span>
                           </button>
@@ -7903,7 +8097,7 @@ export default function Home() {
               practiceIndex={toneSandhiPracticeIndex}
               answers={toneSandhiAnswers}
               onPracticeIndexChange={setToneSandhiPracticeIndex}
-              onAnswer={(id, answer) => setToneSandhiAnswers((answers) => ({ ...answers, [id]: answer }))}
+              onAnswer={(id, answer) => answerWordSandhi("bu", id, answer)}
               onSpeak={speak}
               onPlayPinyinSequence={playPinyinSequence}
             />
@@ -7919,7 +8113,7 @@ export default function Home() {
               practiceIndex={toneSandhiPracticeIndex}
               answers={toneSandhiAnswers}
               onPracticeIndexChange={setToneSandhiPracticeIndex}
-              onAnswer={(id, answer) => setToneSandhiAnswers((answers) => ({ ...answers, [id]: answer }))}
+              onAnswer={(id, answer) => answerWordSandhi("yi", id, answer)}
               onSpeak={speak}
               onPlayPinyinSequence={playPinyinSequence}
             />
@@ -8886,25 +9080,6 @@ export default function Home() {
               </div>
             </>
           )}
-          <button
-            type="button"
-            onClick={() => changePresentationScale(-0.1)}
-            disabled={presentationScale <= 0.8}
-            aria-label={presentationLabels.zoomOut}
-            title={presentationLabels.zoomOut}
-          >
-            <span aria-hidden="true">−</span>
-          </button>
-          <output aria-live="polite">{Math.round(presentationScale * 100)}%</output>
-          <button
-            type="button"
-            onClick={() => changePresentationScale(0.1)}
-            disabled={presentationScale >= 1.5}
-            aria-label={presentationLabels.zoomIn}
-            title={presentationLabels.zoomIn}
-          >
-            <span aria-hidden="true">+</span>
-          </button>
           <button type="button" className="presentation-exit" onClick={togglePresentation} aria-label={presentationLabels.exit} title={presentationLabels.exit}>
             <span aria-hidden="true">×</span>
           </button>
@@ -9021,24 +9196,42 @@ export default function Home() {
 
           <article className="side-progress-card">
             <div className="rail-card-title">
-              <h3>{n.quests}</h3>
-              <button>{n.viewAll}</button>
+              <h3>{dailyQuestCopy.title}</h3>
+              <button type="button" onClick={() => setShowDailyQuest(true)}>{dailyQuestCopy.view}</button>
+            </div>
+            <div className="daily-quest-summary">
+              <strong>{dailyTaskCount} / 3</strong>
+              <div className="daily-quest-dots" aria-label={`${dailyTaskCount} / 3`}>
+                {[0, 1, 2].map((index) => <i key={index} className={index < dailyTaskCount ? "complete" : ""} />)}
+              </div>
             </div>
             <div className="quest-item">
               <img src="/icons/check-calendar.png" alt="" />
               <div>
-                <strong>{t.progress}</strong>
-                <div className="mini-progress"><span style={{ width: `${progressPct}%` }} /></div>
-                <small>{learned.length} / {totalCards}</small>
+                <strong>{dailyQuestCopy.learning}</strong>
+                <div className="mini-progress"><span style={{ width: `${Math.min(100, dailyQuest.learnedItemIds.length / 5 * 100)}%` }} /></div>
+                <small>{Math.min(5, dailyQuest.learnedItemIds.length)} / 5 {dailyTaskStatus.learned && "✓"}</small>
+              </div>
+            </div>
+            <div className="quest-item">
+              <img src="/icons/trophy.png" alt="" />
+              <div>
+                <strong>{dailyQuestCopy.practice}</strong>
+                <div className="mini-progress"><span style={{ width: `${Math.min(100, dailyQuest.correctAnswerIds.length / 8 * 100)}%` }} /></div>
+                <small>{Math.min(8, dailyQuest.correctAnswerIds.length)} / 8 {dailyTaskStatus.correct && "✓"}</small>
               </div>
             </div>
             <div className="quest-item">
               <img src="/icons/clock.png" alt="" />
               <div>
-                <strong>{n.studyTime}</strong>
-                <div className="mini-progress"><span style={{ width: "35%" }} /></div>
-                <small>5 / {n.minutes}</small>
+                <strong>{dailyQuestCopy.time}</strong>
+                <div className="mini-progress"><span style={{ width: `${Math.min(100, dailyQuest.studySeconds / 900 * 100)}%` }} /></div>
+                <small>{Math.min(15, Math.floor(dailyQuest.studySeconds / 60))} / 15 {dailyQuestCopy.minutes} {dailyTaskStatus.time && "✓"}</small>
               </div>
+            </div>
+            <div className={`daily-quest-trophy ${dailyQuest.trophyAwarded ? "earned" : ""}`}>
+              <CourseImage src="trophy" alt="" loading="eager" />
+              <span>{dailyQuest.trophyAwarded ? `${trophyCount} 🏆` : dailyQuestCopy.pending}</span>
             </div>
           </article>
         </aside>
@@ -9053,13 +9246,11 @@ export default function Home() {
                   : "Audio could not load. Click to retry."}
             </button>
           )}
-          <div
-            className="presentation-content"
-            style={isPresenting ? ({ width: `${100 / presentationScale}%`, zoom: presentationScale } as React.CSSProperties) : undefined}
-          >
-            {section === "learn" && <div className="lesson-area">{renderLearningPanel()}</div>}
-            {section === "practice" && <div className="lesson-area practice-area">{renderPracticePanel()}</div>}
-            {section === "progress" && (
+          <div className="presentation-stage">
+            <div className="presentation-content">
+              {section === "learn" && <div className="lesson-area">{renderLearningPanel()}</div>}
+              {section === "practice" && <div className="lesson-area practice-area">{renderPracticePanel()}</div>}
+              {section === "progress" && (
               <section className="progress-layout">
                 <article className="progress-card"><h2>{t.progress}</h2><div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}><span>{progressPct}%</span></div><p>{t.learnedLabel}: {learned.length} / {totalCards}</p><p>{t.databaseReady}</p></article>
                 <article className="progress-card account-card">
@@ -9072,10 +9263,52 @@ export default function Home() {
                   </>}
                 </article>
               </section>
-            )}
+              )}
+            </div>
           </div>
         </section>
       </section>
+
+      {showDailyQuest && (
+        <div className="daily-quest-backdrop" role="presentation" onMouseDown={() => setShowDailyQuest(false)}>
+          <section className="daily-quest-dialog" role="dialog" aria-modal="true" aria-label={dailyQuestCopy.title} onMouseDown={(event) => event.stopPropagation()}>
+            <header>
+              <div>
+                <span>{dailyQuestCopy.title}</span>
+                <strong>{dailyTaskCount} / 3</strong>
+              </div>
+              <button type="button" className="daily-quest-close" onClick={() => setShowDailyQuest(false)} aria-label={dailyQuestCopy.close}>×</button>
+            </header>
+            <div className="daily-quest-detail-list">
+              <article className={dailyTaskStatus.learned ? "complete" : ""}>
+                <span>📘</span><div><strong>{dailyQuestCopy.learning}</strong><small>{dailyQuestCopy.learning} 5</small><div><i style={{ width: `${Math.min(100, dailyQuest.learnedItemIds.length / 5 * 100)}%` }} /></div></div><b>{Math.min(5, dailyQuest.learnedItemIds.length)} / 5 {dailyTaskStatus.learned && "✓"}</b>
+              </article>
+              <article className={dailyTaskStatus.correct ? "complete" : ""}>
+                <span>🎯</span><div><strong>{dailyQuestCopy.practice}</strong><small>{dailyQuestCopy.practice} 8</small><div><i style={{ width: `${Math.min(100, dailyQuest.correctAnswerIds.length / 8 * 100)}%` }} /></div></div><b>{Math.min(8, dailyQuest.correctAnswerIds.length)} / 8 {dailyTaskStatus.correct && "✓"}</b>
+              </article>
+              <article className={dailyTaskStatus.time ? "complete" : ""}>
+                <span>⏱</span><div><strong>{dailyQuestCopy.time}</strong><small>15 {dailyQuestCopy.minutes}</small><div><i style={{ width: `${Math.min(100, dailyQuest.studySeconds / 900 * 100)}%` }} /></div></div><b>{Math.min(15, Math.floor(dailyQuest.studySeconds / 60))} / 15 {dailyQuestCopy.minutes} {dailyTaskStatus.time && "✓"}</b>
+              </article>
+            </div>
+            <footer className="daily-quest-summary-footer">
+              <CourseImage src="trophy" alt="" loading="eager" />
+              <div><strong>{dailyQuestCopy.week}: 🏆 {countRecentTrophyDays(trophyDays)} / 7</strong><small>{dailyQuestCopy.total}: 🏆 {trophyCount} · 🔥 {countTrophyStreak(trophyDays)} {dailyQuestCopy.streak}</small></div>
+              <span className={dailyQuest.trophyAwarded ? "earned" : ""}>{dailyQuest.trophyAwarded ? "✓" : "○"}</span>
+            </footer>
+          </section>
+        </div>
+      )}
+
+      {showDailyTrophy && (
+        <div className="daily-trophy-backdrop" role="presentation" onMouseDown={() => setShowDailyTrophy(false)}>
+          <section className="daily-trophy-celebration" role="status" onMouseDown={(event) => event.stopPropagation()}>
+            <CourseImage src="trophy" alt="" priority aspectRatio="1 / 1" />
+            <strong>{dailyQuestCopy.complete}</strong>
+            <span>{dailyQuestCopy.earned}</span>
+            <button type="button" onClick={() => setShowDailyTrophy(false)}>{dailyQuestCopy.close}</button>
+          </section>
+        </div>
+      )}
 
       {pinyinZoom && (
         <div className="pinyin-zoom-backdrop" onMouseDown={() => setPinyinZoom(null)}>
