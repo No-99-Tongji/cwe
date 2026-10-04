@@ -5918,6 +5918,10 @@ export default function Home() {
 
   function selectFinalForStudy(final: string) {
     setSelectedFinal(final);
+    playFinalAudio(final);
+  }
+
+  function playFinalAudio(final: string) {
     const source = finalRecordingPath(final);
     setAudioRetrySource(source ? "" : final);
     if (source) playRecordedAudio(source);
@@ -7035,10 +7039,13 @@ export default function Home() {
         )}
         <article className={`final-study-card final-study-${category}`}>
           <div className={`final-letter-panel final-letter-panel-${category}`}>
-            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} role="button" tabIndex={0}>{renderPinyinText(activeFinal)}</h3>
+            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal} data-pinyin-interaction="zoom" role="button" tabIndex={0}>{renderPinyinText(activeFinal)}</h3>
             <div className="detail-actions">
-              <button className="icon-action listen-action" onClick={() => selectFinalForStudy(activeFinal)} aria-label={t.speak}>
+              <button className="icon-action listen-action" onClick={() => playFinalAudio(activeFinal)} aria-label={t.speak} title={t.speak}>
                 <img src="/icons/listen.png" alt="" />
+              </button>
+              <button className="icon-action zoom-action" onClick={() => openPinyinZoom(activeFinal, activeFinal, false, finalRecordingPath(activeFinal))} aria-label={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"} title={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"}>
+                <span aria-hidden="true">🔍</span>
               </button>
               <button className="icon-action learned-action" onClick={() => markLearned(`final-${activeFinal}`)} aria-label={learned.includes(`final-${activeFinal}`) ? t.completed : t.learned}>
                 <img src="/icons/check.png" alt="" />
@@ -8402,14 +8409,18 @@ export default function Home() {
                 data-pinyin-zoom={selectedCard}
                 data-pinyin-speech={selectedCard}
                 data-pinyin-audio={`/audio/initials/${selectedCard}.mp3`}
+                data-pinyin-interaction="zoom"
                 role="button"
                 tabIndex={0}
               >
                 {selectedCard}
               </h3>
               <div className="detail-actions">
-                <button className="icon-action listen-action" onClick={() => playInitialAudio(selectedCard)} aria-label={t.speak}>
+                <button className="icon-action listen-action" onClick={() => playInitialAudio(selectedCard)} aria-label={t.speak} title={t.speak}>
                   <img src="/icons/listen.png" alt="" />
+                </button>
+                <button className="icon-action zoom-action" onClick={() => openPinyinZoom(selectedCard, selectedCard, false, `/audio/initials/${selectedCard}.mp3`)} aria-label={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"} title={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"}>
+                  <span aria-hidden="true">🔍</span>
                 </button>
                 <button className="icon-action learned-action" onClick={() => markLearned(`initial-${selectedCard}`)} aria-label={learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}>
                   <img src="/icons/check.png" alt="" />
@@ -8482,10 +8493,13 @@ export default function Home() {
           </div>
           <article className="overall-study-card">
             <div className="overall-letter-panel">
-              <h3 className={selectedOverall.length >= 4 ? "overall-letter long" : selectedOverall.length === 3 ? "overall-letter medium" : "overall-letter"} data-pinyin-zoom={selectedOverall} data-pinyin-speech={selectedOverall} role="button" tabIndex={0}>{selectedOverall}</h3>
-              <div className="detail-actions">
-                <button className="icon-action listen-action" onClick={() => playPinyinAudio(selectedOverall)} aria-label={t.speak}>
+            <h3 className={selectedOverall.length >= 4 ? "overall-letter long" : selectedOverall.length === 3 ? "overall-letter medium" : "overall-letter"} data-pinyin-zoom={selectedOverall} data-pinyin-speech={selectedOverall} data-pinyin-interaction="zoom" role="button" tabIndex={0}>{selectedOverall}</h3>
+            <div className="detail-actions">
+                <button className="icon-action listen-action" onClick={() => playPinyinAudio(selectedOverall)} aria-label={t.speak} title={t.speak}>
                   <img src="/icons/listen.png" alt="" />
+                </button>
+                <button className="icon-action zoom-action" onClick={() => openPinyinZoom(selectedOverall, selectedOverall, false, pinyinRecordingPath(selectedOverall))} aria-label={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"} title={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"}>
+                  <span aria-hidden="true">🔍</span>
                 </button>
                 <button className="icon-action learned-action" onClick={() => markLearned(`overall-${selectedOverall}`)} aria-label={learned.includes(`overall-${selectedOverall}`) ? t.completed : t.learned}>
                   <img src="/icons/check.png" alt="" />

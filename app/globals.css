@@ -3064,6 +3064,18 @@ body {
   border-color: rgba(247, 194, 33, 0.48);
 }
 
+.custom-main-card .detail-actions .zoom-action {
+  flex: 0 0 auto;
+  color: #168fc9;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.custom-main-card .detail-actions .zoom-action:hover {
+  border-color: #66bee8;
+  background: #eefaff;
+}
+
 .custom-main-card .pronunciation-panel {
   display: grid;
   align-content: center;
