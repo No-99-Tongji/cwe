@@ -3860,6 +3860,7 @@ function legalBeatSyllables(difficulty: BeatDifficulty) {
 }
 
 type RhythmPoolSource = "lesson-inventory" | "learning-vocabulary";
+type RhythmSyllableFamily = "simple" | "compound-final" | "front-nasal" | "back-nasal" | "retroflex" | "tripartite" | "umlaut" | "zero-initial";
 type RhythmPoolItem = {
   id: string;
   label: string;
@@ -3948,12 +3949,15 @@ function splitLearningPinyin(sourcePinyin: string) {
   });
 }
 
-function getLearnedTonedBeatSyllables() {
+function getLearnedNeutralToneBeatSyllables() {
   const items = new Map<string, RhythmPoolItem>();
   const addWord = (sourceWord: string, sourcePinyin: string, sourceVocabularyId: string) => {
     splitLearningPinyin(sourcePinyin).forEach((syllable, index) => {
-      const label = syllable.normalize("NFC");
+      const label = syllable.normalize("NFC").toLocaleLowerCase("en-US");
       if (!isSingleRhythmSyllable(label)) return;
+      // Only retain genuine unmarked syllables from authored vocabulary. These
+      // are the optional neutral-tone cards, never synthetic "tone 0" forms.
+      if (/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/u.test(label)) return;
       if (!items.has(label)) {
         items.set(label, {
           id: `learning:${sourceVocabularyId}:${index}:${label}`,
@@ -3970,6 +3974,63 @@ function getLearnedTonedBeatSyllables() {
 
   speakingTopics.forEach((topic) => topic.items.forEach((item, index) => addWord(item.word, item.pinyin, `speak:${topic.key}:${index}`)));
   learnedVocabulary.forEach((item) => addWord(item.zh, typingAnswer(item), `typing:${item.id}`));
+  return [...items.values()];
+}
+
+const rhythmSyllableFamilies: readonly RhythmSyllableFamily[] = [
+  "simple",
+  "compound-final",
+  "front-nasal",
+  "back-nasal",
+  "retroflex",
+  "tripartite",
+  "umlaut",
+  "zero-initial",
+] as const;
+
+function rhythmSyllableFamily(item: Pick<RhythmPoolItem, "label" | "initial" | "final">): RhythmSyllableFamily {
+  const matrixEntry = item.initial === undefined || item.final === undefined ? beatSyllableEntry(item.label) : undefined;
+  const initial = item.initial ?? matrixEntry?.initial ?? "";
+  const final = item.final ?? matrixEntry?.row.final ?? "";
+
+  // y/w are taught as zero-initial forms in this mode, including yue/yuan/yun.
+  if (initial === "y" || initial === "w") return "zero-initial";
+  if (/^(zh|ch|sh|r)$/u.test(initial)) return "retroflex";
+  if (final.includes("ü") || (["j", "q", "x"].includes(initial) && ["ü", "üe", "üan", "ün"].includes(final))) return "umlaut";
+  if (matrixEntry?.row.group === "triple") return "tripartite";
+  if (matrixEntry?.row.group === "frontNasal") return "front-nasal";
+  if (matrixEntry?.row.group === "backNasal") return "back-nasal";
+  if (matrixEntry?.row.group === "compound") return "compound-final";
+  if (["ia", "ian", "iang", "iao", "iong", "ua", "uai", "uan", "uang", "uo", "üan"].includes(final)) return "tripartite";
+  if (["an", "en", "in", "un", "ün"].includes(final)) return "front-nasal";
+  if (["ang", "eng", "ing", "ong"].includes(final)) return "back-nasal";
+  if (["ai", "ei", "ui", "ao", "ou", "iu", "ie", "üe"].includes(final)) return "compound-final";
+  return "simple";
+}
+
+function isTonedBeatSyllableAllowed(item: RhythmPoolItem, difficulty: BeatDifficulty) {
+  const family = rhythmSyllableFamily(item);
+  if (difficulty === "hard") return true;
+  if (difficulty === "normal") return family !== "tripartite";
+  return family === "simple" || family === "compound-final" || family === "zero-initial";
+}
+
+function getTonedBeatSyllableBases(difficulty: BeatDifficulty) {
+  const items = new Map<string, RhythmPoolItem>();
+  FULL_VALID_SINGLE_SYLLABLES.forEach((entry) => {
+    const label = entry.syllable.normalize("NFC").toLocaleLowerCase("en-US");
+    const item: RhythmPoolItem = {
+      id: `toned-base:${label}`,
+      label,
+      syllableCount: 1,
+      source: "lesson-inventory",
+      initial: entry.initial,
+      final: entry.final,
+      sourceWord: label,
+      sourcePinyin: label,
+    };
+    if (isTonedBeatSyllableAllowed(item, difficulty)) items.set(label, item);
+  });
   return [...items.values()];
 }
 
@@ -3991,11 +4052,8 @@ function buildRhythmPool(config: RhythmPoolConfig): RhythmPoolBuild {
   }
 
   if (config.category === "mixed" && config.comprehensiveMode === "tonedSyllables") {
-    const items = getLearnedTonedBeatSyllables().filter((item) => {
-      const base = Array.from(item.label).map(pinyinBaseCharacter).join("");
-      return config.difficulty === "hard" || isBeatSyllableAllowed(base, config.difficulty);
-    });
-    return { items, source: "learning-vocabulary", count: items.length };
+    const items = getTonedBeatSyllableBases(config.difficulty);
+    return { items, source: "lesson-inventory", count: items.length };
   }
 
   const labels = config.category === "mixed" && config.comprehensiveMode === "initialsFinals"
@@ -4039,6 +4097,8 @@ type BeatCoverageSnapshot = {
   remainingCount: number;
   usedCount: number;
   cycleNumber: number;
+  familyDistribution?: Partial<Record<RhythmSyllableFamily, number>>;
+  toneDistribution?: Partial<Record<1 | 2 | 3 | 4, number>>;
 };
 
 const beatCoverageSlots = 5 * 8;
@@ -4112,7 +4172,61 @@ function refillBeatCoverageDeck(pool: string[], state: BeatCoverageState, avoidI
   state.cycleNumber += 1;
 }
 
+function drawBalancedTonedBeatBases(poolItems: RhythmPoolItem[], state: BeatCoverageState) {
+  const byId = new Map(poolItems.map((item) => [item.label, item]));
+  const selected: string[] = [];
+  const take = (family?: RhythmSyllableFamily) => {
+    if (!state.remainingIds.length) refillBeatCoverageDeck(poolItems.map((item) => item.label), state, new Set(selected));
+    const index = family
+      ? state.remainingIds.findIndex((id) => rhythmSyllableFamily(byId.get(id) ?? { label: id }) === family)
+      : 0;
+    const [next] = state.remainingIds.splice(index >= 0 ? index : 0, 1);
+    if (!next) return;
+    selected.push(next);
+    state.usedIds.push(next);
+  };
+
+  // The requested families are shuffled so their board positions vary, while
+  // still ensuring a single round covers the complete structure set when it can.
+  shuffleBeatItems([...rhythmSyllableFamilies]).forEach((family) => take(family));
+  return selected;
+}
+
+function createTonedBeatSessionDeck(difficulty: BeatDifficulty) {
+  const poolBuild = buildRhythmPool({ category: "mixed", initialGroup: 0, comprehensiveMode: "tonedSyllables", difficulty });
+  assertRhythmSingleSyllablePool(poolBuild.items, poolBuild.source);
+  const pool = uniqueBeatItems(poolBuild.items.map((item) => item.label));
+  const state = getBeatCoverageState("tonedSyllables", difficulty, pool);
+  const baseRounds = Array.from({ length: 5 }, () => drawBalancedTonedBeatBases(poolBuild.items, state));
+  const tones = [1, 1, 2, 2, 3, 3, 4, 4] as const;
+  const rounds = baseRounds.map((bases) => {
+    const toneOrder = shuffleBeatItems([...tones]);
+    return shuffleBeatItems(bases.map((base, index) => applyToneMark(base, toneOrder[index])).map((item) => item.toLocaleLowerCase("en-US")));
+  });
+
+  if (process.env.NODE_ENV !== "production" && pool.length >= beatCoverageSlots && new Set(baseRounds.flat()).size !== beatCoverageSlots) {
+    throw new Error("Pinyin rhythm toned deck repeated a base syllable before 40 slots were filled.");
+  }
+
+  const familyDistribution = Object.fromEntries(rhythmSyllableFamilies.map((family) => [family, baseRounds.flat().filter((base) => rhythmSyllableFamily(poolBuild.items.find((item) => item.label === base) ?? { label: base }) === family).length])) as Partial<Record<RhythmSyllableFamily, number>>;
+  const toneDistribution = Object.fromEntries(([1, 2, 3, 4] as const).map((tone) => [tone, rounds.flat().filter((item) => pinyinAudioKey(item).tone === tone).length])) as Partial<Record<1 | 2 | 3 | 4, number>>;
+
+  return {
+    rounds,
+    coverage: {
+      poolSize: pool.length,
+      remainingCount: state.remainingIds.length,
+      usedCount: state.usedIds.length,
+      cycleNumber: state.cycleNumber,
+      familyDistribution,
+      toneDistribution,
+    } satisfies BeatCoverageSnapshot,
+    state,
+  };
+}
+
 function createCoveredBeatSessionDeck(content: Extract<BeatMixedContent, "syllables" | "tonedSyllables">, difficulty: BeatDifficulty) {
+  if (content === "tonedSyllables") return createTonedBeatSessionDeck(difficulty);
   const poolBuild = buildRhythmPool({ category: "mixed", initialGroup: 0, comprehensiveMode: content, difficulty });
   assertRhythmSingleSyllablePool(poolBuild.items, poolBuild.source);
   const pool = uniqueBeatItems(poolBuild.items.map((item) => item.label));
@@ -4782,6 +4896,8 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
       usedIds: [...new Set(nextDeck.flat())],
       distribution,
       coverage: nextCoverage,
+      familyDistribution: nextCoverage?.familyDistribution,
+      toneDistribution: nextCoverage?.toneDistribution,
     });
   }
 
@@ -4847,7 +4963,10 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
 
     for (let attempt = 0; attempt < 5 && previousSignature && nextSignature === previousSignature; attempt += 1) {
       if (preservesCoverage) {
-        nextDeck = chunkBeatRounds(shuffleBeatItems(nextDeck.flat()));
+        const coveredSession = createCoveredBeatSessionDeck(mixedContent, difficulty);
+        nextDeck = coveredSession.rounds;
+        nextCoverage = coveredSession.coverage;
+        nextCoverageState = coveredSession.state;
       } else {
         nextDeck = createBeatSessionDeck(category, initialGroup, difficulty, mixedContent);
       }
@@ -4910,7 +5029,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
             {timeline.phase !== "intro" && displayTiles.map((tile, index) => <div key={`cell-${index}`} role="gridcell" data-cell-id={timeline.roundData.reading.cues[index].cellId} className={`beat-tile beat-category-${beatVisualCategory(tile)} ${index < visibleTileCount ? "revealed" : "pending"} ${activeTileIndex === index ? "active" : ""}`}>{activeTileIndex === index && <span className="beat-cue-ring" key={`cue-${activeCellId}`} aria-hidden="true" />}{renderPinyinText(tile)}</div>)}
           </div>
         </div>
-        {showDebug && <aside className="beat-debug" aria-live="polite">t {mediaTime.toFixed(3)} | {timeline.phase} | r{timeline.round} | {timeline.activeCue ? timeline.activeCue.cellIndex + 1 : "-"} | {currentPool.source}{coverageSnapshot && <> | pool {coverageSnapshot.poolSize} | remaining {coverageSnapshot.remainingCount} | used {coverageSnapshot.usedCount} | cycle {coverageSnapshot.cycleNumber}</>}</aside>}
+        {showDebug && <aside className="beat-debug" aria-live="polite">t {mediaTime.toFixed(3)} | {timeline.phase} | r{timeline.round} | {timeline.activeCue ? timeline.activeCue.cellIndex + 1 : "-"} | {currentPool.source}{coverageSnapshot && <> | pool {coverageSnapshot.poolSize} | remaining {coverageSnapshot.remainingCount} | used {coverageSnapshot.usedCount} | cycle {coverageSnapshot.cycleNumber}{coverageSnapshot.familyDistribution && <> | families {Object.entries(coverageSnapshot.familyDistribution).map(([family, count]) => `${family}:${count}`).join(" ")}</>}{coverageSnapshot.toneDistribution && <> | tones {Object.entries(coverageSnapshot.toneDistribution).map(([tone, count]) => `${tone}:${count}`).join(" ")}</>}</>}</aside>}
         <footer className="beat-controls">
           {status === "ready" && <button className="beat-start-button" onClick={() => startReferencePlayback(true)}>{copy.start}</button>}
           {status === "running" && <button onClick={pauseRound}>{copy.pause}</button>}
