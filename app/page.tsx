@@ -508,7 +508,7 @@ function AutoFitText({
 function FitCardTitle({ children, contentKey }: { children: React.ReactNode; contentKey: string }) {
   return (
     <span className="final-category-title-area">
-      <AutoFitText className="final-category-title" contentKey={contentKey} maxSize={38} minSize={24}>
+      <AutoFitText className="final-category-title" contentKey={contentKey} maxSize={28} minSize={20}>
         {children}
       </AutoFitText>
     </span>

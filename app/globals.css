@@ -17310,16 +17310,22 @@ body.presentation-open {
   }
 }
 
-/* Finals: the title and count own separate header columns. */
+/* Finals: English titles such as "Three-Part Finals" are longer than the
+   Chinese and Korean labels. Keep the count in its own header column so every
+   locale gets the same safe layout instead of relying on title length. */
 .custom-main-card .final-category-card {
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 18px;
+  gap: 14px;
+  padding: 22px 22px 18px;
 }
 
 .custom-main-card .final-category-card > .final-category-card-header {
-  grid-template-columns: minmax(0, 1fr) 48px;
+  position: relative;
+  min-height: 56px;
+  grid-template-columns: minmax(0, 1fr) 44px;
   gap: 12px;
   align-items: start;
+  margin: 0;
 }
 
 .custom-main-card .final-category-card > .final-category-card-header > .final-category-title-area {
@@ -17330,20 +17336,32 @@ body.presentation-open {
 
 .custom-main-card .final-category-card .final-category-title {
   display: block;
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   min-width: 0;
   color: #263444;
+  text-align: left;
   font-weight: 900;
-  line-height: 1.06;
+  line-height: 1.12;
   letter-spacing: 0;
   white-space: nowrap;
 }
 
 .custom-main-card .final-category-card > .final-category-card-header > .final-count {
-  width: 48px;
-  min-width: 48px;
-  height: 48px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  font-size: 16px;
+  line-height: 1;
+  justify-self: end;
+  align-self: start;
+}
+
+.custom-main-card .final-category-card .final-items {
+  text-align: left;
 }
 
 /* Presentation toolbar and scale controls apply only to the standalone portal. */
