@@ -6,7 +6,13 @@ import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
 import { pinyinRhythmReference } from "./pinyin-rhythm-reference-cues";
 
+// Course content is authored in these three languages.  The interface can be
+// shown in more locales without changing the Chinese target content or pinyin.
 type Language = "zh" | "ko" | "en";
+type UiLocale = Language | "ja" | "es" | "fr";
+const uiLocaleToContentLanguage = (locale: UiLocale): Language => locale === "zh" || locale === "ko" ? locale : "en";
+const supportedUiLocales: UiLocale[] = ["zh", "en", "ko", "ja", "es", "fr"];
+const isUiLocale = (value: string | null): value is UiLocale => Boolean(value && supportedUiLocales.includes(value as UiLocale));
 type Section = "learn" | "practice" | "progress";
 type LessonKind =
   | "knowIntro"
@@ -2295,6 +2301,29 @@ const navText = {
   },
 };
 
+// UI strings are intentionally separate from the language of the Chinese
+// material. Existing lesson records continue to carry Chinese/Korean/English
+// learning translations; the interface can switch independently.
+const uiCopy: Record<UiLocale, typeof copy.en> = {
+  zh: copy.zh,
+  en: copy.en,
+  ko: copy.ko,
+  ja: { ...copy.en, appName: "中国語ピンインオンライン学習", learn: "学ぶ", practice: "練習", progress: "学習の進捗", signIn: "ログイン", signOut: "ログアウト", back: "戻る", replay: "もう一度見る", rules: "ルール", speak: "音声を再生", checkAnswer: "答えを確認", correct: "正解", wrong: "もう一度", time: "時間", errors: "間違い", accuracy: "正確さ", mode: "モード", guest: "ゲストモード" },
+  es: { ...copy.en, appName: "Aprendizaje de pinyin chino", learn: "Aprender", practice: "Practicar", progress: "Progreso general", signIn: "Iniciar sesión", signOut: "Cerrar sesión", back: "Volver", replay: "Repetir", rules: "Reglas", speak: "Reproducir audio", checkAnswer: "Comprobar", correct: "Correcto", wrong: "Inténtalo de nuevo", time: "Tiempo", errors: "Errores", accuracy: "Precisión", mode: "Modo", guest: "Modo invitado" },
+  fr: { ...copy.en, appName: "Apprendre le pinyin chinois", learn: "Apprendre", practice: "S'entraîner", progress: "Progression globale", signIn: "Se connecter", signOut: "Se déconnecter", back: "Retour", replay: "Rejouer", rules: "Règles", speak: "Lire l'audio", checkAnswer: "Vérifier", correct: "Correct", wrong: "Réessayer", time: "Temps", errors: "Erreurs", accuracy: "Précision", mode: "Mode", guest: "Mode invité" },
+};
+
+const uiNavText: Record<UiLocale, typeof navText.en> = {
+  zh: navText.zh,
+  en: navText.en,
+  ko: navText.ko,
+  ja: { ...navText.en, learn: "学ぶ", practice: "練習", know: "知る", read: "読む", spell: "つづる", speak: "話す", rules: "ルール", initials: "声母", finals: "韻母", neutralTone: "軽声", toneSandhi: "声調変化", practiceListen: "聞く", practiceRead: "読む", practiceSpeak: "話す", practiceWrite: "書く", practicePlay: "遊ぶ", loanword: "音訳語チャレンジ", tongueTwister: "早口言葉", daily: "日常表現", intro: "自己紹介", typing: "タイピング練習", quests: "デイリークエスト", viewAll: "すべて見る" },
+  es: { ...navText.en, learn: "Aprender", practice: "Practicar", know: "Conocer", read: "Leer", spell: "Deletrear", speak: "Hablar", rules: "Reglas", initials: "Iniciales", finals: "Finales", neutralTone: "Tono neutro", toneSandhi: "Cambios tonales", practiceListen: "Escuchar", practiceRead: "Leer", practiceSpeak: "Hablar", practiceWrite: "Escribir", practicePlay: "Jugar", loanword: "Reto de préstamos", tongueTwister: "Trabalenguas", daily: "Frases diarias", intro: "Presentación", typing: "Práctica de escritura", quests: "Misiones diarias", viewAll: "Ver todo" },
+  fr: { ...navText.en, learn: "Apprendre", practice: "S'entraîner", know: "Découvrir", read: "Lire", spell: "Épeler", speak: "Parler", rules: "Règles", initials: "Initiales", finals: "Finales", neutralTone: "Ton neutre", toneSandhi: "Changement tonal", practiceListen: "Écouter", practiceRead: "Lire", practiceSpeak: "Parler", practiceWrite: "Écrire", practicePlay: "Jouer", loanword: "Défi des mots empruntés", tongueTwister: "Virelangues", daily: "Phrases quotidiennes", intro: "Présentation", typing: "Exercice de saisie", quests: "Défis quotidiens", viewAll: "Tout voir" },
+};
+
+const localeNativeNames: Record<UiLocale, string> = { zh: "中文", en: "English", ko: "한국어", ja: "日本語", es: "Español", fr: "Français" };
+
 const presentationUi: Record<Language, {
   enter: string;
   exit: string;
@@ -4433,48 +4462,52 @@ function RhythmRulesDemo({ language, replayKey, muted }: { language: Language; r
   );
 }
 
-function GameRules({ title, summary, steps, demo, language, startLabel, closeLabel = "Close", demoLabel = "Demo", replayLabel = "Replay demo", onStart, onClose }: { title: string; summary?: string; steps: string[]; demo: RuleDemoType; language: Language; startLabel: string; closeLabel?: string; demoLabel?: string; replayLabel?: string; onStart: () => void; onClose: () => void }) {
+function GameRules({ title, summary, steps, demo, locale, startLabel, closeLabel, demoLabel, replayLabel, onStart, onClose }: { title: string; summary?: string; steps: string[]; demo: RuleDemoType; locale: UiLocale; startLabel: string; closeLabel?: string; demoLabel?: string; replayLabel?: string; onStart: () => void; onClose: () => void }) {
   const [replayKey, setReplayKey] = useState(0);
   const [demoMuted, setDemoMuted] = useState(false);
+  const ui = gameRulesCopy[locale];
+  const contentLanguage = uiLocaleToContentLanguage(locale);
   const replay = () => setReplayKey((value) => value + 1);
   return (
-    <div className="game-rules-overlay" role="dialog" aria-modal="true" aria-label={`${title} 规则`}>
+    <div className="game-rules-overlay" role="dialog" aria-modal="true" aria-label={`${title} ${uiCopy[locale].rules}`}>
       <section className="game-rules-card game-rules-standard">
         <header className="game-rules-header">
           <div><h3>{title}</h3>{summary && <p className="game-rules-summary">{summary}</p>}</div>
           <button className="game-rules-close" onClick={onClose} aria-label={closeLabel}>×</button>
         </header>
         <main className="game-rules-main">
-          <section className="game-rules-steps" aria-label="Steps">
+          <section className="game-rules-steps" aria-label={ui.steps}>
             {steps.map((item, index) => <article className="game-rules-step" key={item}><i>{index + 1}</i><span>{item}</span></article>)}
           </section>
           <section className="game-rules-preview">
-            <div className="game-rules-preview-heading"><h4>{demoLabel}</h4><div><button className="game-rules-sound-toggle" onClick={() => setDemoMuted((value) => !value)} aria-label={demoMuted ? "Sound off" : "Sound on"}>{demoMuted ? "🔇" : "🔊"}</button><button onClick={replay}>↻ {replayLabel}</button></div></div>
+            <div className="game-rules-preview-heading"><h4>{demoLabel ?? ui.demo}</h4><div><button className="game-rules-sound-toggle" onClick={() => setDemoMuted((value) => !value)} aria-label={demoMuted ? ui.soundOn : ui.soundOff}>{demoMuted ? "🔇" : "🔊"}</button><button onClick={replay}>↻ {replayLabel ?? ui.replay}</button></div></div>
             {demo === "beat"
-              ? <RhythmRulesDemo language={language} replayKey={replayKey} muted={demoMuted} />
+              ? <RhythmRulesDemo language={contentLanguage} replayKey={replayKey} muted={demoMuted} />
               : <GameRulesDemoStage demo={demo} step={0} detail={steps[0] ?? ""} replayKey={replayKey} />}
           </section>
         </main>
-        <footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{startLabel}</button><button className="game-rules-cancel" onClick={onClose}>{closeLabel}</button></footer>
+        <footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{startLabel}</button><button className="game-rules-cancel" onClick={onClose}>{closeLabel ?? ui.close}</button></footer>
       </section>
     </div>
   );
 }
 
-const typingRulesConfig: Record<TypingMode, {
+type TypingRulesModeCopy = {
   label: string;
   title: string;
   subtitle: string;
-  steps: Array<{ title: string; detail: string; zh: string }>;
-}> = {
+  steps: Array<{ title: string; detail: string }>;
+};
+
+const typingRulesEnglish: Record<TypingMode, TypingRulesModeCopy> = {
   beginner: {
     label: "Beginner",
     title: "Beginner",
     subtitle: "See the picture or hear the audio, then complete the pinyin with tones.",
     steps: [
-      { title: "Look and listen", detail: "See a picture or hear the audio clue.", zh: "看图或听音" },
-      { title: "Choose tones", detail: "The base pinyin is provided. Choose the correct tone for each syllable.", zh: "给每个音节补上正确声调" },
-      { title: "Finish the answer", detail: "Complete the full pinyin, check the answer, and continue.", zh: "完成拼音后提交" },
+      { title: "Look and listen", detail: "See a picture or hear the audio clue." },
+      { title: "Choose tones", detail: "The base pinyin is provided. Choose the correct tone for each syllable." },
+      { title: "Finish the answer", detail: "Complete the full pinyin, check the answer, and continue." },
     ],
   },
   intermediate: {
@@ -4482,9 +4515,9 @@ const typingRulesConfig: Record<TypingMode, {
     title: "Intermediate",
     subtitle: "Use the picture or audio clue to type the full pinyin by yourself.",
     steps: [
-      { title: "Read the clue", detail: "See a picture and/or hear the audio.", zh: "看图或听音判断内容" },
-      { title: "Type full pinyin", detail: "Enter the complete pinyin without pre-filled syllables.", zh: "自己输入完整拼音" },
-      { title: "Submit and check", detail: "Check your spelling, then move to the next item.", zh: "提交后查看正误" },
+      { title: "Read the clue", detail: "See a picture and/or hear the audio." },
+      { title: "Type full pinyin", detail: "Enter the complete pinyin without pre-filled syllables." },
+      { title: "Submit and check", detail: "Check your spelling, then move to the next item." },
     ],
   },
   advanced: {
@@ -4492,11 +4525,68 @@ const typingRulesConfig: Record<TypingMode, {
     title: "Advanced",
     subtitle: "Listen only and type the pinyin within the time limit.",
     steps: [
-      { title: "Listen only", detail: "No picture support. Listen carefully to the audio.", zh: "只听音" },
-      { title: "Type under time pressure", detail: "Enter the full pinyin while the timer is running.", zh: "限时输入完整拼音" },
-      { title: "Accuracy + speed", detail: "Correct and fast answers help you finish the round.", zh: "兼顾速度与正确率" },
+      { title: "Listen only", detail: "No picture support. Listen carefully to the audio." },
+      { title: "Type under time pressure", detail: "Enter the full pinyin while the timer is running." },
+      { title: "Accuracy + speed", detail: "Correct and fast answers help you finish the round." },
     ],
   },
+};
+
+const typingRulesCopy: Record<UiLocale, {
+  title: string;
+  demo: string;
+  replay: string;
+  close: string;
+  start: string;
+  level: string;
+  chooseTone: string;
+  correct: string;
+  playDemoAudio: string;
+  toneInput: string;
+  toneLegend: string;
+  umlautInput: string;
+  joinedSyllables: string;
+  modes: Record<TypingMode, TypingRulesModeCopy>;
+}> = {
+  en: { title: "Typing Practice", demo: "Demo", replay: "Replay demo", close: "Close", start: "Start", level: "Practice level", chooseTone: "Choose tones", correct: "Correct", playDemoAudio: "Play demo audio", toneInput: "Tone input", toneLegend: "1 = first tone · 2 = second tone · 3 = third tone · 4 = fourth tone · 0 = neutral tone", umlautInput: "Type v for ü.", joinedSyllables: "Write multiple syllables together: zhong1guo2ren2 → zhōngguórén", modes: typingRulesEnglish },
+  zh: { title: "打字练习", demo: "演示", replay: "重播演示", close: "关闭", start: "开始", level: "练习级别", chooseTone: "选择声调", correct: "正确", playDemoAudio: "播放演示音频", toneInput: "声调输入", toneLegend: "1 = 一声 · 2 = 二声 · 3 = 三声 · 4 = 四声 · 0 = 轻声", umlautInput: "ü 输入为 v。", joinedSyllables: "多音节连写：zhong1guo2ren2 → zhōngguórén", modes: {
+    beginner: { label: "初级", title: "初级", subtitle: "看图或听音后，完成拼音声调。", steps: [{ title: "看图或听音", detail: "通过图片或音频确认词语。" }, { title: "选择声调", detail: "为每个音节选择正确声调。" }, { title: "完成答案", detail: "完成整词拼音并查看结果。" }] },
+    intermediate: { label: "中级", title: "中级", subtitle: "看图或听音后，自己输入完整拼音。", steps: [{ title: "查看线索", detail: "看图片和/或听音频。" }, { title: "输入完整拼音", detail: "不提供预填音节，自己输入完整拼音。" }, { title: "提交并检查", detail: "检查拼写后进入下一题。" }] },
+    advanced: { label: "高级", title: "高级", subtitle: "只听音频，在限时内输入拼音。", steps: [{ title: "只听音", detail: "没有图片提示，请仔细听音频。" }, { title: "限时输入", detail: "在倒计时内输入完整拼音。" }, { title: "检查准确与速度", detail: "又快又准地完成练习。" }] },
+  } },
+  ko: { title: "타이핑 연습", demo: "데모", replay: "데모 다시 보기", close: "닫기", start: "시작", level: "연습 단계", chooseTone: "성조를 선택하세요", correct: "정답", playDemoAudio: "데모 음성 재생", toneInput: "성조 입력", toneLegend: "1 = 1성 · 2 = 2성 · 3 = 3성 · 4 = 4성 · 0 = 경성", umlautInput: "ü는 v로 입력합니다.", joinedSyllables: "여러 음절은 붙여 씁니다: zhong1guo2ren2 → zhōngguórén", modes: {
+    beginner: { label: "초급", title: "초급", subtitle: "그림이나 음성을 확인하고 성조를 완성하세요.", steps: [{ title: "보고 듣기", detail: "그림을 보거나 음성을 들어 단어를 확인하세요." }, { title: "성조 선택하기", detail: "각 음절에 맞는 성조를 선택하세요." }, { title: "정답 완성하기", detail: "전체 병음을 완성하고 정답을 확인하세요." }] },
+    intermediate: { label: "중급", title: "중급", subtitle: "그림이나 음성을 확인한 후 완전한 병음을 직접 입력하세요.", steps: [{ title: "단서 확인하기", detail: "그림을 보거나 음성을 들어 내용을 판단하세요." }, { title: "전체 병음 입력하기", detail: "제시된 병음 없이 직접 완전한 병음을 입력하세요." }, { title: "제출하고 확인하기", detail: "철자를 확인한 후 다음 문제로 이동하세요." }] },
+    advanced: { label: "고급", title: "고급", subtitle: "음성만 듣고 제한 시간 안에 병음을 입력하세요.", steps: [{ title: "음성만 듣기", detail: "그림 없이 음성만 듣습니다." }, { title: "제한 시간 안에 입력하기", detail: "시간 안에 완전한 병음을 입력하세요." }, { title: "정확도와 속도 확인하기", detail: "정확하고 빠르게 문제를 완성하세요." }] },
+  } },
+  ja: { title: "タイピング練習", demo: "デモ", replay: "デモをもう一度見る", close: "閉じる", start: "スタート", level: "練習レベル", chooseTone: "声調を選ぶ", correct: "正解", playDemoAudio: "デモ音声を再生", toneInput: "声調入力", toneLegend: "1 = 第1声 · 2 = 第2声 · 3 = 第3声 · 4 = 第4声 · 0 = 軽声", umlautInput: "ü は v で入力します。", joinedSyllables: "複数音節は続けて入力します: zhong1guo2ren2 → zhōngguórén", modes: {
+    beginner: { label: "初級", title: "初級", subtitle: "絵や音声を確認して、声調を完成させましょう。", steps: [{ title: "見る・聞く", detail: "絵を見るか音声を聞いて単語を確認します。" }, { title: "声調を選ぶ", detail: "各音節に正しい声調を選びます。" }, { title: "答えを完成", detail: "完全なピンインを作り、答えを確認します。" }] },
+    intermediate: { label: "中級", title: "中級", subtitle: "絵や音声を確認し、完全なピンインを入力します。", steps: [{ title: "手がかりを確認", detail: "絵や音声で内容を確認します。" }, { title: "完全なピンインを入力", detail: "表示された音節なしで入力します。" }, { title: "提出して確認", detail: "つづりを確認して次へ進みます。" }] },
+    advanced: { label: "上級", title: "上級", subtitle: "音声だけを聞き、制限時間内にピンインを入力します。", steps: [{ title: "音声だけを聞く", detail: "絵の助けなしで注意して聞きます。" }, { title: "制限時間内に入力", detail: "時間内に完全なピンインを入力します。" }, { title: "正確さと速さ", detail: "正確かつ速く練習を終えます。" }] },
+  } },
+  es: { title: "Práctica de escritura", demo: "Demostración", replay: "Repetir demostración", close: "Cerrar", start: "Empezar", level: "Nivel de práctica", chooseTone: "Elige los tonos", correct: "Correcto", playDemoAudio: "Reproducir audio de demostración", toneInput: "Entrada de tonos", toneLegend: "1 = primer tono · 2 = segundo tono · 3 = tercer tono · 4 = cuarto tono · 0 = tono neutro", umlautInput: "Escribe v para ü.", joinedSyllables: "Escribe las sílabas juntas: zhong1guo2ren2 → zhōngguórén", modes: {
+    beginner: { label: "Inicial", title: "Inicial", subtitle: "Mira la imagen o escucha el audio y completa los tonos.", steps: [{ title: "Mira y escucha", detail: "Usa la imagen o el audio para reconocer la palabra." }, { title: "Elige los tonos", detail: "Elige el tono correcto para cada sílaba." }, { title: "Completa la respuesta", detail: "Completa el pinyin y comprueba la respuesta." }] },
+    intermediate: { label: "Intermedio", title: "Intermedio", subtitle: "Usa la imagen o el audio para escribir el pinyin completo.", steps: [{ title: "Revisa la pista", detail: "Mira una imagen y/o escucha el audio." }, { title: "Escribe el pinyin completo", detail: "Introduce todo el pinyin sin sílabas ya escritas." }, { title: "Envía y comprueba", detail: "Revisa la ortografía y pasa al siguiente ejercicio." }] },
+    advanced: { label: "Avanzado", title: "Avanzado", subtitle: "Escucha solo el audio y escribe pinyin antes de que termine el tiempo.", steps: [{ title: "Solo escucha", detail: "No hay imagen: escucha atentamente el audio." }, { title: "Escribe con tiempo limitado", detail: "Introduce el pinyin completo mientras corre el temporizador." }, { title: "Precisión y velocidad", detail: "Completa la ronda con precisión y rapidez." }] },
+  } },
+  fr: { title: "Exercice de saisie", demo: "Démonstration", replay: "Rejouer la démonstration", close: "Fermer", start: "Commencer", level: "Niveau d'exercice", chooseTone: "Choisir les tons", correct: "Correct", playDemoAudio: "Lire l'audio de démonstration", toneInput: "Saisie des tons", toneLegend: "1 = premier ton · 2 = deuxième ton · 3 = troisième ton · 4 = quatrième ton · 0 = ton neutre", umlautInput: "Tapez v pour ü.", joinedSyllables: "Saisissez les syllabes sans espace : zhong1guo2ren2 → zhōngguórén", modes: {
+    beginner: { label: "Débutant", title: "Débutant", subtitle: "Regardez l'image ou écoutez l'audio, puis complétez les tons.", steps: [{ title: "Regarder et écouter", detail: "Utilisez l'image ou l'audio pour identifier le mot." }, { title: "Choisir les tons", detail: "Choisissez le ton correct pour chaque syllabe." }, { title: "Terminer la réponse", detail: "Complétez le pinyin et vérifiez la réponse." }] },
+    intermediate: { label: "Intermédiaire", title: "Intermédiaire", subtitle: "Utilisez l'image ou l'audio pour saisir le pinyin complet.", steps: [{ title: "Observer l'indice", detail: "Regardez une image et/ou écoutez l'audio." }, { title: "Saisir le pinyin complet", detail: "Saisissez tout le pinyin sans syllabes préremplies." }, { title: "Envoyer et vérifier", detail: "Vérifiez l'orthographe, puis passez à la question suivante." }] },
+    advanced: { label: "Avancé", title: "Avancé", subtitle: "Écoutez uniquement l'audio et saisissez le pinyin dans le temps imparti.", steps: [{ title: "Écouter seulement", detail: "Sans image, écoutez attentivement l'audio." }, { title: "Saisir dans le temps", detail: "Entrez le pinyin complet avant la fin du temps." }, { title: "Précision et vitesse", detail: "Terminez avec précision et rapidité." }] },
+  } },
+};
+
+const gameRulesCopy: Record<UiLocale, {
+  close: string; demo: string; replay: string; start: string; steps: string; soundOn: string; soundOff: string;
+  rhythm: { title: string; summary: string; steps: string[] };
+  poison: { title: string; summary: string; steps: Array<[string, string]> };
+}> = {
+  zh: { close: "关闭", demo: "演示", replay: "重播演示", start: "开始", steps: "步骤", soundOn: "打开声音", soundOff: "关闭声音", rhythm: { title: "拼音节奏挑战", summary: "跟着高亮格子的顺序读拼音。", steps: ["先看一轮节奏提示", "记住格子的位置和顺序", "跟着节拍完成一轮"] }, poison: { title: "女巫的拼音毒药", summary: "轮流选拼音，小心毒药。", steps: [["① 藏毒药", "系统偷偷藏好毒药"], ["② 轮流选择", "读出拼音，再选择一格"], ["③ 踩中毒药", "踩中毒药的玩家淘汰"], ["④ 获胜", "最后留下的玩家获胜"]] } },
+  en: { close: "Close", demo: "Demo", replay: "Replay demo", start: "Start", steps: "Steps", soundOn: "Sound on", soundOff: "Sound off", rhythm: { title: "Pinyin Beat Challenge", summary: "Read each pinyin tile in the highlighted order.", steps: ["Watch one beat preview", "Remember the tile order", "Complete one round to the beat"] }, poison: { title: "Pinyin Poison", summary: "Choose carefully. Avoid the poison.", steps: [["① Hide the poison", "The system secretly hides the poison."], ["② Take turns", "Read a pinyin tile and choose it."], ["③ Poison = eliminated", "Choose a poison tile and you are out."], ["④ Last player wins", "The last player remaining wins."]] } },
+  ko: { close: "닫기", demo: "데모", replay: "데모 다시 보기", start: "시작", steps: "단계", soundOn: "소리 켜기", soundOff: "소리 끄기", rhythm: { title: "병음 리듬 챌린지", summary: "강조된 칸의 순서에 맞춰 병음을 읽어요.", steps: ["먼저 한 번의 박자 안내를 봐요", "칸의 위치와 순서를 기억해요", "박자에 맞춰 한 라운드를 완성해요"] }, poison: { title: "마녀의 병음 독약", summary: "번갈아 병음을 고르고 독약을 피하세요.", steps: [["① 독약 숨기기", "시스템이 몰래 독약을 숨겨요"], ["② 차례대로 고르기", "병음을 읽고 한 칸을 골라요"], ["③ 독약을 고르면 탈락", "독약 칸을 고르면 탈락해요"], ["④ 마지막 플레이어가 승리", "마지막까지 남은 플레이어가 이겨요"]] } },
+  ja: { close: "閉じる", demo: "デモ", replay: "デモをもう一度見る", start: "スタート", steps: "手順", soundOn: "音声オン", soundOff: "音声オフ", rhythm: { title: "ピンイン・リズムチャレンジ", summary: "ハイライトされた順にピンインを読みます。", steps: ["まずリズムの見本を見ます", "マスの位置と順序を覚えます", "拍に合わせて1ラウンドを完成します"] }, poison: { title: "魔女のピンイン毒薬", summary: "順番にピンインを選び、毒薬を避けましょう。", steps: [["① 毒薬を隠す", "システムが毒薬をこっそり隠します。"], ["② 順番に選ぶ", "ピンインを読んでマスを選びます。"], ["③ 毒薬を選ぶ", "毒薬のマスを選ぶと脱落します。"], ["④ 勝利", "最後まで残った人が勝ちます。"]] } },
+  es: { close: "Cerrar", demo: "Demostración", replay: "Repetir demostración", start: "Empezar", steps: "Pasos", soundOn: "Activar sonido", soundOff: "Silenciar", rhythm: { title: "Reto de ritmo de pinyin", summary: "Lee cada ficha de pinyin en el orden resaltado.", steps: ["Mira una muestra del ritmo", "Recuerda la posición y el orden", "Completa una ronda al ritmo"] }, poison: { title: "Veneno de pinyin", summary: "Elige con cuidado. Evita el veneno.", steps: [["① Esconde el veneno", "El sistema esconde el veneno en secreto."], ["② Turnos", "Lee una ficha de pinyin y elige una."], ["③ Veneno = eliminado", "Si eliges veneno, quedas eliminado."], ["④ Gana el último", "Gana la última persona que queda."]] } },
+  fr: { close: "Fermer", demo: "Démonstration", replay: "Rejouer la démonstration", start: "Commencer", steps: "Étapes", soundOn: "Activer le son", soundOff: "Couper le son", rhythm: { title: "Défi de rythme du pinyin", summary: "Lisez chaque carte de pinyin dans l'ordre mis en évidence.", steps: ["Regardez un aperçu du rythme", "Mémorisez la position et l'ordre", "Terminez un tour en rythme"] }, poison: { title: "Poison du pinyin", summary: "Choisissez avec soin. Évitez le poison.", steps: [["① Cacher le poison", "Le système cache le poison en secret."], ["② Jouer à tour de rôle", "Lisez une case de pinyin et choisissez-la."], ["③ Poison = éliminé", "Choisir une case empoisonnée vous élimine."], ["④ Le dernier gagne", "La dernière personne restante gagne."]] } },
 };
 
 const typingDemoAudio: Record<TypingMode, string> = {
@@ -4505,33 +4595,34 @@ const typingDemoAudio: Record<TypingMode, string> = {
   advanced: "zhōng guó rén",
 };
 
-function TypingRulesDemo({ level, step, onPlayAudio }: { level: TypingMode; step: number; onPlayAudio: () => void }) {
+function TypingRulesDemo({ locale, level, step, onPlayAudio }: { locale: UiLocale; level: TypingMode; step: number; onPlayAudio: () => void }) {
+  const copy = typingRulesCopy[locale];
   const isBeginner = level === "beginner";
   const isIntermediate = level === "intermediate";
   const typedText = isIntermediate ? "ping2guo3" : "zhong1guo2ren2";
   const answer = isBeginner ? "mǎ" : isIntermediate ? "píngguǒ" : "zhōngguórén";
   return (
-    <div className={`typing-rules-demo typing-rules-demo-${level}`} data-step={step} aria-label={`${typingRulesConfig[level].label} demo`}>
+    <div className={`typing-rules-demo typing-rules-demo-${level}`} data-step={step} aria-label={`${copy.modes[level].label} ${copy.demo}`}>
       <div className="typing-demo-screen">
         <div className="typing-demo-topline">
-          <span className="typing-demo-level">{typingRulesConfig[level].label}</span>
+          <span className="typing-demo-level">{copy.modes[level].label}</span>
           {level === "advanced" && <span className="typing-demo-timer"><i /> 12s</span>}
         </div>
         <div className="typing-demo-body">
           {level !== "advanced" && <span className="typing-demo-clue">{isBeginner ? "🔤" : "🍎"}</span>}
-          <button className="typing-demo-audio" type="button" onClick={onPlayAudio} aria-label="播放演示音频">🔊</button>
-          {isBeginner && <div className="typing-demo-tone-word"><b>ma</b><span>选择声调</span><div><i>1</i><i>2</i><i className="selected">3</i><i>4</i><i>0</i></div></div>}
+          <button className="typing-demo-audio" type="button" onClick={onPlayAudio} aria-label={copy.playDemoAudio}>🔊</button>
+          {isBeginner && <div className="typing-demo-tone-word"><b>ma</b><span>{copy.chooseTone}</span><div><i>1</i><i>2</i><i className="selected">3</i><i>4</i><i>0</i></div></div>}
           {isIntermediate && <div className="typing-demo-input"><span>{typedText}</span><i /></div>}
           {level === "advanced" && <div className="typing-demo-input"><span>{typedText}</span><i /></div>}
         </div>
-        <div className="typing-demo-result"><span>{answer}</span><b>✓ Correct</b></div>
+        <div className="typing-demo-result"><span>{answer}</span><b>✓ {copy.correct}</b></div>
       </div>
     </div>
   );
 }
 
-function TypingRulesModal({ language, level, onLevelChange, onPlayDemo, onStart, onClose }: {
-  language: Language;
+function TypingRulesModal({ locale, level, onLevelChange, onPlayDemo, onStart, onClose }: {
+  locale: UiLocale;
   level: TypingMode;
   onLevelChange: (level: TypingMode) => void;
   onPlayDemo: (pinyin: string) => void;
@@ -4540,7 +4631,8 @@ function TypingRulesModal({ language, level, onLevelChange, onPlayDemo, onStart,
 }) {
   const [step, setStep] = useState(0);
   const [replayKey, setReplayKey] = useState(0);
-  const config = typingRulesConfig[level];
+  const copy = typingRulesCopy[locale];
+  const config = copy.modes[level];
   const replay = () => {
     setStep(0);
     setReplayKey((value) => value + 1);
@@ -4557,47 +4649,44 @@ function TypingRulesModal({ language, level, onLevelChange, onPlayDemo, onStart,
     return () => timers.forEach(window.clearTimeout);
   }, [level, replayKey]);
 
-  const demoLabel = language === "zh" ? "演示" : language === "ko" ? "데모" : "Demo";
-  const replayLabel = language === "zh" ? "重播演示" : language === "ko" ? "데모 다시 보기" : "Replay demo";
-  const closeLabel = language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close";
   return (
-    <div className="typing-rules-overlay" role="dialog" aria-modal="true" aria-label="Typing Practice rules">
+    <div className="typing-rules-overlay" role="dialog" aria-modal="true" aria-label={`${copy.title} ${uiCopy[locale].rules}`}>
       <section className="typing-rules-modal">
         <header>
-          <div><h3>Typing Practice</h3><p>{config.subtitle}</p></div>
-          <button className="typing-rules-close" onClick={onClose} aria-label={closeLabel}>×</button>
+          <div><h3>{copy.title}</h3><p>{config.subtitle}</p></div>
+          <button className="typing-rules-close" onClick={onClose} aria-label={copy.close}>×</button>
         </header>
-        <div className="typing-rules-tabs" role="tablist" aria-label="Practice level">
-          {(Object.keys(typingRulesConfig) as TypingMode[]).map((item) => <button key={item} className={item === level ? "active" : ""} onClick={() => onLevelChange(item)} role="tab" aria-selected={item === level}>{typingRulesConfig[item].label}</button>)}
+        <div className="typing-rules-tabs" role="tablist" aria-label={copy.level}>
+          {(Object.keys(typingRulesEnglish) as TypingMode[]).map((item) => <button key={item} className={item === level ? "active" : ""} onClick={() => onLevelChange(item)} role="tab" aria-selected={item === level}>{copy.modes[item].label}</button>)}
         </div>
         <div className="typing-rules-main">
           <section className="typing-rules-copy">
             <h4>{config.title}</h4>
             <div className="typing-rules-steps">
               {config.steps.map((item, index) => <button key={item.title} className={step === index ? "active" : ""} onClick={() => setStep(index)}>
-                <i>{index + 1}</i><span><strong>{item.title}</strong><small>{item.detail}</small>{language === "zh" && <em>{item.zh}</em>}</span>
+                <i>{index + 1}</i><span><strong>{item.title}</strong><small>{item.detail}</small></span>
               </button>)}
             </div>
-            <section className="typing-tone-input-rule" aria-label="声调输入">
-              <strong>声调输入</strong>
-              <p><b>1</b> = 一声 <b>2</b> = 二声 <b>3</b> = 三声 <b>4</b> = 四声 <b>0</b> = 轻声</p>
-              <p><b>v</b> = ü</p>
+            <section className="typing-tone-input-rule" aria-label={copy.toneInput}>
+              <strong>{copy.toneInput}</strong>
+              <p>{copy.toneLegend}</p>
+              <p>{copy.umlautInput}</p>
               <small>ma1 → mā　ma3 → mǎ　ma0 → ma　nv3 → nǚ</small>
-              <small>多音节连写：zhong1guo2ren2 → zhōngguórén</small>
+              <small>{copy.joinedSyllables}</small>
             </section>
           </section>
           <section className="typing-rules-preview">
-            <div className="typing-rules-preview-heading"><h4>{demoLabel}</h4><button onClick={replay}>↻ {replayLabel}</button></div>
-            <TypingRulesDemo level={level} step={step} onPlayAudio={() => onPlayDemo(typingDemoAudio[level])} />
+            <div className="typing-rules-preview-heading"><h4>{copy.demo}</h4><button onClick={replay}>↻ {copy.replay}</button></div>
+            <TypingRulesDemo locale={locale} level={level} step={step} onPlayAudio={() => onPlayDemo(typingDemoAudio[level])} />
           </section>
         </div>
-        <footer><button className="typing-rules-start" onClick={() => onStart(level)}>Start {config.label}</button><button className="typing-rules-cancel" onClick={onClose}>{closeLabel}</button></footer>
+        <footer><button className="typing-rules-start" onClick={() => onStart(level)}>{copy.start} {config.label}</button><button className="typing-rules-cancel" onClick={onClose}>{copy.close}</button></footer>
       </section>
     </div>
   );
 }
 
-function PotionRulesModal({ title, language, onStart, onClose }: { title: string; language: Language; onStart: () => void; onClose: () => void }) {
+function PotionRulesModal({ uiLocale, onStart, onClose }: { uiLocale: UiLocale; onStart: () => void; onClose: () => void }) {
   const [demoPhase, setDemoPhase] = useState(0);
   const timers = useRef<number[]>([]);
   const clearTimers = () => { timers.current.forEach(window.clearTimeout); timers.current = []; };
@@ -4610,58 +4699,23 @@ function PotionRulesModal({ title, language, onStart, onClose }: { title: string
     runFullDemo();
     return clearTimers;
   }, []);
-  const content = language === "zh"
-    ? {
-      subtitle: "轮流选拼音，小心毒药。",
-      replay: "重播演示",
-      start: "开始游戏",
-      close: "关闭",
-      steps: [
-        ["① 藏毒药", "系统偷偷藏好毒药"],
-        ["② 轮流选择", "读出拼音，再选择一格"],
-        ["③ 踩中毒药", "踩中毒药的玩家淘汰"],
-        ["④ 获胜", "最后留下的玩家获胜"],
-      ],
-    }
-    : language === "ko"
-      ? {
-        subtitle: "번갈아 병음을 고르고 독약을 피하세요.",
-        replay: "데모 다시 보기",
-        start: "게임 시작",
-        close: "닫기",
-        steps: [
-          ["① 독약 숨기기", "시스템이 몰래 독약을 숨겨요"],
-          ["② 차례대로 고르기", "병음을 읽고 한 칸을 골라요"],
-          ["③ 독약을 고르면 탈락", "독약 칸을 고르면 탈락해요"],
-          ["④ 마지막 플레이어가 승리", "마지막까지 남은 플레이어가 이겨요"],
-        ],
-      }
-      : {
-        subtitle: "Choose carefully. Avoid the poison.",
-        replay: "Replay demo",
-        start: "Start game",
-        close: "Close",
-        steps: [
-          ["① Hide the poison", "The system secretly hides the poison."],
-          ["② Take turns", "Read a pinyin tile and choose it."],
-          ["③ Poison = eliminated", "Choose a poison tile and you are out."],
-          ["④ Last player wins", "The last player remaining wins."],
-        ],
-      };
+  const ui = gameRulesCopy[uiLocale];
+  const content = ui.poison;
+  const language = uiLocaleToContentLanguage(uiLocale);
   return (
-    <div className="game-rules-overlay potion-rules-overlay" role="dialog" aria-modal="true" aria-label={`${title} 规则`}>
+    <div className="game-rules-overlay potion-rules-overlay" role="dialog" aria-modal="true" aria-label={`${content.title} ${uiCopy[uiLocale].rules}`}>
       <section className="potion-rules-card">
-        <header className="potion-rules-header"><div><h3>{title}</h3><p>{content.subtitle}</p></div><div className="potion-rules-header-actions"><button className="game-rules-close" onClick={onClose} aria-label="关闭">×</button></div></header>
+        <header className="potion-rules-header"><div><h3>{content.title}</h3><p>{content.summary}</p></div><div className="potion-rules-header-actions"><button className="game-rules-close" onClick={onClose} aria-label={ui.close}>×</button></div></header>
         <main className="potion-rules-layout">
           <div className="potion-rules-step-list">
             {content.steps.map(([heading, detail]) => <article key={heading}><div><strong>{heading}</strong><p>{detail}</p></div></article>)}
           </div>
           <section className="potion-rules-preview">
-            <div className="potion-rules-preview-heading"><h4>{language === "zh" ? "演示" : language === "ko" ? "데모" : "Demo"}</h4><button onClick={runFullDemo}>↻ {content.replay}</button></div>
+            <div className="potion-rules-preview-heading"><h4>{ui.demo}</h4><button onClick={runFullDemo}>↻ {ui.replay}</button></div>
             <PotionRulesDemo step={4} phase={demoPhase} language={language} />
           </section>
         </main>
-        <footer className="potion-rules-footer"><button className="game-rules-start" onClick={onStart}>{content.start}</button><button className="game-rules-cancel" onClick={onClose}>{content.close}</button></footer>
+        <footer className="potion-rules-footer"><button className="game-rules-start" onClick={onStart}>{ui.start}</button><button className="game-rules-cancel" onClick={onClose}>{ui.close}</button></footer>
       </section>
     </div>
   );
@@ -4702,7 +4756,7 @@ function PotionRulesDemo({ step, phase, language }: { step: 1 | 2 | 3 | 4; phase
   </div>;
 }
 
-function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit: () => void }) {
+function PinyinBeatChallenge({ language, uiLocale, onExit }: { language: Language; uiLocale: UiLocale; onExit: () => void }) {
   const copy = {
     zh: {
       title: "拼音节奏挑战", mode: ["课堂模式", "单人模式"], categories: ["声母", "单韵母", "复韵母", "前鼻韵母", "后鼻韵母", "三拼音节韵母", "整体认读", "声调", "综合"], mixedLabel: "综合内容", mixedContent: { initialsFinals: "声母 / 韵母", syllables: "音节", tonedSyllables: "带声调音节" },
@@ -5021,7 +5075,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
         <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
         <strong>{copy.difficulties[difficultyIndex]} · {roundBpm} {copy.bpm}</strong>
       </header>
-      {rulesOpen && <GameRules title={copy.title} summary={language === "zh" ? "跟着高亮格子的顺序读拼音。" : language === "ko" ? "강조된 칸의 순서에 맞춰 병음을 읽어요." : "Read each pinyin tile in the highlighted order."} steps={language === "zh" ? ["先看一轮节奏提示", "记住格子的位置和顺序", "跟着节拍完成一轮"] : language === "ko" ? ["먼저 한 번의 박자 안내를 봐요", "칸의 위치와 순서를 기억해요", "박자에 맞춰 한 라운드를 완성해요"] : ["Watch one beat preview", "Remember the tile order", "Complete one round to the beat"]} demo="beat" language={language} startLabel={copy.start} closeLabel={language === "zh" ? "关闭" : language === "ko" ? "닫기" : "Close"} demoLabel={language === "zh" ? "演示" : language === "ko" ? "데모" : "Demo"} replayLabel={language === "zh" ? "重播演示" : language === "ko" ? "데모 다시 보기" : "Replay demo"} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") beginSetup(); }} />}
+      {rulesOpen && <GameRules title={gameRulesCopy[uiLocale].rhythm.title} summary={gameRulesCopy[uiLocale].rhythm.summary} steps={gameRulesCopy[uiLocale].rhythm.steps} demo="beat" locale={uiLocale} startLabel={gameRulesCopy[uiLocale].start} closeLabel={gameRulesCopy[uiLocale].close} demoLabel={gameRulesCopy[uiLocale].demo} replayLabel={gameRulesCopy[uiLocale].replay} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") beginSetup(); }} />}
 
       {status === "setup" && <div className="beat-setup">
         <div className="beat-segment" role="group" aria-label={copy.title}>{(["classroom", "solo"] as BeatMode[]).map((item, index) => <button key={item} className={mode === item ? "active" : ""} onClick={() => setMode(item)}>{copy.mode[index]}</button>)}</div>
@@ -5058,7 +5112,7 @@ function PinyinBeatChallenge({ language, onExit }: { language: Language; onExit:
   );
 }
 
-function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Language; onPlayPinyin: (pinyin: string) => void; onExit: () => void }) {
+function PinyinPotionGame({ language, uiLocale, onPlayPinyin, onExit }: { language: Language; uiLocale: UiLocale; onPlayPinyin: (pinyin: string) => void; onExit: () => void }) {
   const copy = {
     zh: {
       title: "女巫的拼音毒药", subtitle: "Pinyin Poison", instruction: "读出格子里的拼音，轮流选择；别吃到对方藏起来的毒药。",
@@ -5317,7 +5371,7 @@ function PinyinPotionGame({ language, onPlayPinyin, onExit }: { language: Langua
           {renderSoundToggle()}
         </div>
       </div>
-      {rulesOpen && <PotionRulesModal title={copy.title} language={language} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
+      {rulesOpen && <PotionRulesModal uiLocale={uiLocale} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (status === "setup") startGame(); }} />}
       {exitConfirm && (
         <div className="potion-exit-confirm" role="dialog" aria-modal="true" aria-label={copy.exitPrompt}>
           <p>{copy.exitPrompt}</p>
@@ -5538,7 +5592,8 @@ function WordSandhiModule({
 }
 
 export default function Home() {
-  const [language, setLanguage] = useState<Language>("zh");
+  const [uiLocale, setUiLocale] = useState<UiLocale>("zh");
+  const language = uiLocaleToContentLanguage(uiLocale);
   const [section, setSection] = useState<Section>("learn");
   const [pinyinZoom, setPinyinZoom] = useState<PinyinZoomState | null>(null);
   const [selectedRuleId, setSelectedRuleId] = useState<RuleDetail["id"]>("i-y");
@@ -5685,8 +5740,8 @@ export default function Home() {
   const [password, setPassword] = useState("");
   const [authMessage, setAuthMessage] = useState("");
 
-  const t = copy[language];
-  const n = navText[language];
+  const t = uiCopy[uiLocale];
+  const n = uiNavText[uiLocale];
   const totalCards = languagePack.initials.items.length + Object.values(languagePack.finals).reduce((sum, finals) => sum + finals.length, 0) + languagePack.specialReadings.length;
   const progressPct = Math.round((learned.length / totalCards) * 100);
   const dailyTaskStatus = {
@@ -5695,18 +5750,26 @@ export default function Home() {
     time: dailyQuest.studySeconds >= 15 * 60,
   };
   const dailyTaskCount = Number(dailyTaskStatus.learned) + Number(dailyTaskStatus.correct) + Number(dailyTaskStatus.time);
-  const dailyQuestCopy = language === "zh"
+  const dailyQuestCopy = uiLocale === "zh"
     ? { title: "每日任务", view: "查看全部", learning: "学习", practice: "练习", time: "学习时间", trophy: "今日奖杯", pending: `还差 ${3 - dailyTaskCount} 个任务`, complete: "今日任务完成！", earned: "获得 1 个奖杯", week: "本周", total: "累计", streak: "天连续学习", close: "关闭", minutes: "分钟" }
-    : language === "ko"
+    : uiLocale === "ko"
       ? { title: "오늘의 과제", view: "전체 보기", learning: "학습", practice: "연습", time: "학습 시간", trophy: "오늘의 트로피", pending: `${3 - dailyTaskCount}개 과제 남음`, complete: "오늘의 과제를 완료했어요!", earned: "트로피 1개를 받았어요", week: "이번 주", total: "누적", streak: "일 연속 학습", close: "닫기", minutes: "분" }
-      : { title: "Daily quests", view: "View all", learning: "Learn", practice: "Practice", time: "Study time", trophy: "Today's trophy", pending: `${3 - dailyTaskCount} task${3 - dailyTaskCount === 1 ? "" : "s"} left`, complete: "Daily quests complete!", earned: "You earned 1 trophy", week: "This week", total: "Total", streak: "day learning streak", close: "Close", minutes: "min" };
+      : uiLocale === "ja"
+        ? { title: "デイリークエスト", view: "すべて見る", learning: "学ぶ", practice: "練習", time: "学習時間", trophy: "今日のトロフィー", pending: `あと ${3 - dailyTaskCount} 件`, complete: "今日のクエストを達成しました！", earned: "トロフィーを1個獲得", week: "今週", total: "合計", streak: "日連続学習", close: "閉じる", minutes: "分" }
+        : uiLocale === "es"
+          ? { title: "Misiones diarias", view: "Ver todo", learning: "Aprender", practice: "Practicar", time: "Tiempo de estudio", trophy: "Trofeo de hoy", pending: `Faltan ${3 - dailyTaskCount} tareas`, complete: "¡Misiones diarias completadas!", earned: "Has ganado 1 trofeo", week: "Esta semana", total: "Total", streak: "días seguidos", close: "Cerrar", minutes: "min" }
+          : uiLocale === "fr"
+            ? { title: "Défis quotidiens", view: "Tout voir", learning: "Apprendre", practice: "S'entraîner", time: "Temps d'étude", trophy: "Trophée du jour", pending: `Il reste ${3 - dailyTaskCount} tâche${3 - dailyTaskCount === 1 ? "" : "s"}`, complete: "Défis quotidiens terminés !", earned: "Vous avez gagné 1 trophée", week: "Cette semaine", total: "Total", streak: "jours consécutifs", close: "Fermer", minutes: "min" }
+            : { title: "Daily quests", view: "View all", learning: "Learn", practice: "Practice", time: "Study time", trophy: "Today's trophy", pending: `${3 - dailyTaskCount} task${3 - dailyTaskCount === 1 ? "" : "s"} left`, complete: "Daily quests complete!", earned: "You earned 1 trophy", week: "This week", total: "Total", streak: "day learning streak", close: "Close", minutes: "min" };
   const bestScores = useMemo(
     () => [...history].sort((a, b) => a.seconds - b.seconds || a.errors - b.errors).slice(0, 5),
     [history],
   );
 
   useEffect(() => {
-    const savedLang = window.localStorage.getItem("pinyin-lang") as Language | null;
+    const profileLocale = window.localStorage.getItem("profile-preferred-locale");
+    const savedLocale = window.localStorage.getItem("preferredLocale") ?? window.localStorage.getItem("pinyin-lang");
+    const browserLocale = navigator.language.split("-")[0];
     const savedLearned = window.localStorage.getItem("pinyin-learned");
     const savedHistory = window.localStorage.getItem("pinyin-history");
     const savedAccount = window.localStorage.getItem("pinyin-account");
@@ -5714,7 +5777,12 @@ export default function Home() {
     const savedDailyQuest = window.localStorage.getItem("pinyin-daily-quest");
     const savedTrophyCount = window.localStorage.getItem("pinyin-trophy-count");
     const savedTrophyDays = window.localStorage.getItem("pinyin-trophy-days");
-    if (savedLang) setLanguage(savedLang);
+    // A signed-in profile can populate profile-preferred-locale; until the
+    // profile backend stores it, this keeps the priority deterministic.
+    if (isUiLocale(profileLocale)) setUiLocale(profileLocale);
+    else if (isUiLocale(savedLocale)) setUiLocale(savedLocale);
+    else if (isUiLocale(browserLocale)) setUiLocale(browserLocale);
+    else setUiLocale("en");
     if (savedLearned) setLearned(JSON.parse(savedLearned));
     if (savedHistory) setHistory(JSON.parse(savedHistory));
     if (savedAccount) setAccount(savedAccount);
@@ -5756,7 +5824,12 @@ export default function Home() {
     void twisterAudioContextRef.current?.close();
   }, []);
 
-  useEffect(() => window.localStorage.setItem("pinyin-lang", language), [language]);
+  useEffect(() => {
+    window.localStorage.setItem("preferredLocale", uiLocale);
+    // Preserve the legacy key for existing installs while migrating to the
+    // locale name shared by the profile preference.
+    window.localStorage.setItem("pinyin-lang", uiLocale);
+  }, [uiLocale]);
   useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learned)), [learned]);
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
   useEffect(() => window.localStorage.setItem("pinyin-speak-completed", JSON.stringify(speakCompleted)), [speakCompleted]);
@@ -7535,7 +7608,7 @@ export default function Home() {
 
     if (practiceLesson === "typingWriting") {
       const typingRulesModal = typingRulesOpen && <TypingRulesModal
-        language={language}
+        locale={uiLocale}
         level={typingRulesPreview}
         onLevelChange={setTypingRulesPreview}
         onPlayDemo={playPinyinSequence}
@@ -7547,21 +7620,14 @@ export default function Home() {
         }}
       />;
       if (!typingStarted) {
-        const modeLabels = language === "zh"
-          ? ["初级", "中级", "高级"]
-          : language === "ko"
-            ? ["초급", "중급", "고급"]
-            : ["Beginner", "Intermediate", "Advanced"];
-        const descriptions = language === "zh"
-          ? ["看图 + 听音\n补声调", "看图 + 听音\n打拼音", "只听音\n限时打拼音"]
-          : language === "ko"
-            ? ["그림 + 듣기\n성조 고르기", "그림 + 듣기\n병음 입력", "듣기만\n제한 시간 입력"]
-            : ["See + listen\nchoose tones", "See + listen\ntype pinyin", "Listen only\ntimed pinyin"];
+        const typingCopy = typingRulesCopy[uiLocale];
+        const modeLabels = (["beginner", "intermediate", "advanced"] as TypingMode[]).map((mode) => typingCopy.modes[mode].label);
+        const descriptions = (["beginner", "intermediate", "advanced"] as TypingMode[]).map((mode) => typingCopy.modes[mode].subtitle);
         return (
           <>
             {panelHeading}
             <article className="typing-practice-home">
-              <button className="game-rules-trigger typing-rules-trigger" onClick={openTypingRules}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
+              <button className="game-rules-trigger typing-rules-trigger" onClick={openTypingRules}>？ {uiCopy[uiLocale].rules}</button>
               <div className="typing-home-modes" role="tablist" aria-label={ui.labels.typingWriting}>
                 {(["beginner", "intermediate", "advanced"] as TypingMode[]).map((mode, index) => (
                   <button key={mode} className={typingMode === mode ? "active" : ""} onClick={() => chooseTypingMode(mode)} role="tab" aria-selected={typingMode === mode}>
@@ -7570,12 +7636,12 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <div className="typing-round-size" role="group" aria-label={language === "zh" ? "练习数量" : language === "ko" ? "문제 수" : "Round size"}>
+              <div className="typing-round-size" role="group" aria-label={uiLocale === "zh" ? "练习数量" : uiLocale === "ko" ? "문제 수" : uiLocale === "ja" ? "問題数" : uiLocale === "es" ? "Cantidad de ejercicios" : uiLocale === "fr" ? "Nombre d'exercices" : "Round size"}>
                 {([10, 20, "all"] as TypingRoundSize[]).map((size) => (
-                  <button key={size} className={typingRoundSize === size ? "active" : ""} onClick={() => setTypingRoundSize(size)}>{size === "all" ? (language === "zh" ? "全部" : language === "ko" ? "전체" : "All") : size}</button>
+                  <button key={size} className={typingRoundSize === size ? "active" : ""} onClick={() => setTypingRoundSize(size)}>{size === "all" ? (uiLocale === "zh" ? "全部" : uiLocale === "ko" ? "전체" : uiLocale === "ja" ? "すべて" : uiLocale === "es" ? "Todo" : uiLocale === "fr" ? "Tout" : "All") : size}</button>
                 ))}
               </div>
-              <button className="typing-start-button" onClick={startTypingPractice}>{language === "zh" ? "开始" : language === "ko" ? "시작" : "Start"}</button>
+              <button className="typing-start-button" onClick={startTypingPractice}>{typingCopy.start}</button>
             </article>
             {typingRulesModal}
           </>
@@ -7594,11 +7660,17 @@ export default function Home() {
           syllableOffset += 1;
           return { syllable: typingExercise.syllables[index], index };
         }));
-      const stageLabels = language === "zh"
+      const stageLabels = uiLocale === "zh"
         ? { words: "词语", sentences: "句子" }
-        : language === "ko"
+        : uiLocale === "ko"
           ? { words: "단어", sentences: "문장" }
-          : { words: "Words", sentences: "Sentences" };
+          : uiLocale === "ja"
+            ? { words: "単語", sentences: "文" }
+            : uiLocale === "es"
+              ? { words: "Palabras", sentences: "Oraciones" }
+              : uiLocale === "fr"
+                ? { words: "Mots", sentences: "Phrases" }
+                : { words: "Words", sentences: "Sentences" };
       return (
         <>
           <div className="typing-practice-toolbar">
@@ -7606,10 +7678,10 @@ export default function Home() {
               direction="back"
               className="typing-return-button"
               onClick={() => { setTypingStarted(false); setTypingTimerRunning(false); setTypingResult(""); }}
-              label={language === "zh" ? "返回打字练习首页" : language === "ko" ? "타자 연습 홈으로" : "Back to typing practice"}
+              label={uiLocale === "zh" ? "返回打字练习首页" : uiLocale === "ko" ? "타자 연습 홈으로" : uiLocale === "ja" ? "タイピング練習へ戻る" : uiLocale === "es" ? "Volver a práctica de escritura" : uiLocale === "fr" ? "Retour à l'exercice de saisie" : "Back to typing practice"}
             />
             <h2>{ui.labels.typingWriting}</h2>
-            <button className="game-rules-trigger" onClick={openTypingRules}>？ {language === "zh" ? "规则" : language === "ko" ? "규칙" : "Rules"}</button>
+            <button className="game-rules-trigger" onClick={openTypingRules}>？ {uiCopy[uiLocale].rules}</button>
           </div>
           {typingRulesModal}
           <article className="typing-practice-card">
@@ -7622,7 +7694,7 @@ export default function Home() {
                   role="tab"
                   aria-selected={typingMode === mode}
                 >
-                  {language === "zh" ? ["初级", "中级", "高级"][index] : language === "ko" ? ["초급", "중급", "고급"][index] : ["Beginner", "Intermediate", "Advanced"][index]}
+                  {typingRulesCopy[uiLocale].modes[mode].label}
                 </button>
               ))}
             </div>
@@ -7747,10 +7819,10 @@ export default function Home() {
     }
 
     if (practiceLesson === "playBeatChallenge") {
-      return <PinyinBeatChallenge language={language} onExit={() => setPracticeLesson("playGameList")} />;
+      return <PinyinBeatChallenge language={language} uiLocale={uiLocale} onExit={() => setPracticeLesson("playGameList")} />;
     }
 
-    return <PinyinPotionGame language={language} onPlayPinyin={playPinyinSequence} onExit={() => setPracticeLesson("playGameList")} />;
+    return <PinyinPotionGame language={language} uiLocale={uiLocale} onPlayPinyin={playPinyinSequence} onExit={() => setPracticeLesson("playGameList")} />;
   }
 
   function renderLearningPanel() {
@@ -9251,10 +9323,8 @@ export default function Home() {
           </button>
         </nav>
         <div className="top-actions">
-          <select value={language} onChange={(event) => setLanguage(event.target.value as Language)} aria-label="Language">
-            <option value="zh">中文</option>
-            <option value="ko">한국어</option>
-            <option value="en">English</option>
+          <select value={uiLocale} onChange={(event) => setUiLocale(event.target.value as UiLocale)} aria-label="Language">
+            {supportedUiLocales.map((locale) => <option key={locale} value={locale}>{localeNativeNames[locale]}</option>)}
           </select>
           {section !== "progress" && (
             <button className="presentation-toggle" type="button" onClick={togglePresentation} title={presentationLabels.enter}>
