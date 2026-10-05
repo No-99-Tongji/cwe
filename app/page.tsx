@@ -102,6 +102,29 @@ type PotionBoardCell = {
   label: string;
   audioText?: string;
 };
+const presentationLessonOrder: LessonKind[] = [
+  "knowIntro",
+  "toneIntro",
+  "initials",
+  "finals",
+  "overall",
+  "neutralTone",
+  "toneSandhi",
+  "spellLab",
+  "speak",
+  "rules",
+  "syllableChart",
+];
+const presentationPracticeOrder: PracticeKind[] = [
+  "loanwordListening",
+  "tongueTwisterReading",
+  "dailySpeaking",
+  "selfIntroSpeaking",
+  "typingWriting",
+  "playGameList",
+  "playComingSoon",
+  "playBeatChallenge",
+];
 type PinyinZoomState = {
   display: string;
   speech: string;
@@ -472,6 +495,16 @@ function AutoFitText({
       style={{ fontSize: `${fit.fontSize}px` }}
     >
       {children}
+    </span>
+  );
+}
+
+function FitCardTitle({ children, contentKey }: { children: React.ReactNode; contentKey: string }) {
+  return (
+    <span className="final-category-title-area">
+      <AutoFitText className="final-category-title" contentKey={contentKey} maxSize={38} minSize={24}>
+        {children}
+      </AutoFitText>
     </span>
   );
 }
@@ -5514,6 +5547,7 @@ export default function Home() {
   const [focusedSyllable, setFocusedSyllable] = useState("ba");
   const [activeComparisonPinyin, setActiveComparisonPinyin] = useState("");
   const [isPresenting, setIsPresenting] = useState(false);
+  const [presentationScale, setPresentationScale] = useState(100);
   const presentationRootRef = useRef<HTMLElement | null>(null);
   const [lesson, setLesson] = useState<LessonKind>("initials");
   const [selectedCard, setSelectedCard] = useState("b");
@@ -5861,7 +5895,10 @@ export default function Home() {
       return;
     }
 
-    flushSync(() => setIsPresenting(true));
+    flushSync(() => {
+      setPresentationScale(100);
+      setIsPresenting(true);
+    });
     const root = presentationRootRef.current;
     if (!root) return;
 
@@ -5870,6 +5907,25 @@ export default function Home() {
     } catch {
       // The portal remains a full-window classroom layout when the browser blocks fullscreen.
     }
+  }
+
+  function changePresentationContent(direction: -1 | 1) {
+    if (section === "learn") {
+      const currentIndex = presentationLessonOrder.indexOf(lesson);
+      const nextIndex = (currentIndex + direction + presentationLessonOrder.length) % presentationLessonOrder.length;
+      chooseLesson(presentationLessonOrder[nextIndex]);
+      return;
+    }
+
+    if (section === "practice") {
+      const currentIndex = presentationPracticeOrder.indexOf(practiceLesson);
+      const nextIndex = (currentIndex + direction + presentationPracticeOrder.length) % presentationPracticeOrder.length;
+      choosePractice(presentationPracticeOrder[nextIndex]);
+    }
+  }
+
+  function adjustPresentationScale(delta: number) {
+    setPresentationScale((current) => Math.min(140, Math.max(80, current + delta)));
   }
 
   function openPinyinZoom(display: string, speech = display, showTones = false, audio?: string, speakWhenAudioMissing = false) {
@@ -9095,7 +9151,7 @@ export default function Home() {
                 return (
                   <button key={key} className={`final-category-card final-category-${key}`} onClick={() => openFinalCategory(key)}>
                     <span className="final-category-card-header">
-                      <strong>{finalCategoryTitle(key)}</strong>
+                      <FitCardTitle contentKey={key}>{finalCategoryTitle(key)}</FitCardTitle>
                       <span className="final-count">{items.length}</span>
                     </span>
                     <span className={`final-items final-items-${key}`}>
@@ -9333,12 +9389,36 @@ export default function Home() {
       {isPresenting && createPortal(
         <section id="presentation-root" ref={presentationRootRef} className="presentation-root--active">
           <div className="presentation-controls" role="toolbar" aria-label={presentationLabels.toolbar}>
-            <strong>{presentationCurrentLabel}</strong>
+            <div className="presentation-content-switch">
+              <CartoonArrowButton direction="back" label={language === "zh" ? "上一页" : language === "ko" ? "이전 페이지" : "Previous page"} onClick={() => changePresentationContent(-1)} />
+              <strong>{presentationCurrentLabel}</strong>
+              <CartoonArrowButton direction="next" label={language === "zh" ? "下一页" : language === "ko" ? "다음 페이지" : "Next page"} onClick={() => changePresentationContent(1)} />
+            </div>
+            <div className="presentation-section-switch" role="tablist" aria-label="Section">
+              <button type="button" className={section === "learn" ? "active" : ""} onClick={() => setSection("learn")} role="tab" aria-selected={section === "learn"}>{n.learn}</button>
+              <button type="button" className={section === "practice" ? "active" : ""} onClick={() => setSection("practice")} role="tab" aria-selected={section === "practice"}>{n.practice}</button>
+            </div>
+            <div className="presentation-zoom-controls" aria-label={language === "zh" ? "页面缩放" : language === "ko" ? "페이지 확대/축소" : "Page zoom"}>
+              <button type="button" onClick={() => adjustPresentationScale(-10)} disabled={presentationScale === 80} aria-label={language === "zh" ? "缩小" : language === "ko" ? "축소" : "Zoom out"}>−</button>
+              <output>{presentationScale}%</output>
+              <button type="button" onClick={() => adjustPresentationScale(10)} disabled={presentationScale === 140} aria-label={language === "zh" ? "放大" : language === "ko" ? "확대" : "Zoom in"}>+</button>
+            </div>
             <button type="button" className="presentation-exit" onClick={togglePresentation} aria-label={presentationLabels.exit} title={presentationLabels.exit}>
               <span aria-hidden="true">×</span>
             </button>
           </div>
-          {classroomContent}
+          <div className="presentation-scale-viewport">
+            <div
+              className="presentation-scale-surface"
+              style={{
+                width: `${10000 / presentationScale}%`,
+                height: `${10000 / presentationScale}%`,
+                transform: `scale(${presentationScale / 100})`,
+              }}
+            >
+              {classroomContent}
+            </div>
+          </div>
         </section>,
         document.body,
       )}
