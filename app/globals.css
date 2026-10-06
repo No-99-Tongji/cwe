@@ -40,7 +40,7 @@ img.course-image {
   display: block;
   max-width: 100%;
   height: auto;
-  background: #f7fbff;
+  background: transparent;
 }
 
 img.course-image-fallback {
@@ -3642,6 +3642,42 @@ body {
 
 /* Second-pass media and game corrections. */
 .course-image { background: transparent; }
+.transparent-asset,
+img.course-image.transparent-asset {
+  display: block;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+}
+
+/* Transparent PNG artwork is decoration, not a card. Keep alpha intact even
+   when it is rendered inside a game stage or a daily-reward surface. */
+.custom-main-card .potion-setup-art,
+.custom-main-card .potion-play-art,
+.custom-main-card .potion-result-art,
+.custom-main-card .potion-poison-overlay,
+.daily-quest-trophy,
+.daily-quest-summary-footer,
+.daily-trophy-celebration {
+  isolation: isolate;
+}
+
+.custom-main-card .potion-setup-art > img,
+.custom-main-card .potion-play-art > img,
+.custom-main-card .potion-result-art > img,
+.custom-main-card .potion-poison-overlay > img,
+.daily-quest-trophy > img,
+.daily-quest-summary-footer > img,
+.daily-trophy-celebration > img {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  object-fit: contain;
+}
 .course-image-fallback { background: #eef5f8; object-fit: contain; padding: 18%; cursor: pointer; }
 .custom-main-card .media-retry-banner { position: absolute; z-index: 20; top: 12px; left: 50%; transform: translateX(-50%); min-height: 34px; padding: 7px 12px; border: 1px solid #edb4b4; border-radius: 7px; background: #fff6f6; color: #a34a4a; font-size: 13px; font-weight: 800; }
 .custom-main-card .game-list-grid { display: grid; grid-template-columns: repeat(2, minmax(240px, 420px)); justify-content: center; gap: 18px; margin-top: 26px; }
@@ -17347,6 +17383,10 @@ body.presentation-open {
   white-space: nowrap;
 }
 
+.custom-main-card .final-category-card .final-category-title.auto-fit-text-wrap {
+  white-space: normal;
+}
+
 .custom-main-card .final-category-card > .final-category-card-header > .final-count {
   width: 44px;
   min-width: 44px;
@@ -17496,5 +17536,204 @@ body.presentation-open {
   #presentation-root.presentation-root--active .presentation-controls {
     justify-content: center;
     flex-wrap: wrap;
+  }
+}
+
+/* Classroom presentation is a standalone portal. These selectors intentionally
+   stop at its structural shells: lesson cards, SVGs, images, and audio buttons
+   keep exactly the same component styles as the normal page. */
+body.presentation-open {
+  overflow: hidden;
+}
+
+#classroom-presentation-root.classroom-presentation-root {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #f7fbff;
+}
+
+#classroom-presentation-root.classroom-presentation-root:fullscreen {
+  width: 100vw;
+  height: 100dvh;
+}
+
+.classroom-presentation-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  width: min(94vw, 1600px);
+  min-width: 0;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 8px 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-bottom: 1px solid #dce8f2;
+  box-sizing: border-box;
+}
+
+.classroom-presentation-page-switch,
+.classroom-presentation-section-switch,
+.classroom-presentation-zoom-controls {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 40px;
+  padding: 2px;
+  align-items: center;
+  gap: 4px;
+  border-radius: 10px;
+  background: #f0f6fb;
+}
+
+.classroom-presentation-page-switch {
+  flex: 1 1 260px;
+  justify-content: center;
+}
+
+.classroom-presentation-page-switch strong {
+  min-width: 96px;
+  max-width: 240px;
+  padding: 0 8px;
+  overflow: hidden;
+  color: #43556a;
+  font-size: clamp(15px, 1.4vw, 20px);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.classroom-presentation-page-switch .cartoon-arrow-button {
+  flex: 0 0 42px;
+  width: 42px;
+  min-width: 42px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.classroom-presentation-page-switch .cartoon-arrow-icon,
+.classroom-presentation-page-switch .cartoon-arrow-icon img {
+  width: 38px;
+  height: 24px;
+}
+
+.classroom-presentation-section-switch button,
+.classroom-presentation-zoom-controls button,
+.classroom-presentation-exit {
+  display: grid;
+  min-width: 36px;
+  height: 36px;
+  padding: 4px 10px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #60748a;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.classroom-presentation-section-switch button.active,
+.classroom-presentation-section-switch button:hover,
+.classroom-presentation-zoom-controls button:hover:not(:disabled) {
+  background: #fff;
+  color: #187fb0;
+  box-shadow: 0 2px 0 #d4e3ef;
+}
+
+.classroom-presentation-zoom-controls button {
+  width: 36px;
+  padding: 0;
+  font-size: 22px;
+}
+
+.classroom-presentation-zoom-controls button:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.classroom-presentation-zoom-controls output {
+  min-width: 54px;
+  color: #405971;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.classroom-presentation-exit {
+  width: 38px;
+  min-width: 38px;
+  padding: 0;
+  border: 1px solid #d7e4ef;
+  border-radius: 12px;
+  background: #fff;
+  color: #567086;
+  font-size: 26px;
+}
+
+.classroom-presentation-viewport {
+  flex: 1 1 auto;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 24px;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+.classroom-presentation-canvas {
+  width: min(94vw, 1600px);
+  min-width: 0;
+  margin: 0 auto;
+  box-sizing: border-box;
+  zoom: var(--presentation-zoom, 1);
+}
+
+.classroom-presentation-canvas > .presentation-stage {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.classroom-presentation-canvas > .presentation-stage > .presentation-content,
+.classroom-presentation-canvas .lesson-area {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+@media (max-width: 900px) {
+  .classroom-presentation-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .classroom-presentation-viewport {
+    padding: 12px;
+  }
+
+  .classroom-presentation-canvas.custom-main-card {
+    padding: 24px 20px;
+    border-radius: 20px;
   }
 }
