@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
+import { manualAudioPathForText } from "./manual-audio-manifest";
 import { pinyinRhythmReference } from "./pinyin-rhythm-reference-cues";
 import { addToneMark } from "./lib/pinyin-tone";
 import { UnoRoomService, type UnoRoomSnapshot } from "./lib/uno-room-service";
@@ -1610,10 +1611,11 @@ function speakingItem(
     icon,
     meaning: localized(word, meaningKo, meaningEn),
     ...options,
+    audioPinyin: options.audioPinyin ?? pinyin,
     sentence: {
       zh: sentenceWithStop,
       pinyin: pinyinWithStop,
-      audioPinyin: options.audioPinyin,
+      audioPinyin: options.audioPinyin ?? sentencePinyin,
       meaning: localized(sentenceWithStop, sentenceKo, sentenceEn),
     },
   };
@@ -3686,6 +3688,7 @@ const initialTtsText: Record<string, string> = {
 };
 
 let speechRequestId = 0;
+let manualSpeechAudio: HTMLAudioElement | null = null;
 
 function scoreMandarinVoice(voice: SpeechSynthesisVoice) {
   const lang = voice.lang.toLowerCase().replace("_", "-");
@@ -3738,7 +3741,18 @@ function speakWhenReady(text: string, requestId: number, attempt = 0) {
 }
 
 function speak(text: string) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  if (typeof window === "undefined") return;
+  const manualRecording = manualAudioPathForText(text);
+  if (manualRecording) {
+    window.speechSynthesis?.cancel();
+    manualSpeechAudio?.pause();
+    manualSpeechAudio = new Audio(manualRecording);
+    manualSpeechAudio.preload = "auto";
+    manualSpeechAudio.currentTime = 0;
+    void manualSpeechAudio.play().catch(() => undefined);
+    return;
+  }
+  if (!("speechSynthesis" in window)) return;
   const requestId = ++speechRequestId;
   window.speechSynthesis.cancel();
   window.setTimeout(() => speakWhenReady(text, requestId), 40);
@@ -3815,9 +3829,9 @@ function finalRecordingPath(value: string) {
 }
 
 function initialRecordingPath(initial: string) {
-  // These clips contain the isolated initial sound, rather than the spelling
+  // These clips contain the isolated initial sound, rather than a spelling
   // syllable (for example b, not bo).
-  return `/audio/initials/${initial}.mp3`;
+  return `/audio/initials-v2/${initial}.m4a`;
 }
 
 function toneRecordingPath(tone: string) {
@@ -6023,7 +6037,16 @@ function PinyinUnoCardView({ card, copy, selected, legal, hidden, onClick }: { c
 }
 
 function PinyinUnoCardBack({ compact = false }: { compact?: boolean }) {
-  return <div className={`uno-card uno-card-back-only ${compact ? "compact" : ""}`} aria-hidden="true"><span>UNO</span></div>;
+  return <div className={`uno-card uno-card-back-only ${compact ? "compact" : ""}`} aria-hidden="true" />;
+}
+
+function PinyinUnoOnlinePlayerSummary({ player, current, hostLabel }: { player: UnoRoomSnapshot["players"][number]; current?: boolean; hostLabel: string }) {
+  // Online snapshots deliberately expose only hand_count for every player. Card faces
+  // are rendered exclusively from snapshot.self.hand in the private hand area below.
+  return <div className={current ? "current" : ""}>
+    <b>{player.display_name}{player.is_host ? ` · ${hostLabel}` : ""}</b>
+    <span className="uno-private-hand-count"><PinyinUnoCardBack compact /><em>× {player.hand_count}</em></span>
+  </div>;
 }
 
 const unoPrivacyCopy: Record<UiLocale, { handoff: string; viewHand: string; privateNotice: string; publicNotice: string }> = {
@@ -6132,13 +6155,13 @@ function PinyinUnoOnlineRoom({ copy, online, difficulty, playerCount, publicPres
 
   if (snapshot.room.status === "waiting") {
     const studentLink = typeof window === "undefined" ? `/uno/join?code=${snapshot.room.code}` : `${window.location.origin}/uno/join?code=${snapshot.room.code}`;
-    return <div className="uno-online-lobby"><strong>{online.waiting}</strong><p>{online.shareCode}: <b>{snapshot.room.code}</b></p>{isHost && <div className="uno-student-link"><small>学生参与链接</small><code>{studentLink}</code><button onClick={() => navigator.clipboard.writeText(studentLink).catch(() => undefined)}>复制链接</button></div>}<div className="uno-opponents">{snapshot.players.map((player) => <div key={player.id}><b>{player.display_name}{player.is_host ? ` · ${online.host}` : ""}</b><span>🂠 × {player.hand_count}</span></div>)}</div><small>{online.startWhenReady}</small>{isHost && <button className="uno-start" disabled={loading || snapshot.players.filter((player) => player.is_connected).length < 2} onClick={() => request(() => unoRoomService.startGame(sessionToken))}>{online.startOnline}</button>}<button onClick={leaveRoom}>{online.leave}</button>{error && <p className="uno-online-error" role="alert">{error}</p>}</div>;
+    return <div className="uno-online-lobby"><strong>{online.waiting}</strong><p>{online.shareCode}: <b>{snapshot.room.code}</b></p>{isHost && <div className="uno-student-link"><small>学生参与链接</small><code>{studentLink}</code><button onClick={() => navigator.clipboard.writeText(studentLink).catch(() => undefined)}>复制链接</button></div>}<div className="uno-opponents">{snapshot.players.map((player) => <PinyinUnoOnlinePlayerSummary key={player.id} player={player} hostLabel={online.host} />)}</div><small>{online.startWhenReady}</small>{isHost && <button className="uno-start" disabled={loading || snapshot.players.filter((player) => player.is_connected).length < 2} onClick={() => request(() => unoRoomService.startGame(sessionToken))}>{online.startOnline}</button>}<button onClick={leaveRoom}>{online.leave}</button>{error && <p className="uno-online-error" role="alert">{error}</p>}</div>;
   }
 
   if (snapshot.room.status === "finished") return <div className="uno-result"><CourseImage className="transparent-asset uno-trophy" src={assetManifest.trophy} alt="" /><h2>{winner ? `${winner.display_name} ${copy.winner}` : online.roomFinished}</h2><button className="uno-start" onClick={leaveRoom}>{copy.setup}</button></div>;
 
   return <div className="uno-play uno-online-play">
-    <div className="uno-opponents">{snapshot.players.map((player) => <div className={player.id === currentPlayerId ? "current" : ""} key={player.id}><b>{player.display_name}</b><span>🂠 × {player.hand_count}</span></div>)}</div>
+    <div className="uno-opponents">{snapshot.players.map((player) => <PinyinUnoOnlinePlayerSummary key={player.id} player={player} current={player.id === currentPlayerId} hostLabel={online.host} />)}</div>
     <div className="uno-status"><strong>{isMyTurn ? online.onlineTurn : online.waitingTurn}</strong><span>{publicPresentationMode ? online.publicScreen : copy.choose}</span><i className={`uno-tone ${currentColor}`}>{copy.currentTone} · {top?.tone ?? "★"}</i></div>
     <div className="uno-table"><button className="uno-draw-pile" disabled={!isMyTurn || loading} onClick={() => request(() => unoRoomService.drawCard(sessionToken, snapshot.room.public_state.version))}><b>UNO</b><small>{copy.draw}</small></button>{top && <div className="uno-discard"><PinyinUnoCardView card={top} copy={copy} /><small>{copy.discard}</small></div>}{wildCardId && <div className="uno-wild-picker"><strong>{copy.chooseTone}</strong>{([1, 2, 3, 4] as UnoTone[]).map((tone) => <button className={unoColorForTone(tone)} key={tone} onClick={() => { const card = myHand.find((item) => item.id === wildCardId); if (card) playCard(card, unoColorForTone(tone)); }}>{tone}</button>)}</div>}</div>
     {!publicPresentationMode && selected && isMyTurn && <div className="uno-read-panel"><strong>{selected.type === "pinyin" ? <SafePinyinText text={selected.pinyin ?? ""} maxFontSize={52} minFontSize={24} /> : unoCardLabel(selected, copy)}</strong>{selected.type === "pinyin" && <button onClick={() => onPlayAudio(selected.pinyin ?? "")}>🔊 {copy.listen}</button>}<button className="uno-start" disabled={loading} onClick={() => playCard(selected)}>{copy.play}</button></div>}
@@ -6719,12 +6742,6 @@ function PinyinPotionGame({ language, uiLocale, onPlayPinyin, onExit }: { langua
   const [rulesOpen, setRulesOpen] = useState(false);
   const sound = usePotionSounds(status);
   const resultSoundRef = useRef<string | null>(null);
-  const victoryVoiceTimerRef = useRef<number | null>(null);
-  const onPlayPinyinRef = useRef(onPlayPinyin);
-
-  useEffect(() => {
-    onPlayPinyinRef.current = onPlayPinyin;
-  }, [onPlayPinyin]);
 
   const labels: Record<PotionContentCategory, string> = {
     initials: copy.categories[0], finals: copy.categories[1], pairs: copy.categories[2], syllables: copy.categories[3], tones: copy.categories[4],
@@ -6750,24 +6767,12 @@ function PinyinPotionGame({ language, uiLocale, onPlayPinyin, onExit }: { langua
   useEffect(() => {
     if (status !== "result") {
       resultSoundRef.current = null;
-      if (victoryVoiceTimerRef.current !== null) window.clearTimeout(victoryVoiceTimerRef.current);
-      victoryVoiceTimerRef.current = null;
       return;
     }
     const resultKey = winner !== null ? "winner" : "draw";
     if (resultSoundRef.current === resultKey) return;
     resultSoundRef.current = resultKey;
     sound.play(winner !== null ? "winJingle" : "drawSoft");
-    if (winner !== null && !sound.muted) {
-      const playerTone = (["yī", "èr", "sān", "sì"] as const)[winner] ?? "yī";
-      victoryVoiceTimerRef.current = window.setTimeout(() => {
-        onPlayPinyinRef.current(`wán jiā ${playerTone} huò shèng gōng xǐ huò shèng`);
-      }, 360);
-    }
-    return () => {
-      if (victoryVoiceTimerRef.current !== null) window.clearTimeout(victoryVoiceTimerRef.current);
-      victoryVoiceTimerRef.current = null;
-    };
   }, [status, winner, sound.muted]);
 
   function activePlayerStates(count = playerCount) {
@@ -7651,12 +7656,8 @@ export default function Home() {
     void audio.play().catch(() => undefined);
   }
 
-  function playPinyinSequence(pinyin: string) {
-    const sources = pinyin
-      .split(/\s+/u)
-      .map((syllable) => pinyinRecordingPath(syllable) ?? finalRecordingPath(syllable))
-      .filter((source): source is string => Boolean(source));
-    if (!sources.length || typeof window === "undefined") return;
+  function playRecordedSequence(sources: string[]) {
+    if (!sources.length || typeof window === "undefined") return false;
 
     let index = 0;
     const playNext = () => {
@@ -7674,6 +7675,25 @@ export default function Home() {
     };
     initialAudioRef.current?.pause();
     playNext();
+    return true;
+  }
+
+  function recordingSourcesForText(text: string, pinyin = "") {
+    const directRecording = manualAudioPathForText(text);
+    if (directRecording) return [directRecording];
+    const syllables = pinyin.split(/\s+/u).filter(Boolean);
+    const sources = syllables
+      .map((syllable) => pinyinRecordingPath(syllable) ?? finalRecordingPath(syllable))
+      .filter((source): source is string => Boolean(source));
+    return sources.length === syllables.length ? sources : [];
+  }
+
+  function playTextAudio(text: string, pinyin = "") {
+    return playRecordedSequence(recordingSourcesForText(text, pinyin));
+  }
+
+  function playPinyinSequence(pinyin: string) {
+    return playRecordedSequence(recordingSourcesForText("", pinyin));
   }
 
   function playInitialAudio(initial: string) {
@@ -8200,13 +8220,13 @@ export default function Home() {
   }
 
   function playDailyDialogueAudio(phrases: DailyDialoguePhrase[]) {
-    const chunks = phrases.flatMap((phrase) => phrase.audioPinyin?.split(/\s+/u).filter(Boolean) ?? []);
-    if (!chunks.length || !chunks.every((chunk) => Boolean(pinyinRecordingPath(chunk)))) {
+    const sources = phrases.flatMap((phrase) => recordingSourcesForText(phrase.zh, phrase.audioPinyin));
+    if (!sources.length) {
       setDailyPracticeAudioStatus(runtimeCopy.audioUnavailable);
       return;
     }
     setDailyPracticeAudioStatus("");
-    playPinyinSequence(chunks.join(" "));
+    playRecordedSequence(sources);
   }
 
   function chooseDailyPracticeAnswer(pair: DailyDialoguePair, phraseId: string) {
@@ -9009,7 +9029,7 @@ export default function Home() {
               <header className="twister-challenge-header">
                 <span>{String(activeTwister.id).padStart(2, "0")}</span>
                 <strong>{timerUi.difficulties[activeTwister.difficulty]}</strong>
-                <button onClick={() => speak(activeTwister.zh)} aria-label={ui.listen} title={ui.listen}>
+                <button onClick={() => playTextAudio(activeTwister.zh, activeTwisterPinyin)} aria-label={ui.listen} title={ui.listen}>
                   <img src="/icons/listen.png" alt="" />
                 </button>
               </header>
@@ -9899,18 +9919,18 @@ export default function Home() {
                     <div className="sandhi-demo-grid">
                       <ToneComparisonCard
                         title={sandhiCopy.writtenForm}
-                        pinyin={<span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</span>}
+                        pinyin={<span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualAudioPathForText("你好")} role="button" tabIndex={0}>nǐ hǎo</span>}
                         graph={<ToneGraph tones={[214, 214]} mode="pair" labels={["nǐ", "hǎo"]} ariaLabel={`${sandhiCopy.writtenForm}: nǐ hǎo`} />}
-                        onPlay={() => speak("你好")}
+                        onPlay={() => playTextAudio("你好", "Ní hǎo")}
                         listenLabel={`${sandhiCopy.listen} 你好`}
                       />
                       <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
                       <ToneComparisonCard
                         title={sandhiCopy.actualSound}
-                        pinyin={<span data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}><em>ní</em> hǎo</span>}
+                        pinyin={<span data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualAudioPathForText("你好")} role="button" tabIndex={0}><em>ní</em> hǎo</span>}
                         graph={<ToneGraph tones={[35, 214]} mode="pair" labels={["ní", "hǎo"]} ariaLabel={`${sandhiCopy.actualSound}: ní hǎo`} />}
                         accent="spoken"
-                        onPlay={() => speak("你好")}
+                        onPlay={() => playTextAudio("你好", "Ní hǎo")}
                         listenLabel={`${sandhiCopy.listen} 你好`}
                       />
                     </div>
@@ -9920,10 +9940,10 @@ export default function Home() {
                     <span>3</span><b>+</b><span>3</span><b>→</b><em>2</em><b>+</b><span>3</span>
                   </div>
                   <div className="sandhi-third-page-example">
-                    <button onClick={() => speak("你好")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
-                    <span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>nǐ hǎo</span>
+                    <button onClick={() => playTextAudio("你好", "Ní hǎo")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
+                    <span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualAudioPathForText("你好")} role="button" tabIndex={0}>nǐ hǎo</span>
                     <b>→</b>
-                    <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" role="button" tabIndex={0}>ní hǎo</strong>
+                    <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualAudioPathForText("你好")} role="button" tabIndex={0}>ní hǎo</strong>
                   </div>
                   <p className="sandhi-third-page-note">{thirdCopy.twoThirdsNote}</p>
                     </>
@@ -10091,7 +10111,7 @@ export default function Home() {
                   </button>
                   {language !== "zh" && <small>{t.helloMeaning}</small>}
                   <em>{t.tapHao}</em>
-                  <button className="know-listen-button" onClick={() => playPinyinSequence("ní hǎo")} aria-label={t.speak}>
+                  <button className="know-listen-button" onClick={() => playTextAudio("你好", "Ní hǎo")} aria-label={t.speak}>
                     <img src="/icons/listen.png" alt="" />
                   </button>
                 </div>
@@ -10588,19 +10608,22 @@ export default function Home() {
             validationState: "empty" as const,
           };
       const currentResult = activeSpeakTab === "say" ? sayResult : activeSpeakTab === "pattern" ? activePatternResult : null;
-      const currentAudioPinyin = currentResult?.validationState === "complete" ? currentResult.audioPinyin : activeSpeakTab === "vocabulary" ? activeWord.audioPinyin : undefined;
+      const currentAudioPinyin = currentResult?.validationState === "complete"
+        ? currentResult.audioPinyin ?? currentResult.writtenPinyin
+        : activeSpeakTab === "vocabulary"
+          ? activeWord.audioPinyin ?? activeWord.pinyin
+          : undefined;
+      const currentAudioText = currentResult?.validationState === "complete" ? currentResult.hanzi : activeSpeakTab === "vocabulary" ? activeWord.word : "";
       const playCurrentSpeakingAudio = () => {
         if (!currentAudioPinyin) {
           setSpeakAudioStatus("录音暂未提供");
           return;
         }
-        const chunks = currentAudioPinyin.split(/\s+/u).filter(Boolean);
-        if (!chunks.length || !chunks.every((chunk) => Boolean(pinyinRecordingPath(chunk)))) {
+        if (!playTextAudio(currentAudioText, currentAudioPinyin)) {
           setSpeakAudioStatus("录音暂未提供");
           return;
         }
         setSpeakAudioStatus("");
-        playPinyinSequence(currentAudioPinyin);
       };
       const emptyPatternResult = (pattern: SpeakingPattern) => ({
         hanzi: pattern.slot ? replacePatternSlot(pattern.zh, pattern, "[____]") : pattern.zh,
@@ -10881,6 +10904,7 @@ export default function Home() {
                     key={example}
                     data-pinyin-zoom={ruleExampleSound(example)}
                     data-pinyin-speech={ruleExampleSpeech(example)}
+                    data-pinyin-audio={manualAudioPathForText(ruleExampleSpeech(example))}
                     data-pinyin-interaction="play"
                   >
                     {example}
