@@ -178,4 +178,8 @@ Deno.serve(async (request) => {
     await db.from("uno_hands").upsert([...allHands].map(([player_id, cards]) => ({ room_id: room.id, player_id, cards })));
     await db.from("uno_game_state").update({ deck: nextDeck, discard: nextDiscard, current_player_id: next.id, direction: nextDirection, version: state.version + 1 }).eq("room_id", room.id);
     await db.from("uno_rooms").update({ status: winner ? "finished" : "playing", public_state: { top_card: card, current_player_id: next.id, current_color: input.color ?? card.color ?? color, direction: nextDirection, winner_id: winner, version: state.version + 1 } }).eq("id", room.id);
-    ret
+    return json(await snapshot(current.id, room.id));
+  } catch (error) {
+    return fail(error instanceof Error ? error.message : "Unexpected UNO room error", 500);
+  }
+});
