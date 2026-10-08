@@ -6079,6 +6079,12 @@ function PinyinUnoOnlineRoom({ copy, online, difficulty, playerCount, publicPres
     catch (reason) { setError(reason instanceof Error ? reason.message : online.error); }
     finally { setLoading(false); }
   };
+  const refreshRoom = async () => {
+    if (!sessionToken) return;
+    try { persist(await unoRoomService.viewRoom(sessionToken)); }
+    // Polling is intentionally quiet: an intermittent refresh must not lock game controls.
+    catch { /* The next scheduled refresh will retry without replacing the current game state. */ }
+  };
   const isLegal = (card: PinyinUnoCard) => {
     if (card.type === "wild") return true;
     if (card.type === "wild4") return !myHand.some((item) => item.type === "pinyin" && item.color === currentColor);
@@ -6109,7 +6115,7 @@ function PinyinUnoOnlineRoom({ copy, online, difficulty, playerCount, publicPres
   }, []);
   useEffect(() => {
     if (!sessionToken || !snapshot || snapshot.room.status === "finished") return;
-    const poll = window.setInterval(() => request(() => unoRoomService.viewRoom(sessionToken)), 1100);
+    const poll = window.setInterval(refreshRoom, 1100);
     return () => window.clearInterval(poll);
   }, [sessionToken, snapshot?.room.id, snapshot?.room.status]);
   useEffect(() => {
