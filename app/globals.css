@@ -12737,6 +12737,7 @@ img.course-image.transparent-asset {
 .uno-student-primary { min-height: 46px; border: 1px solid #d3b638; background: #ffe16b; color: #715400; box-shadow: 0 4px 0 #d5b53a; }
 .uno-student-primary:hover { background: #f8d554; }
 .uno-student-error { margin: 0; color: #ab403b; font-weight: 850; }
+.uno-student-players .student-uno-private-count { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }.student-uno-private-count em { font-style: normal; font-weight: 900; }.student-uno-card-back { display: inline-block; width: 27px; height: 40px; border-radius: 5px; background: #fff url('/assets/games/pinyin-uno/card-back.png') center / cover no-repeat; box-shadow: 2px 2px 0 #c6d7e5, 0 2px 5px rgba(42,72,99,.14); }
 .uno-student-lobby, .uno-student-result { display: grid; justify-items: center; gap: 15px; padding: clamp(28px, 6vw, 56px); text-align: center; }
 .uno-student-lobby > p { margin: -6px 0 0; color: #698398; }.uno-student-lobby > p b { display: inline-block; padding: 4px 8px; border-radius: 7px; background: #fff3bf; color: #825f00; letter-spacing: 1px; }
 .uno-student-lobby > small { color: #71889b; }.uno-student-trophy { font-size: 100px; line-height: 1; }
@@ -14421,7 +14422,9 @@ img.course-image.transparent-asset {
 
 .custom-main-card .twister-reading-copy .pinyin-line {
   display: block;
-  white-space: nowrap;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .custom-main-card .sandhi-third-learn {
