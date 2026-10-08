@@ -5,6 +5,8 @@ import { createPortal, flushSync } from "react-dom";
 import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
 import { pinyinRhythmReference } from "./pinyin-rhythm-reference-cues";
+import { addToneMark } from "./lib/pinyin-tone";
+import { UnoRoomService, type UnoRoomSnapshot } from "./lib/uno-room-service";
 
 // Course content is authored in these three languages.  The interface can be
 // shown in more locales without changing the Chinese target content or pinyin.
@@ -47,19 +49,19 @@ const uiTextOverrides: Record<"ja" | "es" | "fr", Record<string, string>> = {
   ja: {
     "Previous": "前へ", "Next": "次へ", "Progress": "進捗", "Present": "授業表示", "Exit presentation": "表示を終了", "Zoom in": "拡大", "Zoom out": "縮小", "Presentation controls": "授業表示コントロール",
     "Vocabulary": "語彙", "Pattern": "文型", "Say it": "話してみよう", "Speak Out": "話してみよう", "Everyday topics": "日常のテーマ", "View all": "すべて見る", "Single card": "カード表示", "Back to topics": "テーマへ戻る", "Completed": "完了", "Mark complete": "完了にする", "My recording": "自分の録音", "Stop recording": "録音を停止", "Hear word": "単語を聞く", "Hear sentence": "文を聞く", "Say word": "単語を言う", "Say sentence": "文を言う", "Pronunciation score": "発音スコア", "Clarity": "明瞭さ", "Tones": "声調", "Fluency": "流暢さ",
-    "Listen": "聞く", "Choose an answer": "答えを選ぶ", "Next": "次へ", "Focus sounds": "注目する音", "Practice phrase": "練習文", "Type pinyin": "ピンインを入力", "Hint": "ヒント", "Game in progress": "ゲーム準備中", "Choose a game to begin.": "ゲームを選んで始めましょう。", "Read each highlighted pinyin tile on the beat.": "ハイライトされたピンインを拍に合わせて読みます。", "Read the pinyin and take turns avoiding hidden poison.": "ピンインを読み、交代で隠された毒薬を避けます。",
+    "Listen": "聞く", "Choose an answer": "答えを選ぶ", "Next": "次へ", "Focus sounds": "注目する音", "Meaning": "意味", "Practice phrase": "練習文", "Type pinyin": "ピンインを入力", "Hint": "ヒント", "Game in progress": "ゲーム準備中", "Choose a game to begin.": "ゲームを選んで始めましょう。", "Read each highlighted pinyin tile on the beat.": "ハイライトされたピンインを拍に合わせて読みます。", "Read the pinyin and take turns avoiding hidden poison.": "ピンインを読み、交代で隠された毒薬を避けます。", "Pinyin Road Trip": "ピンイン・ロードレース", "Listen or look, choose the correct lane, and race to the finish.": "聞くか見て正しいレーンを選び、ゴールを目指します。",
     "Kids": "子ども", "Adults": "大人", "Level Challenge": "レベルチャレンジ", "All 12": "12語すべて", "Easy": "初級", "Medium": "中級", "Hard": "上級", "Listen, then choose the pinyin": "聞いてからピンインを選びます", "Play audio": "音声を再生", "Pause audio": "音声を一時停止", "Listen again": "もう一度聞く", "Playing": "再生中", "Shuffle again": "もう一度シャッフル", "Question": "問題", "Correct": "正解", "You found it! Now read it aloud": "見つけました。声に出して読みましょう", "Listen again and take another look": "もう一度聞いて選び直しましょう", "Hear the Mandarin name and repeat": "標準発音を聞いて繰り返しましょう", "Answer": "答え",
   },
   es: {
     "Previous": "Anterior", "Next": "Siguiente", "Progress": "Progreso", "Present": "Presentar", "Exit presentation": "Salir de la presentación", "Zoom in": "Acercar", "Zoom out": "Alejar", "Presentation controls": "Controles de presentación",
     "Vocabulary": "Vocabulario", "Pattern": "Estructura", "Say it": "Dilo", "Speak Out": "Habla", "Everyday topics": "Temas cotidianos", "View all": "Ver todo", "Single card": "Tarjeta individual", "Back to topics": "Volver a los temas", "Completed": "Completado", "Mark complete": "Marcar como completado", "My recording": "Mi grabación", "Stop recording": "Detener grabación", "Hear word": "Escuchar palabra", "Hear sentence": "Escuchar frase", "Say word": "Decir palabra", "Say sentence": "Decir frase", "Pronunciation score": "Puntuación de pronunciación", "Clarity": "Claridad", "Tones": "Tonos", "Fluency": "Fluidez",
-    "Listen": "Escuchar", "Choose an answer": "Elegir una respuesta", "Focus sounds": "Sonidos clave", "Practice phrase": "Frase de práctica", "Type pinyin": "Escribir pinyin", "Hint": "Pista", "Game in progress": "Juego en preparación", "Choose a game to begin.": "Elige un juego para empezar.", "Read each highlighted pinyin tile on the beat.": "Lee cada ficha de pinyin resaltada al ritmo.", "Read the pinyin and take turns avoiding hidden poison.": "Lee el pinyin y evita por turnos el veneno oculto.",
+    "Listen": "Escuchar", "Choose an answer": "Elegir una respuesta", "Focus sounds": "Sonidos clave", "Meaning": "Significado", "Practice phrase": "Frase de práctica", "Type pinyin": "Escribir pinyin", "Hint": "Pista", "Game in progress": "Juego en preparación", "Choose a game to begin.": "Elige un juego para empezar.", "Read each highlighted pinyin tile on the beat.": "Lee cada ficha de pinyin resaltada al ritmo.", "Read the pinyin and take turns avoiding hidden poison.": "Lee el pinyin y evita por turnos el veneno oculto.", "Pinyin Road Trip": "Carrera de pinyin", "Listen or look, choose the correct lane, and race to the finish.": "Escucha o mira, elige el carril correcto y corre hasta la meta.",
     "Kids": "Niños", "Adults": "Adultos", "Level Challenge": "Reto por niveles", "All 12": "Los 12", "Easy": "Fácil", "Medium": "Medio", "Hard": "Difícil", "Listen, then choose the pinyin": "Escucha y elige el pinyin", "Play audio": "Reproducir audio", "Pause audio": "Pausar audio", "Listen again": "Escuchar de nuevo", "Playing": "Reproduciendo", "Shuffle again": "Mezclar de nuevo", "Question": "Pregunta", "Correct": "Correcto", "You found it! Now read it aloud": "¡Lo encontraste! Léelo en voz alta", "Listen again and take another look": "Escucha otra vez y vuelve a intentarlo", "Hear the Mandarin name and repeat": "Escucha el nombre en mandarín y repite", "Answer": "Respuesta",
   },
   fr: {
     "Previous": "Précédent", "Next": "Suivant", "Progress": "Progression", "Present": "Présenter", "Exit presentation": "Quitter la présentation", "Zoom in": "Agrandir", "Zoom out": "Réduire", "Presentation controls": "Commandes de présentation",
     "Vocabulary": "Vocabulaire", "Pattern": "Structure", "Say it": "Dites-le", "Speak Out": "Parler", "Everyday topics": "Thèmes du quotidien", "View all": "Tout voir", "Single card": "Carte unique", "Back to topics": "Retour aux thèmes", "Completed": "Terminé", "Mark complete": "Marquer comme terminé", "My recording": "Mon enregistrement", "Stop recording": "Arrêter l'enregistrement", "Hear word": "Écouter le mot", "Hear sentence": "Écouter la phrase", "Say word": "Dire le mot", "Say sentence": "Dire la phrase", "Pronunciation score": "Score de prononciation", "Clarity": "Clarté", "Tones": "Tons", "Fluency": "Fluidité",
-    "Listen": "Écouter", "Choose an answer": "Choisir une réponse", "Focus sounds": "Sons clés", "Practice phrase": "Phrase d'exercice", "Type pinyin": "Saisir le pinyin", "Hint": "Indice", "Game in progress": "Jeu en préparation", "Choose a game to begin.": "Choisissez un jeu pour commencer.", "Read each highlighted pinyin tile on the beat.": "Lisez chaque carte de pinyin mise en évidence en rythme.", "Read the pinyin and take turns avoiding hidden poison.": "Lisez le pinyin et évitez le poison caché à tour de rôle.",
+    "Listen": "Écouter", "Choose an answer": "Choisir une réponse", "Focus sounds": "Sons clés", "Meaning": "Sens", "Practice phrase": "Phrase d'exercice", "Type pinyin": "Saisir le pinyin", "Hint": "Indice", "Game in progress": "Jeu en préparation", "Choose a game to begin.": "Choisissez un jeu pour commencer.", "Read each highlighted pinyin tile on the beat.": "Lisez chaque carte de pinyin mise en évidence en rythme.", "Read the pinyin and take turns avoiding hidden poison.": "Lisez le pinyin et évitez le poison caché à tour de rôle.", "Pinyin Road Trip": "Course de pinyin", "Listen or look, choose the correct lane, and race to the finish.": "Écoutez ou regardez, choisissez la bonne voie et foncez jusqu'à l'arrivée.",
     "Kids": "Enfants", "Adults": "Adultes", "Level Challenge": "Défi par niveaux", "All 12": "Les 12", "Easy": "Facile", "Medium": "Moyen", "Hard": "Difficile", "Listen, then choose the pinyin": "Écoutez puis choisissez le pinyin", "Play audio": "Lire l'audio", "Pause audio": "Mettre l'audio en pause", "Listen again": "Réécouter", "Playing": "Lecture en cours", "Shuffle again": "Mélanger à nouveau", "Question": "Question", "Correct": "Correct", "You found it! Now read it aloud": "Vous l'avez trouvé. Lisez-le à voix haute", "Listen again and take another look": "Réécoutez et recommencez", "Hear the Mandarin name and repeat": "Écoutez le nom en mandarin et répétez", "Answer": "Réponse",
   },
 };
@@ -84,13 +86,13 @@ const gameUiOverrides: Record<"ja" | "es" | "fr", Record<string, string>> = {
 
 const practiceUiOverrides: Record<"ja" | "es" | "fr", Record<string, string>> = {
   ja: {
-    "Loanword Challenge": "音訳語チャレンジ", "Tongue Twisters": "早口言葉", "Daily Phrases": "日常表現", "Self Introduction": "自己紹介", "Typing Practice": "タイピング練習", "Games": "ゲーム", "Hear the theme, find its Chinese pinyin, then read it aloud.": "音声を聞き、中国語のピンインを見つけて声に出して読みます。", "Choose a level and speed, then finish the tongue twister before time runs out.": "難易度と速度を選び、時間内に早口言葉を読み切りましょう。", "Listen and repeat one useful phrase at a time.": "役立つ表現を一つずつ聞いて繰り返します。", "Practise a complete Chinese self-introduction in order.": "中国語の自己紹介を順番に練習します。", "Type the complete pinyin with tone marks for each word.": "各単語の声調付きピンインを入力します。", "Choose a game to begin.": "ゲームを選んで始めましょう。", "Familiar, shorter names": "なじみのある短い名前", "Multi-syllable names": "複数音節の名前", "Long words and complex finals": "長い語と複雑な韻母",
+    "Loanword Challenge": "音訳語チャレンジ", "Tongue Twisters": "早口言葉", "Daily Phrases": "日常表現", "Self Introduction": "自己紹介", "Typing Practice": "タイピング練習", "Games": "ゲーム", "Pinyin Bingo": "ピンイン・ビンゴ", "Hear the theme, find its Chinese pinyin, then read it aloud.": "音声を聞き、中国語のピンインを見つけて声に出して読みます。", "Choose a level and speed, then finish the tongue twister before time runs out.": "難易度と速度を選び、時間内に早口言葉を読み切りましょう。", "Listen and repeat one useful phrase at a time.": "役立つ表現を一つずつ聞いて繰り返します。", "Practise a complete Chinese self-introduction in order.": "中国語の自己紹介を順番に練習します。", "Type the complete pinyin with tone marks for each word.": "各単語の声調付きピンインを入力します。", "Choose a game to begin.": "ゲームを選んで始めましょう。", "Listen or look, stamp the matching pinyin tile, then verify the line.": "聞くか見て、対応するピンインのマスを押し、列を確認します。", "Familiar, shorter names": "なじみのある短い名前", "Multi-syllable names": "複数音節の名前", "Long words and complex finals": "長い語と複雑な韻母",
   },
   es: {
-    "Loanword Challenge": "Reto de palabras prestadas", "Tongue Twisters": "Trabalenguas", "Daily Phrases": "Frases diarias", "Self Introduction": "Presentación personal", "Typing Practice": "Práctica de escritura", "Games": "Juegos", "Hear the theme, find its Chinese pinyin, then read it aloud.": "Escucha el tema, encuentra su pinyin chino y léelo en voz alta.", "Choose a level and speed, then finish the tongue twister before time runs out.": "Elige nivel y velocidad, y termina el trabalenguas antes de que se acabe el tiempo.", "Listen and repeat one useful phrase at a time.": "Escucha y repite una frase útil cada vez.", "Practise a complete Chinese self-introduction in order.": "Practica una presentación personal completa en chino paso a paso.", "Type the complete pinyin with tone marks for each word.": "Escribe el pinyin completo con tonos de cada palabra.", "Choose a game to begin.": "Elige un juego para empezar.", "Familiar, shorter names": "Nombres conocidos y cortos", "Multi-syllable names": "Nombres de varias sílabas", "Long words and complex finals": "Palabras largas y finales complejas",
+    "Loanword Challenge": "Reto de palabras prestadas", "Tongue Twisters": "Trabalenguas", "Daily Phrases": "Frases diarias", "Self Introduction": "Presentación personal", "Typing Practice": "Práctica de escritura", "Games": "Juegos", "Pinyin Bingo": "Bingo de Pinyin", "Hear the theme, find its Chinese pinyin, then read it aloud.": "Escucha el tema, encuentra su pinyin chino y léelo en voz alta.", "Choose a level and speed, then finish the tongue twister before time runs out.": "Elige nivel y velocidad, y termina el trabalenguas antes de que se acabe el tiempo.", "Listen and repeat one useful phrase at a time.": "Escucha y repite una frase útil cada vez.", "Practise a complete Chinese self-introduction in order.": "Practica una presentación personal completa en chino paso a paso.", "Type the complete pinyin with tone marks for each word.": "Escribe el pinyin completo con tonos de cada palabra.", "Choose a game to begin.": "Elige un juego para empezar.", "Listen or look, stamp the matching pinyin tile, then verify the line.": "Escucha o mira, sella la ficha de pinyin y verifica la línea.", "Familiar, shorter names": "Nombres conocidos y cortos", "Multi-syllable names": "Nombres de varias sílabas", "Long words and complex finals": "Palabras largas y finales complejas",
   },
   fr: {
-    "Loanword Challenge": "Défi des mots empruntés", "Tongue Twisters": "Virelangues", "Daily Phrases": "Phrases quotidiennes", "Self Introduction": "Présentation personnelle", "Typing Practice": "Exercice de saisie", "Games": "Jeux", "Hear the theme, find its Chinese pinyin, then read it aloud.": "Écoutez le thème, trouvez son pinyin chinois et lisez-le à voix haute.", "Choose a level and speed, then finish the tongue twister before time runs out.": "Choisissez un niveau et une vitesse, puis terminez le virelangue avant la fin du temps.", "Listen and repeat one useful phrase at a time.": "Écoutez et répétez une expression utile à la fois.", "Practise a complete Chinese self-introduction in order.": "Entraînez-vous à une présentation complète en chinois, étape par étape.", "Type the complete pinyin with tone marks for each word.": "Saisissez le pinyin complet avec les tons pour chaque mot.", "Choose a game to begin.": "Choisissez un jeu pour commencer.", "Familiar, shorter names": "Noms connus et courts", "Multi-syllable names": "Noms à plusieurs syllabes", "Long words and complex finals": "Mots longs et finales complexes",
+    "Loanword Challenge": "Défi des mots empruntés", "Tongue Twisters": "Virelangues", "Daily Phrases": "Phrases quotidiennes", "Self Introduction": "Présentation personnelle", "Typing Practice": "Exercice de saisie", "Games": "Jeux", "Pinyin Bingo": "Bingo Pinyin", "Hear the theme, find its Chinese pinyin, then read it aloud.": "Écoutez le thème, trouvez son pinyin chinois et lisez-le à voix haute.", "Choose a level and speed, then finish the tongue twister before time runs out.": "Choisissez un niveau et une vitesse, puis terminez le virelangue avant la fin du temps.", "Listen and repeat one useful phrase at a time.": "Écoutez et répétez une expression utile à la fois.", "Practise a complete Chinese self-introduction in order.": "Entraînez-vous à une présentation complète en chinois, étape par étape.", "Type the complete pinyin with tone marks for each word.": "Saisissez le pinyin complet avec les tons pour chaque mot.", "Choose a game to begin.": "Choisissez un jeu pour commencer.", "Listen or look, stamp the matching pinyin tile, then verify the line.": "Écoutez ou regardez, tamponnez la case de pinyin puis vérifiez la ligne.", "Familiar, shorter names": "Noms connus et courts", "Multi-syllable names": "Noms à plusieurs syllabes", "Long words and complex finals": "Mots longs et finales complexes",
   },
 };
 
@@ -176,7 +178,10 @@ type PracticeKind =
   | "typingWriting"
   | "playGameList"
   | "playComingSoon"
-  | "playBeatChallenge";
+  | "playBeatChallenge"
+  | "playRoadTrip"
+  | "playBingo"
+  | "playUno";
 type LoanwordLevel = 1 | 2 | 3;
 type LoanwordMode = "levels" | "all";
 type LoanwordAudience = "kids" | "adult";
@@ -243,6 +248,64 @@ type BeatDifficulty = "easy" | "normal" | "hard";
 type BeatMode = "classroom" | "solo";
 type BeatGameStatus = "setup" | "ready" | "running" | "paused" | "done";
 type BeatDeckBucket = "initials" | "simpleFinals" | "compoundFinals" | "nasalFinals" | "tripleFinals" | "overall" | "tones";
+type RoadTripMode = "solo" | "classroom";
+type RoadTripPlayStyle = "readAlong" | "listening";
+type RoadTripCategory = "initials" | "finals" | "tonedSyllables" | "mixed";
+type RoadTripDifficulty = "easy" | "normal" | "hard";
+type RoadTripQuestionType = "audioToPinyin" | "imageToPinyin" | "hanziToPinyin";
+type RoadTripReadPhase = "ready" | "driving" | "slowing" | "landed";
+type RoadTripQuestion = {
+  id: string;
+  type: RoadTripQuestionType;
+  audioSrc?: string;
+  imageSrc?: string;
+  hanzi?: string;
+  correct: string;
+  options: [string, string, string];
+  category: RoadTripCategory;
+};
+type RoadTripReadRound = {
+  question: RoadTripQuestion;
+  stations: string[];
+  stopIndex: number;
+  approachPosition: number;
+  stopPosition: number;
+  driveMs: number;
+};
+
+type RoadTripTrophy = "gold" | "silver" | "bronze" | "none";
+type BingoMode = "solo" | "classroom";
+type BingoCategory = "initials" | "finals" | "mixed";
+type LegacyBingoCategory = "initials" | "finals" | "syllables" | "tonedSyllables" | "mixed";
+type LegacyBingoPhase = "setup" | "prompt" | "choosing" | "verifyLine" | "finished";
+type BingoDifficulty = "easy" | "normal" | "hard";
+type BingoPhase = "setup" | "select" | "read" | "confirm" | "verifyLine" | "finished";
+type BingoPromptType = "audio" | "hanzi" | "image";
+type BingoCell = {
+  id: string;
+  value: string;
+  category: Exclude<BingoCategory, "mixed">;
+  completed?: boolean;
+  ownerId?: number;
+};
+type LegacyBingoCell = Omit<BingoCell, "category"> & {
+  category: Exclude<LegacyBingoCategory, "mixed">;
+};
+type BingoLine = number[];
+type BingoTrophy = "gold" | "silver" | "bronze" | "none";
+type UnoTone = 1 | 2 | 3 | 4;
+type UnoColor = "blue" | "green" | "yellow" | "red";
+type PinyinUnoCard = {
+  id: string;
+  type: "pinyin" | "skip" | "reverse" | "draw2" | "wild" | "wild4";
+  tone?: UnoTone;
+  color?: UnoColor;
+  baseSyllable?: string;
+  pinyin?: string;
+};
+type PinyinUnoDifficulty = "beginner" | "intermediate" | "advanced";
+type PinyinUnoMode = "solo" | "classroom" | "online";
+type PinyinUnoPhase = "setup" | "shuffling" | "dealing" | "handoff" | "playing" | "choosingWild" | "unoWindow" | "finalReading" | "finished";
 type PotionBoardCell = {
   id: string;
   label: string;
@@ -270,6 +333,8 @@ const presentationPracticeOrder: PracticeKind[] = [
   "playGameList",
   "playComingSoon",
   "playBeatChallenge",
+  "playRoadTrip",
+  "playBingo",
 ];
 type PinyinZoomState = {
   display: string;
@@ -330,6 +395,7 @@ type DailyQuestState = {
   date: string;
   learnedItemIds: string[];
   correctAnswerIds: string[];
+  gameActivityKeys: string[];
   studySeconds: number;
   completedTasks: Array<"learning" | "practice" | "time">;
   trophyAwarded: boolean;
@@ -409,17 +475,61 @@ const tonePathData = [
   "M160 82 L606 418",
 ];
 
+const umlautToneGlyphs = {
+  "ǖ": { canonical: "ǖ", tone: 1 },
+  "ǘ": { canonical: "ǘ", tone: 2 },
+  "ǚ": { canonical: "ǚ", tone: 3 },
+  "ǜ": { canonical: "ǜ", tone: 4 },
+} as const;
+
+const vowelToneGlyphs = {
+  "ā": { base: "a", tone: 1 }, "á": { base: "a", tone: 2 }, "ǎ": { base: "a", tone: 3 }, "à": { base: "a", tone: 4 },
+  "ē": { base: "e", tone: 1 }, "é": { base: "e", tone: 2 }, "ě": { base: "e", tone: 3 }, "è": { base: "e", tone: 4 },
+  "ī": { base: "i", tone: 1 }, "í": { base: "i", tone: 2 }, "ǐ": { base: "i", tone: 3 }, "ì": { base: "i", tone: 4 },
+  "ō": { base: "o", tone: 1 }, "ó": { base: "o", tone: 2 }, "ǒ": { base: "o", tone: 3 }, "ò": { base: "o", tone: 4 },
+  "ū": { base: "u", tone: 1 }, "ú": { base: "u", tone: 2 }, "ǔ": { base: "u", tone: 3 }, "ù": { base: "u", tone: 4 },
+} as const;
+
+function ToneMark({ tone }: { tone: 1 | 2 | 3 | 4 }) {
+  const paths = {
+    1: "M4 10 L36 10",
+    2: "M5 16 L35 4",
+    3: "M4 4 L20 16 L36 4",
+    4: "M5 4 L35 16",
+  } as const;
+  return <span className="pinyin-tone-mark" aria-hidden="true"><svg viewBox="0 0 40 20" focusable="false"><path d={paths[tone]} /></svg></span>;
+}
+
+function PinyinToneGlyph({ tone, ariaLabel }: { tone: 1 | 2 | 3 | 4; ariaLabel: string }) {
+  return <span className="pinyin-tone-glyph" aria-label={ariaLabel}>
+    <span className="pinyin-tone-glyph__vowel">ü<ToneMark tone={tone} /></span>
+  </span>;
+}
+
 function renderPinyinText(text: string) {
   const normalized = text.normalize("NFC");
+  const characters = Array.from(normalized);
   return (
     <span className="pinyin-token">
-      {normalized.split(/([üǖǘǚǜĀÁǍĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ])/gu).map((part, index) => (
-        /[ĀÁǍĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]/u.test(part)
-          ? <span className="pinyin-capital-diacritic" key={`${part}-${index}`}>{part}</span>
-          : /[üǖǘǚǜ]/u.test(part)
-          ? <span className="pinyin-umlaut-glyph" key={`${part}-${index}`}>{part}</span>
-          : part
-      ))}
+      {characters.map((character, index) => {
+        if (character in umlautToneGlyphs) {
+          const glyph = character as keyof typeof umlautToneGlyphs;
+          return <PinyinToneGlyph key={`${character}-${index}`} ariaLabel={umlautToneGlyphs[glyph].canonical} tone={umlautToneGlyphs[glyph].tone} />;
+        }
+        // In standard orthography, forms such as üé encode the tone on the
+        // following vowel. Keep that canonical source string intact, but draw
+        // its teaching mark above ü so every ü-family card has one reliable
+        // visual system, independent of the font's ǘ/ǜ glyph support.
+        if (character === "ü" && characters[index + 1] in vowelToneGlyphs) {
+          const next = characters[index + 1] as keyof typeof vowelToneGlyphs;
+          const markedVowel = vowelToneGlyphs[next];
+          return <span key={`${character}-${index}`}><PinyinToneGlyph ariaLabel={`ü${next}`} tone={markedVowel.tone} />{markedVowel.base}</span>;
+        }
+        if (index > 0 && characters[index - 1] === "ü" && character in vowelToneGlyphs) return null;
+        if (/[ĀÁǍĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]/u.test(character)) return <span className="pinyin-capital-diacritic" key={`${character}-${index}`}>{character}</span>;
+        if (character === "ü") return <span className="pinyin-umlaut-glyph" key={`${character}-${index}`}>{character}</span>;
+        return character;
+      })}
     </span>
   );
 }
@@ -485,6 +595,9 @@ const assetManifest = {
   poisonBottle: "/assets/games/pinyin-poison/poison-bottle.png",
   poisonCloud: "/assets/games/pinyin-poison/poison-cloud.png",
   poisonSkull: "/assets/games/pinyin-poison/poison-skull.png",
+  roadTripCar: "/assets/games/pinyin-road-trip/car.png",
+  bingoNinja: "/assets/games/pinyin-bingo/ninja-snake.png",
+  unoTemplates: "/assets/games/pinyin-uno/card-templates.png",
 } as const;
 
 const CORE_ASSET_SOURCES = Object.values(assetManifest);
@@ -503,6 +616,7 @@ function createDailyQuest(date = localDayKey()): DailyQuestState {
     date,
     learnedItemIds: [],
     correctAnswerIds: [],
+    gameActivityKeys: [],
     studySeconds: 0,
     completedTasks: [],
     trophyAwarded: false,
@@ -517,6 +631,7 @@ function normalizeDailyQuest(value: unknown): DailyQuestState {
     date: candidate.date,
     learnedItemIds: Array.isArray(candidate.learnedItemIds) ? candidate.learnedItemIds.filter((id): id is string => typeof id === "string") : [],
     correctAnswerIds: Array.isArray(candidate.correctAnswerIds) ? candidate.correctAnswerIds.filter((id): id is string => typeof id === "string") : [],
+    gameActivityKeys: Array.isArray(candidate.gameActivityKeys) ? candidate.gameActivityKeys.filter((id): id is string => typeof id === "string") : [],
     studySeconds: Number.isFinite(candidate.studySeconds) ? Math.max(0, Math.floor(candidate.studySeconds!)) : 0,
     completedTasks: Array.isArray(candidate.completedTasks)
       ? candidate.completedTasks.filter((task): task is "learning" | "practice" | "time" => task === "learning" || task === "practice" || task === "time")
@@ -598,12 +713,18 @@ function AutoFitText({
   contentKey,
   maxSize,
   minSize,
+  allowWrap = true,
+  widthFit = true,
+  fitHeight = false,
 }: {
   children: React.ReactNode;
   className?: string;
   contentKey: string;
   maxSize: number;
   minSize: number;
+  allowWrap?: boolean;
+  widthFit?: boolean;
+  fitHeight?: boolean;
 }) {
   const textRef = useRef<HTMLSpanElement | null>(null);
   const [fit, setFit] = useState({ fontSize: maxSize, wraps: false });
@@ -614,37 +735,109 @@ function AutoFitText({
     if (!text || !container) return;
 
     const measure = () => {
-      const availableWidth = container.clientWidth;
+      const containerStyle = window.getComputedStyle(container);
+      const availableWidth = container.clientWidth
+        - Number.parseFloat(containerStyle.paddingLeft || "0")
+        - Number.parseFloat(containerStyle.paddingRight || "0");
       if (!availableWidth) return;
+      const availableHeight = fitHeight
+        ? container.clientHeight
+          - Number.parseFloat(containerStyle.paddingTop || "0")
+          - Number.parseFloat(containerStyle.paddingBottom || "0")
+        : Number.POSITIVE_INFINITY;
 
       let fontSize = maxSize;
       text.style.fontSize = `${fontSize}px`;
       text.style.whiteSpace = "nowrap";
-      while (fontSize > minSize && text.scrollWidth > availableWidth) {
+      const overflows = () => (widthFit && text.scrollWidth > availableWidth) || (fitHeight && text.scrollHeight > availableHeight);
+      while (fontSize > minSize && overflows()) {
         fontSize -= 1;
         text.style.fontSize = `${fontSize}px`;
       }
-      const wraps = text.scrollWidth > availableWidth;
-      text.style.whiteSpace = "";
+      const wraps = widthFit && text.scrollWidth > availableWidth;
+      text.style.whiteSpace = allowWrap ? "" : "nowrap";
       setFit((current) => current.fontSize === fontSize && current.wraps === wraps ? current : { fontSize, wraps });
     };
 
     const frame = requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(container);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", measure);
+      observer?.disconnect();
     };
-  }, [contentKey, maxSize, minSize]);
+  }, [allowWrap, contentKey, fitHeight, maxSize, minSize, widthFit]);
 
   return (
     <span
       ref={textRef}
-      className={`auto-fit-text ${fit.wraps ? "auto-fit-text-wrap" : ""} ${className}`.trim()}
+      className={`auto-fit-text ${fit.wraps && allowWrap ? "auto-fit-text-wrap" : ""} ${allowWrap ? "" : "auto-fit-text-nowrap"} ${className}`.trim()}
       style={{ fontSize: `${fit.fontSize}px` }}
     >
       {children}
     </span>
+  );
+}
+
+function SafePinyinText({
+  text,
+  className = "",
+  maxFontSize,
+  minFontSize,
+  widthFit = true,
+  heightFit = true,
+  toneSafe = true,
+}: {
+  text: string;
+  className?: string;
+  maxFontSize: number;
+  minFontSize: number;
+  widthFit?: boolean;
+  heightFit?: boolean;
+  toneSafe?: boolean;
+}) {
+  const normalizedText = text.normalize("NFC");
+  return (
+    <AutoFitText
+      className={`safe-pinyin-text ${toneSafe ? "safe-pinyin-text--tone-safe" : ""} ${className}`.trim()}
+      contentKey={normalizedText}
+      maxSize={maxFontSize}
+      minSize={minFontSize}
+      allowWrap={false}
+      widthFit={widthFit}
+      fitHeight={heightFit}
+    >
+      {renderPinyinText(normalizedText)}
+    </AutoFitText>
+  );
+}
+
+function ToneCardContent({
+  toneText,
+  toneNumber,
+  maxSize = 66,
+  minSize = 48,
+}: {
+  toneText: string;
+  toneNumber: React.ReactNode;
+  maxSize?: number;
+  minSize?: number;
+}) {
+  const normalizedTone = toneText.normalize("NFC");
+  return (
+    <>
+      <span className="tone-card__glyph-zone">
+        <SafePinyinText
+          className="tone-card__pinyin"
+          text={normalizedTone}
+          maxFontSize={maxSize}
+          minFontSize={minSize}
+        />
+      </span>
+      <span className="tone-card__number">{toneNumber}</span>
+    </>
   );
 }
 
@@ -2105,6 +2298,13 @@ const twisters = [
     difficulty: "easy",
     zh: "吃葡萄不吐葡萄皮。",
     pinyin: "Chī pútao bù tǔ pútao pí.",
+    translation: {
+      en: "Eat grapes without spitting out the grape skins.",
+      ko: "포도를 먹되 포도 껍질은 뱉지 마세요.",
+      ja: "ブドウを食べても、皮は吐き出さない。",
+      es: "Come uvas sin escupir la piel de las uvas.",
+      fr: "Mangez des raisins sans recracher leur peau.",
+    },
     focus: "p / t",
     seconds: { slow: 6, normal: 4, fast: 3 },
   },
@@ -2113,6 +2313,13 @@ const twisters = [
     difficulty: "easy",
     zh: "妈妈骑马，马慢，妈妈骂马。",
     pinyin: "Māma qí mǎ, mǎ màn, māma mà mǎ.",
+    translation: {
+      en: "Mom rides a horse. The horse is slow, so Mom scolds it.",
+      ko: "엄마가 말을 타는데 말이 느려서 엄마가 말을 꾸짖어요.",
+      ja: "お母さんが馬に乗り、馬が遅いので、お母さんは馬をしかります。",
+      es: "Mamá monta a caballo; el caballo es lento, así que mamá lo regaña.",
+      fr: "Maman monte à cheval ; le cheval est lent, alors maman le gronde.",
+    },
     focus: "m / mā / mǎ / mà",
     seconds: { slow: 7, normal: 5, fast: 4 },
   },
@@ -2121,6 +2328,13 @@ const twisters = [
     difficulty: "easy",
     zh: "八百标兵奔北坡。",
     pinyin: "Bā bǎi biāobīng bēn běipō.",
+    translation: {
+      en: "Eight hundred standard-bearers run toward the northern slope.",
+      ko: "팔백 명의 기수들이 북쪽 비탈로 달려간다.",
+      ja: "八百人の旗手が北の坂へ駆けていく。",
+      es: "Ochocientos abanderados corren hacia la ladera norte.",
+      fr: "Huit cents porte-drapeaux courent vers la pente nord.",
+    },
     focus: "b / p",
     seconds: { slow: 5, normal: 4, fast: 3 },
   },
@@ -2129,6 +2343,13 @@ const twisters = [
     difficulty: "easy",
     zh: "红鲤鱼与绿鲤鱼与驴。",
     pinyin: "Hóng lǐyú yǔ lǜ lǐyú yǔ lǘ.",
+    translation: {
+      en: "Red carp, green carp, and a donkey.",
+      ko: "빨간 잉어, 초록 잉어, 그리고 당나귀.",
+      ja: "赤いコイ、緑のコイ、そしてロバ。",
+      es: "Carpas rojas, carpas verdes y un burro.",
+      fr: "Des carpes rouges, des carpes vertes et un âne.",
+    },
     focus: "lǐ / lǜ / lǘ",
     seconds: { slow: 6, normal: 5, fast: 4 },
   },
@@ -2139,6 +2360,13 @@ const twisters = [
     pinyin: "Sì shì sì, shí shì shí. Shísì shì shísì, sìshí shì sìshí.",
     pinyinLines: ["Sì shì sì, shí shì shí.", "Shísì shì shísì, sìshí shì sìshí."],
     hanziLines: ["四是四，十是十。", "十四是十四，四十是四十。"],
+    translation: {
+      en: "Four is four; ten is ten. Fourteen is fourteen; forty is forty.",
+      ko: "넷은 넷이고, 열은 열이다. 열넷은 열넷이고, 마흔은 마흔이다.",
+      ja: "四は四、十は十。十四は十四、四十は四十。",
+      es: "Cuatro es cuatro; diez es diez. Catorce es catorce; cuarenta es cuarenta.",
+      fr: "Quatre, c'est quatre ; dix, c'est dix. Quatorze, c'est quatorze ; quarante, c'est quarante.",
+    },
     focus: "s / sh",
     seconds: { slow: 11, normal: 8, fast: 6 },
   },
@@ -2147,6 +2375,13 @@ const twisters = [
     difficulty: "medium",
     zh: "红凤凰，粉凤凰，红粉凤凰花凤凰。",
     pinyin: "Hóng fènghuáng, fěn fènghuáng, hóng fěn fènghuáng huā fènghuáng.",
+    translation: {
+      en: "Red phoenixes, pink phoenixes, and red-and-pink phoenix-flower phoenixes.",
+      ko: "붉은 봉황, 분홍 봉황, 붉고 분홍인 봉황꽃 봉황.",
+      ja: "赤い鳳凰、ピンクの鳳凰、赤とピンクの鳳凰花の鳳凰。",
+      es: "Fénix rojos, fénix rosados y fénix de flores de fénix rojas y rosadas.",
+      fr: "Des phénix rouges, des phénix roses et des phénix-fleurs rouges et roses.",
+    },
     focus: "h / f",
     seconds: { slow: 10, normal: 7, fast: 5 },
   },
@@ -2156,6 +2391,13 @@ const twisters = [
     zh: "扁担长，板凳宽，扁担没有板凳宽，板凳没有扁担长。",
     pinyin: "Biǎndan cháng, bǎndèng kuān, biǎndan méiyǒu bǎndèng kuān, bǎndèng méiyǒu biǎndan cháng.",
     hanziLines: ["扁担长，板凳宽，", "扁担没有板凳宽，", "板凳没有扁担长。"],
+    translation: {
+      en: "The carrying pole is long and the bench is wide. The pole is not as wide as the bench, and the bench is not as long as the pole.",
+      ko: "멜대는 길고 벤치는 넓다. 멜대는 벤치만큼 넓지 않고, 벤치는 멜대만큼 길지 않다.",
+      ja: "担ぎ棒は長く、ベンチは広い。担ぎ棒はベンチほど広くなく、ベンチは担ぎ棒ほど長くない。",
+      es: "La pértiga es larga y el banco es ancho. La pértiga no es tan ancha como el banco, y el banco no es tan largo como la pértiga.",
+      fr: "La palanche est longue et le banc est large. La palanche n'est pas aussi large que le banc, et le banc n'est pas aussi long que la palanche.",
+    },
     focus: "b / d / ch / k",
     seconds: { slow: 14, normal: 10, fast: 8 },
   },
@@ -2173,6 +2415,13 @@ const twisters = [
       "牛郎连连恋刘娘，刘娘连连恋牛娘。",
       "牛郎年年念刘娘，刘娘年年念牛郎。",
     ],
+    translation: {
+      en: "Cowherd loves Miss Liu, and Miss Liu thinks of Cowherd. Cowherd repeatedly loves Miss Liu, and Miss Liu repeatedly loves Miss Niu. Every year Cowherd thinks of Miss Liu, and every year Miss Liu thinks of Cowherd.",
+      ko: "견우는 유낭을 사랑하고, 유낭은 견우를 생각한다. 견우는 거듭 유낭을 사랑하고, 유낭은 거듭 우낭을 사랑한다. 견우는 해마다 유낭을 생각하고, 유낭은 해마다 견우를 생각한다.",
+      ja: "牛郎は劉娘に恋をし、劉娘は牛郎を思う。牛郎は何度も劉娘に恋をし、劉娘は何度も牛娘に恋をする。牛郎は毎年劉娘を思い、劉娘は毎年牛郎を思う。",
+      es: "El Vaquero ama a la señorita Liu, y la señorita Liu piensa en el Vaquero. El Vaquero ama una y otra vez a la señorita Liu, y ella ama una y otra vez a la señorita Niu. Cada año el Vaquero piensa en la señorita Liu, y cada año ella piensa en el Vaquero.",
+      fr: "Le Bouvier aime Mademoiselle Liu, et Mademoiselle Liu pense au Bouvier. Le Bouvier aime sans cesse Mademoiselle Liu, et elle aime sans cesse Mademoiselle Niu. Chaque année, le Bouvier pense à Mademoiselle Liu, et chaque année, elle pense au Bouvier.",
+    },
     focus: "n / l",
     seconds: { slow: 29, normal: 22, fast: 17 },
   },
@@ -2182,6 +2431,13 @@ const twisters = [
     zh: "石狮寺前有四十四只石狮子，寺前树上有四十四只涩柿子。",
     pinyin: "Shíshī Sì qián yǒu sìshísì zhī shí shīzi, Sì qián shù shàng yǒu sìshísì zhī sè shìzi.",
     hanziLines: ["石狮寺前有四十四只石狮子，", "寺前树上有四十四只涩柿子。"],
+    translation: {
+      en: "In front of Stone Lion Temple stand forty-four stone lions; on the tree in front of the temple hang forty-four astringent persimmons.",
+      ko: "석사자 절 앞에는 돌사자 마흔네 마리가 있고, 절 앞 나무에는 떫은 감 마흔네 개가 있다.",
+      ja: "石獅寺の前には四十四頭の石の獅子がいて、寺前の木には四十四個の渋柿がある。",
+      es: "Frente al Templo de los Leones de Piedra hay cuarenta y cuatro leones de piedra; en el árbol frente al templo hay cuarenta y cuatro caquis astringentes.",
+      fr: "Devant le temple des Lions de pierre se trouvent quarante-quatre lions de pierre ; sur l'arbre devant le temple, il y a quarante-quatre kakis astringents.",
+    },
     focus: "sh / s",
     seconds: { slow: 16, normal: 12, fast: 9 },
   },
@@ -2203,6 +2459,13 @@ const twisters = [
       "七巷漆匠气西巷锡匠偷了漆，西巷锡匠讥七巷漆匠拿了锡。",
       "请问锡匠和漆匠，谁拿谁的锡？谁偷谁的漆？",
     ],
+    translation: {
+      en: "In Seventh Alley there is a lacquerer; in West Alley there is a tinsmith. The lacquerer from Seventh Alley stole the tinsmith's tin, and the tinsmith from West Alley took the lacquerer's lacquer. The lacquerer is angry that the tinsmith stole lacquer, and the tinsmith mocks the lacquerer for taking tin. Who took whose tin? Who stole whose lacquer?",
+      ko: "칠 골목에는 옻칠장이가 있고, 서쪽 골목에는 주석장이가 있다. 칠 골목의 옻칠장이는 서쪽 골목 주석장이의 주석을 훔쳤고, 서쪽 골목 주석장이는 칠 골목 옻칠장이의 옻을 가져갔다. 옻칠장이는 주석장이가 옻을 훔쳤다고 화내고, 주석장이는 옻칠장이가 주석을 가져갔다고 비웃는다. 누가 누구의 주석을 가져갔고, 누가 누구의 옻을 훔쳤을까?",
+      ja: "七番路地には漆職人がいて、西の路地には錫職人がいる。七番路地の漆職人は西の路地の錫職人の錫を盗み、西の路地の錫職人は七番路地の漆職人の漆を持ち去った。漆職人は錫職人が漆を盗んだと怒り、錫職人は漆職人が錫を取ったとあざける。誰が誰の錫を取り、誰が誰の漆を盗んだのか。",
+      es: "En el Callejón Siete hay un lacador; en el Callejón Oeste hay un hojalatero. El lacador del Callejón Siete robó el estaño del hojalatero, y el hojalatero del Callejón Oeste se llevó la laca del lacador. El lacador se enfada porque el hojalatero robó la laca, y el hojalatero se burla del lacador por llevarse el estaño. ¿Quién tomó el estaño de quién? ¿Quién robó la laca de quién?",
+      fr: "Dans la septième ruelle, il y a un laqueur ; dans la ruelle de l'Ouest, un étameur. Le laqueur de la septième ruelle a volé l'étain de l'étameur, et l'étameur de la ruelle de l'Ouest a pris la laque du laqueur. Le laqueur est fâché que l'étameur ait volé la laque, et l'étameur se moque du laqueur d'avoir pris l'étain. Qui a pris l'étain de qui ? Qui a volé la laque de qui ?",
+    },
     focus: "q / x / j",
     seconds: { slow: 42, normal: 32, fast: 25 },
   },
@@ -2213,6 +2476,7 @@ const twisters = [
   pinyin?: string;
   pinyinLines?: readonly string[];
   hanziLines?: readonly string[];
+  translation: Record<Exclude<UiLocale, "zh">, string>;
   focus: string;
   seconds: Record<TwisterSpeed, number>;
 }>;
@@ -2243,6 +2507,7 @@ const twisterUi: Record<Language, {
   remaining: string;
   seconds: string;
   exercise: string;
+  meaning: string;
 }> = {
   zh: {
     difficulties: { easy: "简单", medium: "中等", hard: "高级", expert: "骨灰级" },
@@ -2257,6 +2522,7 @@ const twisterUi: Record<Language, {
     remaining: "剩余",
     seconds: "秒",
     exercise: "第",
+    meaning: "释义",
   },
   ko: {
     difficulties: { easy: "쉬움", medium: "보통", hard: "어려움", expert: "최상급" },
@@ -2271,6 +2537,7 @@ const twisterUi: Record<Language, {
     remaining: "남은 시간",
     seconds: "초",
     exercise: "문제",
+    meaning: "뜻",
   },
   en: {
     difficulties: { easy: "Easy", medium: "Medium", hard: "Hard", expert: "Expert" },
@@ -2285,6 +2552,7 @@ const twisterUi: Record<Language, {
     remaining: "Remaining",
     seconds: "sec",
     exercise: "No.",
+    meaning: "Meaning",
   },
 };
 
@@ -3167,6 +3435,9 @@ const practiceUi: Record<Language, {
       playGameList: "游戏区",
       playComingSoon: "女巫的拼音毒药",
       playBeatChallenge: "拼音节奏挑战",
+      playRoadTrip: "拼音飙车赛",
+      playBingo: "拼音 BINGO｜忍者连线",
+      playUno: "拼音UNO",
     },
     subtitles: {
       loanwordListening: "听主题音乐，寻找对应的中文拼音，再大声读出来。",
@@ -3177,6 +3448,9 @@ const practiceUi: Record<Language, {
       playGameList: "选择一个游戏开始。",
       playComingSoon: "读出拼音，轮流避开对方藏起来的毒药。",
       playBeatChallenge: "跟着节拍读出高亮的拼音格。",
+      playRoadTrip: "听题或看题，选择正确车道，冲向终点。",
+      playBingo: "自己选格，先读出来，再连成一线。",
+      playUno: "按声调颜色或基础音节接牌，先读出来再出牌。",
     },
     listen: "听发音",
     choose: "选择答案",
@@ -3199,6 +3473,9 @@ const practiceUi: Record<Language, {
       playGameList: "게임 목록",
       playComingSoon: "마녀의 병음 독약",
       playBeatChallenge: "병음 리듬 챌린지",
+      playRoadTrip: "병음 레이싱",
+      playBingo: "병음 빙고",
+      playUno: "병음 UNO",
     },
     subtitles: {
       loanwordListening: "테마 음악을 듣고 알맞은 중국어 병음을 찾은 뒤 소리 내어 읽어 보세요.",
@@ -3209,6 +3486,9 @@ const practiceUi: Record<Language, {
       playGameList: "게임을 선택하세요.",
       playComingSoon: "병음을 읽고 번갈아 독약을 피해 보세요.",
       playBeatChallenge: "박자에 맞춰 강조된 병음을 읽어 보세요.",
+      playRoadTrip: "듣거나 보고 올바른 차선을 골라 결승선까지 달려가요.",
+      playBingo: "칸을 고르고 먼저 읽은 뒤 한 줄을 만드세요.",
+      playUno: "성조 색 또는 기본 음절을 맞춰 먼저 읽고 카드를 내세요.",
     },
     listen: "발음 듣기",
     choose: "정답 선택",
@@ -3231,6 +3511,9 @@ const practiceUi: Record<Language, {
       playGameList: "Games",
       playComingSoon: "Pinyin Poison",
       playBeatChallenge: "Pinyin Beat Challenge",
+      playRoadTrip: "Pinyin Road Trip",
+      playBingo: "Pinyin Bingo",
+      playUno: "Pinyin UNO",
     },
     subtitles: {
       loanwordListening: "Hear the theme, find its Chinese pinyin, then read it aloud.",
@@ -3241,6 +3524,9 @@ const practiceUi: Record<Language, {
       playGameList: "Choose a game to begin.",
       playComingSoon: "Read the pinyin and take turns avoiding hidden poison.",
       playBeatChallenge: "Read each highlighted pinyin tile on the beat.",
+      playRoadTrip: "Listen or look, choose the correct lane, and race to the finish.",
+      playBingo: "Choose a tile, read it first, then make a line.",
+      playUno: "Match tone colors or base syllables, then read before you play.",
     },
     listen: "Listen",
     choose: "Choose an answer",
@@ -3479,16 +3765,7 @@ function playCoinSound() {
 }
 
 function toneCards(finalName: string) {
-  return toneForms[finalName] ?? [1, 2, 3, 4].map((tone) => applyToneMark(finalName, tone));
-}
-
-const toneMarks: Record<string, string[]> = {
-  a: ["ā", "á", "ǎ", "à"],
-  e: ["ē", "é", "ě", "è"],
-  i: ["ī", "í", "ǐ", "ì"],
-  o: ["ō", "ó", "ǒ", "ò"],
-  u: ["ū", "ú", "ǔ", "ù"],
-  ü: ["ǖ", "ǘ", "ǚ", "ǜ"],
+  return [1, 2, 3, 4].map((tone) => applyToneMark(finalName, tone));
 };
 
 const finalAudioAliases: Record<string, string> = {
@@ -3505,7 +3782,7 @@ const finalAudioAliases: Record<string, string> = {
   uai: "wai",
   uan: "wan",
   uang: "wang",
-  ve: "yue",
+  ve: "ve",
   van: "yuan",
   vn: "yun",
 };
@@ -3537,17 +3814,94 @@ function finalRecordingPath(value: string) {
     ?? `/audio/pinyin/${plain}${tone ? `-${tone}` : ""}.mp3`;
 }
 
+function initialRecordingPath(initial: string) {
+  // These clips contain the isolated initial sound, rather than the spelling
+  // syllable (for example b, not bo).
+  return `/audio/initials/${initial}.mp3`;
+}
+
+function toneRecordingPath(tone: string) {
+  const recordedPath = pinyinRecordingPath(tone);
+  if (recordedPath) return recordedPath;
+  const { tone: toneNumber } = pinyinAudioKey(tone);
+  return toneNumber ? `/audio/pinyin/a-${toneNumber}.mp3` : undefined;
+}
+
+const simpleFinalMouthImages: Record<string, string> = {
+  a: "/assets/finals/mouths/a.png",
+  o: "/assets/finals/mouths/o.png",
+  e: "/assets/finals/mouths/e.png",
+  i: "/assets/finals/mouths/i.png",
+  u: "/assets/finals/mouths/u.png",
+  ü: "/assets/finals/mouths/v.png",
+};
+
+const simpleFinalPronunciationHints = {
+  a: { en: 'as in "father"', ko: "아" },
+  o: { en: 'like "aw"', ko: "오어" },
+  e: { en: 'sounds like "uh"', ko: "으어" },
+  i: { en: 'like a long "ee"', ko: "이" },
+  u: { en: 'like the "oo" in "loop"', ko: "우" },
+  ü: { en: 'say "ee", then round your lips', ko: "이 → 입술을 둥글게 = 위" },
+} as const;
+
+function SimpleFinalPronunciationHint({
+  finalKey,
+  mode,
+  onModeChange,
+}: {
+  finalKey: string;
+  mode: PronunciationMode;
+  onModeChange: (mode: PronunciationMode) => void;
+}) {
+  const hint = simpleFinalPronunciationHints[finalKey as keyof typeof simpleFinalPronunciationHints];
+  if (!hint) return null;
+  const referenceText = mode ? hint[mode] : "";
+
+  return (
+    <div className="simple-final-hint" aria-label="Pronunciation hint">
+      <div className={`simple-final-hint__result ${mode ? `mode-${mode}` : "empty"}`} lang={mode === "ko" ? "ko" : undefined}>
+        {referenceText}
+      </div>
+      <div className="simple-final-hint__switcher">
+        <button
+          className={mode === "ko" ? "active" : ""}
+          onClick={() => onModeChange(mode === "ko" ? null : "ko")}
+          aria-label="Korean pronunciation reference"
+        >
+          한
+        </button>
+        <button
+          className={mode === "en" ? "active" : ""}
+          onClick={() => onModeChange(mode === "en" ? null : "en")}
+          aria-label="English pronunciation reference"
+        >
+          ENG
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type LearnMarkState = "none" | "done" | "hard";
+
+function normalizeLearnMarks(value: unknown): Record<string, Exclude<LearnMarkState, "none">> {
+  if (Array.isArray(value)) {
+    return Object.fromEntries(value.filter((id): id is string => typeof id === "string").map((id) => [id, "done"]));
+  }
+  if (!value || typeof value !== "object") return {};
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, "done" | "hard"] => entry[1] === "done" || entry[1] === "hard"),
+  );
+}
+
 function syllableToneCards(syllable: string) {
   if (!syllable) return [];
   return [1, 2, 3, 4].map((tone) => applyToneMark(syllable, tone));
 }
 
 function applyToneMark(syllable: string, tone: number) {
-  if (tone === 5) return syllable;
-  const target = chooseToneTarget(syllable);
-  if (target === -1) return `${syllable}${tone}`;
-  const vowel = syllable[target];
-  return `${syllable.slice(0, target)}${toneMarks[vowel]?.[tone - 1] ?? vowel}${syllable.slice(target + 1)}`;
+  return addToneMark(syllable, tone);
 }
 
 function typingAnswer(exercise: TypingExercise) {
@@ -3560,21 +3914,6 @@ function typingNumericAnswer(exercise: TypingExercise) {
 
 function normalizeTypingInput(value: string) {
   return value.toLowerCase().replace(/[\s'’]/g, "");
-}
-
-function chooseToneTarget(syllable: string) {
-  const normalized = syllable.replace(/v/g, "ü");
-  const priority = ["a", "e"];
-  for (const vowel of priority) {
-    const index = normalized.indexOf(vowel);
-    if (index !== -1) return index;
-  }
-  const ouIndex = normalized.indexOf("ou");
-  if (ouIndex !== -1) return ouIndex;
-  for (let index = normalized.length - 1; index >= 0; index -= 1) {
-    if ("io uü".replace(/\s/g, "").includes(normalized[index])) return index;
-  }
-  return -1;
 }
 
 function spellFinalLabel(finalName: string) {
@@ -5030,6 +5369,941 @@ function PotionRulesDemo({ step, phase, locale }: { step: 1 | 2 | 3 | 4; phase: 
   </div>;
 }
 
+const roadTripHanziPrompts: Record<string, string> = {
+  ba: "八", ma: "妈", mi: "米", ni: "你", hao: "好", hu: "湖", shu: "书", shui: "水",
+  hua: "花", guo: "果", yu: "鱼", zhong: "中", ren: "人", dian: "电", ying: "影",
+  mao: "猫", gou: "狗", bing: "冰", qing: "青", xue: "雪", yue: "月",
+};
+
+function roadTripToneSyllable(base: string, tone: 1 | 2 | 3 | 4) {
+  return addToneMark(base, tone);
+}
+
+function roadTripBasePool(category: RoadTripCategory, difficulty: RoadTripDifficulty) {
+  const easyInitials = new Set(["b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "y", "w"]);
+  const normalInitials = new Set([...easyInitials, "j", "q", "x", "z", "c", "s"]);
+  const selectedInitials = initials.filter((item) => difficulty === "hard" || (difficulty === "normal" ? normalInitials : easyInitials).has(item));
+  const selectedFinals = difficulty === "easy"
+    ? [...simpleFinals, ...compoundFinals]
+    : difficulty === "normal"
+      ? [...simpleFinals, ...compoundFinals, ...frontNasalFinals, ...backNasalFinals]
+      : Object.values(finalCategoryData).flat();
+  const syllables = legalBeatSyllables(difficulty);
+  if (category === "initials") return selectedInitials;
+  if (category === "finals") return selectedFinals;
+  if (category === "tonedSyllables") return syllables.flatMap((item) => ([1, 2, 3, 4] as const).map((tone) => roadTripToneSyllable(item, tone)));
+  return [...selectedInitials, ...selectedFinals, ...syllables];
+}
+
+function roadTripOptions(correct: string, pool: readonly string[]) {
+  const { plain, tone } = pinyinAudioKey(correct);
+  const candidates = tone
+    ? pool.filter((item) => pinyinAudioKey(item).plain === plain && item !== correct)
+    : pool.filter((item) => item !== correct && (item[0] === correct[0] || Math.abs(item.length - correct.length) <= 1));
+  const fallback = pool.filter((item) => item !== correct);
+  const distractors = shuffleBeatItems([...new Set([...candidates, ...fallback])]).slice(0, 2);
+  while (distractors.length < 2) distractors.push(correct === "a" ? "o" : "a");
+  return shuffleBeatItems([correct, ...distractors]) as [string, string, string];
+}
+
+function createRoadTripQuestions(category: RoadTripCategory, difficulty: RoadTripDifficulty, count = 12): RoadTripQuestion[] {
+  const pool = [...new Set(roadTripBasePool(category, difficulty))];
+  const deck = shuffleBeatItems(pool);
+  return Array.from({ length: count }, (_, index) => {
+    const correct = deck[index % Math.max(deck.length, 1)] ?? "ma";
+    const base = pinyinAudioKey(correct).plain;
+    const initialImage = initials.includes(correct) ? initialExamples[correct]?.image : undefined;
+    const type: RoadTripQuestionType = index % 3 === 1 && initialImage
+      ? "imageToPinyin"
+      : index % 3 === 2 && roadTripHanziPrompts[base]
+        ? "hanziToPinyin"
+        : "audioToPinyin";
+    return {
+      id: `road-trip-${category}-${difficulty}-${index}-${correct}`,
+      type,
+      audioSrc: correct,
+      imageSrc: type === "imageToPinyin" ? initialImage : undefined,
+      hanzi: type === "hanziToPinyin" ? roadTripHanziPrompts[base] : undefined,
+      correct,
+      options: roadTripOptions(correct, pool),
+      category,
+    };
+  });
+}
+
+function createRoadTripReadRounds(
+  category: RoadTripCategory,
+  difficulty: RoadTripDifficulty,
+  questions = createRoadTripQuestions(category, difficulty),
+): RoadTripReadRound[] {
+  const sourcePool = [...new Set(roadTripBasePool(category, difficulty).map((item) => item.normalize("NFC")))];
+  const stationCount = difficulty === "easy" ? 6 : difficulty === "normal" ? 7 : 8;
+  const driveRange = difficulty === "easy" ? [3000, 3800] : difficulty === "normal" ? [2750, 3500] : [2500, 3250];
+
+  return questions.map((question) => {
+    const target = question.correct.normalize("NFC");
+    const distractors = shuffleBeatItems(sourcePool.filter((item) => item !== target)).slice(0, stationCount - 1);
+    const stations = shuffleBeatItems([target, ...distractors]);
+    const stopIndex = Math.max(0, stations.indexOf(target));
+    const stopPosition = 10 + (stopIndex / Math.max(stations.length - 1, 1)) * 80;
+    const approachPosition = Math.max(7, stopPosition - (5 + Math.random() * 7));
+    const driveMs = Math.round(driveRange[0] + Math.random() * (driveRange[1] - driveRange[0]));
+    return { question, stations, stopIndex, approachPosition, stopPosition, driveMs };
+  });
+}
+
+type RoadTripCopy = {
+  title: string; subtitle: string; solo: string; classroom: string; mode: string; content: string; difficulty: string;
+  playStyle: string; readAlong: string; listening: string; readHint: string; listeningHint: string; readNow: string; nextStop: string;
+  initials: string; finals: string; toned: string; mixed: string; easy: string; normal: string; hard: string;
+  players: string; rules: string; start: string; close: string; back: string; progress: string; score: string; combo: string;
+  player: string; replayAudio: string; pause: string; resume: string; correct: string; wrong: string; finish: string;
+  correctCount: string; accuracy: string; maxCombo: string; again: string; setup: string; champion: string;
+  gold: string; silver: string; bronze: string; steps: [string, string, string]; demo: string; yourTurn: string;
+};
+
+const roadTripCopy: Record<UiLocale, RoadTripCopy> = {
+  zh: { title: "拼音飙车赛", subtitle: "Pinyin Road Trip", solo: "单人模式", classroom: "课堂模式", mode: "参与方式", playStyle: "玩法", readAlong: "跟车读", listening: "听力选路", readHint: "汽车开到哪里，就读出哪里的拼音。", listeningHint: "听完整音节，再选择正确车道。", readNow: "读一读", nextStop: "下一站", content: "内容", difficulty: "难度", initials: "声母", finals: "韵母", toned: "带声调音节", mixed: "综合", easy: "Easy", normal: "Normal", hard: "Hard", players: "玩家人数", rules: "规则", start: "开始", close: "关闭", back: "返回游戏列表", progress: "进度", score: "分数", combo: "连击", player: "玩家", replayAudio: "重播音频", pause: "暂停", resume: "继续", correct: "Correct!", wrong: "减速！", finish: "到达终点", correctCount: "正确题数", accuracy: "正确率", maxCombo: "最大连击", again: "再玩一次", setup: "返回设置", champion: "冠军", gold: "金奖杯", silver: "银奖杯", bronze: "铜奖杯", steps: ["选择跟车读或听力选路。", "汽车从左向右驶过每个拼音站。", "读对或选对后继续冲向终点。"], demo: "自动演示", yourTurn: "你的回合" },
+  en: { title: "Pinyin Road Trip", subtitle: "Pinyin Road Trip", solo: "Solo", classroom: "Classroom", mode: "Players", playStyle: "Game type", readAlong: "Read along", listening: "Listening lanes", readHint: "Read each pinyin when the car reaches it.", listeningHint: "Hear the whole syllable, then choose its lane.", readNow: "Read now", nextStop: "Next stop", content: "Content", difficulty: "Difficulty", initials: "Initials", finals: "Finals", toned: "Toned syllables", mixed: "Mixed", easy: "Easy", normal: "Normal", hard: "Hard", players: "Players", rules: "Rules", start: "Start", close: "Close", back: "Back to games", progress: "Progress", score: "Score", combo: "Combo", player: "Player", replayAudio: "Replay audio", pause: "Pause", resume: "Resume", correct: "Correct!", wrong: "Slow down!", finish: "Finish line", correctCount: "Correct", accuracy: "Accuracy", maxCombo: "Best combo", again: "Play again", setup: "Back to setup", champion: "Champion", gold: "Gold trophy", silver: "Silver trophy", bronze: "Bronze trophy", steps: ["Choose Read along or Listening lanes.", "The car drives left to right past each pinyin stop.", "Read or choose correctly and race to the finish."], demo: "Live demo", yourTurn: "Your turn" },
+  ko: { title: "병음 레이싱", subtitle: "Pinyin Road Trip", solo: "개인 모드", classroom: "수업 모드", mode: "참여 방식", playStyle: "게임 방식", readAlong: "차 따라 읽기", listening: "듣고 차선 고르기", readHint: "차가 도착한 곳의 병음을 읽어요.", listeningHint: "전체 음절을 듣고 알맞은 차선을 골라요.", readNow: "읽어 보세요", nextStop: "다음 정류장", content: "내용", difficulty: "난이도", initials: "성모", finals: "운모", toned: "성조 음절", mixed: "종합", easy: "Easy", normal: "Normal", hard: "Hard", players: "플레이어 수", rules: "규칙", start: "시작", close: "닫기", back: "게임 목록으로", progress: "진행", score: "점수", combo: "연속", player: "플레이어", replayAudio: "음원 다시 듣기", pause: "일시정지", resume: "계속", correct: "정답!", wrong: "감속!", finish: "결승선", correctCount: "정답 수", accuracy: "정답률", maxCombo: "최대 연속", again: "다시 하기", setup: "설정으로", champion: "우승", gold: "금 트로피", silver: "은 트로피", bronze: "동 트로피", steps: ["차 따라 읽기 또는 듣고 차선 고르기를 선택해요.", "차는 왼쪽에서 오른쪽으로 병음 정류장을 지나가요.", "읽거나 정답을 고르며 결승선까지 달려요."], demo: "자동 데모", yourTurn: "당신의 차례" },
+  ja: { title: "ピンイン・ロードレース", subtitle: "Pinyin Road Trip", solo: "ひとり", classroom: "教室", mode: "参加方法", playStyle: "遊び方", readAlong: "車と読む", listening: "聞いて車線選択", readHint: "車が着いたピンインを読みます。", listeningHint: "音節全体を聞いて正しい車線を選びます。", readNow: "読んでみよう", nextStop: "次の地点", content: "内容", difficulty: "難易度", initials: "声母", finals: "韻母", toned: "声調つき音節", mixed: "総合", easy: "Easy", normal: "Normal", hard: "Hard", players: "プレイヤー数", rules: "ルール", start: "開始", close: "閉じる", back: "ゲーム一覧へ", progress: "進行", score: "得点", combo: "連続正解", player: "プレイヤー", replayAudio: "音声をもう一度聞く", pause: "一時停止", resume: "続ける", correct: "正解！", wrong: "減速！", finish: "ゴール", correctCount: "正解数", accuracy: "正答率", maxCombo: "最高連続", again: "もう一度", setup: "設定へ", champion: "優勝", gold: "金のトロフィー", silver: "銀のトロフィー", bronze: "銅のトロフィー", steps: ["車と読む、または聞いて車線を選ぶモードを選びます。", "車は左から右へピンイン地点を進みます。", "読んだり正解を選んだりしてゴールを目指します。"], demo: "自動デモ", yourTurn: "あなたの番" },
+  es: { title: "Carrera de pinyin", subtitle: "Pinyin Road Trip", solo: "Individual", classroom: "Clase", mode: "Participantes", playStyle: "Tipo de juego", readAlong: "Leer con el coche", listening: "Escuchar y elegir carril", readHint: "Lee el pinyin cuando llegue el coche.", listeningHint: "Escucha la sílaba completa y elige el carril correcto.", readNow: "Lee ahora", nextStop: "Siguiente parada", content: "Contenido", difficulty: "Dificultad", initials: "Iniciales", finals: "Finales", toned: "Sílabas con tono", mixed: "Mixto", easy: "Easy", normal: "Normal", hard: "Hard", players: "Jugadores", rules: "Reglas", start: "Empezar", close: "Cerrar", back: "Volver a juegos", progress: "Progreso", score: "Puntos", combo: "Racha", player: "Jugador", replayAudio: "Repetir audio", pause: "Pausa", resume: "Continuar", correct: "¡Correcto!", wrong: "¡Frena!", finish: "Meta", correctCount: "Correctas", accuracy: "Precisión", maxCombo: "Mejor racha", again: "Jugar de nuevo", setup: "Volver a ajustes", champion: "Campeón", gold: "Trofeo de oro", silver: "Trofeo de plata", bronze: "Trofeo de bronce", steps: ["Elige leer con el coche o escuchar y elegir carril.", "El coche avanza de izquierda a derecha por cada parada.", "Lee o elige bien para llegar a la meta."], demo: "Demo automática", yourTurn: "Tu turno" },
+  fr: { title: "Course de pinyin", subtitle: "Pinyin Road Trip", solo: "Solo", classroom: "Classe", mode: "Participants", playStyle: "Type de jeu", readAlong: "Lire avec la voiture", listening: "Écouter et choisir", readHint: "Lisez le pinyin lorsque la voiture l'atteint.", listeningHint: "Écoutez la syllabe entière puis choisissez la bonne voie.", readNow: "À lire", nextStop: "Prochaine étape", content: "Contenu", difficulty: "Difficulté", initials: "Initiales", finals: "Finales", toned: "Syllabes tonées", mixed: "Mixte", easy: "Easy", normal: "Normal", hard: "Hard", players: "Joueurs", rules: "Règles", start: "Commencer", close: "Fermer", back: "Retour aux jeux", progress: "Progression", score: "Score", combo: "Série", player: "Joueur", replayAudio: "Réécouter", pause: "Pause", resume: "Reprendre", correct: "Correct !", wrong: "Ralentissez !", finish: "Arrivée", correctCount: "Bonnes réponses", accuracy: "Précision", maxCombo: "Meilleure série", again: "Rejouer", setup: "Retour aux réglages", champion: "Champion", gold: "Trophée d'or", silver: "Trophée d'argent", bronze: "Trophée de bronze", steps: ["Choisissez Lire avec la voiture ou Écouter et choisir.", "La voiture roule de gauche à droite entre les étapes de pinyin.", "Lisez ou choisissez correctement jusqu'à l'arrivée."], demo: "Démo automatique", yourTurn: "Votre tour" },
+};
+
+const roadTripReadPhaseCopy: Record<UiLocale, {
+  ready: string;
+  watchCar: string;
+  slowing: string;
+  readDone: string;
+  classroomRead: string;
+}> = {
+  zh: { ready: "准备好", watchCar: "看好小车，停到哪里就读哪里", slowing: "快要停车了…", readDone: "我读完了", classroomRead: "一起读 / 抢答" },
+  en: { ready: "Get ready", watchCar: "Watch the car and read where it stops", slowing: "Almost there…", readDone: "I finished reading", classroomRead: "Read together / Quick answer" },
+  ko: { ready: "준비", watchCar: "차가 멈춘 곳의 병음을 읽어 보세요", slowing: "곧 멈춰요…", readDone: "다 읽었어요", classroomRead: "함께 읽기 / 빠르게 답하기" },
+  ja: { ready: "準備", watchCar: "車が止まった場所のピンインを読みましょう", slowing: "もうすぐ止まります…", readDone: "読み終わった", classroomRead: "一緒に読む / 早押し" },
+  es: { ready: "Prepárate", watchCar: "Mira el coche y lee donde se detenga", slowing: "Casi se detiene…", readDone: "He terminado", classroomRead: "Leer juntos / Respuesta rápida" },
+  fr: { ready: "Préparez-vous", watchCar: "Regardez la voiture et lisez là où elle s'arrête", slowing: "Elle va s'arrêter…", readDone: "J'ai fini de lire", classroomRead: "Lire ensemble / Réponse rapide" },
+};
+
+function RoadTripRulesModal({ copy, onStart, onClose, onPlayAudio }: { copy: RoadTripCopy; onStart: () => void; onClose: () => void; onPlayAudio: (value: string) => void }) {
+  const [phase, setPhase] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
+  useEffect(() => {
+    onPlayAudio("ma");
+    const timers = [700, 1500, 2350, 3300].map((delay, index) => window.setTimeout(() => setPhase(index + 1), delay));
+    return () => timers.forEach(window.clearTimeout);
+  }, [onPlayAudio, replayKey]);
+  const replay = () => { setPhase(0); setReplayKey((value) => value + 1); };
+  return <div className="game-rules-overlay" role="dialog" aria-modal="true" aria-label={`${copy.title} ${copy.rules}`}>
+    <section className="game-rules-card game-rules-standard road-trip-rules-card">
+      <header className="game-rules-header"><div><h3>{copy.title}</h3><p>{copy.subtitle}</p></div><button className="game-rules-close" onClick={onClose} aria-label={copy.close}>×</button></header>
+      <main className="game-rules-main">
+        <section className="game-rules-steps">{copy.steps.map((step, index) => <article className="game-rules-step" key={step}><i>{index + 1}</i><span>{step}</span></article>)}</section>
+        <section className="game-rules-preview road-trip-rules-preview">
+          <div className="game-rules-preview-heading"><h4>{copy.demo}</h4><button onClick={replay}>↻</button></div>
+          <div className="road-trip-demo" data-phase={phase} key={replayKey}>
+            <CourseImage className="road-trip-demo-car transparent-asset" src={assetManifest.roadTripCar} alt="" /><div className="road-trip-demo-road"><i /><i /><i /></div>
+            <div className="road-trip-demo-lanes"><b>ma</b><b className={phase >= 2 ? "selected" : ""}>mǎ</b><b>mà</b></div>
+            <strong>{phase >= 3 ? copy.correct : copy.steps[Math.min(phase, 2)]}</strong>
+          </div>
+        </section>
+      </main>
+      <footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{copy.start}</button><button className="game-rules-cancel" onClick={onClose}>{copy.close}</button></footer>
+    </section>
+  </div>;
+}
+
+function PinyinRoadTrip({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }: {
+  uiLocale: UiLocale;
+  onExit: () => void;
+  onPlayAudio: (value: string) => void;
+  onCorrect: (id: string) => void;
+  onComplete: (result: { correctCount: number; trophy: RoadTripTrophy }) => void;
+}) {
+  const copy = roadTripCopy[uiLocale];
+  const readPhaseCopy = roadTripReadPhaseCopy[uiLocale];
+  const [mode, setMode] = useState<RoadTripMode>("solo");
+  const [playStyle, setPlayStyle] = useState<RoadTripPlayStyle>("readAlong");
+  const [category, setCategory] = useState<RoadTripCategory>("initials");
+  const [difficulty, setDifficulty] = useState<RoadTripDifficulty>("easy");
+  const [playerCount, setPlayerCount] = useState(2);
+  const [questions, setQuestions] = useState<RoadTripQuestion[]>(() => createRoadTripQuestions("initials", "easy"));
+  const [readRounds, setReadRounds] = useState<RoadTripReadRound[]>(() => createRoadTripReadRounds("initials", "easy"));
+  const [readPhase, setReadPhase] = useState<RoadTripReadPhase>("ready");
+  const [status, setStatus] = useState<"setup" | "playing" | "paused" | "result">("setup");
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [scores, setScores] = useState<number[]>([0]);
+  const [combos, setCombos] = useState<number[]>([0]);
+  const [bestCombo, setBestCombo] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [roadPosition, setRoadPosition] = useState(7);
+  const [feedback, setFeedback] = useState<"" | "correct" | "wrong">("");
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const advanceTimer = useRef<number | null>(null);
+  const readAlongTimer = useRef<number | null>(null);
+  const effectAudioContext = useRef<AudioContext | null>(null);
+  const currentReadRound = readRounds[questionIndex];
+  const currentQuestion = playStyle === "readAlong" ? currentReadRound?.question : questions[questionIndex];
+  const currentPlayer = mode === "classroom" ? questionIndex % playerCount : 0;
+  const activeScores = mode === "classroom" ? scores : [correctCount];
+  const activeCombos = combos;
+
+  useEffect(() => () => {
+    if (advanceTimer.current !== null) window.clearTimeout(advanceTimer.current);
+    if (readAlongTimer.current !== null) window.clearTimeout(readAlongTimer.current);
+  }, []);
+
+  const startGame = () => {
+    const nextQuestions = createRoadTripQuestions(category, difficulty);
+    const nextReadRounds = createRoadTripReadRounds(category, difficulty, nextQuestions);
+    setQuestions(nextQuestions);
+    setReadRounds(nextReadRounds);
+    setReadPhase("ready");
+    setQuestionIndex(0);
+    setScores(Array.from({ length: mode === "classroom" ? playerCount : 1 }, () => 0));
+    setCombos(Array.from({ length: mode === "classroom" ? playerCount : 1 }, () => 0));
+    setBestCombo(0);
+    setCorrectCount(0);
+    setRoadPosition(6);
+    setFeedback("");
+    setStatus("playing");
+    if (playStyle === "listening") window.setTimeout(() => onPlayAudio(nextQuestions[0]?.audioSrc ?? "ma"), 120);
+  };
+
+  useEffect(() => {
+    if (playStyle !== "readAlong" || status !== "playing" || !currentReadRound) return;
+    if (readPhase === "landed") return;
+
+    const delay = readPhase === "ready" ? 1000 : readPhase === "driving" ? currentReadRound.driveMs : 440;
+    readAlongTimer.current = window.setTimeout(() => {
+      if (readPhase === "ready") {
+        setReadPhase("driving");
+        setRoadPosition(currentReadRound.approachPosition);
+      } else if (readPhase === "driving") {
+        setReadPhase("slowing");
+        setRoadPosition(currentReadRound.stopPosition);
+      } else {
+        setReadPhase("landed");
+      }
+    }, delay);
+    return () => {
+      if (readAlongTimer.current !== null) window.clearTimeout(readAlongTimer.current);
+    };
+  }, [currentReadRound, playStyle, readPhase, status]);
+
+  const advanceReadAlong = () => {
+    if (status !== "playing" || readPhase !== "landed" || !currentReadRound) return;
+    onCorrect(currentReadRound.question.id);
+    const nextIndex = questionIndex + 1;
+    const completedCount = questionIndex + 1;
+    setCorrectCount(completedCount);
+    if (nextIndex >= readRounds.length) {
+      setStatus("result");
+      onComplete({ correctCount: readRounds.length, trophy: "none" });
+      return;
+    }
+    setQuestionIndex(nextIndex);
+    setRoadPosition(6);
+    setReadPhase("ready");
+  };
+
+  const playRaceEffect = (correct: boolean) => {
+    if (typeof window === "undefined") return;
+    const browserWindow = window as Window & typeof globalThis & { webkitAudioContext?: typeof AudioContext };
+    const AudioContextConstructor = window.AudioContext ?? browserWindow.webkitAudioContext;
+    if (!AudioContextConstructor) return;
+    const context = effectAudioContext.current ?? new AudioContextConstructor();
+    effectAudioContext.current = context;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = correct ? "triangle" : "sawtooth";
+    oscillator.frequency.setValueAtTime(correct ? 540 : 190, context.currentTime);
+    oscillator.frequency.exponentialRampToValueAtTime(correct ? 880 : 115, context.currentTime + .18);
+    gain.gain.setValueAtTime(.0001, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.11, context.currentTime + .015);
+    gain.gain.exponentialRampToValueAtTime(.0001, context.currentTime + .22);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start();
+    oscillator.stop(context.currentTime + .23);
+  };
+
+  const selectOption = (option: string) => {
+    if (!currentQuestion || feedback || status !== "playing") return;
+    const correct = option === currentQuestion.correct;
+    const nextIndex = questionIndex + 1;
+    setFeedback(correct ? "correct" : "wrong");
+    playRaceEffect(correct);
+    if (correct) {
+      onCorrect(currentQuestion.id);
+      setCorrectCount((value) => value + 1);
+      setRoadPosition((value) => Math.min(90, value + 83 / Math.max(questions.length - 1, 1)));
+      setScores((values) => values.map((value, index) => index === currentPlayer ? value + 1 : value));
+      setCombos((values) => values.map((value, index) => {
+        if (index !== currentPlayer) return value;
+        const next = value + 1;
+        setBestCombo((best) => Math.max(best, next));
+        return next;
+      }));
+    } else {
+      setCombos((values) => values.map((value, index) => index === currentPlayer ? 0 : value));
+    }
+    advanceTimer.current = window.setTimeout(() => {
+      setFeedback("");
+      if (nextIndex >= questions.length) {
+        const finalCorrect = correctCount + (correct ? 1 : 0);
+        const rate = finalCorrect / Math.max(questions.length, 1);
+        const trophy: RoadTripTrophy = rate >= .9 ? "gold" : rate >= .75 ? "silver" : rate >= .6 ? "bronze" : "none";
+        setStatus("result");
+        onComplete({ correctCount: finalCorrect, trophy });
+        return;
+      }
+      setQuestionIndex(nextIndex);
+      onPlayAudio(questions[nextIndex]?.audioSrc ?? "ma");
+    }, 720);
+  };
+
+  const accuracy = correctCount / Math.max(questions.length, 1);
+  const trophy: RoadTripTrophy = accuracy >= .9 ? "gold" : accuracy >= .75 ? "silver" : accuracy >= .6 ? "bronze" : "none";
+  const ranking = activeScores.map((score, index) => ({ score, index })).sort((left, right) => right.score - left.score || left.index - right.index);
+
+  return <section className="pinyin-road-trip">
+    <header className="road-trip-toolbar"><CartoonArrowButton direction="back" label={status === "setup" ? copy.back : copy.setup} onClick={() => status === "setup" ? onExit() : setStatus("setup")} className="road-trip-back" /><div><h3>{copy.title}</h3><small>{copy.subtitle}</small></div><button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {copy.rules}</button></header>
+    {rulesOpen && <RoadTripRulesModal copy={copy} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); startGame(); }} onPlayAudio={onPlayAudio} />}
+    {status === "setup" && <div className="road-trip-setup">
+      <section><strong>{copy.mode}</strong><div className="road-trip-segment"><button className={mode === "solo" ? "active" : ""} onClick={() => setMode("solo")}>{copy.solo}</button><button className={mode === "classroom" ? "active" : ""} onClick={() => setMode("classroom")}>{copy.classroom}</button></div></section>
+      {mode === "classroom" && <section><strong>{copy.players}</strong><div className="road-trip-segment">{[2, 3, 4].map((count) => <button key={count} className={playerCount === count ? "active" : ""} onClick={() => setPlayerCount(count)}>{count}</button>)}</div></section>}
+      <section><strong>{copy.playStyle}</strong><div className="road-trip-play-style"><button className={playStyle === "readAlong" ? "active" : ""} onClick={() => setPlayStyle("readAlong")}><b>{copy.readAlong}</b><small>{copy.readHint}</small></button><button className={playStyle === "listening" ? "active" : ""} onClick={() => setPlayStyle("listening")}><b>{copy.listening}</b><small>{copy.listeningHint}</small></button></div></section>
+      <section><strong>{copy.content}</strong><div className="road-trip-choice-grid">{(["initials", "finals", "tonedSyllables", "mixed"] as RoadTripCategory[]).map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{copy[item === "tonedSyllables" ? "toned" : item]}</button>)}</div></section>
+      <section><strong>{copy.difficulty}</strong><div className="road-trip-segment">{(["easy", "normal", "hard"] as RoadTripDifficulty[]).map((item) => <button key={item} className={difficulty === item ? "active" : ""} onClick={() => setDifficulty(item)}>{copy[item]}</button>)}</div></section>
+      <button className="road-trip-start" onClick={startGame}>{copy.start}</button>
+    </div>}
+    {(status === "playing" || status === "paused") && currentQuestion && <div className="road-trip-play">
+      <div className={`road-trip-scorebar ${playStyle === "readAlong" ? "read-along" : ""}`}>
+        <div className="road-trip-progress"><span>{copy.progress} {questionIndex + 1} / {playStyle === "readAlong" ? readRounds.length : questions.length}</span><i><b style={{ width: `${((questionIndex + (readPhase === "landed" ? 1 : 0)) / Math.max(playStyle === "readAlong" ? readRounds.length : questions.length, 1)) * 100}%` }} /></i></div>
+        {playStyle === "listening" && <><span>{copy.score} {activeScores[currentPlayer] ?? 0}</span><span>{copy.combo} {activeCombos[currentPlayer] ?? 0}</span></>}
+      </div>
+      {mode === "classroom" && <div className="road-trip-players">{Array.from({ length: playerCount }, (_, index) => <b key={index} className={currentPlayer === index ? "current" : ""}>{copy.player} {index + 1}<small>{scores[index]}</small></b>)}</div>}
+      <div className={`road-trip-stage ${feedback} ${playStyle} ${playStyle === "readAlong" ? `phase-${readPhase}` : ""}`}>
+        {playStyle === "readAlong" && currentReadRound && <div className="road-trip-checkpoints" style={{ gridTemplateColumns: `repeat(${currentReadRound.stations.length}, minmax(0, 1fr))` }}>{currentReadRound.stations.map((station, index) => <span key={`${station}-${index}`} className={readPhase === "landed" && index === currentReadRound.stopIndex ? "landed" : readPhase === "landed" && index < currentReadRound.stopIndex ? "passed" : ""}><SafePinyinText text={station} maxFontSize={30} minFontSize={15} /></span>)}</div>}
+        <span className="road-trip-finish">🏁 {copy.finish}</span>
+        <div className="road-trip-track"><span className="road-trip-car" style={{ left: `${roadPosition}%`, transitionDuration: readPhase === "driving" ? `${currentReadRound?.driveMs ?? 3000}ms` : readPhase === "slowing" ? "440ms" : "180ms" }}><CourseImage className="transparent-asset" src={assetManifest.roadTripCar} alt="" /></span><i /><i /><i /></div>
+      </div>
+      {playStyle === "readAlong" ? <div className={`road-trip-read-callout ${readPhase}`}>
+        {readPhase === "landed" ? <><small>{copy.readNow}</small><strong><SafePinyinText text={currentQuestion.correct} maxFontSize={72} minFontSize={34} /></strong><span>{mode === "classroom" ? readPhaseCopy.classroomRead : copy.readHint}</span></> : <><small>{readPhase === "ready" ? readPhaseCopy.ready : readPhase === "slowing" ? readPhaseCopy.slowing : copy.yourTurn}</small><p>{readPhaseCopy.watchCar}</p><span>{mode === "classroom" ? `${copy.player} ${currentPlayer + 1} · ${copy.yourTurn}` : copy.readHint}</span></>}
+      </div> : <>
+        <div className="road-trip-prompt"><button className="road-trip-listen" onClick={() => onPlayAudio(currentQuestion.audioSrc ?? currentQuestion.correct)}>🔊</button><small>{mode === "classroom" ? `${copy.player} ${currentPlayer + 1} · ${copy.yourTurn}` : copy.listeningHint}</small></div>
+        <div className="road-trip-lanes">{currentQuestion.options.map((option, index) => <button key={`${option}-${index}`} disabled={Boolean(feedback) || status === "paused"} className={`${feedback && option === currentQuestion.correct ? "correct" : ""} ${feedback === "wrong" && option !== currentQuestion.correct ? "wrong" : ""}`} onClick={() => selectOption(option)}><i>{index + 1}</i><SafePinyinText text={option} maxFontSize={38} minFontSize={20} /></button>)}</div>
+        <div className={`road-trip-feedback ${feedback}`} aria-live="polite">{feedback === "correct" ? `✓ ${copy.correct}` : feedback === "wrong" ? `× ${copy.wrong}` : ""}</div>
+      </>}
+      <footer className="road-trip-controls">
+        {playStyle === "listening" && <button onClick={() => onPlayAudio(currentQuestion.audioSrc ?? currentQuestion.correct)}>🔊 {copy.replayAudio}</button>}
+        {playStyle === "readAlong" && readPhase === "landed" && <button onClick={() => onPlayAudio(currentQuestion.audioSrc ?? currentQuestion.correct)}>🔊 {copy.replayAudio}</button>}
+        {playStyle === "readAlong" && readPhase === "landed" && <button className="road-trip-next" onClick={advanceReadAlong}>✓ {mode === "classroom" ? copy.nextStop : readPhaseCopy.readDone}</button>}
+        {!(playStyle === "readAlong" && readPhase === "landed") && <button onClick={() => setStatus(status === "playing" ? "paused" : "playing")}>{status === "playing" ? copy.pause : copy.resume}</button>}
+      </footer>
+    </div>}
+    {status === "result" && <div className="road-trip-result">{playStyle === "readAlong" ? <CourseImage className="road-trip-result-car transparent-asset" src={assetManifest.roadTripCar} alt="" priority /> : trophy !== "none" && <CourseImage className={`road-trip-trophy road-trip-trophy-${trophy} transparent-asset`} src={assetManifest.trophy} alt="" priority />}<h3>{playStyle === "listening" && mode === "classroom" ? `${copy.champion}: ${copy.player} ${(ranking[0]?.index ?? 0) + 1}` : copy.finish}</h3>{playStyle === "listening" && (mode === "classroom" ? <ol>{ranking.map((entry) => <li key={entry.index}>{copy.player} {entry.index + 1}<b>{entry.score}</b></li>)}</ol> : <div className="road-trip-result-stats"><span><b>{correctCount}</b>{copy.correctCount}</span><span><b>{Math.round(accuracy * 100)}%</b>{copy.accuracy}</span><span><b>{bestCombo}</b>{copy.maxCombo}</span></div>)}{playStyle === "listening" && trophy !== "none" && <strong className={`road-trip-award ${trophy}`}>{copy[trophy]}</strong>}<div><button className="road-trip-start" onClick={startGame}>{copy.again}</button><button onClick={() => setStatus("setup")}>{copy.setup}</button></div></div>}
+  </section>;
+}
+
+const bingoPlayerThemes = ["bingo-player-1", "bingo-player-2", "bingo-player-3", "bingo-player-4"] as const;
+const bingoBoardSizes: Record<BingoDifficulty, number> = { easy: 3, normal: 4, hard: 5 };
+
+const bingoCopy: Record<UiLocale, Record<string, string | string[]>> = {
+  zh: { title: "拼音 BINGO｜忍者连线", subtitle: "听一听，盖一格，连一线，再验一验。", mode: "模式", solo: "单人模式", classroom: "课堂模式", players: "玩家人数", content: "内容", initials: "声母", finals: "韵母", syllables: "音节", tonedSyllables: "带声调音节", mixed: "综合", difficulty: "难度", easy: "Easy", normal: "Normal", hard: "Hard", rules: "规则", shuffle: "重新洗牌", start: "开始", back: "返回游戏列表", promptAudio: "听一听", promptHanzi: "看汉字", promptImage: "看图片", replay: "再听一次", yourTurn: "请选择对应拼音", tryAgain: "再试一次", correct: "正确", verify: "验线", verifySolo: "再听一听，找出这一条中的正确拼音。", verifyClass: "请把这一条全部读出来！", pass: "✓ 通过", retry: "再试一次", bingo: "BINGO!", winner: "获胜", result: "结果", accuracy: "正确率", mistakes: "错误次数", time: "完成用时", again: "再玩一次", setup: "重新设置", player: "玩家", steps: ["① 听一听", "② 找一找", "③ 连一线", "④ 验一验"], stepDetail: ["听忍者给出的拼音。", "在棋盘中找到对应的一格。", "横、竖或斜线连满。", "再读或再认这一条，通过以后才算 BINGO！"], demo: "自动演示", close: "关闭", gold: "金杯", silver: "银杯", bronze: "铜杯" },
+  en: { title: "Pinyin Bingo", subtitle: "Listen, stamp a tile, make a line, then verify it.", mode: "Mode", solo: "Solo", classroom: "Classroom", players: "Players", content: "Content", initials: "Initials", finals: "Finals", syllables: "Syllables", tonedSyllables: "Toned syllables", mixed: "Mixed", difficulty: "Difficulty", easy: "Easy", normal: "Normal", hard: "Hard", rules: "Rules", shuffle: "Reshuffle", start: "Start", back: "Back to games", promptAudio: "Listen", promptHanzi: "Look at the character", promptImage: "Look at the picture", replay: "Listen again", yourTurn: "Choose the matching pinyin", tryAgain: "Try again", correct: "Correct", verify: "Verify line", verifySolo: "Listen again and find the matching pinyin on this line.", verifyClass: "Read this whole line aloud!", pass: "✓ Pass", retry: "Try again", bingo: "BINGO!", winner: "wins", result: "Result", accuracy: "Accuracy", mistakes: "Mistakes", time: "Time", again: "Play again", setup: "Set up again", player: "Player", steps: ["① Listen", "② Find", "③ Make a line", "④ Verify"], stepDetail: ["Hear the pinyin from the ninja.", "Find its matching tile on the board.", "Fill a row, column, or diagonal.", "Read or recognize the line once more to make BINGO official."], demo: "Auto demo", close: "Close", gold: "Gold", silver: "Silver", bronze: "Bronze" },
+  ko: { title: "병음 빙고", subtitle: "듣고, 칸을 찍고, 줄을 만든 뒤 확인해요.", mode: "모드", solo: "개인 모드", classroom: "수업 모드", players: "플레이어 수", content: "내용", initials: "성모", finals: "운모", syllables: "음절", tonedSyllables: "성조 음절", mixed: "혼합", difficulty: "난이도", easy: "Easy", normal: "Normal", hard: "Hard", rules: "규칙", shuffle: "다시 섞기", start: "시작", back: "게임 목록으로", promptAudio: "듣기", promptHanzi: "한자 보기", promptImage: "그림 보기", replay: "다시 듣기", yourTurn: "맞는 병음을 고르세요", tryAgain: "다시 해 보세요", correct: "정답", verify: "줄 확인", verifySolo: "다시 듣고 이 줄에서 맞는 병음을 찾으세요.", verifyClass: "이 줄을 모두 읽어 보세요!", pass: "✓ 통과", retry: "다시 시도", bingo: "BINGO!", winner: "승리", result: "결과", accuracy: "정확도", mistakes: "오답", time: "시간", again: "다시 하기", setup: "다시 설정", player: "플레이어", steps: ["① 듣기", "② 찾기", "③ 한 줄 만들기", "④ 확인"], stepDetail: ["닌자가 제시한 병음을 들어요.", "보드에서 맞는 칸을 찾아요.", "가로, 세로 또는 대각선을 채워요.", "한 번 더 읽거나 확인해야 BINGO예요."], demo: "자동 데모", close: "닫기", gold: "금", silver: "은", bronze: "동" },
+  ja: { title: "ピンイン・ビンゴ", subtitle: "聞いて、マスを押して、一列そろえ、もう一度確かめます。", mode: "モード", solo: "ひとりモード", classroom: "授業モード", players: "人数", content: "内容", initials: "声母", finals: "韻母", syllables: "音節", tonedSyllables: "声調付き音節", mixed: "総合", difficulty: "難易度", easy: "Easy", normal: "Normal", hard: "Hard", rules: "ルール", shuffle: "シャッフル", start: "開始", back: "ゲーム一覧へ", promptAudio: "聞く", promptHanzi: "漢字を見る", promptImage: "絵を見る", replay: "もう一度聞く", yourTurn: "対応するピンインを選びます", tryAgain: "もう一度", correct: "正解", verify: "列を確認", verifySolo: "もう一度聞いて、この列の正しいピンインを見つけます。", verifyClass: "この列をすべて読んでください！", pass: "✓ 合格", retry: "もう一度", bingo: "BINGO!", winner: "の勝ち", result: "結果", accuracy: "正答率", mistakes: "ミス", time: "時間", again: "もう一度遊ぶ", setup: "設定へ", player: "プレイヤー", steps: ["① 聞く", "② 探す", "③ 一列そろえる", "④ 確かめる"], stepDetail: ["忍者が出すピンインを聞きます。", "ボードから対応するマスを探します。", "横・縦・斜めをそろえます。", "もう一度読んで、BINGOを確定します。"], demo: "自動デモ", close: "閉じる", gold: "金", silver: "銀", bronze: "銅" },
+  es: { title: "Bingo de Pinyin", subtitle: "Escucha, sella una ficha, completa una línea y verifícala.", mode: "Modo", solo: "Individual", classroom: "Clase", players: "Jugadores", content: "Contenido", initials: "Iniciales", finals: "Finales", syllables: "Sílabas", tonedSyllables: "Sílabas con tono", mixed: "Mixto", difficulty: "Dificultad", easy: "Easy", normal: "Normal", hard: "Hard", rules: "Reglas", shuffle: "Barajar", start: "Empezar", back: "Volver a juegos", promptAudio: "Escucha", promptHanzi: "Mira el carácter", promptImage: "Mira la imagen", replay: "Escuchar otra vez", yourTurn: "Elige el pinyin correspondiente", tryAgain: "Inténtalo de nuevo", correct: "Correcto", verify: "Verificar línea", verifySolo: "Escucha de nuevo y encuentra el pinyin correcto en esta línea.", verifyClass: "¡Lee toda esta línea!", pass: "✓ Aprobar", retry: "Otra vez", bingo: "BINGO!", winner: "gana", result: "Resultado", accuracy: "Precisión", mistakes: "Errores", time: "Tiempo", again: "Jugar de nuevo", setup: "Configurar", player: "Jugador", steps: ["① Escucha", "② Busca", "③ Haz una línea", "④ Verifica"], stepDetail: ["Escucha el pinyin del ninja.", "Encuentra la ficha correspondiente.", "Completa una fila, columna o diagonal.", "Lee o reconoce la línea otra vez para confirmar el BINGO."], demo: "Demo automática", close: "Cerrar", gold: "Oro", silver: "Plata", bronze: "Bronce" },
+  fr: { title: "Bingo Pinyin", subtitle: "Écoutez, tamponnez une case, formez une ligne, puis vérifiez-la.", mode: "Mode", solo: "Solo", classroom: "Classe", players: "Joueurs", content: "Contenu", initials: "Initiales", finals: "Finales", syllables: "Syllabes", tonedSyllables: "Syllabes avec ton", mixed: "Mixte", difficulty: "Difficulté", easy: "Easy", normal: "Normal", hard: "Hard", rules: "Règles", shuffle: "Mélanger", start: "Commencer", back: "Retour aux jeux", promptAudio: "Écouter", promptHanzi: "Voir le caractère", promptImage: "Voir l'image", replay: "Réécouter", yourTurn: "Choisissez le pinyin correspondant", tryAgain: "Réessayez", correct: "Correct", verify: "Vérifier la ligne", verifySolo: "Réécoutez et trouvez le bon pinyin sur cette ligne.", verifyClass: "Lisez toute cette ligne !", pass: "✓ Valider", retry: "Réessayer", bingo: "BINGO!", winner: "gagne", result: "Résultat", accuracy: "Précision", mistakes: "Erreurs", time: "Temps", again: "Rejouer", setup: "Réglages", player: "Joueur", steps: ["① Écouter", "② Trouver", "③ Former une ligne", "④ Vérifier"], stepDetail: ["Écoutez le pinyin du ninja.", "Trouvez la case correspondante.", "Complétez une ligne, colonne ou diagonale.", "Relisez ou reconnaissez la ligne pour valider le BINGO."], demo: "Démo automatique", close: "Fermer", gold: "Or", silver: "Argent", bronze: "Bronze" },
+};
+
+function getBingoLearnedTonedSyllables(difficulty: BingoDifficulty) {
+  const items = new Map<string, RhythmPoolItem>();
+  typingPool.forEach((word) => word.syllables.forEach((syllable, index) => {
+    const entry = beatSyllableEntry(syllable.base);
+    const item: RhythmPoolItem = {
+      id: `bingo-learning:${word.id}:${index}`,
+      label: syllable.base,
+      syllableCount: 1,
+      source: "learning-vocabulary",
+      initial: entry?.initial,
+      final: entry?.row.final,
+      sourceWord: word.zh,
+      sourcePinyin: typingAnswer(word),
+    };
+    if (!isSingleRhythmSyllable(item.label) || !isTonedBeatSyllableAllowed(item, difficulty)) return;
+    // This pool preserves the authored tone, including genuine neutral tone,
+    // rather than adding a synthetic random tone to a legal syllable.
+    const label = addToneMark(syllable.base, syllable.tone).normalize("NFC").toLocaleLowerCase("en-US");
+    if (!items.has(label)) items.set(label, { ...item, label });
+  }));
+  return [...items.values()].map((item) => item.label);
+}
+
+function bingoPool(category: LegacyBingoCategory, difficulty: BingoDifficulty) {
+  const finals = Object.values(finalCategoryData).flat();
+  const easyFinals = [...simpleFinals, ...compoundFinals];
+  const syllables = FULL_VALID_SINGLE_SYLLABLES.filter((item) => isBeatSyllableAllowed(item.syllable, difficulty)).map((item) => item.syllable);
+  const toned = getBingoLearnedTonedSyllables(difficulty);
+  const make = (values: string[], itemCategory: Exclude<LegacyBingoCategory, "mixed">) => values.map((value) => ({ value, category: itemCategory }));
+  if (category === "initials") return make(initials, "initials");
+  if (category === "finals") return make(difficulty === "easy" ? easyFinals : finals, "finals");
+  if (category === "syllables") return make(syllables, "syllables");
+  if (category === "tonedSyllables") return make(toned, "tonedSyllables");
+  const groups = [make(initials, "initials"), make(difficulty === "easy" ? easyFinals : finals, "finals"), make(syllables, "syllables"), make(toned, "tonedSyllables")];
+  const total = bingoBoardSizes[difficulty] ** 2;
+  const drawn = groups.flatMap((group, index) => shuffleBeatItems(group).slice(0, Math.floor(total / groups.length) + (index < total % groups.length ? 1 : 0)));
+  return shuffleBeatItems(drawn);
+}
+
+function bingoBoardHasCapacity(category: LegacyBingoCategory, difficulty: BingoDifficulty) {
+  const capacity = new Set(bingoPool(category, difficulty).map((item) => item.value)).size;
+  return capacity >= bingoBoardSizes[difficulty] ** 2;
+}
+
+function createBingoBoard(category: LegacyBingoCategory, difficulty: BingoDifficulty) {
+  const count = bingoBoardSizes[difficulty] ** 2;
+  const pool = shuffleBeatItems(bingoPool(category, difficulty));
+  const unique = [...new Map(pool.map((item) => [item.value, item])).values()];
+  if (unique.length < count) throw new Error(`Bingo board requires ${count} unique items; received ${unique.length}.`);
+  return unique.slice(0, count).map((item, index) => {
+    return { id: `bingo-${item.category}-${item.value}-${index}`, ...item, completed: false } satisfies LegacyBingoCell;
+  });
+}
+
+function bingoLines(size: number) {
+  const lines: BingoLine[] = Array.from({ length: size }, (_, row) => Array.from({ length: size }, (_, column) => row * size + column));
+  lines.push(...Array.from({ length: size }, (_, column) => Array.from({ length: size }, (_, row) => row * size + column)));
+  lines.push(Array.from({ length: size }, (_, index) => index * size + index));
+  lines.push(Array.from({ length: size }, (_, index) => index * size + (size - index - 1)));
+  return lines;
+}
+
+function BingoMascot({ mood }: { mood: "ready" | "stamp" | "wrong" | "bingo" }) {
+  return <div className={`bingo-mascot bingo-mascot-${mood}`} aria-label="Ninja snake">
+    <span className="bingo-mascot-head">🥷</span><i>〰</i><b>{mood === "stamp" ? "✓" : mood === "wrong" ? "?" : mood === "bingo" ? "✨" : "✎"}</b>
+  </div>;
+}
+
+function PinyinBingoRulesModal({ copy, onStart, onClose, onPlayAudio }: { copy: Record<string, string | string[]>; onStart: () => void; onClose: () => void; onPlayAudio: (value: string) => void }) {
+  const [phase, setPhase] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
+  useEffect(() => {
+    onPlayAudio("mǎ");
+    const steps = [900, 1700, 2500, 3400, 4300];
+    const timers = steps.map((delay, index) => window.setTimeout(() => setPhase(index + 1), delay));
+    return () => timers.forEach(window.clearTimeout);
+  }, [onPlayAudio, replayKey]);
+  const replay = () => { setPhase(0); setReplayKey((value) => value + 1); };
+  const steps = copy.steps as string[];
+  const detail = copy.stepDetail as string[];
+  return <div className="game-rules-overlay" role="dialog" aria-modal="true" aria-label={`${copy.title} ${copy.rules}`}>
+    <section className="game-rules-card game-rules-standard bingo-rules-card">
+      <header className="game-rules-header"><div><h3>{copy.title}</h3><p>{copy.subtitle}</p></div><button className="game-rules-close" onClick={onClose} aria-label={copy.close as string}>×</button></header>
+      <main className="game-rules-main"><section className="game-rules-steps">{steps.map((step, index) => <article className="game-rules-step" key={step}><i>{index + 1}</i><span><strong>{step}</strong><small>{detail[index]}</small></span></article>)}</section>
+        <section className="game-rules-preview bingo-rules-preview"><div className="game-rules-preview-heading"><h4>{copy.demo}</h4><button onClick={replay}>↻</button></div><div className="bingo-rules-demo" data-phase={phase} key={replayKey}><BingoMascot mood={phase >= 4 ? "bingo" : phase >= 2 ? "stamp" : "ready"} /><button>mǎ</button><div>{["mā", "mǎ", "mà"].map((item, index) => <b className={phase >= index + 2 ? "stamped" : ""} key={item}>{item}{phase >= index + 2 && <i>✓</i>}</b>)}</div><strong>{phase >= 5 ? `🏆 ${copy.bingo}` : phase >= 4 ? copy.verify : copy.promptAudio}</strong></div></section>
+      </main><footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{copy.start}</button><button className="game-rules-cancel" onClick={onClose}>{copy.close}</button></footer>
+    </section>
+  </div>;
+}
+
+function LegacyPinyinBingo({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }: { uiLocale: UiLocale; onExit: () => void; onPlayAudio: (value: string) => void; onCorrect: (id: string) => void; onComplete: (result: { correctCount: number; trophy: BingoTrophy }) => void }) {
+  const copy = bingoCopy[uiLocale];
+  const [mode, setMode] = useState<PinyinUnoMode>("solo");
+  const [category, setCategory] = useState<LegacyBingoCategory>("initials");
+  const [difficulty, setDifficulty] = useState<BingoDifficulty>("easy");
+  const [playerCount, setPlayerCount] = useState(2);
+  const [phase, setPhase] = useState<LegacyBingoPhase>("setup");
+  const [cells, setCells] = useState<LegacyBingoCell[]>(() => createBingoBoard("initials", "easy"));
+  const [targetId, setTargetId] = useState("");
+  const [currentPlayer, setCurrentPlayer] = useState(0);
+  const [line, setLine] = useState<BingoLine>([]);
+  const [verifyIndex, setVerifyIndex] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [startedAt, setStartedAt] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [feedback, setFeedback] = useState<"" | "correct" | "wrong">("");
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const size = bingoBoardSizes[difficulty];
+  const hasBoardCapacity = bingoBoardHasCapacity(category, difficulty);
+  const target = cells.find((cell) => cell.id === targetId);
+  const promptType: BingoPromptType = target ? (target.category === "initials" && initialExamples[pinyinAudioKey(target.value).plain]?.image ? "image" : correctCount % 3 === 1 && roadTripHanziPrompts[pinyinAudioKey(target.value).plain] ? "hanzi" : "audio") : "audio";
+
+  useEffect(() => () => { if (timerRef.current !== null) window.clearInterval(timerRef.current); }, []);
+  useEffect(() => {
+    if (phase !== "prompt" || !target || promptType !== "audio") return;
+    const timer = window.setTimeout(() => onPlayAudio(target.value), 140);
+    return () => window.clearTimeout(timer);
+  }, [onPlayAudio, phase, promptType, target]);
+  useEffect(() => {
+    if (phase !== "choosing" || !startedAt) return;
+    timerRef.current = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => { if (timerRef.current !== null) window.clearInterval(timerRef.current); };
+  }, [phase, startedAt]);
+
+  const reshuffle = () => { if (!hasBoardCapacity) return; const next = createBingoBoard(category, difficulty); setCells(next); setTargetId(next[0]?.id ?? ""); setLine([]); setFeedback(""); };
+  const start = () => { if (!hasBoardCapacity) return; const next = createBingoBoard(category, difficulty); setCells(next); setTargetId(next[0]?.id ?? ""); setCurrentPlayer(0); setLine([]); setVerifyIndex(0); setMistakes(0); setCorrectCount(0); setElapsed(0); setStartedAt(Date.now()); setPhase("prompt"); window.setTimeout(() => setPhase("choosing"), 560); };
+  const nextTarget = (nextCells: LegacyBingoCell[]) => { const next = shuffleBeatItems(nextCells.filter((cell) => !cell.completed))[0]; if (next) setTargetId(next.id); else setPhase("finished"); };
+  const finish = (won = true) => { const attempts = Math.max(correctCount + mistakes, 1); const accuracy = correctCount / attempts; const trophy: BingoTrophy = accuracy >= .9 ? "gold" : accuracy >= .75 ? "silver" : accuracy >= .6 ? "bronze" : "none"; setPhase("finished"); if (won) onComplete({ correctCount, trophy }); };
+  const chooseCell = (cell: LegacyBingoCell) => {
+    if (phase !== "choosing" || !target || cell.completed) return;
+    if (cell.id !== target.id) { setMistakes((value) => value + 1); setFeedback("wrong"); window.setTimeout(() => setFeedback(""), 520); return; }
+    const ownerId = mode === "classroom" ? currentPlayer + 1 : 1;
+    const nextCells = cells.map((item) => item.id === cell.id ? { ...item, completed: true, ownerId } : item);
+    const winningLine = bingoLines(size).find((candidate) => candidate.every((index) => nextCells[index]?.completed && (mode === "solo" || nextCells[index]?.ownerId === ownerId)));
+    setCells(nextCells); setCorrectCount((value) => value + 1); onCorrect(cell.id); setFeedback("correct");
+    window.setTimeout(() => { setFeedback(""); if (winningLine) { setLine(winningLine); setVerifyIndex(0); setPhase("verifyLine"); } else { if (mode === "classroom") setCurrentPlayer((value) => (value + 1) % playerCount); nextTarget(nextCells); } }, 430);
+  };
+  const verifyCell = (cell: LegacyBingoCell) => {
+    const expected = cells[line[verifyIndex]];
+    if (!expected || cell.id !== expected.id) { setFeedback("wrong"); setMistakes((value) => value + 1); window.setTimeout(() => setFeedback(""), 500); return; }
+    if (verifyIndex + 1 >= line.length) finish(); else { setVerifyIndex((value) => value + 1); onPlayAudio(cells[line[verifyIndex + 1]]?.value ?? expected.value); }
+  };
+  const verifyTarget = cells[line[verifyIndex]];
+  const trophy: BingoTrophy = correctCount / Math.max(correctCount + mistakes, 1) >= .9 ? "gold" : correctCount / Math.max(correctCount + mistakes, 1) >= .75 ? "silver" : correctCount / Math.max(correctCount + mistakes, 1) >= .6 ? "bronze" : "none";
+
+  return <section className="pinyin-bingo-game">
+    <header className="bingo-toolbar"><CartoonArrowButton direction="back" label={phase === "setup" ? copy.back as string : copy.setup as string} onClick={() => phase === "setup" ? onExit() : setPhase("setup")} /><div><h3>{copy.title}</h3><small>{copy.subtitle}</small></div><button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {copy.rules}</button></header>
+    {rulesOpen && <PinyinBingoRulesModal copy={copy} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); start(); }} onPlayAudio={onPlayAudio} />}
+    {phase === "setup" && <div className="bingo-setup"><section><strong>{copy.mode}</strong><div className="bingo-segment"><button className={mode === "solo" ? "active" : ""} onClick={() => setMode("solo")}>{copy.solo}</button><button className={mode === "classroom" ? "active" : ""} onClick={() => setMode("classroom")}>{copy.classroom}</button></div></section>{mode === "classroom" && <section><strong>{copy.players}</strong><div className="bingo-segment">{[2, 3, 4].map((count) => <button key={count} className={playerCount === count ? "active" : ""} onClick={() => setPlayerCount(count)}>{count}</button>)}</div></section>}<section><strong>{copy.content}</strong><div className="bingo-choice-grid">{(["initials", "finals", "syllables", "tonedSyllables", "mixed"] as BingoCategory[]).map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{copy[item]}</button>)}</div></section><section><strong>{copy.difficulty}</strong><div className="bingo-segment">{(["easy", "normal", "hard"] as BingoDifficulty[]).map((item) => <button key={item} className={difficulty === item ? "active" : ""} disabled={!bingoBoardHasCapacity(category, item)} title={!bingoBoardHasCapacity(category, item) ? "Not enough unique items for this board" : undefined} onClick={() => setDifficulty(item)}>{copy[item]} · {bingoBoardSizes[item]}×{bingoBoardSizes[item]}</button>)}</div></section><div className="bingo-setup-actions"><button disabled={!hasBoardCapacity} onClick={reshuffle}>{copy.shuffle}</button><button className="bingo-start" disabled={!hasBoardCapacity} onClick={start}>{copy.start}</button></div><BingoMascot mood="ready" /></div>}
+    {(phase === "prompt" || phase === "choosing") && target && <div className={`bingo-play ${feedback}`}><div className="bingo-status"><span>{copy.player} {mode === "classroom" ? currentPlayer + 1 : ""}</span><span>{correctCount} ✓</span><span>{elapsed}s</span></div>{mode === "classroom" && <div className="bingo-players">{Array.from({ length: playerCount }, (_, index) => <b key={index} className={`${bingoPlayerThemes[index]} ${index === currentPlayer ? "current" : ""}`}>{copy.player} {index + 1}</b>)}</div>}<div className="bingo-prompt"><BingoMascot mood={feedback === "correct" ? "stamp" : feedback === "wrong" ? "wrong" : "ready"} /><div>{promptType === "audio" && <><small>{copy.promptAudio}</small><button onClick={() => onPlayAudio(target.value)}>🔊 {copy.replay}</button></>}{promptType === "hanzi" && <><small>{copy.promptHanzi}</small><strong>{roadTripHanziPrompts[pinyinAudioKey(target.value).plain]}</strong><button onClick={() => onPlayAudio(target.value)}>🔊</button></>}{promptType === "image" && <><small>{copy.promptImage}</small><img src={initialExamples[pinyinAudioKey(target.value).plain]?.image} alt="" /><button onClick={() => onPlayAudio(target.value)}>🔊</button></>}<p>{feedback === "wrong" ? copy.tryAgain : copy.yourTurn}</p></div></div><div className="bingo-board" style={{ gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))` }}>{cells.map((cell) => <button key={cell.id} className={`bingo-tile ${cell.completed ? `stamped ${bingoPlayerThemes[(cell.ownerId ?? 1) - 1]}` : ""}`} onClick={() => chooseCell(cell)} disabled={cell.completed || phase !== "choosing"}><SafePinyinText text={cell.value} maxFontSize={size === 5 ? 34 : 48} minFontSize={16} />{cell.completed && <i>✓</i>}</button>)}</div></div>}
+    {phase === "verifyLine" && <div className="bingo-verify"><BingoMascot mood="bingo" /><h3>{copy.bingo}</h3><p>{mode === "classroom" ? copy.verifyClass : copy.verifySolo}</p><div className="bingo-line">{line.map((index) => <button key={cells[index].id} onClick={() => mode === "solo" && verifyCell(cells[index])}><SafePinyinText text={cells[index].value} maxFontSize={44} minFontSize={18} /></button>)}</div>{mode === "solo" ? <button className="bingo-replay" onClick={() => verifyTarget && onPlayAudio(verifyTarget.value)}>🔊 {copy.replay}</button> : <div className="bingo-verify-actions"><button className="bingo-start" onClick={() => finish()}>{copy.pass}</button><button onClick={() => setPhase("choosing")}>{copy.retry}</button></div>}</div>}
+    {phase === "finished" && <div className="bingo-result"><BingoMascot mood="bingo" /><h2>{copy.bingo}</h2><p>{mode === "classroom" ? `${copy.player} ${currentPlayer + 1} ${copy.winner}` : copy.result}</p><div><span><b>{Math.round((correctCount / Math.max(correctCount + mistakes, 1)) * 100)}%</b>{copy.accuracy}</span><span><b>{mistakes}</b>{copy.mistakes}</span><span><b>{elapsed}s</b>{copy.time}</span></div>{trophy !== "none" && <strong className={`bingo-trophy ${trophy}`}>🏆 {copy[trophy]}</strong>}<footer><button className="bingo-start" onClick={start}>{copy.again}</button><button onClick={() => setPhase("setup")}>{copy.setup}</button></footer></div>}
+  </section>;
+}
+
+const bingoV2Copy: Record<UiLocale, Record<string, string | string[]>> = {
+  zh: { title: "拼音 BINGO｜忍者连线", subtitle: "自己选格，先读出来，再连成一线。", mode: "模式", solo: "单人", classroom: "课堂", players: "玩家", content: "题库", initials: "声母", finals: "韵母", mixed: "声母 + 韵母", board: "棋盘大小", rows: "行", columns: "列", cells: "格", horizontal: "横向", vertical: "纵向", diagonal: "斜线", rules: "规则", shuffle: "重新洗牌", start: "开始", back: "返回游戏列表", player: "玩家", choose: "请选择一格，并读出来。", read: "请读出来", readDone: "我读完了", teacherConfirm: "老师确认", listen: "听标准音", correct: "✓ 读对了", selfCorrect: "✓ 我读对了", retry: "↻ 再读一次", verify: "验线", verifyLine: "请按顺序把这一条全部读出来。", pass: "✓ 通过", bingo: "BINGO!", winner: "获胜", result: "完成", again: "再玩一次", setup: "重新设置", capacity: "当前题库最多支持", steps: ["① 选一格", "② 读出来", "③ 读对就占格", "④ 连成一线"], stepDetail: ["选择一个还没有被占领的声母或韵母。", "先自己读，不要先听答案。", "老师确认后，这格变成你的颜色。", "横线、竖线连满；正方形还可以斜线。"], demo: "自动演示", close: "关闭" },
+  en: { title: "Pinyin Bingo", subtitle: "Choose a tile, read it first, then make a line.", mode: "Mode", solo: "Solo", classroom: "Classroom", players: "Players", content: "Content", initials: "Initials", finals: "Finals", mixed: "Initials + finals", board: "Board size", rows: "Rows", columns: "Columns", cells: "tiles", horizontal: "across", vertical: "down", diagonal: "diagonals", rules: "Rules", shuffle: "Reshuffle", start: "Start", back: "Back to games", player: "Player", choose: "Choose a tile and read it aloud.", read: "Read it aloud", readDone: "I have read it", teacherConfirm: "Teacher confirm", listen: "Listen to the standard sound", correct: "✓ Correct", selfCorrect: "✓ I read it correctly", retry: "↻ Read again", verify: "Verify line", verifyLine: "Read this whole line aloud in order.", pass: "✓ Pass", bingo: "BINGO!", winner: "wins", result: "Complete", again: "Play again", setup: "Set up again", capacity: "This pool supports up to", steps: ["① Choose a tile", "② Read it", "③ Claim the tile", "④ Make a line"], stepDetail: ["Choose an unclaimed initial or final.", "Read it yourself before hearing an answer.", "After confirmation, the tile becomes your color.", "Fill a row or column; squares also allow diagonals."], demo: "Auto demo", close: "Close" },
+  ko: { title: "병음 빙고", subtitle: "칸을 고르고 먼저 읽은 뒤 한 줄을 만드세요.", mode: "모드", solo: "개인", classroom: "수업", players: "플레이어", content: "내용", initials: "성모", finals: "운모", mixed: "성모 + 운모", board: "보드 크기", rows: "행", columns: "열", cells: "칸", horizontal: "가로", vertical: "세로", diagonal: "대각선", rules: "규칙", shuffle: "다시 섞기", start: "시작", back: "게임 목록으로", player: "플레이어", choose: "한 칸을 고르고 읽어 보세요.", read: "읽어 보세요", readDone: "다 읽었어요", teacherConfirm: "선생님 확인", listen: "표준 발음 듣기", correct: "✓ 맞았어요", selfCorrect: "✓ 잘 읽었어요", retry: "↻ 다시 읽기", verify: "줄 확인", verifyLine: "이 줄을 순서대로 모두 읽어 보세요.", pass: "✓ 통과", bingo: "BINGO!", winner: "승리", result: "완료", again: "다시 하기", setup: "다시 설정", capacity: "현재 풀은 최대", steps: ["① 칸 고르기", "② 읽기", "③ 맞으면 차지", "④ 한 줄 만들기"], stepDetail: ["아직 차지하지 않은 성모나 운모를 고릅니다.", "정답을 듣기 전에 먼저 읽습니다.", "확인 후 내 색으로 바뀝니다.", "가로와 세로를 채우고 정사각형에서는 대각선도 만듭니다."], demo: "자동 데모", close: "닫기" },
+  ja: { title: "ピンイン・ビンゴ", subtitle: "マスを選び、先に読んで、一列そろえます。", mode: "モード", solo: "ひとり", classroom: "授業", players: "人数", content: "内容", initials: "声母", finals: "韻母", mixed: "声母 + 韻母", board: "ボードサイズ", rows: "行", columns: "列", cells: "マス", horizontal: "横", vertical: "縦", diagonal: "斜め", rules: "ルール", shuffle: "シャッフル", start: "開始", back: "ゲーム一覧へ", player: "プレイヤー", choose: "マスを一つ選んで読んでください。", read: "読んでください", readDone: "読みました", teacherConfirm: "先生が確認", listen: "標準音を聞く", correct: "✓ 正しく読めた", selfCorrect: "✓ 正しく読めた", retry: "↻ もう一度読む", verify: "列を確認", verifyLine: "この列を順番に全部読んでください。", pass: "✓ 合格", bingo: "BINGO!", winner: "の勝ち", result: "完了", again: "もう一度遊ぶ", setup: "設定へ", capacity: "このプールは最大", steps: ["① マスを選ぶ", "② 読む", "③ 正しければ取る", "④ 一列そろえる"], stepDetail: ["まだ取られていない声母か韻母を選びます。", "答えを聞く前に自分で読みます。", "確認後、マスが自分の色になります。", "横か縦をそろえ、正方形では斜めも使えます。"], demo: "自動デモ", close: "閉じる" },
+  es: { title: "Bingo de Pinyin", subtitle: "Elige una ficha, léela primero y completa una línea.", mode: "Modo", solo: "Individual", classroom: "Clase", players: "Jugadores", content: "Contenido", initials: "Iniciales", finals: "Finales", mixed: "Iniciales + finales", board: "Tamaño del tablero", rows: "Filas", columns: "Columnas", cells: "casillas", horizontal: "horizontal", vertical: "vertical", diagonal: "diagonales", rules: "Reglas", shuffle: "Barajar", start: "Empezar", back: "Volver a juegos", player: "Jugador", choose: "Elige una casilla y léela en voz alta.", read: "Léela en voz alta", readDone: "Ya leí", teacherConfirm: "Confirmación docente", listen: "Escuchar el sonido estándar", correct: "✓ Correcto", selfCorrect: "✓ Lo leí bien", retry: "↻ Leer otra vez", verify: "Verificar línea", verifyLine: "Lee toda esta línea en orden.", pass: "✓ Aprobar", bingo: "BINGO!", winner: "gana", result: "Completado", again: "Jugar otra vez", setup: "Configurar", capacity: "Este grupo admite hasta", steps: ["① Elige una ficha", "② Léela", "③ Ocupa la ficha", "④ Completa una línea"], stepDetail: ["Elige una inicial o final sin ocupar.", "Léela antes de escuchar la respuesta.", "Tras confirmar, la ficha toma tu color.", "Completa una fila o columna; los cuadrados también permiten diagonales."], demo: "Demo automática", close: "Cerrar" },
+  fr: { title: "Bingo Pinyin", subtitle: "Choisissez une case, lisez-la, puis formez une ligne.", mode: "Mode", solo: "Solo", classroom: "Classe", players: "Joueurs", content: "Contenu", initials: "Initiales", finals: "Finales", mixed: "Initiales + finales", board: "Taille du plateau", rows: "Lignes", columns: "Colonnes", cells: "cases", horizontal: "horizontale", vertical: "verticale", diagonal: "diagonales", rules: "Règles", shuffle: "Mélanger", start: "Commencer", back: "Retour aux jeux", player: "Joueur", choose: "Choisissez une case et lisez-la à voix haute.", read: "Lisez-la à voix haute", readDone: "J'ai lu", teacherConfirm: "Confirmation professeur", listen: "Écouter le son modèle", correct: "✓ Correct", selfCorrect: "✓ J'ai bien lu", retry: "↻ Relire", verify: "Vérifier la ligne", verifyLine: "Lisez toute cette ligne dans l'ordre.", pass: "✓ Valider", bingo: "BINGO!", winner: "gagne", result: "Terminé", again: "Rejouer", setup: "Réglages", capacity: "Ce groupe accepte jusqu'à", steps: ["① Choisir une case", "② La lire", "③ Prendre la case", "④ Former une ligne"], stepDetail: ["Choisissez une initiale ou finale libre.", "Lisez avant d'écouter la réponse.", "Après confirmation, la case devient votre couleur.", "Complétez une ligne ou colonne; les carrés autorisent aussi les diagonales."], demo: "Démo automatique", close: "Fermer" },
+};
+
+function bingoV2Pool(category: BingoCategory) {
+  const make = (values: string[], itemCategory: Exclude<BingoCategory, "mixed">) => values.map((value) => ({ value, category: itemCategory }));
+  const finals = [...new Set(Object.values(finalCategoryData).flat())];
+  if (category === "initials") return make(initials, "initials");
+  if (category === "finals") return make(finals, "finals");
+  return { initials: make(initials, "initials"), finals: make(finals, "finals") };
+}
+
+function bingoV2HasCapacity(category: BingoCategory, rows: number, columns: number) {
+  const count = rows * columns;
+  const pool = bingoV2Pool(category);
+  if (Array.isArray(pool)) return new Set(pool.map((item) => item.value)).size >= count;
+  const initialCount = Math.floor(count / 2) + (count % 2);
+  const finalCount = count - initialCount;
+  return pool.initials.length >= initialCount && pool.finals.length >= finalCount;
+}
+
+function createBingoV2Board(category: BingoCategory, rows: number, columns: number) {
+  const count = rows * columns;
+  const pool = bingoV2Pool(category);
+  const items = Array.isArray(pool)
+    ? shuffleBeatItems(pool).slice(0, count)
+    : shuffleBeatItems([
+      ...shuffleBeatItems(pool.initials).slice(0, Math.floor(count / 2) + (count % 2)),
+      ...shuffleBeatItems(pool.finals).slice(0, Math.floor(count / 2)),
+    ]);
+  return items.map((item, index) => ({ id: `bingo-v2-${item.category}-${item.value}-${index}`, ...item } satisfies BingoCell));
+}
+
+function bingoV2Lines(rows: number, columns: number) {
+  const lines: BingoLine[] = Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, column) => row * columns + column));
+  lines.push(...Array.from({ length: columns }, (_, column) => Array.from({ length: rows }, (_, row) => row * columns + column)));
+  if (rows === columns) {
+    lines.push(Array.from({ length: rows }, (_, index) => index * columns + index));
+    lines.push(Array.from({ length: rows }, (_, index) => index * columns + (columns - index - 1)));
+  }
+  return lines;
+}
+
+function BingoNinja({ mood }: { mood: "ready" | "select" | "stamp" | "wrong" | "bingo" }) {
+  return <CourseImage className={`bingo-ninja transparent-asset bingo-ninja-${mood}`} src={assetManifest.bingoNinja} alt="" priority />;
+}
+
+function PinyinBingoV2RulesModal({ copy, onStart, onClose }: { copy: Record<string, string | string[]>; onStart: () => void; onClose: () => void }) {
+  const [phase, setPhase] = useState(0);
+  const [replayKey, setReplayKey] = useState(0);
+  useEffect(() => {
+    const timers = [800, 1600, 2400, 3200, 4100].map((delay, index) => window.setTimeout(() => setPhase(index + 1), delay));
+    return () => timers.forEach(window.clearTimeout);
+  }, [replayKey]);
+  const steps = copy.steps as string[];
+  const detail = copy.stepDetail as string[];
+  return <div className="game-rules-overlay" role="dialog" aria-modal="true" aria-label={`${copy.title} ${copy.rules}`}><section className="game-rules-card game-rules-standard bingo-rules-card"><header className="game-rules-header"><div><h3>{copy.title}</h3><p>{copy.subtitle}</p></div><button className="game-rules-close" onClick={onClose} aria-label={copy.close as string}>×</button></header><main className="game-rules-main"><section className="game-rules-steps">{steps.map((step, index) => <article className="game-rules-step" key={step}><i>{index + 1}</i><span><strong>{step}</strong><small>{detail[index]}</small></span></article>)}</section><section className="game-rules-preview bingo-rules-preview"><div className="game-rules-preview-heading"><h4>{copy.demo}</h4><button onClick={() => { setPhase(0); setReplayKey((value) => value + 1); }}>↻</button></div><div className="bingo-v2-rules-demo" data-phase={phase} key={replayKey}><BingoNinja mood={phase >= 5 ? "bingo" : phase >= 3 ? "stamp" : "ready"} /><strong>zh</strong><small>{phase < 2 ? copy.choose : phase < 3 ? copy.read : phase < 4 ? copy.correct : phase < 5 ? copy.verify : copy.bingo}</small><div>{["zh", "an", "b"].map((item, index) => <b key={item} className={phase >= index + 3 ? "stamped bingo-player-1" : ""}>{item}{phase >= index + 3 && <i>✓</i>}</b>)}</div></div></section></main><footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{copy.start}</button><button className="game-rules-cancel" onClick={onClose}>{copy.close}</button></footer></section></div>;
+}
+
+function PinyinBingo({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }: { uiLocale: UiLocale; onExit: () => void; onPlayAudio: (value: string) => void; onCorrect: (id: string) => void; onComplete: (result: { correctCount: number; trophy: BingoTrophy }) => void }) {
+  const copy = bingoV2Copy[uiLocale];
+  const [mode, setMode] = useState<BingoMode>("solo");
+  const [category, setCategory] = useState<BingoCategory>("initials");
+  const [rows, setRows] = useState(3);
+  const [columns, setColumns] = useState(3);
+  const [playerCount, setPlayerCount] = useState(2);
+  const [phase, setPhase] = useState<BingoPhase>("setup");
+  const [cells, setCells] = useState<BingoCell[]>(() => createBingoV2Board("initials", 3, 3));
+  const [selectedCellId, setSelectedCellId] = useState<string | null>(null);
+  const [currentPlayer, setCurrentPlayer] = useState(0);
+  const [line, setLine] = useState<BingoLine>([]);
+  const [claimedCount, setClaimedCount] = useState(0);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const selectedCell = cells.find((cell) => cell.id === selectedCellId);
+  const hasCapacity = bingoV2HasCapacity(category, rows, columns);
+  const ownerId = mode === "classroom" ? currentPlayer + 1 : 1;
+  const lineRule = `${copy.horizontal} ${columns} ${copy.cells} / ${copy.vertical} ${rows} ${copy.cells}${rows === columns ? ` / ${copy.diagonal}` : ""}`;
+
+  const reshuffle = () => { if (!hasCapacity) return; setCells(createBingoV2Board(category, rows, columns)); setSelectedCellId(null); setLine([]); setClaimedCount(0); };
+  const start = () => { if (!hasCapacity) return; setCells(createBingoV2Board(category, rows, columns)); setSelectedCellId(null); setLine([]); setClaimedCount(0); setCurrentPlayer(0); setPhase("select"); };
+  const selectCell = (cell: BingoCell) => { if (phase !== "select" || cell.ownerId) return; setSelectedCellId(cell.id); setPhase("read"); };
+  const retry = () => { if (mode === "classroom") setCurrentPlayer((value) => (value + 1) % playerCount); if (mode === "classroom") { setSelectedCellId(null); setPhase("select"); } else setPhase("read"); };
+  const claimSelected = () => {
+    if (!selectedCell) return;
+    const nextCells = cells.map((cell) => cell.id === selectedCell.id ? { ...cell, ownerId } : cell);
+    const winningLine = bingoV2Lines(rows, columns).find((candidate) => candidate.every((index) => nextCells[index]?.ownerId === ownerId));
+    setCells(nextCells); setClaimedCount((value) => value + 1); onCorrect(selectedCell.id); setSelectedCellId(null);
+    if (winningLine) { setLine(winningLine); setPhase("verifyLine"); return; }
+    if (mode === "classroom") setCurrentPlayer((value) => (value + 1) % playerCount);
+    setPhase("select");
+  };
+  const finish = () => { setPhase("finished"); onComplete({ correctCount: claimedCount, trophy: "gold" }); };
+
+  return <section className="pinyin-bingo-game bingo-v2"><header className="bingo-toolbar"><CartoonArrowButton direction="back" label={phase === "setup" ? copy.back as string : copy.setup as string} onClick={() => phase === "setup" ? onExit() : setPhase("setup")} /><div><h3>{copy.title}</h3><small>{copy.subtitle}</small></div><button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {copy.rules}</button></header>{rulesOpen && <PinyinBingoV2RulesModal copy={copy} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); start(); }} />}{phase === "setup" && <div className="bingo-setup bingo-v2-setup"><section><strong>{copy.mode}</strong><div className="bingo-segment"><button className={mode === "solo" ? "active" : ""} onClick={() => setMode("solo")}>{copy.solo}</button><button className={mode === "classroom" ? "active" : ""} onClick={() => setMode("classroom")}>{copy.classroom}</button></div></section>{mode === "classroom" && <section><strong>{copy.players}</strong><div className="bingo-segment">{[2, 3, 4].map((count) => <button key={count} className={playerCount === count ? "active" : ""} onClick={() => setPlayerCount(count)}>{count}</button>)}</div></section>}<section><strong>{copy.content}</strong><div className="bingo-choice-grid bingo-v2-categories">{(["initials", "finals", "mixed"] as BingoCategory[]).map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{copy[item]}</button>)}</div></section><section><strong>{copy.board}</strong><div className="bingo-board-settings"><span>{copy.rows}</span><div className="bingo-segment">{[3, 4, 5].map((value) => <button key={value} className={rows === value ? "active" : ""} disabled={!bingoV2HasCapacity(category, value, columns)} onClick={() => setRows(value)}>{value}</button>)}</div><span>{copy.columns}</span><div className="bingo-segment">{[3, 4, 5].map((value) => <button key={value} className={columns === value ? "active" : ""} disabled={!bingoV2HasCapacity(category, rows, value)} onClick={() => setColumns(value)}>{value}</button>)}</div></div><small className="bingo-board-summary">{rows} × {columns} · {rows * columns} {copy.cells}<br />BINGO: {lineRule}</small>{!hasCapacity && <small className="bingo-capacity">{copy.capacity} {Array.isArray(bingoV2Pool(category)) ? bingoV2Pool(category).length : initials.length + [...new Set(Object.values(finalCategoryData).flat())].length} {copy.cells}</small>}</section><div className="bingo-setup-actions"><button disabled={!hasCapacity} onClick={reshuffle}>{copy.shuffle}</button><button className="bingo-start" disabled={!hasCapacity} onClick={start}>{copy.start}</button></div><BingoNinja mood="ready" /></div>}{(phase === "select" || phase === "read" || phase === "confirm") && <div className="bingo-v2-play"><div className="bingo-v2-status">{mode === "classroom" && <div className="bingo-players">{Array.from({ length: playerCount }, (_, index) => <b key={index} className={`${bingoPlayerThemes[index]} ${index === currentPlayer ? "current" : ""}`}>{copy.player} {index + 1}</b>)}</div>}<strong>{copy.player} {mode === "classroom" ? currentPlayer + 1 : ""}</strong><span>{phase === "select" ? copy.choose : copy.read}</span></div><div className="bingo-v2-stage"><div className="bingo-board" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>{cells.map((cell) => <button key={cell.id} className={`bingo-tile ${cell.ownerId ? `stamped ${bingoPlayerThemes[cell.ownerId - 1]}` : ""} ${cell.id === selectedCellId ? "selected" : ""}`} onClick={() => selectCell(cell)} disabled={Boolean(cell.ownerId) || phase !== "select"}><SafePinyinText text={cell.value} maxFontSize={rows * columns >= 20 ? 34 : 48} minFontSize={16} />{cell.ownerId && <i>✓</i>}</button>)}</div><BingoNinja mood={phase === "confirm" ? "stamp" : phase === "read" ? "ready" : "ready"} /></div>{selectedCell && <div className="bingo-v2-action"><strong><SafePinyinText text={selectedCell.value} maxFontSize={58} minFontSize={28} /></strong><span>{phase === "read" ? copy.read : mode === "classroom" ? copy.teacherConfirm : copy.listen}</span>{phase === "read" && <button className="bingo-start" onClick={() => setPhase("confirm")}>{mode === "classroom" ? copy.teacherConfirm : copy.readDone}</button>}{phase === "confirm" && <div>{mode === "solo" && <button onClick={() => onPlayAudio(selectedCell.value)}>🔊 {copy.listen}</button>}<button className="bingo-start" onClick={claimSelected}>{mode === "classroom" ? copy.correct : copy.selfCorrect}</button><button onClick={retry}>{copy.retry}</button></div>}</div>}</div>}{phase === "verifyLine" && <div className="bingo-verify"><BingoNinja mood="bingo" /><h3>{copy.verify}</h3><p>{copy.verifyLine}</p><div className="bingo-line">{line.map((index) => <span key={cells[index].id} className={bingoPlayerThemes[(cells[index].ownerId ?? 1) - 1]}><SafePinyinText text={cells[index].value} maxFontSize={44} minFontSize={18} /></span>)}</div><div className="bingo-verify-actions">{mode === "solo" && <button onClick={() => line.forEach((index) => onPlayAudio(cells[index].value))}>🔊 {copy.listen}</button>}<button className="bingo-start" onClick={finish}>{copy.pass}</button><button onClick={() => setPhase("select")}>{copy.retry}</button></div></div>}{phase === "finished" && <div className="bingo-result"><BingoNinja mood="bingo" /><h2>{copy.bingo}</h2><p>{mode === "classroom" ? `${copy.player} ${currentPlayer + 1} ${copy.winner}` : copy.result}</p><footer><button className="bingo-start" onClick={start}>{copy.again}</button><button onClick={() => setPhase("setup")}>{copy.setup}</button></footer></div>}</section>;
+}
+
+const unoColors: Record<UnoTone, UnoColor> = { 1: "blue", 2: "green", 3: "yellow", 4: "red" };
+
+const unoCopy: Record<UiLocale, Record<string, string | string[]>> = {
+  zh: { title: "拼音UNO", subtitle: "按声调颜色或基础音节接牌，读出来再出牌。", mode: "模式", solo: "单人", classroom: "课堂", players: "人数", aiPlayers: "AI 对手", difficulty: "难度", beginner: "初级", intermediate: "中级", advanced: "高级", start: "开始游戏", back: "返回游戏列表", rules: "规则", shuffle: "洗牌", dealing: "发牌中", skipAnimation: "跳过动画", turn: "轮到玩家", choose: "请选择一张合法手牌。", readFirst: "先读出来", play: "出牌", draw: "摸一张", listen: "读完后听标准音", playNow: "立即出牌", endTurn: "结束回合", currentTone: "当前声调", direction: "方向", deck: "摸牌堆", discard: "弃牌堆", cards: "张", skip: "跳过", reverse: "反转", drawTwo: "+2", wild: "变色", wildFour: "变色 +4", chooseTone: "选择下一声调", uno: "UNO!", unoHint: "还剩一张牌，快喊 UNO！", missedUno: "忘记喊 UNO！摸两张。", finalReading: "最后挑战", finalHint: "把这三张拼音再读一次。", pass: "✓ 通过", complete: "完成", winner: "获胜！", again: "再玩一次", setup: "重新设置", stepTitles: ["① 每人七张", "② 看声调和音节", "③ 没牌就摸", "④ 功能牌", "⑤ UNO!", "⑥ 先出完获胜"], stepDetails: ["洗牌后，每位玩家拿七张手牌。", "同声调颜色或同基础音节可以接牌。", "没有合法牌时摸一张；能出可立即出。", "跳过、反转、+2、变色和+4会改变回合。", "剩一张牌时，在两秒内点 UNO。", "手牌出完后，再读三张拼音完成挑战。"], demo: "自动演示", close: "关闭" },
+  en: { title: "Pinyin UNO", subtitle: "Match a tone color or base syllable, then read before you play.", mode: "Mode", solo: "Solo", classroom: "Classroom", players: "Players", aiPlayers: "AI opponents", difficulty: "Difficulty", beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced", start: "Start game", back: "Back to games", rules: "Rules", shuffle: "Shuffling", dealing: "Dealing", skipAnimation: "Skip animation", turn: "Player", choose: "Choose a legal card.", readFirst: "Read it aloud first", play: "Play card", draw: "Draw one", listen: "Listen after reading", playNow: "Play now", endTurn: "End turn", currentTone: "Current tone", direction: "Direction", deck: "Draw pile", discard: "Discard pile", cards: "cards", skip: "Skip", reverse: "Reverse", drawTwo: "+2", wild: "Wild", wildFour: "Wild +4", chooseTone: "Choose the next tone", uno: "UNO!", unoHint: "One card left. Call UNO!", missedUno: "UNO missed. Draw two.", finalReading: "Final reading", finalHint: "Read these three pinyin cards once more.", pass: "✓ Pass", complete: "Complete", winner: "wins!", again: "Play again", setup: "Set up again", stepTitles: ["① Seven cards each", "② Match tone or syllable", "③ Draw if needed", "④ Action cards", "⑤ UNO!", "⑥ Finish to win"], stepDetails: ["After shuffling, every player receives seven cards.", "Match the tone color or the base syllable.", "If no card works, draw one and play it if possible.", "Skip, Reverse, +2, Wild and +4 change the turn.", "When one card remains, press UNO within two seconds.", "After your hand is empty, read three pinyin cards to finish."], demo: "Auto demo", close: "Close" },
+  ko: { title: "병음 UNO", subtitle: "성조 색 또는 기본 음절을 맞춰 먼저 읽고 카드를 내세요.", mode: "모드", solo: "개인", classroom: "수업", players: "플레이어", aiPlayers: "AI 상대", difficulty: "난이도", beginner: "초급", intermediate: "중급", advanced: "고급", start: "게임 시작", back: "게임 목록으로", rules: "규칙", shuffle: "섞는 중", dealing: "카드 나누는 중", skipAnimation: "애니메이션 건너뛰기", turn: "플레이어", choose: "낼 수 있는 카드를 고르세요.", readFirst: "먼저 읽어 보세요", play: "카드 내기", draw: "한 장 뽑기", listen: "읽은 뒤 표준 발음 듣기", playNow: "지금 내기", endTurn: "턴 끝내기", currentTone: "현재 성조", direction: "방향", deck: "뽑기 더미", discard: "버린 더미", cards: "장", skip: "건너뛰기", reverse: "반전", drawTwo: "+2", wild: "색 바꾸기", wildFour: "색 바꾸기 +4", chooseTone: "다음 성조를 고르세요", uno: "UNO!", unoHint: "카드가 한 장 남았어요. UNO를 누르세요!", missedUno: "UNO를 놓쳤어요. 두 장을 뽑습니다.", finalReading: "마지막 읽기", finalHint: "이 세 병음을 다시 읽어 보세요.", pass: "✓ 통과", complete: "완료", winner: "승리!", again: "다시 하기", setup: "다시 설정", stepTitles: ["① 일곱 장씩", "② 성조 또는 음절", "③ 없으면 뽑기", "④ 기능 카드", "⑤ UNO!", "⑥ 먼저 비우면 승리"], stepDetails: ["섞은 뒤 각 플레이어가 일곱 장을 받습니다.", "성조 색이나 기본 음절을 맞춥니다.", "낼 카드가 없으면 한 장을 뽑고 가능하면 바로 냅니다.", "건너뛰기, 반전, +2, 색 바꾸기, +4가 턴을 바꿉니다.", "한 장이 남으면 2초 안에 UNO를 누릅니다.", "손패를 비운 뒤 세 병음을 읽으면 끝납니다."], demo: "자동 데모", close: "닫기" },
+  ja: { title: "ピンイン UNO", subtitle: "声調の色または基本音節を合わせ、読んでから出します。", mode: "モード", solo: "ひとり", classroom: "授業", players: "人数", aiPlayers: "AI 対戦相手", difficulty: "難易度", beginner: "初級", intermediate: "中級", advanced: "上級", start: "ゲーム開始", back: "ゲーム一覧へ", rules: "ルール", shuffle: "シャッフル中", dealing: "配る中", skipAnimation: "アニメーションをスキップ", turn: "プレイヤー", choose: "出せるカードを選んでください。", readFirst: "先に読んでください", play: "出す", draw: "1枚引く", listen: "読んだ後で標準音を聞く", playNow: "すぐ出す", endTurn: "ターン終了", currentTone: "現在の声調", direction: "方向", deck: "山札", discard: "捨て札", cards: "枚", skip: "スキップ", reverse: "リバース", drawTwo: "+2", wild: "ワイルド", wildFour: "ワイルド +4", chooseTone: "次の声調を選ぶ", uno: "UNO!", unoHint: "残り1枚。UNOを押してください！", missedUno: "UNOを忘れました。2枚引きます。", finalReading: "最後の読み", finalHint: "この3枚のピンインをもう一度読んでください。", pass: "✓ 合格", complete: "完了", winner: "の勝ち！", again: "もう一度遊ぶ", setup: "設定へ", stepTitles: ["① 7枚ずつ", "② 声調か音節", "③ なければ引く", "④ アクションカード", "⑤ UNO!", "⑥ 先に出し切る"], stepDetails: ["シャッフル後、各プレイヤーに7枚配ります。", "声調の色か基本音節を合わせます。", "出せなければ1枚引き、出せるならすぐ出します。", "スキップ、リバース、+2、ワイルド、+4がターンを変えます。", "1枚なら2秒以内にUNOを押します。", "手札を出し切ったら3つのピンインを読んで終わりです。"], demo: "自動デモ", close: "閉じる" },
+  es: { title: "Pinyin UNO", subtitle: "Combina el color del tono o la sílaba base y lee antes de jugar.", mode: "Modo", solo: "Individual", classroom: "Clase", players: "Jugadores", aiPlayers: "Rivales IA", difficulty: "Dificultad", beginner: "Inicial", intermediate: "Intermedio", advanced: "Avanzado", start: "Empezar", back: "Volver a juegos", rules: "Reglas", shuffle: "Barajando", dealing: "Repartiendo", skipAnimation: "Saltar animación", turn: "Jugador", choose: "Elige una carta válida.", readFirst: "Léela primero", play: "Jugar carta", draw: "Robar una", listen: "Escucha después de leer", playNow: "Jugar ahora", endTurn: "Terminar turno", currentTone: "Tono actual", direction: "Dirección", deck: "Mazo", discard: "Descarte", cards: "cartas", skip: "Saltar", reverse: "Invertir", drawTwo: "+2", wild: "Comodín", wildFour: "Comodín +4", chooseTone: "Elige el siguiente tono", uno: "UNO!", unoHint: "Queda una carta. ¡Pulsa UNO!", missedUno: "Olvidaste UNO. Roba dos.", finalReading: "Lectura final", finalHint: "Lee estas tres cartas de pinyin otra vez.", pass: "✓ Aprobar", complete: "Completar", winner: "gana!", again: "Jugar otra vez", setup: "Configurar", stepTitles: ["① Siete cartas", "② Tono o sílaba", "③ Roba si hace falta", "④ Cartas de acción", "⑤ UNO!", "⑥ Vacía tu mano"], stepDetails: ["Tras barajar, cada jugador recibe siete cartas.", "Combina color de tono o sílaba base.", "Si no puedes jugar, roba una y juégala si es posible.", "Saltar, invertir, +2, comodín y +4 cambian el turno.", "Con una carta, pulsa UNO en dos segundos.", "Al vaciar tu mano, lee tres tarjetas para terminar."], demo: "Demo automática", close: "Cerrar" },
+  fr: { title: "Pinyin UNO", subtitle: "Associez la couleur du ton ou la syllabe de base, puis lisez avant de jouer.", mode: "Mode", solo: "Solo", classroom: "Classe", players: "Joueurs", aiPlayers: "Adversaires IA", difficulty: "Difficulté", beginner: "Débutant", intermediate: "Intermédiaire", advanced: "Avancé", start: "Commencer", back: "Retour aux jeux", rules: "Règles", shuffle: "Mélange", dealing: "Distribution", skipAnimation: "Passer l'animation", turn: "Joueur", choose: "Choisissez une carte jouable.", readFirst: "Lisez-la d'abord", play: "Jouer", draw: "Piocher une", listen: "Écouter après la lecture", playNow: "Jouer maintenant", endTurn: "Fin du tour", currentTone: "Ton actuel", direction: "Sens", deck: "Pioche", discard: "Défausse", cards: "cartes", skip: "Passer", reverse: "Inverser", drawTwo: "+2", wild: "Joker", wildFour: "Joker +4", chooseTone: "Choisissez le ton suivant", uno: "UNO!", unoHint: "Il reste une carte. Appuyez sur UNO !", missedUno: "UNO oublié. Piochez deux cartes.", finalReading: "Lecture finale", finalHint: "Relisez ces trois cartes de pinyin.", pass: "✓ Valider", complete: "Terminer", winner: "gagne !", again: "Rejouer", setup: "Réglages", stepTitles: ["① Sept cartes", "② Ton ou syllabe", "③ Piochez si besoin", "④ Cartes action", "⑤ UNO!", "⑥ Videz votre main"], stepDetails: ["Après le mélange, chaque joueur reçoit sept cartes.", "Associez la couleur du ton ou la syllabe de base.", "Sans carte jouable, piochez-en une et jouez-la si possible.", "Passer, inverser, +2, joker et +4 changent le tour.", "Avec une carte, appuyez sur UNO sous deux secondes.", "Une fois la main vide, lisez trois cartes pour finir."], demo: "Démo automatique", close: "Fermer" },
+};
+
+function unoColorForTone(tone: UnoTone): UnoColor { return unoColors[tone]; }
+function unoCardLabel(card: PinyinUnoCard, copy: Record<string, string | string[]>) {
+  if (card.type === "pinyin") return card.pinyin ?? "";
+  return copy[card.type === "draw2" ? "drawTwo" : card.type === "wild4" ? "wildFour" : card.type] as string;
+}
+function unoDeckForDifficulty(difficulty: PinyinUnoDifficulty) {
+  const allowed = FULL_VALID_SINGLE_SYLLABLES.filter((entry) => {
+    if (difficulty === "advanced") return true;
+    if (difficulty === "intermediate") return entry.final !== "üan" && entry.final !== "iong";
+    return entry.final.length <= 2 && !["zh", "ch", "sh"].includes(entry.initial);
+  });
+  const bases = shuffleBeatItems([...new Set(allowed.map((entry) => entry.syllable))]).slice(0, difficulty === "beginner" ? 10 : difficulty === "intermediate" ? 12 : 15);
+  const pinyinCards = bases.flatMap((base) => ([1, 2, 3, 4] as UnoTone[]).map((tone) => ({ id: `uno-${base}-${tone}-${crypto.randomUUID()}`, type: "pinyin" as const, tone, color: unoColorForTone(tone), baseSyllable: base, pinyin: applyToneMark(base, tone).normalize("NFC") })));
+  const actionCards = ([1, 2, 3, 4] as UnoTone[]).flatMap((tone) => (["skip", "reverse", "draw2"] as const).map((type) => ({ id: `uno-${type}-${tone}-${crypto.randomUUID()}`, type, tone, color: unoColorForTone(tone) })));
+  const wildCards = Array.from({ length: 4 }, (_, index) => ({ id: `uno-wild-${index}-${crypto.randomUUID()}`, type: "wild" as const })).concat(Array.from({ length: 4 }, (_, index) => ({ id: `uno-wild4-${index}-${crypto.randomUUID()}`, type: "wild4" as const })));
+  return shuffleBeatItems([...pinyinCards, ...actionCards, ...wildCards]);
+}
+function unoTake(deck: PinyinUnoCard[], discard: PinyinUnoCard[], count: number) {
+  let nextDeck = [...deck];
+  let nextDiscard = [...discard];
+  if (nextDeck.length < count && nextDiscard.length > 1) {
+    const top = nextDiscard.pop()!;
+    nextDeck = shuffleBeatItems([...nextDeck, ...nextDiscard]);
+    nextDiscard = [top];
+  }
+  return { deck: nextDeck.slice(count), discard: nextDiscard, cards: nextDeck.slice(0, count) };
+}
+function unoNext(player: number, direction: 1 | -1, total: number, steps = 1) { return (player + direction * steps + total * 4) % total; }
+
+function PinyinUnoCardView({ card, copy, selected, legal, hidden, onClick }: { card: PinyinUnoCard; copy: Record<string, string | string[]>; selected?: boolean; legal?: boolean; hidden?: boolean; onClick?: () => void }) {
+  const color = card.color ?? "wild";
+  return <button className={`uno-card uno-card-${color} ${selected ? "selected" : ""} ${legal === false ? "illegal" : ""} ${hidden ? "hidden" : ""}`} disabled={!onClick || legal === false} onClick={onClick} aria-label={hidden ? "card" : unoCardLabel(card, copy)}><span className="uno-card-corner">{card.tone ?? "★"}</span>{hidden ? <span className="uno-card-back">UNO</span> : <span className="uno-card-face">{card.type === "pinyin" ? <SafePinyinText text={card.pinyin ?? ""} maxFontSize={48} minFontSize={18} /> : unoCardLabel(card, copy)}</span>}<span className="uno-card-corner bottom">{card.tone ?? "★"}</span></button>;
+}
+
+function PinyinUnoCardBack({ compact = false }: { compact?: boolean }) {
+  return <div className={`uno-card uno-card-back-only ${compact ? "compact" : ""}`} aria-hidden="true"><span>UNO</span></div>;
+}
+
+const unoPrivacyCopy: Record<UiLocale, { handoff: string; viewHand: string; privateNotice: string; publicNotice: string }> = {
+  zh: { handoff: "把设备交给", viewHand: "查看我的手牌", privateNotice: "请仅当前玩家查看屏幕", publicNotice: "课堂放映中：手牌保持私密" },
+  en: { handoff: "Pass the device to", viewHand: "View my hand", privateNotice: "Only the current player should view the screen", publicNotice: "Presentation mode keeps every hand private" },
+  ko: { handoff: "기기를 전달하세요", viewHand: "내 카드 보기", privateNotice: "현재 플레이어만 화면을 보세요", publicNotice: "수업 화면에서는 모든 손패가 비공개입니다" },
+  ja: { handoff: "端末を渡してください", viewHand: "自分の手札を見る", privateNotice: "今のプレイヤーだけが画面を見てください", publicNotice: "授業表示では全員の手札を非公開にします" },
+  es: { handoff: "Pasa el dispositivo a", viewHand: "Ver mi mano", privateNotice: "Solo el jugador actual debe ver la pantalla", publicNotice: "El modo de presentación mantiene todas las manos privadas" },
+  fr: { handoff: "Passez l'appareil à", viewHand: "Voir ma main", privateNotice: "Seul le joueur actuel doit regarder l'écran", publicNotice: "Le mode présentation garde toutes les mains privées" },
+};
+
+const unoOnlineCopy: Record<UiLocale, Record<string, string>> = {
+  zh: { online: "在线房间", create: "创建房间", join: "加入房间", nickname: "昵称", roomCode: "邀请码", createHint: "创建一个两小时有效的私人房间。", joinHint: "输入朋友的邀请码加入牌局。", waiting: "等待玩家加入", shareCode: "把邀请码发给同学", host: "房主", startWhenReady: "至少两位玩家后可开始", startOnline: "开始在线牌局", leave: "离开房间", reconnect: "正在恢复房间", onlineTurn: "轮到你", waitingTurn: "等待其他玩家", roomFinished: "本局结束", error: "在线房间暂时不可用", codeRequired: "请输入邀请码", nameRequired: "请输入昵称", roomPlayers: "房间玩家", publicScreen: "课堂放映中，所有手牌保持私密", refresh: "刷新状态" },
+  en: { online: "Online room", create: "Create room", join: "Join room", nickname: "Nickname", roomCode: "Invite code", createHint: "Create a private room that expires in two hours.", joinHint: "Enter a friend's invite code to join.", waiting: "Waiting for players", shareCode: "Share this invite code", host: "Host", startWhenReady: "At least two players are needed to start", startOnline: "Start online game", leave: "Leave room", reconnect: "Restoring room", onlineTurn: "Your turn", waitingTurn: "Waiting for another player", roomFinished: "Game finished", error: "Online rooms are temporarily unavailable", codeRequired: "Enter an invite code", nameRequired: "Enter a nickname", roomPlayers: "Room players", publicScreen: "Presentation mode keeps every hand private", refresh: "Refresh status" },
+  ko: { online: "온라인 방", create: "방 만들기", join: "방 참가", nickname: "닉네임", roomCode: "초대 코드", createHint: "두 시간 동안 유효한 비공개 방을 만듭니다.", joinHint: "친구의 초대 코드를 입력해 참가하세요.", waiting: "플레이어를 기다리는 중", shareCode: "이 초대 코드를 친구에게 보내세요", host: "방장", startWhenReady: "최소 두 명이 있어야 시작할 수 있어요", startOnline: "온라인 게임 시작", leave: "방 나가기", reconnect: "방을 복원하는 중", onlineTurn: "내 차례", waitingTurn: "다른 플레이어를 기다리는 중", roomFinished: "게임 종료", error: "온라인 방을 지금 사용할 수 없어요", codeRequired: "초대 코드를 입력하세요", nameRequired: "닉네임을 입력하세요", roomPlayers: "방 플레이어", publicScreen: "수업 화면에서는 모든 손패를 비공개로 유지합니다", refresh: "상태 새로고침" },
+  ja: { online: "オンラインルーム", create: "ルームを作成", join: "ルームに参加", nickname: "ニックネーム", roomCode: "招待コード", createHint: "2時間有効の非公開ルームを作成します。", joinHint: "友だちの招待コードを入力して参加します。", waiting: "参加者を待っています", shareCode: "この招待コードを共有", host: "ホスト", startWhenReady: "開始には2人以上必要です", startOnline: "オンラインゲームを開始", leave: "ルームを退出", reconnect: "ルームを復元中", onlineTurn: "あなたの番です", waitingTurn: "ほかのプレイヤーを待っています", roomFinished: "ゲーム終了", error: "オンラインルームは一時的に利用できません", codeRequired: "招待コードを入力してください", nameRequired: "ニックネームを入力してください", roomPlayers: "ルームのプレイヤー", publicScreen: "授業表示ではすべての手札を非公開にします", refresh: "状態を更新" },
+  es: { online: "Sala en línea", create: "Crear sala", join: "Unirse a una sala", nickname: "Apodo", roomCode: "Código de invitación", createHint: "Crea una sala privada que caduca en dos horas.", joinHint: "Introduce el código de invitación de un amigo.", waiting: "Esperando jugadores", shareCode: "Comparte este código de invitación", host: "Anfitrión", startWhenReady: "Se necesitan al menos dos jugadores", startOnline: "Iniciar partida en línea", leave: "Salir de la sala", reconnect: "Restaurando sala", onlineTurn: "Tu turno", waitingTurn: "Esperando a otro jugador", roomFinished: "Partida terminada", error: "Las salas en línea no están disponibles ahora", codeRequired: "Introduce un código de invitación", nameRequired: "Introduce un apodo", roomPlayers: "Jugadores de la sala", publicScreen: "El modo de presentación mantiene todas las manos privadas", refresh: "Actualizar estado" },
+  fr: { online: "Salon en ligne", create: "Créer un salon", join: "Rejoindre un salon", nickname: "Pseudo", roomCode: "Code d'invitation", createHint: "Créez un salon privé qui expire dans deux heures.", joinHint: "Saisissez le code d'invitation d'un ami.", waiting: "En attente de joueurs", shareCode: "Partagez ce code d'invitation", host: "Hôte", startWhenReady: "Au moins deux joueurs sont nécessaires", startOnline: "Démarrer la partie en ligne", leave: "Quitter le salon", reconnect: "Restauration du salon", onlineTurn: "Votre tour", waitingTurn: "En attente d'un autre joueur", roomFinished: "Partie terminée", error: "Les salons en ligne sont temporairement indisponibles", codeRequired: "Saisissez un code d'invitation", nameRequired: "Saisissez un pseudo", roomPlayers: "Joueurs du salon", publicScreen: "Le mode présentation garde toutes les mains privées", refresh: "Actualiser l'état" },
+};
+
+const unoRoomService = new UnoRoomService(`${SUPABASE_URL}/functions/v1/uno-room`, SUPABASE_PUBLISHABLE_KEY);
+
+function PinyinUnoOnlineRoom({ copy, online, difficulty, playerCount, publicPresentationMode, onBack, onPlayerCountChange, onPlayAudio, onComplete }: { copy: Record<string, string | string[]>; online: Record<string, string>; difficulty: PinyinUnoDifficulty; playerCount: number; publicPresentationMode: boolean; onBack: () => void; onPlayerCountChange: (count: number) => void; onPlayAudio: (value: string) => void; onComplete: (result: { winner: number; readCount: number }) => void }) {
+  const [displayName, setDisplayName] = useState("");
+  const [roomCode, setRoomCode] = useState("");
+  const [snapshot, setSnapshot] = useState<UnoRoomSnapshot | null>(null);
+  const [sessionToken, setSessionToken] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [wildCardId, setWildCardId] = useState<string | null>(null);
+  const completedRoomRef = useRef<string | null>(null);
+  const storageKey = "cwe-pinyin-uno-room-session";
+  const top = snapshot?.room.public_state.top_card as PinyinUnoCard | undefined;
+  const currentPlayerId = snapshot?.room.public_state.current_player_id;
+  const currentColor = snapshot?.room.public_state.current_color ?? top?.color ?? "blue";
+  const isMyTurn = Boolean(snapshot && snapshot.room.status === "playing" && snapshot.self.player_id === currentPlayerId);
+  const myHand = (snapshot?.self.hand ?? []) as PinyinUnoCard[];
+  const selected = myHand.find((card) => card.id === selectedId) ?? null;
+  const isHost = snapshot?.players.some((player) => player.id === snapshot.self.player_id && player.is_host) ?? false;
+  const winner = snapshot?.players.find((player) => player.id === snapshot.room.public_state.winner_id) ?? null;
+
+  const persist = (next: UnoRoomSnapshot) => {
+    setSnapshot(next);
+    if (next.session_token) {
+      setSessionToken(next.session_token);
+      window.sessionStorage.setItem(storageKey, JSON.stringify({ sessionToken: next.session_token }));
+    }
+  };
+  const request = async (operation: () => Promise<UnoRoomSnapshot>) => {
+    setLoading(true); setError("");
+    try { persist(await operation()); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : online.error); }
+    finally { setLoading(false); }
+  };
+  const isLegal = (card: PinyinUnoCard) => {
+    if (card.type === "wild") return true;
+    if (card.type === "wild4") return !myHand.some((item) => item.type === "pinyin" && item.color === currentColor);
+    if (card.color === currentColor) return true;
+    if (card.type !== "pinyin" && top?.type === card.type) return true;
+    return card.type === "pinyin" && top?.type === "pinyin" && card.baseSyllable === top.baseSyllable;
+  };
+  const leaveRoom = async () => {
+    if (sessionToken) await unoRoomService.leaveRoom(sessionToken).catch(() => undefined);
+    window.sessionStorage.removeItem(storageKey); setSnapshot(null); setSessionToken(""); setSelectedId(null); setWildCardId(null); setError("");
+  };
+  const playCard = (card: PinyinUnoCard, color?: UnoColor) => {
+    if (!sessionToken || !snapshot || !isLegal(card)) return;
+    if ((card.type === "wild" || card.type === "wild4") && !color) { setWildCardId(card.id); return; }
+    request(async () => {
+      const next = await unoRoomService.playCard(sessionToken, card.id, color, snapshot.room.public_state.version);
+      onCorrect(`uno-online-${card.id}`); setSelectedId(null); setWildCardId(null); return next;
+    });
+  };
+
+  useEffect(() => {
+    const saved = window.sessionStorage.getItem(storageKey);
+    if (!saved) return;
+    try {
+      const parsed = JSON.parse(saved) as { sessionToken?: string };
+      if (parsed.sessionToken) { setSessionToken(parsed.sessionToken); request(() => unoRoomService.viewRoom(parsed.sessionToken)); }
+    } catch { window.sessionStorage.removeItem(storageKey); }
+  }, []);
+  useEffect(() => {
+    if (!sessionToken || !snapshot || snapshot.room.status === "finished") return;
+    const poll = window.setInterval(() => request(() => unoRoomService.viewRoom(sessionToken)), 1100);
+    return () => window.clearInterval(poll);
+  }, [sessionToken, snapshot?.room.id, snapshot?.room.status]);
+  useEffect(() => {
+    if (!snapshot || snapshot.room.status !== "finished" || !winner || completedRoomRef.current === snapshot.room.id) return;
+    completedRoomRef.current = snapshot.room.id;
+    onComplete({ winner: winner.seat, readCount: 0 });
+  }, [snapshot?.room.status, snapshot?.room.id, winner?.id]);
+
+  if (!snapshot) return <div className="uno-online-setup">
+    <section><strong>{online.online}</strong><p>{online.createHint}</p><label>{online.nickname}<input value={displayName} maxLength={24} onChange={(event) => setDisplayName(event.target.value)} /></label><div className="uno-segment">{[2, 3, 4].map((count) => <button key={count} className={playerCount === count ? "active" : ""} onClick={() => onPlayerCountChange(count)}>{count}</button>)}</div><button className="uno-start" disabled={loading} onClick={() => { if (!displayName.trim()) { setError(online.nameRequired); return; } request(() => unoRoomService.createRoom(displayName, playerCount, difficulty)); }}>{online.create}</button></section>
+    <section><strong>{online.join}</strong><p>{online.joinHint}</p><label>{online.roomCode}<input value={roomCode} maxLength={6} onChange={(event) => setRoomCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} /></label><button disabled={loading} onClick={() => { if (!displayName.trim()) { setError(online.nameRequired); return; } if (!roomCode) { setError(online.codeRequired); return; } request(() => unoRoomService.joinRoom(roomCode, displayName)); }}>{online.join}</button></section>
+    {error && <p className="uno-online-error" role="alert">{error}</p>}<button className="uno-online-back" onClick={onBack}>{copy.setup as string}</button>
+  </div>;
+
+  if (snapshot.room.status === "waiting") {
+    const studentLink = typeof window === "undefined" ? `/uno/join?code=${snapshot.room.code}` : `${window.location.origin}/uno/join?code=${snapshot.room.code}`;
+    return <div className="uno-online-lobby"><strong>{online.waiting}</strong><p>{online.shareCode}: <b>{snapshot.room.code}</b></p>{isHost && <div className="uno-student-link"><small>学生参与链接</small><code>{studentLink}</code><button onClick={() => navigator.clipboard.writeText(studentLink).catch(() => undefined)}>复制链接</button></div>}<div className="uno-opponents">{snapshot.players.map((player) => <div key={player.id}><b>{player.display_name}{player.is_host ? ` · ${online.host}` : ""}</b><span>🂠 × {player.hand_count}</span></div>)}</div><small>{online.startWhenReady}</small>{isHost && <button className="uno-start" disabled={loading || snapshot.players.filter((player) => player.is_connected).length < 2} onClick={() => request(() => unoRoomService.startGame(sessionToken))}>{online.startOnline}</button>}<button onClick={leaveRoom}>{online.leave}</button>{error && <p className="uno-online-error" role="alert">{error}</p>}</div>;
+  }
+
+  if (snapshot.room.status === "finished") return <div className="uno-result"><CourseImage className="transparent-asset uno-trophy" src={assetManifest.trophy} alt="" /><h2>{winner ? `${winner.display_name} ${copy.winner}` : online.roomFinished}</h2><button className="uno-start" onClick={leaveRoom}>{copy.setup}</button></div>;
+
+  return <div className="uno-play uno-online-play">
+    <div className="uno-opponents">{snapshot.players.map((player) => <div className={player.id === currentPlayerId ? "current" : ""} key={player.id}><b>{player.display_name}</b><span>🂠 × {player.hand_count}</span></div>)}</div>
+    <div className="uno-status"><strong>{isMyTurn ? online.onlineTurn : online.waitingTurn}</strong><span>{publicPresentationMode ? online.publicScreen : copy.choose}</span><i className={`uno-tone ${currentColor}`}>{copy.currentTone} · {top?.tone ?? "★"}</i></div>
+    <div className="uno-table"><button className="uno-draw-pile" disabled={!isMyTurn || loading} onClick={() => request(() => unoRoomService.drawCard(sessionToken, snapshot.room.public_state.version))}><b>UNO</b><small>{copy.draw}</small></button>{top && <div className="uno-discard"><PinyinUnoCardView card={top} copy={copy} /><small>{copy.discard}</small></div>}{wildCardId && <div className="uno-wild-picker"><strong>{copy.chooseTone}</strong>{([1, 2, 3, 4] as UnoTone[]).map((tone) => <button className={unoColorForTone(tone)} key={tone} onClick={() => { const card = myHand.find((item) => item.id === wildCardId); if (card) playCard(card, unoColorForTone(tone)); }}>{tone}</button>)}</div>}</div>
+    {!publicPresentationMode && selected && isMyTurn && <div className="uno-read-panel"><strong>{selected.type === "pinyin" ? <SafePinyinText text={selected.pinyin ?? ""} maxFontSize={52} minFontSize={24} /> : unoCardLabel(selected, copy)}</strong>{selected.type === "pinyin" && <button onClick={() => onPlayAudio(selected.pinyin ?? "")}>🔊 {copy.listen}</button>}<button className="uno-start" disabled={loading} onClick={() => playCard(selected)}>{copy.play}</button></div>}
+    {!publicPresentationMode && <div className="uno-hand" aria-label={online.online}>{myHand.map((card) => <PinyinUnoCardView key={card.id} card={card} copy={copy} selected={selectedId === card.id} legal={isMyTurn ? isLegal(card) : undefined} onClick={isMyTurn && isLegal(card) ? () => setSelectedId(card.id) : undefined} />)}</div>}
+    <footer className="uno-online-footer"><button onClick={() => request(() => unoRoomService.viewRoom(sessionToken))}>{online.refresh}</button><button onClick={leaveRoom}>{online.leave}</button></footer>{error && <p className="uno-online-error" role="alert">{error}</p>}
+  </div>;
+}
+
+function PinyinUnoRulesModal({ copy, onClose, onStart }: { copy: Record<string, string | string[]>; onClose: () => void; onStart: () => void }) {
+  const [step, setStep] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setStep((value) => (value + 1) % 7), 720); return () => window.clearInterval(timer); }, []);
+  const titles = copy.stepTitles as string[];
+  const details = copy.stepDetails as string[];
+  return <div className="game-rules-overlay" role="dialog" aria-modal="true"><section className="game-rules-card game-rules-standard uno-rules-card"><header className="game-rules-header"><div><h3>{copy.title}</h3><p>{copy.subtitle}</p></div><button className="game-rules-close" onClick={onClose} aria-label={copy.close as string}>×</button></header><main className="game-rules-main"><section className="game-rules-steps">{titles.map((title, index) => <article className={`game-rules-step ${step === index + 1 ? "active" : ""}`} key={title}><i>{index + 1}</i><span><strong>{title}</strong><small>{details[index]}</small></span></article>)}</section><section className="game-rules-preview uno-rules-preview"><div className="game-rules-preview-heading"><h4>{copy.demo}</h4><button onClick={() => setStep(0)}>↻</button></div><div className={`uno-rules-demo phase-${step}`}><div className="uno-demo-deck">UNO</div><div className="uno-demo-hand"><i /><i /><i /><i /><i /><i /><i /></div><PinyinUnoCardView card={{ id: "demo", type: step >= 4 ? "wild" : "pinyin", tone: 3, color: "yellow", baseSyllable: "ma", pinyin: "mǎ" }} copy={copy} /><strong>{step === 6 ? `🏆 ${copy.winner}` : step === 5 ? copy.uno : step === 4 ? copy.wild : step === 3 ? copy.drawTwo : step === 2 ? copy.play : step === 1 ? copy.dealing : copy.shuffle}</strong></div></section></main><footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{copy.start}</button><button className="game-rules-cancel" onClick={onClose}>{copy.close}</button></footer></section></div>;
+}
+
+function PinyinUno({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete, publicPresentationMode }: { uiLocale: UiLocale; onExit: () => void; onPlayAudio: (value: string) => void; onCorrect: (id: string) => void; onComplete: (result: { winner: number; readCount: number }) => void; publicPresentationMode: boolean }) {
+  const copy = unoCopy[uiLocale];
+  const privacy = unoPrivacyCopy[uiLocale];
+  const [mode, setMode] = useState<BingoMode>("solo");
+  const [playerCount, setPlayerCount] = useState(2);
+  const [difficulty, setDifficulty] = useState<PinyinUnoDifficulty>("beginner");
+  const [phase, setPhase] = useState<PinyinUnoPhase>("setup");
+  const [deck, setDeck] = useState<PinyinUnoCard[]>([]);
+  const [discard, setDiscard] = useState<PinyinUnoCard[]>([]);
+  const [hands, setHands] = useState<PinyinUnoCard[][]>([]);
+  const [currentPlayer, setCurrentPlayer] = useState(0);
+  const [direction, setDirection] = useState<1 | -1>(1);
+  const [currentColor, setCurrentColor] = useState<UnoColor>("blue");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [pendingWild, setPendingWild] = useState<PinyinUnoCard | null>(null);
+  const [lastPlayed, setLastPlayed] = useState<PinyinUnoCard | null>(null);
+  const [drawnCardId, setDrawnCardId] = useState<string | null>(null);
+  const [unoCalled, setUnoCalled] = useState(false);
+  const [winner, setWinner] = useState<number | null>(null);
+  const [finalCards, setFinalCards] = useState<PinyinUnoCard[]>([]);
+  const [playedPinyin, setPlayedPinyin] = useState<PinyinUnoCard[][]>([]);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [handVisible, setHandVisible] = useState(false);
+  const total = playerCount;
+  const top = discard.at(-1);
+  const hand = hands[currentPlayer] ?? [];
+  const isAi = mode === "solo" && currentPlayer > 0;
+  const canRevealHand = !publicPresentationMode && (mode === "solo" ? currentPlayer === 0 : handVisible);
+  const visibleHand = canRevealHand ? hand : [];
+  const selected = hand.find((card) => card.id === selectedId) ?? null;
+
+  const isLegal = (card: PinyinUnoCard, sourceHand = hand) => {
+    if (card.type === "wild") return true;
+    if (card.type === "wild4") return !sourceHand.some((item) => item.type === "pinyin" && item.color === currentColor);
+    if (card.color === currentColor) return true;
+    if (card.type !== "pinyin" && top?.type === card.type) return true;
+    return card.type === "pinyin" && top?.type === "pinyin" && card.baseSyllable === top.baseSyllable;
+  };
+  const advanceToNextPlayer = (steps = 1, nextDirection = direction) => {
+    setCurrentPlayer(unoNext(currentPlayer, nextDirection, total, steps));
+    setSelectedId(null);
+    setDrawnCardId(null);
+    setHandVisible(false);
+    setPhase(mode === "classroom" ? "handoff" : "playing");
+  };
+  const startGame = () => {
+    const nextDeck = unoDeckForDifficulty(difficulty);
+    setPhase("shuffling"); setDeck(nextDeck); setDiscard([]); setHands([]); setCurrentPlayer(0); setDirection(1); setSelectedId(null); setWinner(null); setDrawnCardId(null); setUnoCalled(false); setHandVisible(false); setPlayedPinyin(Array.from({ length: total }, () => []));
+    window.setTimeout(() => {
+      const localDeck = [...nextDeck];
+      const dealt = Array.from({ length: total }, () => Array.from({ length: 7 }, () => localDeck.shift()!));
+      const initial = localDeck.splice(Math.max(0, localDeck.findIndex((card) => card.type === "pinyin")), 1)[0] ?? localDeck.shift()!;
+      setHands(dealt); setDeck(localDeck); setDiscard([initial]); setCurrentColor(initial.color ?? "blue"); setPhase("dealing");
+      window.setTimeout(() => setPhase(mode === "classroom" ? "handoff" : "playing"), 1280);
+    }, 520);
+  };
+  const addCards = (player: number, count: number, sourceDeck = deck, sourceDiscard = discard, sourceHands = hands) => {
+    const taken = unoTake(sourceDeck, sourceDiscard, count);
+    const nextHands = sourceHands.map((items, index) => index === player ? [...items, ...taken.cards] : items);
+    return { ...taken, hands: nextHands };
+  };
+  const completeTurn = (card: PinyinUnoCard, chosenColor?: UnoColor, source = { deck, discard, hands }) => {
+    let nextDeck = [...source.deck];
+    let nextDiscard = [...source.discard];
+    let nextHands = source.hands.map((items) => [...items]);
+    let nextDirection = direction;
+    let steps = 1;
+    if (card.type === "reverse") { nextDirection = direction === 1 ? -1 : 1; }
+    const target = unoNext(currentPlayer, nextDirection, total);
+    if (card.type === "skip") steps = 2;
+    if (card.type === "draw2" || card.type === "wild4") {
+      const drawn = addCards(target, card.type === "draw2" ? 2 : 4, nextDeck, nextDiscard, nextHands);
+      nextDeck = drawn.deck; nextDiscard = drawn.discard; nextHands = drawn.hands; steps = 2;
+    }
+    setDeck(nextDeck); setDiscard(nextDiscard); setHands(nextHands); setDirection(nextDirection); setCurrentColor(chosenColor ?? card.color ?? currentColor); setDrawnCardId(null); setLastPlayed(null); setSelectedId(null); setHandVisible(false); setCurrentPlayer(unoNext(currentPlayer, nextDirection, total, steps)); setPhase(mode === "classroom" ? "handoff" : "playing");
+  };
+  const playCard = (card: PinyinUnoCard, chosenColor?: UnoColor) => {
+    if (!isLegal(card) || (phase !== "playing" && phase !== "choosingWild")) return;
+    if ((card.type === "wild" || card.type === "wild4") && !chosenColor) { setPendingWild(card); setPhase("choosingWild"); return; }
+    const nextHands = hands.map((items, index) => index === currentPlayer ? items.filter((item) => item.id !== card.id) : items);
+    const nextDiscard = [...discard, card];
+    const playedState = { deck: [...deck], discard: nextDiscard, hands: nextHands };
+    setHands(nextHands); setDiscard(nextDiscard); setSelectedId(null); setLastPlayed(card); onCorrect(`uno-${card.id}`);
+    if (card.type === "pinyin") setPlayedPinyin((history) => history.map((items, index) => index === currentPlayer ? [...items, card] : items));
+    if (nextHands[currentPlayer].length === 0) {
+      const readingPool = [...playedPinyin[currentPlayer], card].filter((item) => item.type === "pinyin");
+      setFinalCards(shuffleBeatItems(readingPool).slice(0, 3)); setWinner(currentPlayer); setCurrentColor(chosenColor ?? card.color ?? currentColor); setPhase("finalReading"); return;
+    }
+    setCurrentColor(chosenColor ?? card.color ?? currentColor);
+    if (nextHands[currentPlayer].length === 1) { setPhase("unoWindow"); setUnoCalled(false); return; }
+    completeTurn(card, chosenColor, playedState);
+  };
+  const resolveUno = (called: boolean) => {
+    if (!lastPlayed) return;
+    const source = called ? { deck, discard, hands } : addCards(currentPlayer, 2);
+    setUnoCalled(called); completeTurn(lastPlayed, undefined, source);
+  };
+  const drawOne = () => {
+    const drawn = addCards(currentPlayer, 1);
+    setDeck(drawn.deck); setDiscard(drawn.discard); setHands(drawn.hands);
+    const newCard = drawn.cards[0];
+    if (newCard && isLegal(newCard, drawn.hands[currentPlayer])) { setDrawnCardId(newCard.id); return; }
+    advanceToNextPlayer();
+  };
+  useEffect(() => {
+    if (phase !== "unoWindow") return;
+    const timeout = window.setTimeout(() => resolveUno(false), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [phase, lastPlayed]);
+  useEffect(() => {
+    if (!isAi || phase !== "playing" || !top) return;
+    const timer = window.setTimeout(() => {
+      const aiHand = hands[currentPlayer] ?? [];
+      const candidate = aiHand.find((card) => card.type === "pinyin" && isLegal(card, aiHand)) ?? aiHand.find((card) => isLegal(card, aiHand));
+      if (candidate) playCard(candidate, candidate.type === "wild" || candidate.type === "wild4" ? (["blue", "green", "yellow", "red"] as UnoColor[]).find((color) => aiHand.filter((item) => item.color === color).length >= 1) ?? "blue" : undefined);
+      else drawOne();
+    }, 720);
+    return () => window.clearTimeout(timer);
+  }, [isAi, phase, currentPlayer, hands, top?.id]);
+  const humanCanAct = phase === "playing" && !isAi && canRevealHand;
+  const playerTitle = (index: number) => `${copy.turn} ${index + 1}`;
+  const nextTurn = advanceToNextPlayer;
+  const isBoardPhase = phase === "handoff" || phase === "playing" || phase === "choosingWild" || phase === "unoWindow";
+  return (
+    <section className="pinyin-uno-game">
+      <header className="uno-toolbar">
+        <CartoonArrowButton direction="back" label={phase === "setup" ? copy.back as string : copy.setup as string} onClick={() => phase === "setup" ? onExit() : setPhase("setup")} />
+        <div><h3>{copy.title}</h3><small>{copy.subtitle}</small></div>
+        <button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {copy.rules}</button>
+      </header>
+      {rulesOpen && <PinyinUnoRulesModal copy={copy} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); if (mode !== "online") startGame(); }} />}
+      {phase === "setup" && <div className="uno-setup">
+        <section><strong>{copy.mode}</strong><div className="uno-segment"><button className={mode === "solo" ? "active" : ""} onClick={() => setMode("solo")}>{copy.solo}</button><button className={mode === "classroom" ? "active" : ""} onClick={() => setMode("classroom")}>{copy.classroom}</button><button className={mode === "online" ? "active" : ""} onClick={() => setMode("online")}>{unoOnlineCopy[uiLocale].online}</button></div></section>
+        <section><strong>{copy.difficulty}</strong><div className="uno-segment">{(["beginner", "intermediate", "advanced"] as PinyinUnoDifficulty[]).map((item) => <button className={difficulty === item ? "active" : ""} key={item} onClick={() => setDifficulty(item)}>{copy[item]}</button>)}</div></section>
+        {mode === "online" ? <PinyinUnoOnlineRoom copy={copy} online={unoOnlineCopy[uiLocale]} difficulty={difficulty} playerCount={playerCount} publicPresentationMode={publicPresentationMode} onBack={() => setMode("solo")} onPlayerCountChange={setPlayerCount} onPlayAudio={onPlayAudio} onComplete={onComplete} /> : <><section><strong>{mode === "solo" ? copy.aiPlayers : copy.players}</strong><div className="uno-segment">{[2, 3, 4].map((count) => <button className={playerCount === count ? "active" : ""} key={count} onClick={() => setPlayerCount(count)}>{count}</button>)}</div></section>
+        <button className="uno-start" onClick={startGame}>{copy.start}</button></>}
+      </div>}
+      {(phase === "shuffling" || phase === "dealing") && <div className={`uno-dealing ${phase}`}><PinyinUnoCardBack /><strong>{phase === "shuffling" ? copy.shuffle : copy.dealing}</strong><div className="uno-deal-targets">{Array.from({ length: total }, (_, index) => <span key={index}>{playerTitle(index)} · 7</span>)}</div><button onClick={() => setPhase(mode === "classroom" ? "handoff" : "playing")}>{copy.skipAnimation}</button></div>}
+      {isBoardPhase && top && <div className="uno-play">
+        <div className="uno-opponents">{Array.from({ length: total }, (_, index) => <div className={index === currentPlayer ? "current" : ""} key={index}><b>{playerTitle(index)}</b><span>🂠 × {hands[index]?.length ?? 0}</span></div>)}</div>
+        <div className="uno-status"><strong>{isAi ? `${playerTitle(currentPlayer)} · AI` : playerTitle(currentPlayer)}</strong><span>{phase === "handoff" ? privacy.handoff : phase === "unoWindow" ? copy.unoHint : isAi ? "…" : copy.choose}</span><i className={`uno-tone ${currentColor}`}>{copy.currentTone} · {top.tone ?? "★"}</i><i className={direction === 1 ? "forward" : "reverse"}>{copy.direction} {direction === 1 ? "→" : "←"}</i></div>
+        {phase === "handoff" && <div className="uno-handoff"><strong>{privacy.handoff} {playerTitle(currentPlayer)}</strong><span>{publicPresentationMode ? privacy.publicNotice : privacy.privateNotice}</span>{!publicPresentationMode && <button className="uno-start" onClick={() => { setHandVisible(true); setPhase("playing"); }}>{privacy.viewHand}</button>}</div>}
+        <div className="uno-table"><button className="uno-draw-pile" disabled={!humanCanAct} onClick={drawOne}><b>UNO</b><small>{copy.draw}</small><i>{deck.length}</i></button><div className="uno-discard"><PinyinUnoCardView card={top} copy={copy} /><small>{copy.discard}</small></div>{phase === "choosingWild" && <div className="uno-wild-picker"><strong>{copy.chooseTone}</strong>{([1, 2, 3, 4] as UnoTone[]).map((tone) => <button className={unoColorForTone(tone)} key={tone} onClick={() => { const card = pendingWild; setPendingWild(null); setPhase("playing"); if (card) playCard(card, unoColorForTone(tone)); }}>{tone}</button>)}</div>}</div>
+        {phase === "unoWindow" && canRevealHand && <button className="uno-call" onClick={() => resolveUno(true)}>{copy.uno}</button>}
+        {canRevealHand && selected && phase === "playing" && <div className="uno-read-panel"><strong>{selected.type === "pinyin" ? <SafePinyinText text={selected.pinyin ?? ""} maxFontSize={52} minFontSize={24} /> : unoCardLabel(selected, copy)}</strong><span>{copy.readFirst}</span>{selected.type === "pinyin" && <button onClick={() => onPlayAudio(selected.pinyin ?? "")}>🔊 {copy.listen}</button>}<button className="uno-start" onClick={() => playCard(selected)}>{copy.play}</button></div>}
+        {canRevealHand && drawnCardId && <div className="uno-drawn-panel"><span>{copy.draw}</span><button className="uno-start" onClick={() => { const card = hand.find((item) => item.id === drawnCardId); if (card) playCard(card); }}>{copy.playNow}</button><button onClick={advanceToNextPlayer}>{copy.endTurn}</button></div>}
+        {canRevealHand && <div className="uno-hand" aria-label={playerTitle(currentPlayer)}>{visibleHand.map((card) => <PinyinUnoCardView key={card.id} card={card} copy={copy} selected={selectedId === card.id} legal={humanCanAct ? isLegal(card) : undefined} onClick={humanCanAct && isLegal(card) ? () => setSelectedId(card.id) : undefined} />)}</div>}
+      </div>}
+      {phase === "finalReading" && <div className="uno-final"><h3>{copy.finalReading}</h3><p>{copy.finalHint}</p><div>{finalCards.map((card) => <PinyinUnoCardView key={card.id} card={card} copy={copy} />)}</div><button className="uno-start" onClick={() => { if (winner !== null) onComplete({ winner, readCount: finalCards.length }); setPhase("finished"); }}>{mode === "classroom" ? copy.pass : copy.complete}</button></div>}
+      {phase === "finished" && <div className="uno-result"><CourseImage className="transparent-asset uno-trophy" src={assetManifest.trophy} alt="" /><h2>{winner !== null ? `${playerTitle(winner)} ${copy.winner}` : copy.winner}</h2><button className="uno-start" onClick={startGame}>{copy.again}</button><button onClick={() => setPhase("setup")}>{copy.setup}</button></div>}
+    </section>
+  );
+  return <section className="pinyin-uno-game"><header className="uno-toolbar"><CartoonArrowButton direction="back" label={phase === "setup" ? copy.back as string : copy.setup as string} onClick={() => phase === "setup" ? onExit() : setPhase("setup")} /><div><h3>{copy.title}</h3><small>{copy.subtitle}</small></div><button className="game-rules-trigger" onClick={() => setRulesOpen(true)}>？ {copy.rules}</button></header>{rulesOpen && <PinyinUnoRulesModal copy={copy} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); startGame(); }} />}{phase === "setup" && <div className="uno-setup"><section><strong>{copy.mode}</strong><div className="uno-segment"><button className={mode === "solo" ? "active" : ""} onClick={() => setMode("solo")}>{copy.solo}</button><button className={mode === "classroom" ? "active" : ""} onClick={() => setMode("classroom")}>{copy.classroom}</button></div></section><section><strong>{mode === "solo" ? copy.aiPlayers : copy.players}</strong><div className="uno-segment">{[2, 3, 4].map((count) => <button className={playerCount === count ? "active" : ""} key={count} onClick={() => setPlayerCount(count)}>{count}</button>)}</div></section><section><strong>{copy.difficulty}</strong><div className="uno-segment">{(["beginner", "intermediate", "advanced"] as PinyinUnoDifficulty[]).map((item) => <button className={difficulty === item ? "active" : ""} key={item} onClick={() => setDifficulty(item)}>{copy[item]}</button>)}</div></section><button className="uno-start" onClick={startGame}>{copy.start}</button></div>}{(phase === "shuffling" || phase === "dealing") && <div className={`uno-dealing ${phase}`}><div className="uno-draw-pile">UNO</div><strong>{phase === "shuffling" ? copy.shuffle : copy.dealing}</strong><div className="uno-deal-targets">{Array.from({ length: total }, (_, index) => <span key={index}>{playerTitle(index)} · 7</span>)}</div><button onClick={() => setPhase("playing")}>{copy.skipAnimation}</button></div>}{(phase === "playing" || phase === "choosingWild" || phase === "unoWindow") && top && <div className="uno-play"><div className="uno-opponents">{Array.from({ length: total - 1 }, (_, offset) => { const index = (currentPlayer + offset + 1) % total; return <div className={index === currentPlayer ? "current" : ""} key={index}><b>{playerTitle(index)}</b><span>🂠 × {hands[index]?.length ?? 0}</span></div>; })}</div><div className="uno-status"><strong>{isAi ? `${playerTitle(currentPlayer)} · AI` : playerTitle(currentPlayer)}</strong><span>{phase === "unoWindow" ? copy.unoHint : isAi ? "…" : copy.choose}</span><i className={`uno-tone ${currentColor}`}>{copy.currentTone} · {top.tone ?? "★"}</i><i className={direction === 1 ? "forward" : "reverse"}>{copy.direction} {direction === 1 ? "→" : "←"}</i></div><div className="uno-table"><button className="uno-draw-pile" disabled={!humanCanAct} onClick={drawOne}><b>UNO</b><small>{copy.draw}</small><i>{deck.length}</i></button><div className="uno-discard"><PinyinUnoCardView card={top} copy={copy} /><small>{copy.discard}</small></div>{phase === "choosingWild" && <div className="uno-wild-picker"><strong>{copy.chooseTone}</strong>{([1, 2, 3, 4] as UnoTone[]).map((tone) => <button className={unoColorForTone(tone)} key={tone} onClick={() => { const card = pendingWild; setPendingWild(null); setPhase("playing"); if (card) playCard(card, unoColorForTone(tone)); }}>{tone}</button>)}</div>}</div>{phase === "unoWindow" && <button className="uno-call" onClick={() => resolveUno(true)}>{copy.uno}</button>}{selected && phase === "playing" && <div className="uno-read-panel"><strong>{selected.type === "pinyin" ? <SafePinyinText text={selected.pinyin ?? ""} maxFontSize={52} minFontSize={24} /> : unoCardLabel(selected, copy)}</strong><span>{copy.readFirst}</span>{selected.type === "pinyin" && <button onClick={() => onPlayAudio(selected.pinyin ?? "")}>🔊 {copy.listen}</button>}<button className="uno-start" onClick={() => playCard(selected)}>{copy.play}</button></div>}{drawnCardId && <div className="uno-drawn-panel"><span>{copy.draw}</span><button className="uno-start" onClick={() => { const card = hand.find((item) => item.id === drawnCardId); if (card) playCard(card); }}>{copy.playNow}</button><button onClick={() => { setDrawnCardId(null); nextTurn(); }}>{copy.endTurn}</button></div>}<div className="uno-hand" aria-label={playerTitle(currentPlayer)}>{hand.map((card) => <PinyinUnoCardView key={card.id} card={card} copy={copy} selected={selectedId === card.id} legal={humanCanAct ? isLegal(card) : undefined} onClick={humanCanAct && isLegal(card) ? () => setSelectedId(card.id) : undefined} />)}</div></div>}{phase === "finalReading" && <div className="uno-final"><h3>{copy.finalReading}</h3><p>{copy.finalHint}</p><div>{finalCards.map((card) => <PinyinUnoCardView key={card.id} card={card} copy={copy} />)}</div><button className="uno-start" onClick={() => { if (winner !== null) onComplete({ winner, readCount: finalCards.length }); setPhase("finished"); }}>{mode === "classroom" ? copy.pass : copy.complete}</button></div>}{phase === "finished" && <div className="uno-result"><CourseImage className="transparent-asset uno-trophy" src={assetManifest.trophy} alt="" /><h2>{winner !== null ? `${playerTitle(winner)} ${copy.winner}` : copy.winner}</h2><button className="uno-start" onClick={startGame}>{copy.again}</button><button onClick={() => setPhase("setup")}>{copy.setup}</button></div>}</section>;
+}
+
 function PinyinBeatChallenge({ language, uiLocale, onExit }: { language: Language; uiLocale: UiLocale; onExit: () => void }) {
   const copy = uiTable({
     zh: {
@@ -5894,6 +7168,7 @@ export default function Home() {
   const [lesson, setLesson] = useState<LessonKind>("initials");
   const [selectedCard, setSelectedCard] = useState("b");
   const [pronunciationMode, setPronunciationMode] = useState<PronunciationMode>(null);
+  const [simpleFinalPronunciationMode, setSimpleFinalPronunciationMode] = useState<PronunciationMode>(null);
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [selectedFinalCategory, setSelectedFinalCategory] = useState<FinalCategoryKey | null>(null);
   const [selectedOverall, setSelectedOverall] = useState("zhi");
@@ -5944,7 +7219,7 @@ export default function Home() {
   const mediaAudioCacheRef = useRef<Map<string, HTMLAudioElement>>(new Map());
   const mediaPreloadRef = useRef<Set<string>>(new Set());
   const [audioRetrySource, setAudioRetrySource] = useState("");
-  const [learned, setLearned] = useState<string[]>([]);
+  const [learnMarks, setLearnMarks] = useState<Record<string, Exclude<LearnMarkState, "none">>>({});
   const [dailyQuest, setDailyQuest] = useState<DailyQuestState>(() => createDailyQuest());
   const [showDailyQuest, setShowDailyQuest] = useState(false);
   const [showDailyTrophy, setShowDailyTrophy] = useState(false);
@@ -6030,7 +7305,8 @@ export default function Home() {
   const t = uiCopy[uiLocale];
   const n = uiNavText[uiLocale];
   const totalCards = languagePack.initials.items.length + Object.values(languagePack.finals).reduce((sum, finals) => sum + finals.length, 0) + languagePack.specialReadings.length;
-  const progressPct = Math.round((learned.length / totalCards) * 100);
+  const learnedIds = useMemo(() => Object.keys(learnMarks), [learnMarks]);
+  const progressPct = Math.round((learnedIds.length / totalCards) * 100);
   const dailyTaskStatus = {
     learned: dailyQuest.learnedItemIds.length >= 5,
     correct: dailyQuest.correctAnswerIds.length >= 8,
@@ -6070,7 +7346,9 @@ export default function Home() {
     else if (isUiLocale(savedLocale)) setUiLocale(savedLocale);
     else if (isUiLocale(browserLocale)) setUiLocale(browserLocale);
     else setUiLocale("en");
-    if (savedLearned) setLearned(JSON.parse(savedLearned));
+    if (savedLearned) {
+      try { setLearnMarks(normalizeLearnMarks(JSON.parse(savedLearned))); } catch { setLearnMarks({}); }
+    }
     if (savedHistory) setHistory(JSON.parse(savedHistory));
     if (savedAccount) setAccount(savedAccount);
     if (savedSpeakCompleted) setSpeakCompleted(JSON.parse(savedSpeakCompleted));
@@ -6117,7 +7395,7 @@ export default function Home() {
     // locale name shared by the profile preference.
     window.localStorage.setItem("pinyin-lang", uiLocale);
   }, [uiLocale]);
-  useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learned)), [learned]);
+  useEffect(() => window.localStorage.setItem("pinyin-learned", JSON.stringify(learnMarks)), [learnMarks]);
   useEffect(() => window.localStorage.setItem("pinyin-history", JSON.stringify(history)), [history]);
   useEffect(() => window.localStorage.setItem("pinyin-speak-completed", JSON.stringify(speakCompleted)), [speakCompleted]);
   useEffect(() => window.localStorage.setItem("pinyin-daily-quest", JSON.stringify(dailyQuest)), [dailyQuest]);
@@ -6208,7 +7486,8 @@ export default function Home() {
         : []),
     ].filter((source): source is string => Boolean(source));
     const audioSources = [
-      lesson === "initials" ? `/audio/initials/${selectedCard}.mp3` : undefined,
+      lesson === "initials" ? initialRecordingPath(selectedCard) : undefined,
+      ...(lesson === "toneIntro" ? toneVowels.map(toneRecordingPath) : []),
       ...toneCards(selectedFinal).map(pinyinRecordingPath),
       ...(section === "practice" && practiceLesson === "loanwordListening" ? loanwordItems.map((item) => item.audio) : []),
     ].filter((source): source is string => Boolean(source));
@@ -6329,13 +7608,11 @@ export default function Home() {
   function selectInitialCard(initial: string) {
     setSelectedCard(initial);
     setPronunciationMode(null);
-    setShowImageCue(false);
-    playInitialAudio(initial);
   }
 
   function selectFinalForStudy(final: string) {
     setSelectedFinal(final);
-    playFinalAudio(final);
+    setSimpleFinalPronunciationMode(null);
   }
 
   function playFinalAudio(final: string) {
@@ -6346,12 +7623,10 @@ export default function Home() {
 
   function selectOverallSyllable(syllable: string) {
     setSelectedOverall(syllable);
-    playPinyinAudio(syllable);
   }
 
   function focusSyllableInTable(syllable: string) {
     setFocusedSyllable(syllable);
-    playPinyinAudio(syllable);
   }
 
   function playRecordedAudio(source: string) {
@@ -6396,7 +7671,9 @@ export default function Home() {
   }
 
   function playInitialAudio(initial: string) {
-    playRecordedAudio(`/audio/initials/${initial}.mp3`);
+    const source = initialRecordingPath(initial);
+    setAudioRetrySource(source ? "" : initial);
+    if (source) playRecordedAudio(source);
   }
 
   function playPinyinAudio(pinyin: string, _fallbackSpeech = pinyin) {
@@ -6408,8 +7685,16 @@ export default function Home() {
     console.warn(`[pinyin-audio] Missing recording for ${pinyin}`);
   }
 
+  function playRoadTripAudio(value: string) {
+    const source = initials.includes(value)
+      ? initialRecordingPath(value)
+      : pinyinRecordingPath(value) ?? finalRecordingPath(value);
+    setAudioRetrySource(source ? "" : value);
+    if (source) playRecordedAudio(source);
+  }
+
   function playPinyinTone(tone: string) {
-    const recording = pinyinRecordingPath(tone);
+    const recording = toneRecordingPath(tone);
     if (recording) {
       playRecordedAudio(recording);
       return;
@@ -6659,7 +7944,7 @@ export default function Home() {
     stopToneSequence();
     setToneLesson(nextTone);
     setToneAnimationKey((value) => value + 1);
-    playRecordedAudio(`/audio/finals/a-${nextTone}.mp3`);
+    playPinyinTone(toneVowels[nextTone - 1]);
   }
 
   function playToneSequence() {
@@ -6670,7 +7955,7 @@ export default function Home() {
       const timer = window.setTimeout(() => {
         setToneLesson(index + 1);
         setToneAnimationKey((value) => value + 1);
-        playRecordedAudio(`/audio/finals/a-${index + 1}.mp3`);
+        playPinyinTone(toneVowels[index]);
       }, delay);
       toneSequenceTimers.current.push(timer);
       delay += duration + 420;
@@ -6686,14 +7971,40 @@ export default function Home() {
     setExpanded((value) => ({ ...value, [key]: !value[key] }));
   }
 
+  function getLearnMarkState(id: string): LearnMarkState {
+    return learnMarks[id] ?? "none";
+  }
+
+  function renderLearnMarkButton(id: string) {
+    const markState = getLearnMarkState(id);
+    return (
+      <button
+        type="button"
+        className={`icon-action learned-action mark-${markState}`}
+        onClick={() => markLearned(id)}
+        aria-label={markState === "none" ? t.learned : t.completed}
+        title={markState === "hard" ? t.completed : t.learned}
+      >
+        <img src="/icons/check.png" alt="" />
+      </button>
+    );
+  }
+
   function markLearned(id: string) {
-    setLearned((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    const currentState = getLearnMarkState(id);
+    const nextState: LearnMarkState = currentState === "none" ? "done" : currentState === "done" ? "hard" : "none";
+    setLearnMarks((prev) => {
+      if (nextState === "none") {
+        const { [id]: _, ...remaining } = prev;
+        return remaining;
+      }
+      return { ...prev, [id]: nextState };
+    });
     setDailyQuest((current) => {
       const today = localDayKey();
       const base = current.date === today ? current : createDailyQuest(today);
-      return base.learnedItemIds.includes(id)
-        ? base
-        : { ...base, learnedItemIds: [...base.learnedItemIds, id] };
+      if (nextState === "none") return { ...base, learnedItemIds: base.learnedItemIds.filter((item) => item !== id) };
+      return base.learnedItemIds.includes(id) ? base : { ...base, learnedItemIds: [...base.learnedItemIds, id] };
     });
   }
 
@@ -6704,6 +8015,39 @@ export default function Home() {
       return base.correctAnswerIds.includes(id)
         ? base
         : { ...base, correctAnswerIds: [...base.correctAnswerIds, id] };
+    });
+  }
+
+  function markRoadTripComplete(_result: { correctCount: number; trophy: RoadTripTrophy }) {
+    setDailyQuest((current) => {
+      const today = localDayKey();
+      const base = current.date === today ? current : createDailyQuest(today);
+      const activityKey = "roadTripRace";
+      return base.gameActivityKeys.includes(activityKey)
+        ? base
+        : { ...base, gameActivityKeys: [...base.gameActivityKeys, activityKey] };
+    });
+  }
+
+  function markBingoComplete(_result: { correctCount: number; trophy: BingoTrophy }) {
+    setDailyQuest((current) => {
+      const today = localDayKey();
+      const base = current.date === today ? current : createDailyQuest(today);
+      const activityKey = "pinyinBingo";
+      return base.gameActivityKeys.includes(activityKey)
+        ? base
+        : { ...base, gameActivityKeys: [...base.gameActivityKeys, activityKey] };
+    });
+  }
+
+  function markUnoComplete(_result: { winner: number; readCount: number }) {
+    setDailyQuest((current) => {
+      const today = localDayKey();
+      const base = current.date === today ? current : createDailyQuest(today);
+      const activityKey = "pinyinUno";
+      return base.gameActivityKeys.includes(activityKey)
+        ? base
+        : { ...base, gameActivityKeys: [...base.gameActivityKeys, activityKey] };
     });
   }
 
@@ -7412,6 +8756,8 @@ export default function Home() {
     const finals = finalCategoryData[category] ?? [];
     const fallbackFinal = simpleFinals[0] ?? "a";
     const activeFinal = finals.includes(selectedFinal) ? selectedFinal : finals[0] ?? fallbackFinal;
+    const activeFinalMark = getLearnMarkState(`final-${activeFinal}`);
+    const activeMouthImage = category === "simple" ? simpleFinalMouthImages[activeFinal] : undefined;
     const renderFinalButton = (item: string) => (
       <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => selectFinalForStudy(item)}>
         {renderPinyinText(item)}
@@ -7442,23 +8788,34 @@ export default function Home() {
         )}
         <article className={`final-study-card final-study-${category}`}>
           <div className={`final-letter-panel final-letter-panel-${category}`}>
-            <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal}>{renderPinyinText(activeFinal)}</h3>
+            <div className={activeMouthImage ? "final-simple-visual" : "final-letter-visual"}>
+              {activeMouthImage && <img className="final-mouth-image" src={activeMouthImage} alt={`${activeFinal} mouth shape`} />}
+              <h3 className={activeFinal.length >= 3 ? "final-letter long" : activeFinal.length === 2 ? "final-letter medium" : "final-letter"} data-pinyin-zoom={activeFinal} data-pinyin-speech={activeFinal}>{renderPinyinText(activeFinal)}</h3>
+            </div>
             <div className="detail-actions">
               <button className="icon-action listen-action" onClick={() => playFinalAudio(activeFinal)} aria-label={t.speak} title={t.speak}>
                 <img src="/icons/listen.png" alt="" />
               </button>
-              <button className="icon-action learned-action" onClick={() => markLearned(`final-${activeFinal}`)} aria-label={learned.includes(`final-${activeFinal}`) ? t.completed : t.learned}>
+              <button className={`icon-action learned-action mark-${activeFinalMark}`} onClick={() => markLearned(`final-${activeFinal}`)} aria-label={activeFinalMark === "none" ? t.learned : t.completed}>
                 <img src="/icons/check.png" alt="" />
               </button>
             </div>
           </div>
-          <div className="tone-layout tone-drill final-tone-grid">
-            {toneCards(activeFinal).map((tone, index) => (
-              <button key={tone} className={`tone-card final-tone-card ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={finalRecordingPath(tone)} data-pinyin-interaction="compare">
-                <strong>{renderPinyinText(tone)}</strong>
-                <span>{["1", "2", "3", "4"][index]}</span>
-              </button>
-            ))}
+          <div className={`final-tone-section ${category === "simple" ? "has-simple-final-hint" : ""}`}>
+            {category === "simple" && (
+              <SimpleFinalPronunciationHint
+                finalKey={activeFinal}
+                mode={simpleFinalPronunciationMode}
+                onModeChange={setSimpleFinalPronunciationMode}
+              />
+            )}
+            <div className="tone-layout tone-drill final-tone-grid">
+              {toneCards(activeFinal).map((tone, index) => (
+                <button key={tone} className={`tone-card final-tone-card ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={finalRecordingPath(tone)} data-pinyin-interaction="compare">
+                  <ToneCardContent toneText={tone} toneNumber={index + 1} />
+                </button>
+              ))}
+            </div>
           </div>
         </article>
       </>
@@ -7668,6 +9025,12 @@ export default function Home() {
                 {activeTwister.hanziLines
                   ? <h3 className={`twister-hanzi-lines twister-hanzi-lines-${activeTwister.id}`}>{renderHanziLines(activeTwister.hanziLines)}</h3>
                   : <h3>{activeTwister.zh}</h3>}
+                {uiLocale !== "zh" && (
+                  <p className="twister-translation" lang={uiLocale}>
+                    <strong>{timerUi.meaning}</strong>
+                    <span>{activeTwister.translation[uiLocale]}</span>
+                  </p>
+                )}
                 <small>{ui.focus}: {activeTwister.focus}</small>
               </div>
 
@@ -8114,6 +9477,18 @@ export default function Home() {
               <span className="beat-game-list-icon" aria-hidden="true">♫</span>
               <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playBeatChallenge}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playBeatChallenge}</small></span>
             </button>
+            <button className="game-list-card road-trip-game-list-card" onClick={() => setPracticeLesson("playRoadTrip")}>
+              <CourseImage className="road-trip-game-list-image transparent-asset" src={assetManifest.roadTripCar} alt="" priority />
+              <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playRoadTrip}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playRoadTrip}</small></span>
+            </button>
+            <button className="game-list-card bingo-game-list-card" onClick={() => setPracticeLesson("playBingo")}>
+              <BingoNinja mood="ready" />
+              <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playBingo}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playBingo}</small></span>
+            </button>
+            <button className="game-list-card uno-game-list-card" onClick={() => setPracticeLesson("playUno")}>
+              <span className="uno-game-list-icon" aria-hidden="true">UNO</span>
+              <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playUno}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playUno}</small></span>
+            </button>
           </div>
         </>
       );
@@ -8121,6 +9496,18 @@ export default function Home() {
 
     if (practiceLesson === "playBeatChallenge") {
       return <PinyinBeatChallenge language={language} uiLocale={uiLocale} onExit={() => setPracticeLesson("playGameList")} />;
+    }
+
+    if (practiceLesson === "playRoadTrip") {
+      return <PinyinRoadTrip uiLocale={uiLocale} onExit={() => setPracticeLesson("playGameList")} onPlayAudio={playRoadTripAudio} onCorrect={(id) => markDailyCorrect(`road-trip-${id}`)} onComplete={markRoadTripComplete} />;
+    }
+
+    if (practiceLesson === "playBingo") {
+      return <PinyinBingo uiLocale={uiLocale} onExit={() => setPracticeLesson("playGameList")} onPlayAudio={playRoadTripAudio} onCorrect={(id) => markDailyCorrect(`bingo-${id}`)} onComplete={markBingoComplete} />;
+    }
+
+    if (practiceLesson === "playUno") {
+      return <PinyinUno uiLocale={uiLocale} publicPresentationMode={isPresenting} onExit={() => setPracticeLesson("playGameList")} onPlayAudio={playRoadTripAudio} onCorrect={(id) => markDailyCorrect(id)} onComplete={markUnoComplete} />;
     }
 
     return <PinyinPotionGame language={language} uiLocale={uiLocale} onPlayPinyin={playPinyinSequence} onExit={() => setPracticeLesson("playGameList")} />;
@@ -8134,7 +9521,10 @@ export default function Home() {
         <>
           <div className="section-heading">
             <h2>{t.toneIntro}</h2>
-            <span>{t.toneMatter}</span>
+            <div className="section-heading-actions">
+              <span>{t.toneMatter}</span>
+              {renderLearnMarkButton("tone-intro")}
+            </div>
           </div>
           <article className={`know-stage tone-flight-stage tone-flight-theme-${toneLesson}`}>
             <svg className="tone-flight-chart" viewBox="0 0 720 520" role="img" aria-labelledby="tone-flight-title">
@@ -8206,7 +9596,7 @@ export default function Home() {
                 textAnchor="middle"
                 data-pinyin-zoom={toneVowels[activeToneIndex]}
                 data-pinyin-speech={toneVowels[activeToneIndex]}
-                data-pinyin-audio={pinyinRecordingPath(toneVowels[activeToneIndex])}
+                data-pinyin-audio={toneRecordingPath(toneVowels[activeToneIndex])}
               >
                 {toneVowels[activeToneIndex]}
               </text>
@@ -8269,7 +9659,10 @@ export default function Home() {
         <>
           <div className="section-heading neutral-page-heading">
             <h2>{neutralCopy.title}</h2>
-            <span>{neutralCopy.subtitle}</span>
+            <div className="section-heading-actions">
+              <span>{neutralCopy.subtitle}</span>
+              {renderLearnMarkButton("neutral-tone")}
+            </div>
           </div>
 
           <div className="neutral-stage-switch" role="tablist" aria-label={neutralCopy.title}>
@@ -8428,6 +9821,8 @@ export default function Home() {
     if (lesson === "toneSandhi") {
       const sandhiCopy = uiTable(toneSandhiUi, uiLocale, "toneSandhi");
       const slideCopy = uiTable(lessonSlideUi, uiLocale, "slides");
+      const toneSandhiTopicIndex: Record<ToneSandhiTopic, 0 | 1 | 2> = { third: 0, bu: 1, yi: 2 };
+      const activeToneSandhiTitle = sandhiCopy.topics[toneSandhiTopicIndex[toneSandhiTopic]];
       const thirdPracticeItem = thirdTonePracticeItems[Math.min(toneSandhiPracticeIndex, thirdTonePracticeItems.length - 1)];
       const thirdPracticeAnswer = toneSandhiAnswers[thirdPracticeItem.id];
       const thirdPracticeAnswered = thirdPracticeAnswer !== undefined;
@@ -8435,7 +9830,10 @@ export default function Home() {
       return (
         <>
           <div className="section-heading sandhi-page-heading">
-            <h2>{sandhiCopy.title}</h2>
+            <h2>{activeToneSandhiTitle}</h2>
+            <div className="section-heading-actions">
+              {renderLearnMarkButton(`tone-sandhi-${toneSandhiTopic}`)}
+            </div>
           </div>
 
           <div className="sandhi-topic-tabs" role="tablist" aria-label={sandhiCopy.title}>
@@ -8687,7 +10085,7 @@ export default function Home() {
                   </button>
                   {language !== "zh" && <small>{t.helloMeaning}</small>}
                   <em>{t.tapHao}</em>
-                  <button className="know-listen-button" onClick={() => speak("你好")} aria-label={t.speak}>
+                  <button className="know-listen-button" onClick={() => playPinyinSequence("ní hǎo")} aria-label={t.speak}>
                     <img src="/icons/listen.png" alt="" />
                   </button>
                 </div>
@@ -8814,7 +10212,7 @@ export default function Home() {
                 className={`initial-letter initial-letter-${selectedCard}`}
                 data-pinyin-zoom={selectedCard}
                 data-pinyin-speech={selectedCard}
-                data-pinyin-audio={`/audio/initials/${selectedCard}.mp3`}
+                data-pinyin-audio={initialRecordingPath(selectedCard)}
               >
                 {selectedCard}
               </h3>
@@ -8822,7 +10220,7 @@ export default function Home() {
                 <button className="icon-action listen-action" onClick={() => playInitialAudio(selectedCard)} aria-label={t.speak} title={t.speak}>
                   <img src="/icons/listen.png" alt="" />
                 </button>
-                <button className="icon-action learned-action" onClick={() => markLearned(`initial-${selectedCard}`)} aria-label={learned.includes(`initial-${selectedCard}`) ? t.completed : t.learned}>
+                <button className={`icon-action learned-action mark-${getLearnMarkState(`initial-${selectedCard}`)}`} onClick={() => markLearned(`initial-${selectedCard}`)} aria-label={getLearnMarkState(`initial-${selectedCard}`) === "none" ? t.learned : t.completed}>
                   <img src="/icons/check.png" alt="" />
                 </button>
               </div>
@@ -8898,7 +10296,7 @@ export default function Home() {
                 <button className="icon-action listen-action" onClick={() => playPinyinAudio(selectedOverall)} aria-label={t.speak} title={t.speak}>
                   <img src="/icons/listen.png" alt="" />
                 </button>
-                <button className="icon-action learned-action" onClick={() => markLearned(`overall-${selectedOverall}`)} aria-label={learned.includes(`overall-${selectedOverall}`) ? t.completed : t.learned}>
+                <button className={`icon-action learned-action mark-${getLearnMarkState(`overall-${selectedOverall}`)}`} onClick={() => markLearned(`overall-${selectedOverall}`)} aria-label={getLearnMarkState(`overall-${selectedOverall}`) === "none" ? t.learned : t.completed}>
                   <img src="/icons/check.png" alt="" />
                 </button>
               </div>
@@ -8906,8 +10304,7 @@ export default function Home() {
             <div className="tone-layout tone-drill overall-tone-grid">
               {toneCards(selectedOverall).map((tone, index) => (
               <button key={tone} className={`tone-card overall-tone-card ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={pinyinRecordingPath(tone)} data-pinyin-interaction="compare">
-                  <strong>{renderPinyinText(tone)}</strong>
-                  <span>{["1", "2", "3", "4"][index]}</span>
+                  <ToneCardContent toneText={tone} toneNumber={index + 1} maxSize={58} minSize={36} />
                 </button>
               ))}
             </div>
@@ -8922,7 +10319,10 @@ export default function Home() {
       const activeFinal = finals.includes(selectedFinal) ? selectedFinal : finals[0];
       return (
         <>
-          <div className="section-heading"><h2>{lesson === "spellingSingle" ? t.spellingSingle : t.spellingCompound}</h2><span>{t.spellingHint}</span></div>
+          <div className="section-heading">
+            <h2>{lesson === "spellingSingle" ? t.spellingSingle : t.spellingCompound}</h2>
+            <div className="section-heading-actions"><span>{t.spellingHint}</span>{renderLearnMarkButton(`final-${activeFinal}`)}</div>
+          </div>
           <div className="final-selector">
             {finals.map((item) => (
               <button key={item} className={activeFinal === item ? "active" : ""} onClick={() => selectFinalForStudy(item)}>{item}</button>
@@ -8931,8 +10331,7 @@ export default function Home() {
           <div className="tone-layout tone-drill">
             {toneCards(activeFinal).map((tone, index) => (
               <button key={tone} className={`tone-card ${activeComparisonPinyin === tone ? "active" : ""}`} data-pinyin-zoom={tone} data-pinyin-speech={tone} data-pinyin-audio={finalRecordingPath(tone)} data-pinyin-interaction="compare">
-                <strong>{renderPinyinText(tone)}</strong>
-                <span>{["一声", "二声", "三声", "四声"][index]}</span>
+                <ToneCardContent toneText={tone} toneNumber={["一声", "二声", "三声", "四声"][index]} />
               </button>
             ))}
           </div>
@@ -8996,7 +10395,7 @@ export default function Home() {
                 "data-pinyin-speech": combinedSyllable,
                 role: "button",
                 tabIndex: 0,
-              } : {})}>{combinedSyllable || "—"}</div>
+              } : {})}><SafePinyinText text={combinedSyllable || "—"} maxFontSize={132} minFontSize={22} /></div>
               <div className="spell-result-copy">
                 <p>{spellStatus === "pending"
                   ? t.spellPending
@@ -9071,14 +10470,12 @@ export default function Home() {
                   } : {})}
                   title={audio ? tone : t.spellAudioUnavailable}
                 >
-                  <strong>{renderPinyinText(tone)}</strong>
-                  <span>{["1", "2", "3", "4"][index]}</span>
+                  <ToneCardContent toneText={tone} toneNumber={index + 1} maxSize={52} minSize={18} />
                 </button>
               );
             }) : [1, 2, 3, 4].map((tone) => (
               <button key={tone} className="spell-tone-card disabled" disabled>
-                <strong>—</strong>
-                <span>{tone}</span>
+                <ToneCardContent toneText="—" toneNumber={tone} maxSize={52} minSize={18} />
               </button>
             ))}
           </div>
@@ -9451,7 +10848,7 @@ export default function Home() {
           <div className="section-heading rule-page-heading"><h2>{t.rules}</h2></div>
           <div className="rule-button-row" role="tablist" aria-label={t.rules}>
             {rules.map((rule) => {
-              const isLearned = learned.includes(`rule-${rule.id}`);
+              const ruleMark = getLearnMarkState(`rule-${rule.id}`);
               return (
                 <button
                   key={rule.id}
@@ -9460,7 +10857,7 @@ export default function Home() {
                   role="tab"
                   aria-selected={selectedRuleId === rule.id}
                 >
-                  {isLearned && <span aria-hidden="true">✓</span>}
+                  {ruleMark !== "none" && <span className={ruleMark === "hard" ? "rule-mark-hard" : ""} aria-hidden="true">✓</span>}
                   {rule.title}
                 </button>
               );
@@ -9590,7 +10987,7 @@ export default function Home() {
           {section === "practice" && <div className="lesson-area practice-area">{renderPracticePanel()}</div>}
           {section === "progress" && (
             <section className="progress-layout">
-              <article className="progress-card"><h2>{t.progress}</h2><div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}><span>{progressPct}%</span></div><p>{t.learnedLabel}: {learned.length} / {totalCards}</p><p>{t.databaseReady}</p></article>
+              <article className="progress-card"><h2>{t.progress}</h2><div className="progress-ring" style={{ "--progress": `${progressPct}%` } as React.CSSProperties}><span>{progressPct}%</span></div><p>{t.learnedLabel}: {learnedIds.length} / {totalCards}</p><p>{t.databaseReady}</p></article>
               <article className="progress-card account-card">
                 <h2>{t.account}</h2>
                 {account ? <><p>{account}</p><button onClick={() => { setAccount(""); window.localStorage.removeItem("pinyin-account"); }}>{t.signOut}</button></> : <>
@@ -9883,7 +11280,7 @@ export default function Home() {
             ) : (
               <>
                 <div className={`pinyin-zoom-display ${pinyinZoom.display.length > 28 ? "long" : pinyinZoom.display.length > 12 ? "medium" : ""}`}>
-                  {renderPinyinText(pinyinZoom.display)}
+                  <SafePinyinText text={pinyinZoom.display} maxFontSize={142} minFontSize={30} />
                 </div>
                 <button
                   type="button"
