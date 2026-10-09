@@ -37,8 +37,8 @@
     "react-server-dom-webpack": "19.2.6",
     "tailwindcss": "4.2.1",
     "typescript": "5.9.3",
-    "vinext": "0.0.50",
-    "vite": "8.0.13",
+    "vinext": "0.0.54",
+    "vite": "8.3.2",
     "wrangler": "4.92.0"
   },
   "type": "module"
