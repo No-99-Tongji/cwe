@@ -4,9 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
-import { manualAudioPathForText } from "./manual-audio-manifest";
+import { manualAudioEntryForText } from "./manual-audio-manifest";
 import { pinyinRhythmReference } from "./pinyin-rhythm-reference-cues";
 import { addToneMark } from "./lib/pinyin-tone";
+import { getPinyinAudioUrl, refreshPinyinAudioOverrides, subscribeToPinyinAudioOverrides } from "./lib/pinyin-audio-resolver";
 import { UnoRoomService, type UnoRoomSnapshot } from "./lib/uno-room-service";
 
 // Course content is authored in these three languages.  The interface can be
@@ -1675,7 +1676,7 @@ const speakingTopics: SpeakingTopic[] = [
       speakingItem("韩国", "Hánguó", "🇰🇷", "한국", "Korea", "我是韩国人。", "Wǒ shì Hánguó rén.", "저는 한국 사람이에요.", "I am Korean."),
       speakingItem("日本", "Rìběn", "🇯🇵", "일본", "Japan", "我是日本人。", "Wǒ shì Rìběn rén.", "저는 일본 사람이에요.", "I am Japanese."),
       speakingItem("美国", "Měiguó", "🇺🇸", "미국", "the United States", "我是美国人。", "Wǒ shì Měiguó rén.", "저는 미국 사람이에요.", "I am American."),
-      speakingItem("法国", "Fàguó", "🇫🇷", "프랑스", "France", "我是法国人。", "Wǒ shì Fàguó rén.", "저는 프랑스 사람이에요.", "I am French."),
+      speakingItem("法国", "Fǎguó", "🇫🇷", "프랑스", "France", "我是法国人。", "Wǒ shì Fǎguó rén.", "저는 프랑스 사람이에요.", "I am French."),
       speakingItem("德国", "Déguó", "🇩🇪", "독일", "Germany", "我是德国人。", "Wǒ shì Déguó rén.", "저는 독일 사람이에요.", "I am German."),
       speakingItem("意大利", "Yìdàlì", "🇮🇹", "이탈리아", "Italy", "我是意大利人。", "Wǒ shì Yìdàlì rén.", "저는 이탈리아 사람이에요.", "I am Italian."),
       speakingItem("泰国", "Tàiguó", "🇹🇭", "태국", "Thailand", "我是泰国人。", "Wǒ shì Tàiguó rén.", "저는 태국 사람이에요.", "I am Thai."),
@@ -2406,23 +2407,23 @@ const twisters = [
   {
     id: 8,
     difficulty: "hard",
-    zh: "牛郎恋刘娘，刘娘念牛郎。\n牛郎连连恋刘娘，刘娘连连恋牛娘。\n牛郎年年念刘娘，刘娘年年念牛郎。",
+    zh: "牛郎恋刘娘，刘娘念牛郎。\n牛郎连连恋刘娘，刘娘连连恋牛郎。\n牛郎年年念刘娘，刘娘年年念牛郎。",
     pinyinLines: [
       "Niúláng liàn Liúniáng, Liúniáng niàn Niúláng.",
-      "Niúláng liánlián liàn Liúniáng, Liúniáng liánlián liàn Niúniáng.",
+      "Niúláng liánlián liàn Liúniáng, Liúniáng liánlián liàn Niúláng.",
       "Niúláng niánnián niàn Liúniáng, Liúniáng niánnián niàn Niúláng.",
     ],
     hanziLines: [
       "牛郎恋刘娘，刘娘念牛郎。",
-      "牛郎连连恋刘娘，刘娘连连恋牛娘。",
+      "牛郎连连恋刘娘，刘娘连连恋牛郎。",
       "牛郎年年念刘娘，刘娘年年念牛郎。",
     ],
     translation: {
-      en: "Cowherd loves Miss Liu, and Miss Liu thinks of Cowherd. Cowherd repeatedly loves Miss Liu, and Miss Liu repeatedly loves Miss Niu. Every year Cowherd thinks of Miss Liu, and every year Miss Liu thinks of Cowherd.",
-      ko: "견우는 유낭을 사랑하고, 유낭은 견우를 생각한다. 견우는 거듭 유낭을 사랑하고, 유낭은 거듭 우낭을 사랑한다. 견우는 해마다 유낭을 생각하고, 유낭은 해마다 견우를 생각한다.",
-      ja: "牛郎は劉娘に恋をし、劉娘は牛郎を思う。牛郎は何度も劉娘に恋をし、劉娘は何度も牛娘に恋をする。牛郎は毎年劉娘を思い、劉娘は毎年牛郎を思う。",
-      es: "El Vaquero ama a la señorita Liu, y la señorita Liu piensa en el Vaquero. El Vaquero ama una y otra vez a la señorita Liu, y ella ama una y otra vez a la señorita Niu. Cada año el Vaquero piensa en la señorita Liu, y cada año ella piensa en el Vaquero.",
-      fr: "Le Bouvier aime Mademoiselle Liu, et Mademoiselle Liu pense au Bouvier. Le Bouvier aime sans cesse Mademoiselle Liu, et elle aime sans cesse Mademoiselle Niu. Chaque année, le Bouvier pense à Mademoiselle Liu, et chaque année, elle pense au Bouvier.",
+      en: "Cowherd loves Miss Liu, and Miss Liu thinks of Cowherd. Cowherd repeatedly loves Miss Liu, and Miss Liu repeatedly loves Cowherd. Every year Cowherd thinks of Miss Liu, and every year Miss Liu thinks of Cowherd.",
+      ko: "견우는 유낭을 사랑하고, 유낭은 견우를 생각한다. 견우는 거듭 유낭을 사랑하고, 유낭은 거듭 견우를 사랑한다. 견우는 해마다 유낭을 생각하고, 유낭은 해마다 견우를 생각한다.",
+      ja: "牛郎は劉娘に恋をし、劉娘は牛郎を思う。牛郎は何度も劉娘に恋をし、劉娘は何度も牛郎に恋をする。牛郎は毎年劉娘を思い、劉娘は毎年牛郎を思う。",
+      es: "El Vaquero ama a la señorita Liu, y la señorita Liu piensa en el Vaquero. El Vaquero ama una y otra vez a la señorita Liu, y ella ama una y otra vez al Vaquero. Cada año el Vaquero piensa en la señorita Liu, y cada año ella piensa en el Vaquero.",
+      fr: "Le Bouvier aime Mademoiselle Liu, et Mademoiselle Liu pense au Bouvier. Le Bouvier aime sans cesse Mademoiselle Liu, et elle aime sans cesse le Bouvier. Chaque année, le Bouvier pense à Mademoiselle Liu, et chaque année, elle pense au Bouvier.",
     },
     focus: "n / l",
     seconds: { slow: 29, normal: 22, fast: 17 },
@@ -3690,6 +3691,11 @@ const initialTtsText: Record<string, string> = {
 let speechRequestId = 0;
 let manualSpeechAudio: HTMLAudioElement | null = null;
 
+function manualRecordingPath(text: string) {
+  const entry = manualAudioEntryForText(text);
+  return entry ? getPinyinAudioUrl(`manual:${entry.text}`, entry.path) : undefined;
+}
+
 function scoreMandarinVoice(voice: SpeechSynthesisVoice) {
   const lang = voice.lang.toLowerCase().replace("_", "-");
   const name = voice.name.toLowerCase();
@@ -3712,12 +3718,20 @@ function naturalMandarinVoice() {
 }
 
 function prepareTtsText(text: string) {
-  const normalized = text.trim().replace(/v/g, "ü");
+  const normalized = sanitizeSpeechText(text).replace(/v/g, "ü");
   if (initialTtsText[normalized]) return initialTtsText[normalized];
   if (/^[a-zü]+$/i.test(normalized) && !/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(normalized)) {
     return applyToneMark(normalized.toLowerCase(), 1);
   }
   return normalized;
+}
+
+function sanitizeSpeechText(text: string) {
+  return text
+    .replace(/[_＿]{2,}/gu, "")
+    .replace(/\s+([，。！？,.!?])/gu, "$1")
+    .replace(/\s{2,}/gu, " ")
+    .trim();
 }
 
 function speakWhenReady(text: string, requestId: number, attempt = 0) {
@@ -3742,7 +3756,9 @@ function speakWhenReady(text: string, requestId: number, attempt = 0) {
 
 function speak(text: string) {
   if (typeof window === "undefined") return;
-  const manualRecording = manualAudioPathForText(text);
+  const speechText = sanitizeSpeechText(text);
+  if (!speechText) return;
+  const manualRecording = manualRecordingPath(speechText);
   if (manualRecording) {
     window.speechSynthesis?.cancel();
     manualSpeechAudio?.pause();
@@ -3755,7 +3771,7 @@ function speak(text: string) {
   if (!("speechSynthesis" in window)) return;
   const requestId = ++speechRequestId;
   window.speechSynthesis.cancel();
-  window.setTimeout(() => speakWhenReady(text, requestId), 40);
+  window.setTimeout(() => speakWhenReady(speechText, requestId), 40);
 }
 
 function playCoinSound() {
@@ -3817,21 +3833,23 @@ function pinyinAudioKey(value: string) {
 
 function pinyinRecordingPath(value: string) {
   const { plain, tone } = pinyinAudioKey(value);
-  return pinyinAudioManifest[`${plain}${tone ? `-${tone}` : ""}`];
+  const key = `${plain}${tone ? `-${tone}` : ""}`;
+  return getPinyinAudioUrl(`pinyin:${key}`, pinyinAudioManifest[key]);
 }
 
 function finalRecordingPath(value: string) {
   const { plain, tone } = pinyinAudioKey(value);
   if (!finalAudioIds.has(plain)) return pinyinRecordingPath(value);
   const manifestKey = finalAudioAliases[plain] ?? plain;
-  return pinyinAudioManifest[`${manifestKey}${tone ? `-${tone}` : ""}`]
-    ?? `/audio/pinyin/${plain}${tone ? `-${tone}` : ""}.mp3`;
+  const key = `${manifestKey}${tone ? `-${tone}` : ""}`;
+  const fallback = pinyinAudioManifest[key] ?? `/audio/pinyin/${plain}${tone ? `-${tone}` : ""}.mp3`;
+  return getPinyinAudioUrl(`pinyin:${key}`, fallback);
 }
 
 function initialRecordingPath(initial: string) {
   // These clips contain the isolated initial sound, rather than a spelling
   // syllable (for example b, not bo).
-  return `/audio/initials-v2/${initial}.m4a`;
+  return getPinyinAudioUrl(`initial:${initial}`, `/audio/initials-v2/${initial}.m4a`);
 }
 
 function toneRecordingPath(tone: string) {
@@ -5013,6 +5031,15 @@ const rhythmRulesDemoCopy: Record<UiLocale, { complete: string; preview: string;
   fr: { complete: "Tour terminé", preview: "Regardez un aperçu du rythme", remember: "Mémorisez l'ordre des cartes", read: "Lisez la carte de pinyin mise en évidence", blocked: "Sélectionnez Rejouer la démonstration pour lancer la piste rythmique." },
 };
 
+const rhythmStartFeedback: Record<UiLocale, { unavailable: string; audioBlocked: string }> = {
+  zh: { unavailable: "当前设置没有可用题目，请重新选择游戏类别。", audioBlocked: "无法启动音频，请检查浏览器声音权限后重试。" },
+  en: { unavailable: "No items are available for these settings. Choose another category.", audioBlocked: "Audio could not start. Check browser sound permissions and try again." },
+  ko: { unavailable: "현재 설정에서 사용할 문제가 없습니다. 다른 카테고리를 선택하세요.", audioBlocked: "오디오를 시작할 수 없습니다. 브라우저 소리 권한을 확인한 뒤 다시 시도하세요." },
+  ja: { unavailable: "この設定で使える問題がありません。別のカテゴリを選んでください。", audioBlocked: "音声を開始できません。ブラウザの音声権限を確認して、もう一度試してください。" },
+  es: { unavailable: "No hay ejercicios disponibles con esta configuración. Elige otra categoría.", audioBlocked: "No se pudo iniciar el audio. Revisa los permisos de sonido del navegador e inténtalo de nuevo." },
+  fr: { unavailable: "Aucun exercice n'est disponible avec ces réglages. Choisissez une autre catégorie.", audioBlocked: "Impossible de démarrer l'audio. Vérifiez les autorisations audio du navigateur, puis réessayez." },
+};
+
 function RhythmRulesDemo({ locale, replayKey, muted }: { locale: UiLocale; replayKey: number; muted: boolean }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const frameRef = useRef<number | null>(null);
@@ -5164,30 +5191,31 @@ const typingRulesCopy: Record<UiLocale, {
   toneLegend: string;
   umlautInput: string;
   joinedSyllables: string;
+  enterAction: string;
   modes: Record<TypingMode, TypingRulesModeCopy>;
 }> = {
-  en: { title: "Typing Practice", demo: "Demo", replay: "Replay demo", close: "Close", start: "Start", level: "Practice level", chooseTone: "Choose tones", correct: "Correct", playDemoAudio: "Play demo audio", toneInput: "Tone input", toneLegend: "1 = first tone · 2 = second tone · 3 = third tone · 4 = fourth tone · 0 = neutral tone", umlautInput: "Type v for ü.", joinedSyllables: "Write multiple syllables together: zhong1guo2ren2 → zhōngguórén", modes: typingRulesEnglish },
-  zh: { title: "打字练习", demo: "演示", replay: "重播演示", close: "关闭", start: "开始", level: "练习级别", chooseTone: "选择声调", correct: "正确", playDemoAudio: "播放演示音频", toneInput: "声调输入", toneLegend: "1 = 一声 · 2 = 二声 · 3 = 三声 · 4 = 四声 · 0 = 轻声", umlautInput: "ü 输入为 v。", joinedSyllables: "多音节连写：zhong1guo2ren2 → zhōngguórén", modes: {
+  en: { title: "Typing Practice", demo: "Demo", replay: "Replay demo", close: "Close", start: "Start", level: "Practice level", chooseTone: "Choose tones", correct: "Correct", playDemoAudio: "Play demo audio", toneInput: "Tone input", toneLegend: "1 = first tone · 2 = second tone · 3 = third tone · 4 = fourth tone · 0 = neutral tone", umlautInput: "Type v for ü.", joinedSyllables: "Write multiple syllables together: zhong1guo2ren2 → zhōngguórén", enterAction: "Use the check button to submit. Enter keeps the current input.", modes: typingRulesEnglish },
+  zh: { title: "打字练习", demo: "演示", replay: "重播演示", close: "关闭", start: "开始", level: "练习级别", chooseTone: "选择声调", correct: "正确", playDemoAudio: "播放演示音频", toneInput: "声调输入", toneLegend: "1 = 一声 · 2 = 二声 · 3 = 三声 · 4 = 四声 · 0 = 轻声", umlautInput: "ü 输入为 v。", joinedSyllables: "多音节连写：zhong1guo2ren2 → zhōngguórén", enterAction: "使用检查按钮提交；Enter 只保留当前输入。", modes: {
     beginner: { label: "初级", title: "初级", subtitle: "看图或听音后，完成拼音声调。", steps: [{ title: "看图或听音", detail: "通过图片或音频确认词语。" }, { title: "选择声调", detail: "为每个音节选择正确声调。" }, { title: "完成答案", detail: "完成整词拼音并查看结果。" }] },
     intermediate: { label: "中级", title: "中级", subtitle: "看图或听音后，自己输入完整拼音。", steps: [{ title: "查看线索", detail: "看图片和/或听音频。" }, { title: "输入完整拼音", detail: "不提供预填音节，自己输入完整拼音。" }, { title: "提交并检查", detail: "检查拼写后进入下一题。" }] },
     advanced: { label: "高级", title: "高级", subtitle: "只听音频，在限时内输入拼音。", steps: [{ title: "只听音", detail: "没有图片提示，请仔细听音频。" }, { title: "限时输入", detail: "在倒计时内输入完整拼音。" }, { title: "检查准确与速度", detail: "又快又准地完成练习。" }] },
   } },
-  ko: { title: "타이핑 연습", demo: "데모", replay: "데모 다시 보기", close: "닫기", start: "시작", level: "연습 단계", chooseTone: "성조를 선택하세요", correct: "정답", playDemoAudio: "데모 음성 재생", toneInput: "성조 입력", toneLegend: "1 = 1성 · 2 = 2성 · 3 = 3성 · 4 = 4성 · 0 = 경성", umlautInput: "ü는 v로 입력합니다.", joinedSyllables: "여러 음절은 붙여 씁니다: zhong1guo2ren2 → zhōngguórén", modes: {
+  ko: { title: "타이핑 연습", demo: "데모", replay: "데모 다시 보기", close: "닫기", start: "시작", level: "연습 단계", chooseTone: "성조를 선택하세요", correct: "정답", playDemoAudio: "데모 음성 재생", toneInput: "성조 입력", toneLegend: "1 = 1성 · 2 = 2성 · 3 = 3성 · 4 = 4성 · 0 = 경성", umlautInput: "ü는 v로 입력합니다.", joinedSyllables: "여러 음절은 붙여 씁니다: zhong1guo2ren2 → zhōngguórén", enterAction: "확인 버튼으로 제출합니다. Enter는 현재 입력을 유지합니다.", modes: {
     beginner: { label: "초급", title: "초급", subtitle: "그림이나 음성을 확인하고 성조를 완성하세요.", steps: [{ title: "보고 듣기", detail: "그림을 보거나 음성을 들어 단어를 확인하세요." }, { title: "성조 선택하기", detail: "각 음절에 맞는 성조를 선택하세요." }, { title: "정답 완성하기", detail: "전체 병음을 완성하고 정답을 확인하세요." }] },
     intermediate: { label: "중급", title: "중급", subtitle: "그림이나 음성을 확인한 후 완전한 병음을 직접 입력하세요.", steps: [{ title: "단서 확인하기", detail: "그림을 보거나 음성을 들어 내용을 판단하세요." }, { title: "전체 병음 입력하기", detail: "제시된 병음 없이 직접 완전한 병음을 입력하세요." }, { title: "제출하고 확인하기", detail: "철자를 확인한 후 다음 문제로 이동하세요." }] },
     advanced: { label: "고급", title: "고급", subtitle: "음성만 듣고 제한 시간 안에 병음을 입력하세요.", steps: [{ title: "음성만 듣기", detail: "그림 없이 음성만 듣습니다." }, { title: "제한 시간 안에 입력하기", detail: "시간 안에 완전한 병음을 입력하세요." }, { title: "정확도와 속도 확인하기", detail: "정확하고 빠르게 문제를 완성하세요." }] },
   } },
-  ja: { title: "タイピング練習", demo: "デモ", replay: "デモをもう一度見る", close: "閉じる", start: "スタート", level: "練習レベル", chooseTone: "声調を選ぶ", correct: "正解", playDemoAudio: "デモ音声を再生", toneInput: "声調入力", toneLegend: "1 = 第1声 · 2 = 第2声 · 3 = 第3声 · 4 = 第4声 · 0 = 軽声", umlautInput: "ü は v で入力します。", joinedSyllables: "複数音節は続けて入力します: zhong1guo2ren2 → zhōngguórén", modes: {
+  ja: { title: "タイピング練習", demo: "デモ", replay: "デモをもう一度見る", close: "閉じる", start: "スタート", level: "練習レベル", chooseTone: "声調を選ぶ", correct: "正解", playDemoAudio: "デモ音声を再生", toneInput: "声調入力", toneLegend: "1 = 第1声 · 2 = 第2声 · 3 = 第3声 · 4 = 第4声 · 0 = 軽声", umlautInput: "ü は v で入力します。", joinedSyllables: "複数音節は続けて入力します: zhong1guo2ren2 → zhōngguórén", enterAction: "確認ボタンで送信します。Enter は現在の入力を保持します。", modes: {
     beginner: { label: "初級", title: "初級", subtitle: "絵や音声を確認して、声調を完成させましょう。", steps: [{ title: "見る・聞く", detail: "絵を見るか音声を聞いて単語を確認します。" }, { title: "声調を選ぶ", detail: "各音節に正しい声調を選びます。" }, { title: "答えを完成", detail: "完全なピンインを作り、答えを確認します。" }] },
     intermediate: { label: "中級", title: "中級", subtitle: "絵や音声を確認し、完全なピンインを入力します。", steps: [{ title: "手がかりを確認", detail: "絵や音声で内容を確認します。" }, { title: "完全なピンインを入力", detail: "表示された音節なしで入力します。" }, { title: "提出して確認", detail: "つづりを確認して次へ進みます。" }] },
     advanced: { label: "上級", title: "上級", subtitle: "音声だけを聞き、制限時間内にピンインを入力します。", steps: [{ title: "音声だけを聞く", detail: "絵の助けなしで注意して聞きます。" }, { title: "制限時間内に入力", detail: "時間内に完全なピンインを入力します。" }, { title: "正確さと速さ", detail: "正確かつ速く練習を終えます。" }] },
   } },
-  es: { title: "Práctica de escritura", demo: "Demostración", replay: "Repetir demostración", close: "Cerrar", start: "Empezar", level: "Nivel de práctica", chooseTone: "Elige los tonos", correct: "Correcto", playDemoAudio: "Reproducir audio de demostración", toneInput: "Entrada de tonos", toneLegend: "1 = primer tono · 2 = segundo tono · 3 = tercer tono · 4 = cuarto tono · 0 = tono neutro", umlautInput: "Escribe v para ü.", joinedSyllables: "Escribe las sílabas juntas: zhong1guo2ren2 → zhōngguórén", modes: {
+  es: { title: "Práctica de escritura", demo: "Demostración", replay: "Repetir demostración", close: "Cerrar", start: "Empezar", level: "Nivel de práctica", chooseTone: "Elige los tonos", correct: "Correcto", playDemoAudio: "Reproducir audio de demostración", toneInput: "Entrada de tonos", toneLegend: "1 = primer tono · 2 = segundo tono · 3 = tercer tono · 4 = cuarto tono · 0 = tono neutro", umlautInput: "Escribe v para ü.", joinedSyllables: "Escribe las sílabas juntas: zhong1guo2ren2 → zhōngguórén", enterAction: "Usa el botón de comprobar para enviar. Enter conserva el texto actual.", modes: {
     beginner: { label: "Inicial", title: "Inicial", subtitle: "Mira la imagen o escucha el audio y completa los tonos.", steps: [{ title: "Mira y escucha", detail: "Usa la imagen o el audio para reconocer la palabra." }, { title: "Elige los tonos", detail: "Elige el tono correcto para cada sílaba." }, { title: "Completa la respuesta", detail: "Completa el pinyin y comprueba la respuesta." }] },
     intermediate: { label: "Intermedio", title: "Intermedio", subtitle: "Usa la imagen o el audio para escribir el pinyin completo.", steps: [{ title: "Revisa la pista", detail: "Mira una imagen y/o escucha el audio." }, { title: "Escribe el pinyin completo", detail: "Introduce todo el pinyin sin sílabas ya escritas." }, { title: "Envía y comprueba", detail: "Revisa la ortografía y pasa al siguiente ejercicio." }] },
     advanced: { label: "Avanzado", title: "Avanzado", subtitle: "Escucha solo el audio y escribe pinyin antes de que termine el tiempo.", steps: [{ title: "Solo escucha", detail: "No hay imagen: escucha atentamente el audio." }, { title: "Escribe con tiempo limitado", detail: "Introduce el pinyin completo mientras corre el temporizador." }, { title: "Precisión y velocidad", detail: "Completa la ronda con precisión y rapidez." }] },
   } },
-  fr: { title: "Exercice de saisie", demo: "Démonstration", replay: "Rejouer la démonstration", close: "Fermer", start: "Commencer", level: "Niveau d'exercice", chooseTone: "Choisir les tons", correct: "Correct", playDemoAudio: "Lire l'audio de démonstration", toneInput: "Saisie des tons", toneLegend: "1 = premier ton · 2 = deuxième ton · 3 = troisième ton · 4 = quatrième ton · 0 = ton neutre", umlautInput: "Tapez v pour ü.", joinedSyllables: "Saisissez les syllabes sans espace : zhong1guo2ren2 → zhōngguórén", modes: {
+  fr: { title: "Exercice de saisie", demo: "Démonstration", replay: "Rejouer la démonstration", close: "Fermer", start: "Commencer", level: "Niveau d'exercice", chooseTone: "Choisir les tons", correct: "Correct", playDemoAudio: "Lire l'audio de démonstration", toneInput: "Saisie des tons", toneLegend: "1 = premier ton · 2 = deuxième ton · 3 = troisième ton · 4 = quatrième ton · 0 = ton neutre", umlautInput: "Tapez v pour ü.", joinedSyllables: "Saisissez les syllabes sans espace : zhong1guo2ren2 → zhōngguórén", enterAction: "Utilisez le bouton de vérification pour envoyer. Entrée conserve la saisie actuelle.", modes: {
     beginner: { label: "Débutant", title: "Débutant", subtitle: "Regardez l'image ou écoutez l'audio, puis complétez les tons.", steps: [{ title: "Regarder et écouter", detail: "Utilisez l'image ou l'audio pour identifier le mot." }, { title: "Choisir les tons", detail: "Choisissez le ton correct pour chaque syllabe." }, { title: "Terminer la réponse", detail: "Complétez le pinyin et vérifiez la réponse." }] },
     intermediate: { label: "Intermédiaire", title: "Intermédiaire", subtitle: "Utilisez l'image ou l'audio pour saisir le pinyin complet.", steps: [{ title: "Observer l'indice", detail: "Regardez une image et/ou écoutez l'audio." }, { title: "Saisir le pinyin complet", detail: "Saisissez tout le pinyin sans syllabes préremplies." }, { title: "Envoyer et vérifier", detail: "Vérifiez l'orthographe, puis passez à la question suivante." }] },
     advanced: { label: "Avancé", title: "Avancé", subtitle: "Écoutez uniquement l'audio et saisissez le pinyin dans le temps imparti.", steps: [{ title: "Écouter seulement", detail: "Sans image, écoutez attentivement l'audio." }, { title: "Saisir dans le temps", detail: "Entrez le pinyin complet avant la fin du temps." }, { title: "Précision et vitesse", detail: "Terminez avec précision et rapidité." }] },
@@ -5291,6 +5319,7 @@ function TypingRulesModal({ locale, level, onLevelChange, onPlayDemo, onStart, o
               <p>{copy.umlautInput}</p>
               <small>ma1 → mā　ma3 → mǎ　ma0 → ma　nv3 → nǚ</small>
               <small>{copy.joinedSyllables}</small>
+              <small>{copy.enterAction}</small>
             </section>
           </section>
           <section className="typing-rules-preview">
@@ -6371,6 +6400,7 @@ function PinyinBeatChallenge({ language, uiLocale, onExit }: { language: Languag
   const [recorded, setRecorded] = useState(false);
   const [recordingUrl, setRecordingUrl] = useState("");
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [startError, setStartError] = useState("");
   const trackRef = useRef<HTMLAudioElement | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -6437,9 +6467,12 @@ function PinyinBeatChallenge({ language, uiLocale, onExit }: { language: Languag
     animationFrameRef.current = window.requestAnimationFrame(syncFromAudio);
   }
 
-  function startReferencePlayback(fromBeginning = true) {
+  async function startReferencePlayback(fromBeginning = true) {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track) {
+      setStartError(rhythmStartFeedback[uiLocale].audioBlocked);
+      return false;
+    }
     if (fromBeginning) {
       clearBeatClock();
       track.currentTime = 0;
@@ -6447,10 +6480,16 @@ function PinyinBeatChallenge({ language, uiLocale, onExit }: { language: Languag
       setRecorded(false);
     }
     track.playbackRate = roundBpm / referenceBpm;
-    void track.play().then(() => {
+    try {
+      await track.play();
       setStatus("running");
       runAudioClock();
-    }).catch(() => undefined);
+      return true;
+    } catch {
+      setStatus("ready");
+      setStartError(rhythmStartFeedback[uiLocale].audioBlocked);
+      return false;
+    }
   }
 
   function pauseRound() {
@@ -6638,9 +6677,14 @@ function PinyinBeatChallenge({ language, uiLocale, onExit }: { language: Languag
   }
 
   const beginSetup = () => {
-    if (!hasCurrentSessionDeck) reshuffleSession();
+    const nextDeck = hasCurrentSessionDeck ? sessionDeck : reshuffleSession();
+    if (nextDeck.length !== 5 || nextDeck.some((round) => round.length !== 8)) {
+      setStartError(rhythmStartFeedback[uiLocale].unavailable);
+      return;
+    }
+    setStartError("");
     setStatus("ready");
-    window.requestAnimationFrame(() => startReferencePlayback(true));
+    void startReferencePlayback(true);
   };
 
   return (
@@ -6661,7 +6705,8 @@ function PinyinBeatChallenge({ language, uiLocale, onExit }: { language: Languag
         {category === "initials" && <label className="beat-select-label">{copy.group}<select value={initialGroup} onChange={(event) => updateSetupConfig({ initialGroup: Number(event.target.value) })}>{beatInitialGroups.map((group, index) => <option value={index} key={group.join("-")}>{group.join(" ")}</option>)}<option value={beatInitialGroups.length}>{copy.mixed}</option></select></label>}
         <div className="beat-segment" role="group" aria-label={copy.title}>{(["easy", "normal", "hard"] as BeatDifficulty[]).map((item, index) => <button key={item} className={difficulty === item ? "active" : ""} onClick={() => updateSetupConfig({ difficulty: item })}>{copy.difficulties[index]}<small>{bpmByDifficulty[item]} BPM</small></button>)}</div>
         <div className="beat-preview" key={sessionSeed}><small>{copy.preview}</small><span>{previewItems.length ? previewItems.join(" · ") : "—"}</span></div>
-        <div className="beat-setup-actions"><button className="beat-reshuffle-button" onClick={() => reshuffleSession()}>🔀 {copy.reshuffle}</button><button className="beat-start-button" onClick={beginSetup}>{copy.start}</button></div>
+        <div className="beat-setup-actions"><button className="beat-reshuffle-button" onClick={() => { setStartError(""); reshuffleSession(); }}>🔀 {copy.reshuffle}</button><button className="beat-start-button" onClick={beginSetup}>{copy.start}</button></div>
+        {startError && <p className="beat-start-error" role="alert">{startError}</p>}
       </div>}
 
       {status !== "setup" && <>
@@ -7185,6 +7230,7 @@ export default function Home() {
   const [selectedOverall, setSelectedOverall] = useState("zhi");
   const [knowStep, setKnowStep] = useState<"hello" | "parts" | "combine">("hello");
   const [revealedKnowParts, setRevealedKnowParts] = useState<KnowPart[]>([]);
+  const [activeKnowPart, setActiveKnowPart] = useState<KnowPart | null>(null);
   const [toneLesson, setToneLesson] = useState(1);
   const [toneAnimationKey, setToneAnimationKey] = useState(0);
   const [toneSequenceRunning, setToneSequenceRunning] = useState(false);
@@ -7230,6 +7276,7 @@ export default function Home() {
   const mediaAudioCacheRef = useRef<Map<string, HTMLAudioElement>>(new Map());
   const mediaPreloadRef = useRef<Set<string>>(new Set());
   const [audioRetrySource, setAudioRetrySource] = useState("");
+  const [, setAudioOverrideRevision] = useState(0);
   const [learnMarks, setLearnMarks] = useState<Record<string, Exclude<LearnMarkState, "none">>>({});
   const [dailyQuest, setDailyQuest] = useState<DailyQuestState>(() => createDailyQuest());
   const [showDailyQuest, setShowDailyQuest] = useState(false);
@@ -7412,6 +7459,12 @@ export default function Home() {
   useEffect(() => window.localStorage.setItem("pinyin-daily-quest", JSON.stringify(dailyQuest)), [dailyQuest]);
   useEffect(() => window.localStorage.setItem("pinyin-trophy-count", String(trophyCount)), [trophyCount]);
   useEffect(() => window.localStorage.setItem("pinyin-trophy-days", JSON.stringify(trophyDays)), [trophyDays]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToPinyinAudioOverrides(() => setAudioOverrideRevision((revision) => revision + 1));
+    void refreshPinyinAudioOverrides();
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -7679,7 +7732,7 @@ export default function Home() {
   }
 
   function recordingSourcesForText(text: string, pinyin = "") {
-    const directRecording = manualAudioPathForText(text);
+    const directRecording = manualRecordingPath(text);
     if (directRecording) return [directRecording];
     const syllables = pinyin.split(/\s+/u).filter(Boolean);
     const sources = syllables
@@ -8418,6 +8471,21 @@ export default function Home() {
     resetTypingAttempt();
   }
 
+  function shouldShowTypingRules(mode: TypingMode) {
+    if (mode === "beginner" || typeof window === "undefined") return false;
+    const key = `cwe-typing-rules-seen-${mode}`;
+    if (window.sessionStorage.getItem(key)) return false;
+    window.sessionStorage.setItem(key, "1");
+    return true;
+  }
+
+  function maybeShowTypingRules(mode: TypingMode) {
+    if (!shouldShowTypingRules(mode)) return false;
+    setTypingRulesPreview(mode);
+    setTypingRulesOpen(true);
+    return true;
+  }
+
   function chooseTypingMode(mode: TypingMode) {
     setTypingMode(mode);
     setTypingInput("");
@@ -8425,6 +8493,7 @@ export default function Home() {
     setTypingToneSelections({});
     setTypingSecondsLeft(typingTimerSeconds[typingTimerLevel]);
     setTypingTimerRunning(typingStarted && mode === "advanced");
+    maybeShowTypingRules(mode);
   }
 
   function openTypingRules() {
@@ -8440,7 +8509,8 @@ export default function Home() {
     setTypingTimerRunning(typingStarted && typingMode === "advanced");
   }
 
-  function startTypingPractice(mode = typingMode) {
+  function startTypingPractice(mode = typingMode, skipRules = false) {
+    if (!skipRules && maybeShowTypingRules(mode)) return;
     setTypingMode(mode);
     setTypingPracticeType("word");
     setTypingWordIndex(0);
@@ -8519,6 +8589,7 @@ export default function Home() {
   }
 
   function handleKnowPartClick(part: KnowPart) {
+    setActiveKnowPart(part);
     revealKnowPart(part);
     speakKnowPart(part);
   }
@@ -9388,6 +9459,7 @@ export default function Home() {
                 </button>
               ))}
             </div>
+            <button className="typing-rules-inline" onClick={openTypingRules}>？ {uiCopy[uiLocale].rules}</button>
             <div className="typing-stage-progress" aria-label={runtimeCopy.practiceProgress}>
               <button className={isWordStage ? "active" : ""} onClick={() => chooseTypingPracticeType("word")} aria-pressed={isWordStage}>{stageLabels.words} {wordProgress}/{typingRound.words.length}</button>
               <i>→</i>
@@ -9919,7 +9991,7 @@ export default function Home() {
                     <div className="sandhi-demo-grid">
                       <ToneComparisonCard
                         title={sandhiCopy.writtenForm}
-                        pinyin={<span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualAudioPathForText("你好")} role="button" tabIndex={0}>nǐ hǎo</span>}
+                        pinyin={<span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualRecordingPath("你好")} role="button" tabIndex={0}>nǐ hǎo</span>}
                         graph={<ToneGraph tones={[214, 214]} mode="pair" labels={["nǐ", "hǎo"]} ariaLabel={`${sandhiCopy.writtenForm}: nǐ hǎo`} />}
                         onPlay={() => playTextAudio("你好", "Ní hǎo")}
                         listenLabel={`${sandhiCopy.listen} 你好`}
@@ -9927,7 +9999,7 @@ export default function Home() {
                       <div className="sandhi-change-arrow" aria-hidden="true"><span>→</span></div>
                       <ToneComparisonCard
                         title={sandhiCopy.actualSound}
-                        pinyin={<span data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualAudioPathForText("你好")} role="button" tabIndex={0}><em>ní</em> hǎo</span>}
+                        pinyin={<span data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualRecordingPath("你好")} role="button" tabIndex={0}><em>ní</em> hǎo</span>}
                         graph={<ToneGraph tones={[35, 214]} mode="pair" labels={["ní", "hǎo"]} ariaLabel={`${sandhiCopy.actualSound}: ní hǎo`} />}
                         accent="spoken"
                         onPlay={() => playTextAudio("你好", "Ní hǎo")}
@@ -9941,9 +10013,9 @@ export default function Home() {
                   </div>
                   <div className="sandhi-third-page-example">
                     <button onClick={() => playTextAudio("你好", "Ní hǎo")} aria-label={`${sandhiCopy.listen} 你好`}><img src="/icons/listen.png" alt="" /></button>
-                    <span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualAudioPathForText("你好")} role="button" tabIndex={0}>nǐ hǎo</span>
+                    <span data-pinyin-zoom="nǐ hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualRecordingPath("你好")} role="button" tabIndex={0}>nǐ hǎo</span>
                     <b>→</b>
-                    <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualAudioPathForText("你好")} role="button" tabIndex={0}>ní hǎo</strong>
+                    <strong data-pinyin-zoom="ní hǎo" data-pinyin-speech="你好" data-pinyin-audio={manualRecordingPath("你好")} role="button" tabIndex={0}>ní hǎo</strong>
                   </div>
                   <p className="sandhi-third-page-note">{thirdCopy.twoThirdsNote}</p>
                     </>
@@ -10134,20 +10206,15 @@ export default function Home() {
                     {revealedKnowParts.includes("tone") && <span>{t.tonePart}<small>Tone</small></span>}
                   </button>
                   <div className="know-hao" data-pinyin-zoom="hǎo" data-pinyin-speech="好" role="button" tabIndex={0}>
-                    <span className={revealedKnowParts.includes("initial") ? "active initial" : "initial"}>h</span>
-                    <span className={revealedKnowParts.includes("final") ? "active final vowel-anchor" : "final vowel-anchor"}>
-                      <span>a</span>
-                      <span className={revealedKnowParts.includes("tone") ? "active tone-mark" : "tone-mark"} aria-label={t.tonePart}>
-                        <svg viewBox="0 0 92 52" aria-hidden="true">
-                          <path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" />
-                        </svg>
-                      </span>
+                    <span className={`initial part-${activeKnowPart === "initial" ? "active" : revealedKnowParts.includes("initial") ? "done" : "idle"}`}>h</span>
+                    <span className={`final-group part-${activeKnowPart === "final" ? "active" : revealedKnowParts.includes("final") ? "done" : "idle"}`}>
+                      <span className="vowel-anchor"><span>a</span><span className={`tone-mark part-${activeKnowPart === "tone" ? "active" : revealedKnowParts.includes("tone") ? "done" : "idle"}`} aria-label={t.tonePart}><svg viewBox="0 0 92 52" aria-hidden="true"><path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" /></svg></span></span>
+                      <span>o</span>
                     </span>
-                    <span className={revealedKnowParts.includes("final") ? "active final" : "final"}>o</span>
                   </div>
                 </div>
                 <div className="know-parts-actions">
-                  <button className="know-back-button" onClick={() => { setKnowStep("hello"); setRevealedKnowParts([]); }}>
+                  <button className="know-back-button" onClick={() => { setKnowStep("hello"); setRevealedKnowParts([]); setActiveKnowPart(null); }}>
                     {t.back}
                   </button>
                   <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playCoinSound(); setKnowStep("combine"); }}>
@@ -10815,6 +10882,15 @@ export default function Home() {
               <span key={key} className={`syllable-legend-item syllable-legend-${key}`}>{groupLabels[key]}</span>
             ))}
           </div>
+          <article className="syllable-focus-area">
+            <div className="syllable-focus-current">
+              <span>{uiLocale === "zh" ? "当前音节" : uiLocale === "ko" ? "현재 음절" : uiLocale === "ja" ? "現在の音節" : uiLocale === "es" ? "Sílaba actual" : uiLocale === "fr" ? "Syllabe actuelle" : "Current syllable"}</span>
+              <button data-pinyin-zoom={focusedSyllable} data-pinyin-speech={focusedSyllable} aria-label={`${focusedSyllable} · ${t.speak}`}>{renderPinyinText(focusedSyllable)}</button>
+            </div>
+            <button className="syllable-focus-listen" onClick={() => playPinyinAudio(focusedSyllable)} aria-label={t.speak}>
+              <img src="/icons/listen.png" alt="" />
+            </button>
+          </article>
           <div className="syllable-table-shell" aria-label={t.syllableTable}>
             <table className="syllable-table">
               <thead>
@@ -10852,15 +10928,6 @@ export default function Home() {
               </tbody>
             </table>
           </div>
-          <article className="syllable-focus-area">
-            <span>{uiTable(syllableToneUi, uiLocale, "syllableTone").title}</span>
-            <button data-pinyin-zoom={focusedSyllable} data-pinyin-speech={focusedSyllable} aria-label={`${focusedSyllable} · ${t.speak}`}>
-              {renderPinyinText(focusedSyllable)}
-            </button>
-            <button className="syllable-focus-listen" onClick={() => playPinyinAudio(focusedSyllable)} aria-label={t.speak}>
-              <img src="/icons/listen.png" alt="" />
-            </button>
-          </article>
         </>
       );
     }
@@ -10904,7 +10971,7 @@ export default function Home() {
                     key={example}
                     data-pinyin-zoom={ruleExampleSound(example)}
                     data-pinyin-speech={ruleExampleSpeech(example)}
-                    data-pinyin-audio={manualAudioPathForText(ruleExampleSpeech(example))}
+                    data-pinyin-audio={manualRecordingPath(ruleExampleSpeech(example))}
                     data-pinyin-interaction="play"
                   >
                     {example}

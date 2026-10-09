@@ -2477,7 +2477,8 @@ body {
 }
 
 .custom-main-card .syllable-table-shell {
-  overflow-x: auto;
+  height: min(56vh, 620px);
+  overflow: auto;
   border: 2px solid #dfeeff;
   border-radius: 22px;
   background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
@@ -2620,10 +2621,10 @@ body {
 
 .custom-main-card .syllable-focus-area {
   display: grid;
-  grid-template-columns: minmax(110px, 1fr) auto 56px minmax(110px, 1fr);
+  grid-template-columns: minmax(52px, 1fr) auto minmax(52px, 1fr);
   gap: 14px;
   align-items: center;
-  margin-top: 16px;
+  margin: 14px 0 16px;
   padding: 16px 22px;
   border: 2px solid #d7e6f6;
   border-radius: 8px;
@@ -2631,16 +2632,20 @@ body {
   box-shadow: 0 8px 20px rgba(35, 83, 123, 0.1);
 }
 
-.custom-main-card .syllable-focus-area > span {
-  grid-column: 1;
+.custom-main-card .syllable-focus-current {
+  grid-column: 2;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+
+.custom-main-card .syllable-focus-current > span {
   color: #557089;
   font-size: 13px;
   font-weight: 900;
-  text-align: right;
 }
 
-.custom-main-card .syllable-focus-area > button:first-of-type {
-  grid-column: 2;
+.custom-main-card .syllable-focus-current > button {
   border: 0;
   background: transparent;
   color: #159ed5;
@@ -2653,6 +2658,7 @@ body {
 .custom-main-card .syllable-focus-listen {
   display: grid;
   grid-column: 3;
+  justify-self: start;
   width: 52px;
   height: 52px;
   place-items: center;
@@ -5370,11 +5376,30 @@ img.course-image.transparent-asset {
   line-height: 0.86;
 }
 
-.custom-main-card .know-hao .initial.active {
+.custom-main-card .know-hao .initial,
+.custom-main-card .know-hao .final-group {
+  display: inline-flex;
+  align-items: end;
+  padding: 0 .08em .02em;
+  border: 3px dashed #d4e0ea;
+  border-radius: .16em;
+  background: transparent;
+  color: #8897a7;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.custom-main-card .know-hao .initial.part-active,
+.custom-main-card .know-hao .final-group.part-active {
+  border-color: #e0ad37;
+  border-style: solid;
+  background: #fff3cb;
   color: #bd7100;
 }
 
-.custom-main-card .know-hao .final.active {
+.custom-main-card .know-hao .initial.part-done,
+.custom-main-card .know-hao .final-group.part-done {
+  border-color: #c7dbe9;
+  background: #f4f9fd;
   color: #626a76;
 }
 
@@ -5409,8 +5434,12 @@ img.course-image.transparent-asset {
   stroke-linejoin: round;
 }
 
-.custom-main-card .know-hao .tone-mark.active {
+.custom-main-card .know-hao .tone-mark.part-active {
   color: #2f67a8;
+}
+
+.custom-main-card .know-hao .tone-mark.part-done {
+  color: #8daac4;
 }
 
 .custom-main-card .know-part {
@@ -8040,10 +8069,14 @@ img.course-image.transparent-asset {
 
 .custom-main-card .twister-reading-copy p.twister-pinyin-lines-8 {
   font-size: clamp(22px, 1.85vw, 26px);
+  gap: 8px;
+  line-height: 1.56;
 }
 
 .custom-main-card .twister-reading-copy p.twister-pinyin-lines-10 {
   font-size: clamp(20px, 1.65vw, 24px);
+  gap: 10px;
+  line-height: 1.62;
 }
 
 .custom-main-card .twister-reading-copy p.long {
@@ -8538,6 +8571,31 @@ img.course-image.transparent-asset {
   background: #fff;
   color: #1689b9;
   box-shadow: 0 3px 0 #d5e3ef;
+}
+
+.custom-main-card .typing-rules-inline {
+  justify-self: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #b9dff0;
+  border-radius: 999px;
+  background: #f5fbff;
+  color: #1677a7;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.custom-main-card .beat-start-error {
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 9px 12px;
+  border: 1px solid #f1b8b8;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #a84141;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
 }
 
 .custom-main-card .typing-visual {
@@ -15232,6 +15290,9 @@ img.course-image.transparent-asset {
     gap: 0;
   }
 
+  .custom-main-card .twister-reading-copy p.twister-pinyin-lines-8 { gap: 8px; }
+  .custom-main-card .twister-reading-copy p.twister-pinyin-lines-10 { gap: 10px; }
+
   .custom-main-card .twister-reading-copy p.twister-pinyin-lines-8 {
     font-size: clamp(22px, 5vw, 26px);
   }
@@ -18534,3 +18595,9 @@ body.presentation-open {
     border-radius: 20px;
   }
 }
+.audio-manager-page { min-height: 100vh; padding: clamp(24px, 5vw, 64px); background: #f5f9fd; color: #1d3047; }
+.audio-manager-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; max-width: 1180px; margin: 0 auto 26px; }.audio-manager-header p { margin: 0 0 6px; color: #2689c9; font-weight: 900; }.audio-manager-header h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); }.audio-manager-header h1 span { color: #7890a7; font-size: .52em; font-weight: 700; }.audio-manager-header small { color: #6f8296; }.audio-manager-header a { padding: 11px 16px; border: 1px solid #c9dceb; border-radius: 10px; background: #fff; color: #2c75ad; text-decoration: none; font-weight: 800; }
+.audio-manager-controls, .audio-manager-batch, .audio-manager-list, .audio-manager-message { box-sizing: border-box; width: min(1180px, 100%); margin-inline: auto; }.audio-manager-controls { display: grid; gap: 15px; padding: 18px; border: 1px solid #d6e5f2; border-radius: 14px; background: #fff; }.audio-manager-controls label { display: grid; gap: 7px; font-weight: 800; }.audio-manager-controls input { min-width: 0; padding: 12px 14px; border: 1px solid #bdd4e8; border-radius: 9px; font: inherit; }.audio-manager-categories { display: flex; flex-wrap: wrap; gap: 8px; }.audio-manager-categories button, .audio-manager-batch button, .audio-manager-actions button, .audio-manager-restore button, .audio-manager-history button { min-height: 36px; border: 1px solid #c9ddec; border-radius: 8px; background: #fff; color: #315a7e; font: inherit; font-weight: 800; cursor: pointer; }.audio-manager-categories button { padding: 6px 12px; }.audio-manager-categories button.active, .audio-manager-actions button:last-child { border-color: #2689c9; background: #2689c9; color: #fff; }.audio-manager-batch { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 16px; color: #596f84; font-weight: 800; }.audio-manager-batch button { padding: 7px 12px; }.audio-manager-message { margin-block: 14px; color: #197d48; font-weight: 800; }
+.audio-manager-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 11px; }.audio-manager-list article { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 12px; border: 1px solid #d7e5f1; border-radius: 10px; background: #fff; }.audio-manager-list article.selected { border-color: #2997d5; box-shadow: 0 0 0 3px rgba(41,151,213,.13); }.audio-manager-check input { width: 16px; height: 16px; }.audio-manager-item { display: grid; min-width: 0; gap: 2px; border: 0; background: transparent; text-align: left; cursor: pointer; }.audio-manager-item strong { overflow: hidden; font-size: 23px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }.audio-manager-item small, .audio-manager-item em { overflow: hidden; color: #6c8295; font-size: 12px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }.audio-manager-item em { color: #29874d; font-weight: 800; }.audio-manager-list article > button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #e8f6ff; color: #247fbf; cursor: pointer; }
+.audio-manager-drawer { position: fixed; z-index: 50; top: 0; right: 0; box-sizing: border-box; width: min(460px, 100vw); height: 100vh; overflow: auto; padding: 38px 28px; border-left: 1px solid #cddfeb; background: #fff; box-shadow: -12px 0 30px rgba(32,67,97,.13); }.audio-manager-drawer h2 { margin: 4px 0; font-size: 46px; }.audio-manager-drawer > p { margin: 0; color: #2e8cc6; font-weight: 900; text-transform: uppercase; }.audio-manager-drawer > small { color: #6c8295; }.audio-manager-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #edf4fa; color: #315a7e; font-size: 25px; cursor: pointer; }.audio-manager-ab, .audio-manager-actions, .audio-manager-restore { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }.audio-manager-ab button { padding: 8px 10px; border: 1px solid #cfe0ed; border-radius: 8px; background: #f7fbff; color: #315a7e; cursor: pointer; }.audio-manager-actions label { display: grid; gap: 4px; color: #536e86; font-size: 13px; font-weight: 800; }.audio-manager-actions select { min-height: 36px; border: 1px solid #c9ddec; border-radius: 8px; background: #fff; font: inherit; }.audio-manager-actions button, .audio-manager-restore button { padding: 8px 11px; }.audio-manager-history { display: grid; gap: 8px; padding: 0; list-style: none; }.audio-manager-history li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 7px; padding: 9px; border-bottom: 1px solid #e2edf5; color: #5d7489; font-size: 13px; }.audio-manager-history span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 620px) { .audio-manager-page { padding: 22px 14px; }.audio-manager-header { align-items: stretch; flex-direction: column; }.audio-manager-header a { align-self: flex-start; }.audio-manager-drawer { padding: 38px 20px; }.audio-manager-list { grid-template-columns: 1fr; } }

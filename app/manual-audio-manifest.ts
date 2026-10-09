@@ -292,7 +292,7 @@ export const manualAudioByText: Readonly<Record<string, string>> = {
   '四是四，十是十。十四是十四，四十是四十。': "/audio/manual/p2-295.m4a",
   '红凤凰，粉凤凰，红粉凤凰花凤凰。': "/audio/manual/p2-296.m4a",
   '扁担长，板凳宽，扁担没有板凳宽，板凳没有扁担长。': "/audio/manual/p2-297.m4a",
-  '牛郎恋刘娘，刘娘念牛郎。牛郎连连恋刘娘，刘娘连连恋牛娘。牛郎年年念刘娘，刘娘年年念牛郎。': "/audio/manual/p2-298.m4a",
+  '牛郎恋刘娘，刘娘念牛郎。牛郎连连恋刘娘，刘娘连连恋牛郎。牛郎年年念刘娘，刘娘年年念牛郎。': "/audio/manual/p2-298.m4a",
   '石狮寺前有四十四只石狮子，寺前树上有四十四只涩柿子。': "/audio/manual/p2-299.m4a",
   '七巷一个漆匠，西巷一个锡匠，七巷漆匠偷了西巷锡匠的锡，西巷锡匠拿了七巷漆匠的漆，七巷漆匠气西巷锡匠偷了漆，西巷锡匠讥七巷漆匠拿了锡。请问锡匠和漆匠，谁拿谁的锡？谁偷谁的漆？': "/audio/manual/p2-300.m4a",
   '皮卡丘': "/audio/manual/p2-301.m4a",
@@ -314,6 +314,11 @@ function normalizeManualAudioText(text: string) {
 }
 
 export function manualAudioPathForText(text: string): string | undefined {
+  return manualAudioEntryForText(text)?.path;
+}
+
+export function manualAudioEntryForText(text: string): { text: string; path: string } | undefined {
   const normalized = normalizeManualAudioText(text);
-  return Object.entries(manualAudioByText).find(([sourceText]) => normalizeManualAudioText(sourceText) === normalized)?.[1];
+  const entry = Object.entries(manualAudioByText).find(([sourceText]) => normalizeManualAudioText(sourceText) === normalized);
+  return entry ? { text: entry[0], path: entry[1] } : undefined;
 }
