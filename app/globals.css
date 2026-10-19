@@ -18601,3 +18601,265 @@ body.presentation-open {
 .audio-manager-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 11px; }.audio-manager-list article { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 12px; border: 1px solid #d7e5f1; border-radius: 10px; background: #fff; }.audio-manager-list article.selected { border-color: #2997d5; box-shadow: 0 0 0 3px rgba(41,151,213,.13); }.audio-manager-check input { width: 16px; height: 16px; }.audio-manager-item { display: grid; min-width: 0; gap: 2px; border: 0; background: transparent; text-align: left; cursor: pointer; }.audio-manager-item strong { overflow: hidden; font-size: 23px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }.audio-manager-item small, .audio-manager-item em { overflow: hidden; color: #6c8295; font-size: 12px; font-style: normal; text-overflow: ellipsis; white-space: nowrap; }.audio-manager-item em { color: #29874d; font-weight: 800; }.audio-manager-list article > button { width: 36px; height: 36px; border: 0; border-radius: 50%; background: #e8f6ff; color: #247fbf; cursor: pointer; }
 .audio-manager-drawer { position: fixed; z-index: 50; top: 0; right: 0; box-sizing: border-box; width: min(460px, 100vw); height: 100vh; overflow: auto; padding: 38px 28px; border-left: 1px solid #cddfeb; background: #fff; box-shadow: -12px 0 30px rgba(32,67,97,.13); }.audio-manager-drawer h2 { margin: 4px 0; font-size: 46px; }.audio-manager-drawer > p { margin: 0; color: #2e8cc6; font-weight: 900; text-transform: uppercase; }.audio-manager-drawer > small { color: #6c8295; }.audio-manager-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #edf4fa; color: #315a7e; font-size: 25px; cursor: pointer; }.audio-manager-ab, .audio-manager-actions, .audio-manager-restore { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px; }.audio-manager-ab button { padding: 8px 10px; border: 1px solid #cfe0ed; border-radius: 8px; background: #f7fbff; color: #315a7e; cursor: pointer; }.audio-manager-actions label { display: grid; gap: 4px; color: #536e86; font-size: 13px; font-weight: 800; }.audio-manager-actions select { min-height: 36px; border: 1px solid #c9ddec; border-radius: 8px; background: #fff; font: inherit; }.audio-manager-actions button, .audio-manager-restore button { padding: 8px 11px; }.audio-manager-history { display: grid; gap: 8px; padding: 0; list-style: none; }.audio-manager-history li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 7px; padding: 9px; border-bottom: 1px solid #e2edf5; color: #5d7489; font-size: 13px; }.audio-manager-history span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 620px) { .audio-manager-page { padding: 22px 14px; }.audio-manager-header { align-items: stretch; flex-direction: column; }.audio-manager-header a { align-self: flex-start; }.audio-manager-drawer { padding: 38px 20px; }.audio-manager-list { grid-template-columns: 1fr; } }
+
+/* Pinyin Structure: a real grid keeps tone, the syllable, and its two parts on one system. */
+.custom-main-card .pinyin-structure-heading { align-items: center; margin-bottom: 28px; }
+.custom-main-card .pinyin-structure-heading > span { align-self: center; }
+.custom-main-card .pinyin-compose-stage { min-height: 0; padding: 0 0 4px; gap: 20px; }
+.custom-main-card .pinyin-compose-canvas {
+  position: relative;
+  display: grid;
+  width: 100%;
+  max-width: 1240px;
+  min-height: 450px;
+  margin: 0 auto;
+  padding: 22px 44px 28px;
+  box-sizing: border-box;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 28px;
+  background: linear-gradient(180deg, #fbfdff 0%, #f7fcff 100%);
+}
+.custom-main-card .pinyin-compose-canvas .know-zone-label {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 128px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 9px 12px;
+  box-sizing: border-box;
+  border: 2px solid;
+  border-radius: 16px;
+  font-weight: 950;
+  line-height: 1.05;
+  pointer-events: none;
+}
+.custom-main-card .pinyin-compose-canvas .know-zone-label strong { font-size: 18px; }
+.custom-main-card .pinyin-compose-canvas .know-zone-label small { font-size: 12px; font-weight: 800; }
+.custom-main-card .pinyin-compose-canvas .know-zone-label.tone { min-height: 50px; border-color: #9fc4ea; background: #eaf4ff; color: #2f67a8; }
+.custom-main-card .pinyin-compose-canvas .know-zone-label.initial { border-color: #e8b56e; background: #fff6e8; color: #6d4d32; }
+.custom-main-card .pinyin-compose-canvas .know-zone-label.final { border-color: #bfc9d4; background: #f2f5f8; color: #485d70; }
+.custom-main-card .pinyin-compose-canvas .know-part {
+  position: relative;
+  z-index: 3;
+  inset: auto;
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.custom-main-card .pinyin-compose-canvas .know-part img { object-fit: contain; filter: drop-shadow(0 12px 16px rgba(66, 92, 129, .14)); }
+.custom-main-card .pinyin-compose-canvas .know-part.shell img { width: 54px; height: 54px; }
+.custom-main-card .pinyin-compose-canvas .know-structure-arrow { position: relative; z-index: 5; left: auto; top: auto; display: grid; width: 24px; height: 24px; place-items: center; margin-top: 7px; color: #397bb8; font-size: 24px; font-weight: 900; line-height: 1; transform: none; }
+.custom-main-card .pinyin-compose-canvas .know-composition-row {
+  display: grid;
+  grid-template-columns: minmax(168px, 188px) minmax(0, 425px) minmax(168px, 188px);
+  grid-template-rows: 96px 0 12px 190px;
+  align-items: stretch;
+  justify-content: center;
+  column-gap: 28px;
+  min-width: 0;
+}
+.custom-main-card .pinyin-compose-canvas .know-side-module {
+  position: relative;
+  display: grid;
+  grid-row: 4;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: 62px 112px;
+  justify-items: end;
+  align-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.custom-main-card .pinyin-compose-canvas .know-side-module.final { justify-items: start; }
+.custom-main-card .pinyin-compose-canvas .know-side-module .know-zone-label::after {
+  position: absolute;
+  top: 50%;
+  width: 16px;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: .35;
+  content: "";
+}
+.custom-main-card .pinyin-compose-canvas .know-side-module.initial .know-zone-label::after { left: calc(100% + 7px); width: 12px; }
+.custom-main-card .pinyin-compose-canvas .know-side-module.final .know-zone-label::after { right: calc(100% + 7px); width: 12px; }
+.custom-main-card .pinyin-compose-canvas .know-part.mascot.initial img { width: 132px; height: 120px; }
+.custom-main-card .pinyin-compose-canvas .know-part.mascot.final img { width: 108px; height: 102px; }
+.custom-main-card .pinyin-compose-canvas .know-syllable-column {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-columns: minmax(130px, 150px) 18px minmax(190px, 257px);
+  grid-template-rows: 96px 0 12px 190px;
+  min-width: 0;
+  align-items: stretch;
+  justify-content: center;
+}
+.custom-main-card .pinyin-compose-canvas .know-tone-group {
+  position: absolute;
+  z-index: 5;
+  top: 50px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+.custom-main-card .pinyin-compose-canvas .know-hao {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: stretch;
+  justify-content: center;
+  grid-column: 1 / -1;
+  grid-row: 4;
+  gap: 18px;
+  min-width: 0;
+  transform: none;
+  color: #3d3d40;
+  font-family: var(--font-hand);
+  font-size: clamp(118px, 11.4vw, 174px);
+  font-weight: 400;
+  line-height: .86;
+}
+.custom-main-card .pinyin-compose-canvas .know-hao .initial,
+.custom-main-card .pinyin-compose-canvas .know-hao .final-group {
+  display: inline-flex;
+  min-height: 190px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: .02em .08em 0;
+  border: 2px dashed #d4e0ea;
+  border-radius: .16em;
+  background: transparent;
+  color: #8897a7;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.custom-main-card .pinyin-compose-canvas .know-hao .initial {
+  cursor: pointer;
+  line-height: 1;
+}
+.custom-main-card .pinyin-compose-canvas .know-hao .initial {
+  width: clamp(130px, 16vw, 150px);
+  border-color: #e8b56e;
+  background: #fff6e8;
+  color: #6d4d32;
+}
+.custom-main-card .pinyin-compose-canvas .know-hao .final-group {
+  width: clamp(190px, 24vw, 257px);
+  border-color: #bfc9d4;
+  background: #f2f5f8;
+  color: #485d70;
+}
+.custom-main-card .pinyin-compose-canvas .know-hao .pinyin-final-box {
+  padding-top: 0;
+}
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .final-word {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: .035em;
+}
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-host {
+  position: relative;
+  display: inline-block;
+}
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .final-letter {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a {
+  position: absolute;
+  z-index: 5;
+  top: -0.18em;
+  left: 50%;
+  display: grid;
+  width: 92px;
+  height: 46px;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #5e97c9;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+.custom-main-card .pinyin-compose-canvas .tone-mark-visual {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.custom-main-card .pinyin-compose-canvas .tone-mark-visual path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.custom-main-card .pinyin-compose-canvas .know-hao .initial:hover,
+.custom-main-card .pinyin-compose-canvas .know-hao .initial:focus-visible,
+.custom-main-card .pinyin-compose-canvas .know-hao .initial.is-playing { filter: brightness(1.045); }
+.custom-main-card .pinyin-compose-canvas .know-hao .final-group:has(.final-letter:hover),
+.custom-main-card .pinyin-compose-canvas .know-hao .final-group:has(.final-letter:focus-visible),
+.custom-main-card .pinyin-compose-canvas .know-hao .final-group.is-playing { filter: brightness(1.045); }
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a:hover,
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a:focus-visible,
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a.is-playing { color: #2877bd; text-shadow: 0 2px 0 rgba(95, 145, 191, .16); }
+.custom-main-card .pinyin-compose-canvas .know-hao .initial.part-active { border-color: #c98f43; border-style: solid; background: #fce9cb; color: #6d4d32; }
+.custom-main-card .pinyin-compose-canvas .know-hao .final-group.part-active { border-color: #9cabb9; border-style: solid; background: #e7edf2; color: #405d70; }
+.custom-main-card .pinyin-compose-canvas .know-hao .initial.part-done { border-color: #ebc88e; background: #fff9ef; color: #7c664e; }
+.custom-main-card .pinyin-compose-canvas .know-hao .final-group.part-done { border-color: #c9d3dc; background: #f7f9fb; color: #627587; }
+.custom-main-card .pinyin-compose-stage .know-parts-actions { justify-content: center; gap: 20px; margin-top: 6px; }
+.custom-main-card .pinyin-compose-stage .know-back-button,
+.custom-main-card .pinyin-compose-stage .know-combine-button { min-width: 138px; min-height: 48px; }
+.custom-main-card .know-hao .initial.part-idle { border-color: #e4b47b; background: #fffaf2; color: #a85f00; }
+.custom-main-card .know-hao .final-group.part-idle { border-color: #becbd8; background: #f8fafc; color: #5c6570; }
+.custom-main-card .know-hao .initial.part-active { border-color: #c77b25; background: #ffe4be; color: #944f00; }
+.custom-main-card .know-hao .final-group.part-active { border-color: #8296aa; background: #e6edf3; color: #475664; }
+.custom-main-card .know-hao .initial.part-done { border-color: #efc38d; background: #fff8ef; color: #a85f00; }
+.custom-main-card .know-hao .final-group.part-done { border-color: #c9d3dc; background: #f4f7fa; color: #5c6570; }
+
+@media (max-width: 620px) {
+  .custom-main-card .pinyin-compose-canvas { min-height: 0; padding: 18px 16px 24px; }
+  .custom-main-card .pinyin-compose-canvas .know-composition-row { grid-template-columns: minmax(94px, 1fr) minmax(0, 1.7fr) minmax(94px, 1fr); grid-template-rows: 86px 0 8px 148px; column-gap: 14px; }
+  .custom-main-card .pinyin-compose-canvas .know-side-module,
+  .custom-main-card .pinyin-compose-canvas .know-syllable-column { min-height: 0; }
+  .custom-main-card .pinyin-compose-canvas .know-syllable-column { grid-template-columns: 86px 9px 126px; grid-template-rows: 86px 0 8px 148px; }
+  .custom-main-card .pinyin-compose-canvas .know-side-module { grid-template-rows: 58px 76px; gap: 6px; }
+  .custom-main-card .pinyin-compose-canvas .know-zone-label { width: 94px; min-height: 52px; padding: 8px 6px; border-radius: 12px; }
+  .custom-main-card .pinyin-compose-canvas .know-zone-label.tone { min-height: 44px; }
+  .custom-main-card .pinyin-compose-canvas .know-zone-label strong { font-size: 13px; }
+  .custom-main-card .pinyin-compose-canvas .know-zone-label small { font-size: 10px; }
+  .custom-main-card .pinyin-compose-canvas .know-part.shell img { width: 44px; height: 44px; }
+  .custom-main-card .pinyin-compose-canvas .know-structure-arrow { width: 18px; height: 18px; margin-top: 4px; font-size: 18px; }
+  .custom-main-card .pinyin-compose-canvas .know-part.mascot.initial img { width: 80px; height: 80px; }
+  .custom-main-card .pinyin-compose-canvas .know-part.mascot.final img { width: 68px; height: 72px; }
+  .custom-main-card .pinyin-compose-canvas .know-hao { gap: 14px; font-size: clamp(72px, 16vw, 106px); }
+  .custom-main-card .pinyin-compose-canvas .know-hao .initial,
+  .custom-main-card .pinyin-compose-canvas .know-hao .final-group { min-height: 148px; border-width: 1.5px; }
+  .custom-main-card .pinyin-compose-canvas .know-hao .initial { width: 86px; }
+  .custom-main-card .pinyin-compose-canvas .know-hao .final-group { width: 126px; }
+  .custom-main-card .pinyin-compose-canvas .know-tone-group { top: 38px; gap: 3px; }
+  .custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a { top: -0.17em; width: 56px; height: 30px; }
+  .custom-main-card .pinyin-compose-canvas .know-side-module .know-zone-label::after { width: 10px; }
+  .custom-main-card .pinyin-compose-stage .know-parts-actions { gap: 12px; }
+}

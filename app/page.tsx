@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
@@ -17,6 +17,28 @@ type UiLocale = Language | "ja" | "es" | "fr";
 const uiLocaleToContentLanguage = (locale: UiLocale): Language => locale === "zh" || locale === "ko" ? locale : "en";
 const supportedUiLocales: UiLocale[] = ["zh", "en", "ko", "ja", "es", "fr"];
 const isUiLocale = (value: string | null): value is UiLocale => Boolean(value && supportedUiLocales.includes(value as UiLocale));
+
+function getToneAnchorIndex(final: string): number {
+  const letters = Array.from(final);
+  const firstMatchingIndex = (letter: string) => letters.indexOf(letter);
+  for (const letter of ["a", "o", "e"]) {
+    const index = firstMatchingIndex(letter);
+    if (index >= 0) return index;
+  }
+  if (final === "iu" || final === "ui") return letters.length - 1;
+  return Math.max(0, letters.findIndex((letter) => ["i", "u", "ü"].includes(letter)));
+}
+
+const pinyinStructureFinal = "ao";
+const pinyinStructureToneAnchorIndex = getToneAnchorIndex(pinyinStructureFinal);
+
+function ToneMarkVisual({ tone }: { tone: 3 }) {
+  return (
+    <svg className="tone-mark-visual" data-tone={tone} viewBox="0 0 96 48" aria-hidden="true" focusable="false">
+      <path d="M27 10 L42 32 Q48 39 54 32 L69 10" />
+    </svg>
+  );
+}
 
 const learnerTranslationOverrides: Record<"ja" | "es" | "fr", Record<string, string>> = {
   ja: {
@@ -7231,6 +7253,10 @@ export default function Home() {
   const [knowStep, setKnowStep] = useState<"hello" | "parts" | "combine">("hello");
   const [revealedKnowParts, setRevealedKnowParts] = useState<KnowPart[]>([]);
   const [activeKnowPart, setActiveKnowPart] = useState<KnowPart | null>(null);
+  const [activeKnowAudioPart, setActiveKnowAudioPart] = useState<KnowPart | null>(null);
+  const pinyinStructureStageRef = useRef<HTMLDivElement | null>(null);
+  const pinyinStructureToneAnchorRef = useRef<HTMLSpanElement | null>(null);
+  const [pinyinStructureToneAnchorX, setPinyinStructureToneAnchorX] = useState<number | null>(null);
   const [toneLesson, setToneLesson] = useState(1);
   const [toneAnimationKey, setToneAnimationKey] = useState(0);
   const [toneSequenceRunning, setToneSequenceRunning] = useState(false);
@@ -7386,6 +7412,42 @@ export default function Home() {
     () => [...history].sort((a, b) => a.seconds - b.seconds || a.errors - b.errors).slice(0, 5),
     [history],
   );
+
+  useLayoutEffect(() => {
+    if (knowStep !== "parts") {
+      setPinyinStructureToneAnchorX(null);
+      return;
+    }
+
+    const stage = pinyinStructureStageRef.current;
+    const anchor = pinyinStructureToneAnchorRef.current;
+    if (!stage || !anchor) return;
+
+    let frameId = 0;
+    const updateToneAnchor = () => {
+      window.cancelAnimationFrame(frameId);
+      frameId = window.requestAnimationFrame(() => {
+        const stageRect = stage.getBoundingClientRect();
+        const anchorRect = anchor.getBoundingClientRect();
+        if (stageRect.width === 0) return;
+
+        // Use a ratio so the anchor remains correct when Presentation scales the page.
+        const centerRatio = (anchorRect.left - stageRect.left + anchorRect.width / 2) / stageRect.width;
+        setPinyinStructureToneAnchorX(stage.clientWidth * centerRatio);
+      });
+    };
+
+    updateToneAnchor();
+    const observer = new ResizeObserver(updateToneAnchor);
+    observer.observe(stage);
+    observer.observe(anchor);
+    window.addEventListener("resize", updateToneAnchor);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      observer.disconnect();
+      window.removeEventListener("resize", updateToneAnchor);
+    };
+  }, [knowStep, isPresenting, presentationScale]);
 
   useEffect(() => {
     const profileLocale = window.localStorage.getItem("profile-preferred-locale");
@@ -8583,15 +8645,31 @@ export default function Home() {
     playCoinSound();
   }
 
-  function speakKnowPart(part: KnowPart) {
-    const text = part === "initial" ? "h" : part === "final" ? "ao" : "好";
-    speak(text);
+  function playKnowPartAudio(part: KnowPart) {
+    const source = part === "initial"
+      ? initialRecordingPath("h")
+      : part === "final"
+        ? finalRecordingPath(pinyinStructureFinal)
+        : pinyinRecordingPath("hǎo");
+
+    if (!source) return;
+    setAudioRetrySource("");
+    setActiveKnowAudioPart(part);
+    playRecordedAudio(source);
+
+    const audio = mediaAudioCacheRef.current.get(source);
+    if (!audio) return;
+    const clearActivePart = () => {
+      setActiveKnowAudioPart((current) => current === part ? null : current);
+    };
+    audio.addEventListener("ended", clearActivePart, { once: true });
+    audio.addEventListener("error", clearActivePart, { once: true });
   }
 
   function handleKnowPartClick(part: KnowPart) {
     setActiveKnowPart(part);
     revealKnowPart(part);
-    speakKnowPart(part);
+    playKnowPartAudio(part);
   }
 
   function clearSpeakingRecording() {
@@ -10191,33 +10269,77 @@ export default function Home() {
             )}
 
             {knowStep === "parts" && (
-              <div className="know-parts">
-                <div className="know-core">
-                  <button className={`know-part mascot initial ${revealedKnowParts.includes("initial") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("initial")} aria-label={t.initialPart}>
-                    <img src="/know/initial-baby.png" alt="" />
-                    {revealedKnowParts.includes("initial") && <span>{t.initialPart}<small>Initial</small></span>}
-                  </button>
-                  <button className={`know-part mascot final ${revealedKnowParts.includes("final") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("final")} aria-label={t.finalPart}>
-                    <img src="/know/final-baby.png" alt="" />
-                    {revealedKnowParts.includes("final") && <span>{t.finalPart}<small>Final</small></span>}
-                  </button>
-                  <button className={`know-part shell tone ${revealedKnowParts.includes("tone") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("tone")} aria-label={t.tonePart}>
-                    <img src="/know/tone-shell.png" alt="" />
-                    {revealedKnowParts.includes("tone") && <span>{t.tonePart}<small>Tone</small></span>}
-                  </button>
-                  <div className="know-hao" data-pinyin-zoom="hǎo" data-pinyin-speech="好" role="button" tabIndex={0}>
-                    <span className={`initial part-${activeKnowPart === "initial" ? "active" : revealedKnowParts.includes("initial") ? "done" : "idle"}`}>h</span>
-                    <span className={`final-group part-${activeKnowPart === "final" ? "active" : revealedKnowParts.includes("final") ? "done" : "idle"}`}>
-                      <span className="vowel-anchor"><span>a</span><span className={`tone-mark part-${activeKnowPart === "tone" ? "active" : revealedKnowParts.includes("tone") ? "done" : "idle"}`} aria-label={t.tonePart}><svg viewBox="0 0 92 52" aria-hidden="true"><path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" /></svg></span></span>
-                      <span>o</span>
-                    </span>
+              <div className="know-parts pinyin-compose-stage">
+                <div className="know-core pinyin-compose-canvas" ref={pinyinStructureStageRef}>
+                  <div className="know-composition-row">
+                    <div className="know-side-module initial">
+                      <div className="know-zone-label initial"><strong>{t.initialPart}</strong><small>Initial</small></div>
+                      <button className={`know-part mascot initial ${revealedKnowParts.includes("initial") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("initial")} aria-label={t.initialPart}>
+                        <img src="/know/initial-baby.png" alt="" />
+                      </button>
+                    </div>
+                    <div className="know-syllable-column">
+                      <div className="know-hao">
+                        <button
+                          className={`initial part-${activeKnowPart === "initial" ? "active" : revealedKnowParts.includes("initial") ? "done" : "idle"}${activeKnowAudioPart === "initial" ? " is-playing" : ""}`}
+                          onClick={() => handleKnowPartClick("initial")}
+                          aria-label={`${t.initialPart}: h`}
+                        >
+                          h
+                        </button>
+                        <span className={`final-group pinyin-final-box part-${activeKnowPart === "final" ? "active" : revealedKnowParts.includes("final") ? "done" : "idle"}${activeKnowAudioPart === "final" ? " is-playing" : ""}`}>
+                          <span className="final-word final-word--ao">
+                            {Array.from(pinyinStructureFinal).map((letter, index) => {
+                              const letterButton = (
+                                <button
+                                  className={`final-letter final-letter--${letter}`}
+                                  onClick={() => handleKnowPartClick("final")}
+                                  aria-label={`${t.finalPart}: ${pinyinStructureFinal}`}
+                                >
+                                  {letter}
+                                </button>
+                              );
+
+                              return index === pinyinStructureToneAnchorIndex ? (
+                                <span className="tone-host" key={`${letter}-${index}`} ref={pinyinStructureToneAnchorRef}>
+                                  <button
+                                    className={`tone-over-a${activeKnowAudioPart === "tone" ? " is-playing" : ""}`}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      handleKnowPartClick("tone");
+                                    }}
+                                    aria-label={`${t.tonePart}: hǎo`}
+                                  >
+                                    <ToneMarkVisual tone={3} />
+                                  </button>
+                                  {letterButton}
+                                </span>
+                              ) : <span key={`${letter}-${index}`}>{letterButton}</span>;
+                            })}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                    <div className="know-side-module final">
+                      <div className="know-zone-label final"><strong>{t.finalPart}</strong><small>Final</small></div>
+                      <button className={`know-part mascot final ${revealedKnowParts.includes("final") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("final")} aria-label={t.finalPart}>
+                        <img src="/know/final-baby.png" alt="" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="know-tone-group" style={pinyinStructureToneAnchorX === null ? undefined : { left: pinyinStructureToneAnchorX }}>
+                    <div className="know-zone-label tone"><strong>{t.tonePart}</strong><small>Tone</small></div>
+                    <button className={`know-part shell tone ${revealedKnowParts.includes("tone") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("tone")} aria-label={t.tonePart}>
+                      <img src="/know/tone-shell.png" alt="" />
+                    </button>
+                    <span className="know-structure-arrow" aria-hidden="true">↓</span>
                   </div>
                 </div>
                 <div className="know-parts-actions">
                   <button className="know-back-button" onClick={() => { setKnowStep("hello"); setRevealedKnowParts([]); setActiveKnowPart(null); }}>
                     {t.back}
                   </button>
-                  <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playCoinSound(); setKnowStep("combine"); }}>
+                  <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playCoinSound(); playKnowPartAudio("tone"); setKnowStep("combine"); }}>
                     {t.combineParts}
                   </button>
                 </div>
