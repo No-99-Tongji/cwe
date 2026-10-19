@@ -5,9 +5,10 @@ import { createPortal, flushSync } from "react-dom";
 import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
 import { manualAudioEntryForText } from "./manual-audio-manifest";
+import { initialExampleWordAudioByInitial } from "./initial-example-word-audio";
 import { pinyinRhythmReference } from "./pinyin-rhythm-reference-cues";
 import { addToneMark } from "./lib/pinyin-tone";
-import { getPinyinAudioUrl, refreshPinyinAudioOverrides, subscribeToPinyinAudioOverrides } from "./lib/pinyin-audio-resolver";
+import { getPinyinAudioOverride, getPinyinAudioUrl, refreshPinyinAudioOverrides, subscribeToPinyinAudioOverrides } from "./lib/pinyin-audio-resolver";
 import { UnoRoomService, type UnoRoomSnapshot } from "./lib/uno-room-service";
 
 // Course content is authored in these three languages.  The interface can be
@@ -18,27 +19,9 @@ const uiLocaleToContentLanguage = (locale: UiLocale): Language => locale === "zh
 const supportedUiLocales: UiLocale[] = ["zh", "en", "ko", "ja", "es", "fr"];
 const isUiLocale = (value: string | null): value is UiLocale => Boolean(value && supportedUiLocales.includes(value as UiLocale));
 
-function getToneAnchorIndex(final: string): number {
-  const letters = Array.from(final);
-  const firstMatchingIndex = (letter: string) => letters.indexOf(letter);
-  for (const letter of ["a", "o", "e"]) {
-    const index = firstMatchingIndex(letter);
-    if (index >= 0) return index;
-  }
-  if (final === "iu" || final === "ui") return letters.length - 1;
-  return Math.max(0, letters.findIndex((letter) => ["i", "u", "ü"].includes(letter)));
-}
-
 const pinyinStructureFinal = "ao";
-const pinyinStructureToneAnchorIndex = getToneAnchorIndex(pinyinStructureFinal);
-
-function ToneMarkVisual({ tone }: { tone: 3 }) {
-  return (
-    <svg className="tone-mark-visual" data-tone={tone} viewBox="0 0 96 48" aria-hidden="true" focusable="false">
-      <path d="M27 10 L42 32 Q48 39 54 32 L69 10" />
-    </svg>
-  );
-}
+const pinyinStructureFinalDisplay = addToneMark(pinyinStructureFinal, 3);
+const [pinyinStructureToneLetter, ...pinyinStructureRemainingLetters] = Array.from(pinyinStructureFinalDisplay);
 
 const learnerTranslationOverrides: Record<"ja" | "es" | "fr", Record<string, string>> = {
   ja: {
@@ -3716,6 +3699,33 @@ let manualSpeechAudio: HTMLAudioElement | null = null;
 function manualRecordingPath(text: string) {
   const entry = manualAudioEntryForText(text);
   return entry ? getPinyinAudioUrl(`manual:${entry.text}`, entry.path) : undefined;
+}
+
+function recordingPathForAudioKey(audioKey: string) {
+  if (audioKey.startsWith("manual:")) {
+    return manualRecordingPath(audioKey.slice("manual:".length));
+  }
+  if (audioKey.startsWith("pinyin:")) {
+    const key = audioKey.slice("pinyin:".length);
+    return getPinyinAudioUrl(audioKey, pinyinAudioManifest[key]);
+  }
+  return undefined;
+}
+
+function initialExampleRecordingSources(initial: string) {
+  const entry = initialExampleWordAudioByInitial[initial];
+  if (!entry) return [];
+
+  // A teacher-uploaded complete word always takes priority over bundled audio.
+  const remoteWordRecording = getPinyinAudioOverride(entry.wordAudioKey)?.remoteUrl;
+  if (remoteWordRecording) return [remoteWordRecording];
+
+  const directStaticRecording = recordingPathForAudioKey(entry.wordAudioKey);
+  if (directStaticRecording) return [directStaticRecording];
+
+  return entry.fallbackAudioKeys
+    .map(recordingPathForAudioKey)
+    .filter((recording): recording is string => Boolean(recording));
 }
 
 function scoreMandarinVoice(voice: SpeechSynthesisVoice) {
@@ -7817,6 +7827,13 @@ export default function Home() {
     if (source) playRecordedAudio(source);
   }
 
+  function playInitialExampleAudio(initial: string) {
+    const sources = initialExampleRecordingSources(initial);
+    const example = initialExamples[initial];
+    setAudioRetrySource(sources.length ? "" : example?.word ?? initial);
+    if (sources.length) playRecordedSequence(sources);
+  }
+
   function playPinyinAudio(pinyin: string, _fallbackSpeech = pinyin) {
     const recording = pinyinRecordingPath(pinyin);
     if (recording) {
@@ -10288,34 +10305,33 @@ export default function Home() {
                           h
                         </button>
                         <span className={`final-group pinyin-final-box part-${activeKnowPart === "final" ? "active" : revealedKnowParts.includes("final") ? "done" : "idle"}${activeKnowAudioPart === "final" ? " is-playing" : ""}`}>
-                          <span className="final-word final-word--ao">
-                            {Array.from(pinyinStructureFinal).map((letter, index) => {
-                              const letterButton = (
-                                <button
-                                  className={`final-letter final-letter--${letter}`}
-                                  onClick={() => handleKnowPartClick("final")}
-                                  aria-label={`${t.finalPart}: ${pinyinStructureFinal}`}
-                                >
-                                  {letter}
-                                </button>
-                              );
-
-                              return index === pinyinStructureToneAnchorIndex ? (
-                                <span className="tone-host" key={`${letter}-${index}`} ref={pinyinStructureToneAnchorRef}>
-                                  <button
-                                    className={`tone-over-a${activeKnowAudioPart === "tone" ? " is-playing" : ""}`}
-                                    onClick={(event) => {
-                                      event.stopPropagation();
-                                      handleKnowPartClick("tone");
-                                    }}
-                                    aria-label={`${t.tonePart}: hǎo`}
-                                  >
-                                    <ToneMarkVisual tone={3} />
-                                  </button>
-                                  {letterButton}
-                                </span>
-                              ) : <span key={`${letter}-${index}`}>{letterButton}</span>;
-                            })}
+                          <span
+                            className="final-word final-word--ao"
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => handleKnowPartClick("final")}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                handleKnowPartClick("final");
+                              }
+                            }}
+                            aria-label={`${t.finalPart}: ${pinyinStructureFinal}`}
+                          >
+                            <span className="final-letter tone-target" ref={pinyinStructureToneAnchorRef} data-tone-anchor>
+                              {pinyinStructureToneLetter}
+                              <button
+                                className={`tone-hit-area${activeKnowAudioPart === "tone" ? " is-playing" : ""}`}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  handleKnowPartClick("tone");
+                                }}
+                                aria-label={`${t.tonePart}: hǎo`}
+                              />
+                            </span>
+                            {pinyinStructureRemainingLetters.map((letter, index) => (
+                              <span className={`final-letter final-letter--${letter}`} key={`${letter}-${index}`}>{letter}</span>
+                            ))}
                           </span>
                         </span>
                       </div>
@@ -10393,6 +10409,8 @@ export default function Home() {
       const wordClassName = example.word.length > 3 ? "example-word long" : "example-word";
       const resolvedExampleMeaning = learnerText(example.meaning, uiLocale, `tone.example.${example.word}`);
       const exampleMeaning = resolvedExampleMeaning === example.word ? learnerText(example.meaning, "en", `tone.example.${example.word}`) : resolvedExampleMeaning;
+      const exampleAudioSources = initialExampleRecordingSources(selectedCard);
+      const exampleAudio = exampleAudioSources[0];
       const mnemonicArt = initialMnemonicArt[selectedCard];
       return (
         <>
@@ -10470,7 +10488,7 @@ export default function Home() {
                   )}
                 </div>
                 <div className="hanzi-word-card">
-                  <p className={pinyinClassName} data-pinyin-zoom={example.pinyin} data-pinyin-speech={example.word} role="button" tabIndex={0}>{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
+                  <p className={pinyinClassName} data-pinyin-zoom={example.pinyin} data-pinyin-speech={example.word} data-pinyin-audio={exampleAudio} role="button" tabIndex={0} onClick={(event) => { event.stopPropagation(); playInitialExampleAudio(selectedCard); }} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); playInitialExampleAudio(selectedCard); } }}>{pinyinParts.before}<span>{pinyinParts.focus}</span>{pinyinParts.after}</p>
                   <p className={wordClassName}>{example.word}</p>
                   <small>{exampleMeaning}</small>
                 </div>

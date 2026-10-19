@@ -1,5 +1,6 @@
 import { addToneMark } from "./lib/pinyin-tone";
-import { manualAudioByText } from "./manual-audio-manifest";
+import { initialExampleWordAudio } from "./initial-example-word-audio";
+import { manualAudioByText, manualAudioEntryForText } from "./manual-audio-manifest";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
 
 export type AudioCategory = "all" | "initial" | "final" | "recognition" | "neutral" | "sandhi" | "word" | "sentence" | "syllable";
@@ -36,6 +37,17 @@ function categoryForManual(text: string): Exclude<AudioCategory, "all"> {
   return "word";
 }
 
+function staticUrlForInitialExample(item: typeof initialExampleWordAudio[number]) {
+  const fallbackKey = item.fallbackAudioKeys[0];
+  if (fallbackKey?.startsWith("manual:")) {
+    return manualAudioEntryForText(fallbackKey.slice("manual:".length))?.path ?? "";
+  }
+  if (fallbackKey?.startsWith("pinyin:")) {
+    return pinyinAudioManifest[fallbackKey.slice("pinyin:".length)] ?? "";
+  }
+  return "";
+}
+
 export const pinyinAudioCatalog: AudioCatalogItem[] = [
   ...[...initials].map((initial) => ({
     audioKey: `initial:${initial}`,
@@ -58,4 +70,15 @@ export const pinyinAudioCatalog: AudioCatalogItem[] = [
     inputLabel: text,
     staticUrl,
   })),
+  // These are the remote full-word keys used by the initial-example lesson.
+  // The static URL is a verified human fallback, never a TTS source.
+  ...initialExampleWordAudio
+    .filter((item) => !manualAudioEntryForText(item.wordAudioKey.slice("manual:".length)))
+    .map((item) => ({
+      audioKey: item.wordAudioKey,
+      category: "word" as const,
+      label: item.hanzi,
+      inputLabel: item.pinyin,
+      staticUrl: staticUrlForInitialExample(item),
+    })),
 ].sort((left, right) => left.label.localeCompare(right.label, "zh-Hans-CN"));

@@ -18655,8 +18655,8 @@ body.presentation-open {
   transform: none;
 }
 .custom-main-card .pinyin-compose-canvas .know-part img { object-fit: contain; filter: drop-shadow(0 12px 16px rgba(66, 92, 129, .14)); }
-.custom-main-card .pinyin-compose-canvas .know-part.shell img { width: 54px; height: 54px; }
-.custom-main-card .pinyin-compose-canvas .know-structure-arrow { position: relative; z-index: 5; left: auto; top: auto; display: grid; width: 24px; height: 24px; place-items: center; margin-top: 7px; color: #397bb8; font-size: 24px; font-weight: 900; line-height: 1; transform: none; }
+.custom-main-card .pinyin-compose-canvas .know-part.shell img { width: 51px; height: 51px; }
+.custom-main-card .pinyin-compose-canvas .know-structure-arrow { position: relative; z-index: 5; left: auto; top: auto; display: grid; width: 20px; height: 20px; place-items: center; margin-top: 0; color: #397bb8; font-size: 20px; font-weight: 900; line-height: 1; transform: none; }
 .custom-main-card .pinyin-compose-canvas .know-composition-row {
   display: grid;
   grid-template-columns: minmax(168px, 188px) minmax(0, 425px) minmax(168px, 188px);
@@ -18710,7 +18710,7 @@ body.presentation-open {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 0;
   transform: translateX(-50%);
 }
 .custom-main-card .pinyin-compose-canvas .know-hao {
@@ -18769,10 +18769,6 @@ body.presentation-open {
   justify-content: center;
   gap: .035em;
 }
-.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-host {
-  position: relative;
-  display: inline-block;
-}
 .custom-main-card .pinyin-compose-canvas .pinyin-final-box .final-letter {
   position: relative;
   display: inline-block;
@@ -18783,37 +18779,26 @@ body.presentation-open {
   font: inherit;
   color: inherit;
   line-height: 1;
+  cursor: inherit;
+}
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .final-word {
   cursor: pointer;
 }
-.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a {
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-target {
+  position: relative;
+}
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-hit-area {
   position: absolute;
   z-index: 5;
-  top: -0.18em;
-  left: 50%;
-  display: grid;
-  width: 92px;
-  height: 46px;
-  place-items: center;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 35%;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #5e97c9;
   cursor: pointer;
-  transform: translateX(-50%);
-}
-.custom-main-card .pinyin-compose-canvas .tone-mark-visual {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.custom-main-card .pinyin-compose-canvas .tone-mark-visual path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 .custom-main-card .pinyin-compose-canvas .know-hao .initial:hover,
 .custom-main-card .pinyin-compose-canvas .know-hao .initial:focus-visible,
@@ -18821,9 +18806,11 @@ body.presentation-open {
 .custom-main-card .pinyin-compose-canvas .know-hao .final-group:has(.final-letter:hover),
 .custom-main-card .pinyin-compose-canvas .know-hao .final-group:has(.final-letter:focus-visible),
 .custom-main-card .pinyin-compose-canvas .know-hao .final-group.is-playing { filter: brightness(1.045); }
-.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a:hover,
-.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a:focus-visible,
-.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a.is-playing { color: #2877bd; text-shadow: 0 2px 0 rgba(95, 145, 191, .16); }
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-hit-area:hover,
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-hit-area:focus-visible,
+.custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-hit-area.is-playing { outline: 2px solid #5e97c9; outline-offset: 3px; border-radius: 50%; }
+.custom-main-card .pinyin-compose-canvas .know-zone-label.tone { min-height: 45px; margin-bottom: 10px; }
+.custom-main-card .pinyin-compose-canvas .know-part.shell.tone { margin-bottom: 7px; }
 .custom-main-card .pinyin-compose-canvas .know-hao .initial.part-active { border-color: #c98f43; border-style: solid; background: #fce9cb; color: #6d4d32; }
 .custom-main-card .pinyin-compose-canvas .know-hao .final-group.part-active { border-color: #9cabb9; border-style: solid; background: #e7edf2; color: #405d70; }
 .custom-main-card .pinyin-compose-canvas .know-hao .initial.part-done { border-color: #ebc88e; background: #fff9ef; color: #7c664e; }
@@ -18858,8 +18845,8 @@ body.presentation-open {
   .custom-main-card .pinyin-compose-canvas .know-hao .final-group { min-height: 148px; border-width: 1.5px; }
   .custom-main-card .pinyin-compose-canvas .know-hao .initial { width: 86px; }
   .custom-main-card .pinyin-compose-canvas .know-hao .final-group { width: 126px; }
-  .custom-main-card .pinyin-compose-canvas .know-tone-group { top: 38px; gap: 3px; }
-  .custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-over-a { top: -0.17em; width: 56px; height: 30px; }
+  .custom-main-card .pinyin-compose-canvas .know-tone-group { top: 38px; gap: 0; }
+  .custom-main-card .pinyin-compose-canvas .pinyin-final-box .tone-hit-area { height: 35%; }
   .custom-main-card .pinyin-compose-canvas .know-side-module .know-zone-label::after { width: 10px; }
   .custom-main-card .pinyin-compose-stage .know-parts-actions { gap: 12px; }
 }
