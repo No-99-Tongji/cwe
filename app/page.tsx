@@ -614,6 +614,22 @@ function resolveAssetSource(src: string) {
   return (assetManifest as Record<string, string>)[src] ?? src;
 }
 
+function warmImageSources(sources: readonly string[], warmed: Set<string>, fetchPriority: "auto" | "high" = "auto") {
+  if (typeof window === "undefined") return;
+
+  sources.forEach((source) => {
+    const resolvedSource = resolveAssetSource(source);
+    const key = `image:${resolvedSource}`;
+    if (warmed.has(key)) return;
+
+    warmed.add(key);
+    const image = new Image();
+    image.decoding = "async";
+    image.setAttribute("fetchpriority", fetchPriority);
+    image.src = resolvedSource;
+  });
+}
+
 function localDayKey(now = new Date()) {
   const offset = now.getTimezoneOffset() * 60_000;
   return new Date(now.getTime() - offset).toISOString().slice(0, 10);
@@ -672,7 +688,7 @@ function AppImage({
   src,
   alt,
   className = "",
-  loading = "lazy",
+  loading = "eager",
   priority = false,
   aspectRatio,
 }: {
@@ -1242,6 +1258,8 @@ const initialExamples: Record<string, InitialExample> = {
   y: { pinyin: "yī", word: "一", meaning: { zh: "一", ko: "일", en: "one" }, image: "/assets/initials/y-one.png" },
   w: { pinyin: "wǔ", word: "五", meaning: { zh: "五", ko: "오", en: "five" }, image: "/assets/initials/w-five.png" },
 };
+
+const initialExampleImageSources = [...new Set(Object.values(initialExamples).map((example) => example.image))];
 
 const initialMnemonicArt: Partial<Record<string, { src: string; alt: string; position: string }>> = {
   p: { src: "/assets/initial-memory/sheet-2.png", alt: "跑步图像提示", position: "33% 17%" },
@@ -3914,6 +3932,8 @@ const simpleFinalMouthImages: Record<string, string> = {
   u: "/assets/finals/mouths/u.png",
   ü: "/assets/finals/mouths/v.png",
 };
+
+const simpleFinalMouthImageSources = Object.values(simpleFinalMouthImages);
 
 const simpleFinalPronunciationHints = {
   a: { en: 'as in "father"', ko: "아" },
@@ -7733,14 +7753,28 @@ export default function Home() {
   }, [lesson, selectedSpellInitial, selectedSpellFinal]);
 
   useEffect(() => {
-    CORE_ASSET_SOURCES.forEach((source) => {
-      const key = `image:${source}`;
-      if (mediaPreloadRef.current.has(key)) return;
-      mediaPreloadRef.current.add(key);
-      const image = new Image();
-      image.decoding = "async";
-      image.src = source;
-    });
+    warmImageSources(CORE_ASSET_SOURCES, mediaPreloadRef.current, "high");
+  }, []);
+
+  useEffect(() => {
+    const sources = [...initialExampleImageSources, ...simpleFinalMouthImageSources];
+    let nextSourceIndex = 0;
+    let timer: number | undefined;
+    let cancelled = false;
+
+    const warmNextBatch = () => {
+      if (cancelled) return;
+      warmImageSources(sources.slice(nextSourceIndex, nextSourceIndex + 2), mediaPreloadRef.current);
+      nextSourceIndex += 2;
+      if (nextSourceIndex < sources.length) timer = window.setTimeout(warmNextBatch, 250);
+    };
+
+    // Keep the first paint responsive, then keep frequently visited lesson art in the browser cache.
+    timer = window.setTimeout(warmNextBatch, 800);
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -7770,13 +7804,7 @@ export default function Home() {
       ...(section === "practice" && practiceLesson === "loanwordListening" ? loanwordItems.map((item) => item.audio) : []),
     ].filter((source): source is string => Boolean(source));
 
-    imageSources.forEach((source) => {
-      const key = `image:${source}`;
-      if (mediaPreloadRef.current.has(key)) return;
-      mediaPreloadRef.current.add(key);
-      const image = new Image();
-      image.src = source;
-    });
+    warmImageSources(imageSources, mediaPreloadRef.current, "high");
     audioSources.forEach((source) => {
       const key = `audio:${source}`;
       if (mediaPreloadRef.current.has(key)) return;
@@ -9056,9 +9084,31 @@ export default function Home() {
     setSelectedSpeakSentenceIndices((items) => ({ ...items, [topic]: index }));
   }
 
+  function preloadLessonImages(nextLesson: LessonKind) {
+    if (nextLesson === "initials") {
+      const selectedIndex = Math.max(0, languagePack.initials.items.indexOf(selectedCard));
+      const nearbyImages = [0, 1, 2].map((offset) => {
+        const initial = languagePack.initials.items[(selectedIndex + offset) % languagePack.initials.items.length];
+        return languagePack.initials.examples[initial]?.image;
+      }).filter((source): source is string => Boolean(source));
+      warmImageSources(nearbyImages, mediaPreloadRef.current, "high");
+      return;
+    }
+
+    if (nextLesson === "spellingSingle") {
+      warmImageSources(simpleFinalMouthImageSources, mediaPreloadRef.current, "high");
+      return;
+    }
+
+    if (nextLesson === "toneIntro") {
+      warmImageSources(["/know/tone-eagle.png", "/know/tone-bird.png"], mediaPreloadRef.current, "high");
+    }
+  }
+
   function chooseLesson(nextLesson: LessonKind) {
     stopToneSequence();
     stopSpeakingRecording();
+    preloadLessonImages(nextLesson);
     setLesson(nextLesson);
     if (nextLesson === "knowIntro") {
       setKnowStep("hello");
