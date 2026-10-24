@@ -15476,6 +15476,85 @@ img.course-image.transparent-asset {
   width: 100%;
 }
 
+/* Keep a complete Beginner question on one normal desktop viewport. */
+.custom-main-card .typing-practice-card {
+  grid-template-rows: auto auto auto auto auto;
+  min-height: 0;
+  gap: 14px;
+}
+
+@media (min-width: 761px) {
+  .custom-main-card .typing-practice-card { min-height: 0; }
+}
+
+.custom-main-card .typing-workspace {
+  min-height: 218px;
+}
+
+.custom-main-card .typing-media-rail,
+.custom-main-card .typing-response-panel {
+  align-content: center;
+}
+
+.custom-main-card .typing-stage-progress button:disabled,
+.custom-main-card .typing-icon-action:disabled {
+  cursor: not-allowed;
+  opacity: .42;
+  box-shadow: none;
+}
+
+.custom-main-card .typing-syllable-choice button.active {
+  border-width: 2px;
+  box-shadow: inset 0 0 0 1px rgba(20, 125, 175, .18), 0 2px 0 #a8d5e9;
+}
+
+/* A hidden UNO card is always the supplied CWE PINYIN card back. */
+.custom-main-card .uno-draw-pile {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.custom-main-card .uno-draw-pile > .uno-card-back-only {
+  width: 116px;
+  height: 162px;
+  transform: none;
+}
+
+.custom-main-card .uno-draw-pile small {
+  z-index: 1;
+  bottom: -28px;
+  color: #526f86;
+}
+
+.custom-main-card .uno-draw-pile i {
+  z-index: 2;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #3e5d76;
+  box-shadow: 0 2px 5px rgba(47, 76, 98, .2);
+}
+
+.custom-main-card .uno-rules-demo > .uno-card-back-only {
+  width: 75px;
+  height: 103px;
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 #d1dfeb;
+  transform: none;
+}
+
+.custom-main-card .uno-demo-hand .uno-card-back-only.compact {
+  margin-left: -13px;
+  border: 3px solid #f4f7fb;
+  transform: rotate(-8deg);
+}
+
+.custom-main-card .uno-demo-hand .uno-card-back-only.compact:first-child { margin-left: 0; }
+
 @media (max-width: 760px) {
   .custom-main-card .typing-practice-card {
     min-height: 0;

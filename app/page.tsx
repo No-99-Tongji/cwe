@@ -2134,7 +2134,7 @@ function typingExercise(
 // Typing draws only from the same beginner vocabulary and sentences used in lessons.
 const learnedVocabulary: TypingExercise[] = [
   typingExercise("word-swimming", "游泳", "🏊", "word", localized("swimming", "수영", "swimming"), [{ hanzi: "游", base: "you", tone: 2 }, { hanzi: "泳", base: "yong", tone: 3 }]),
-  typingExercise("word-apple", "苹果", "🍎", "word", localized("apple", "사과", "apple"), [{ hanzi: "苹", base: "ping", tone: 2 }, { hanzi: "果", base: "guo", tone: 3 }]),
+  typingExercise("word-apple", "苹果", "🍎", "word", localized("apple", "사과", "apple"), [{ hanzi: "苹", base: "ping", tone: 1 }, { hanzi: "果", base: "guo", tone: 3 }]),
   typingExercise("word-dad", "爸爸", "👨", "word", localized("dad", "아빠", "dad"), [{ hanzi: "爸", base: "ba", tone: 4 }, { hanzi: "爸", base: "ba", tone: 5 }]),
   typingExercise("word-chinese-person", "中国人", "🌏", "word", localized("Chinese person", "중국 사람", "Chinese person"), [{ hanzi: "中", base: "zhong", tone: 1 }, { hanzi: "国", base: "guo", tone: 2 }, { hanzi: "人", base: "ren", tone: 2 }]),
   typingExercise("word-like", "喜欢", "❤️", "word", localized("to like", "좋아하다", "to like"), [{ hanzi: "喜", base: "xi", tone: 3 }, { hanzi: "欢", base: "huan", tone: 5 }]),
@@ -3849,6 +3849,12 @@ const finalAudioAliases: Record<string, string> = {
   vn: "yun",
 };
 
+// Teaching-final recordings are distinct from zero-initial spelling forms.
+// `ie` therefore resolves to its own human recording, never `ye`.
+const directFinalAudioKeys: Partial<Record<string, string>> = {
+  ie: "ie",
+};
+
 const finalAudioIds = new Set([...Object.values(finalCategoryData).flat(), "v", "ve", "van", "vn"]);
 
 function pinyinAudioKey(value: string) {
@@ -3872,7 +3878,7 @@ function pinyinRecordingPath(value: string) {
 function finalRecordingPath(value: string) {
   const { plain, tone } = pinyinAudioKey(value);
   if (!finalAudioIds.has(plain)) return pinyinRecordingPath(value);
-  const manifestKey = finalAudioAliases[plain] ?? plain;
+  const manifestKey = directFinalAudioKeys[plain] ?? finalAudioAliases[plain] ?? plain;
   const key = `${manifestKey}${tone ? `-${tone}` : ""}`;
   const fallback = pinyinAudioManifest[key] ?? `/audio/pinyin/${plain}${tone ? `-${tone}` : ""}.mp3`;
   return getPinyinAudioUrl(`pinyin:${key}`, fallback);
@@ -6064,6 +6070,32 @@ const unoCopy: Record<UiLocale, Record<string, string | string[]>> = {
 };
 
 function unoColorForTone(tone: UnoTone): UnoColor { return unoColors[tone]; }
+const LEGAL_PINYIN_SYLLABLES = new Set(FULL_VALID_SINGLE_SYLLABLES.map((entry) => entry.syllable.normalize("NFC")));
+
+function unoActiveTone(top: PinyinUnoCard | undefined, selectedColor?: UnoColor): UnoTone {
+  if (top?.tone) return top.tone;
+  return ([1, 2, 3, 4] as UnoTone[]).find((tone) => unoColorForTone(tone) === selectedColor) ?? 1;
+}
+
+function pinyinUnoCard(baseSyllable: string, tone: UnoTone): PinyinUnoCard {
+  const normalized = baseSyllable.normalize("NFC");
+  if (!LEGAL_PINYIN_SYLLABLES.has(normalized)) {
+    throw new Error(`Illegal Pinyin UNO syllable: ${baseSyllable}`);
+  }
+  return {
+    id: `uno-${normalized}-${tone}-${crypto.randomUUID()}`,
+    type: "pinyin",
+    tone,
+    color: unoColorForTone(tone),
+    baseSyllable: normalized,
+    pinyin: applyToneMark(normalized, tone).normalize("NFC"),
+  };
+}
+
+function unoCardColor(card: PinyinUnoCard): UnoColor | "wild" {
+  return card.type === "pinyin" && card.tone ? unoColorForTone(card.tone) : card.color ?? "wild";
+}
+
 function unoCardLabel(card: PinyinUnoCard, copy: Record<string, string | string[]>) {
   if (card.type === "pinyin") return card.pinyin ?? "";
   return copy[card.type === "draw2" ? "drawTwo" : card.type === "wild4" ? "wildFour" : card.type] as string;
@@ -6075,7 +6107,7 @@ function unoDeckForDifficulty(difficulty: PinyinUnoDifficulty) {
     return entry.final.length <= 2 && !["zh", "ch", "sh"].includes(entry.initial);
   });
   const bases = shuffleBeatItems([...new Set(allowed.map((entry) => entry.syllable))]).slice(0, difficulty === "beginner" ? 10 : difficulty === "intermediate" ? 12 : 15);
-  const pinyinCards = bases.flatMap((base) => ([1, 2, 3, 4] as UnoTone[]).map((tone) => ({ id: `uno-${base}-${tone}-${crypto.randomUUID()}`, type: "pinyin" as const, tone, color: unoColorForTone(tone), baseSyllable: base, pinyin: applyToneMark(base, tone).normalize("NFC") })));
+  const pinyinCards = bases.flatMap((base) => ([1, 2, 3, 4] as UnoTone[]).map((tone) => pinyinUnoCard(base, tone)));
   const actionCards = ([1, 2, 3, 4] as UnoTone[]).flatMap((tone) => (["skip", "reverse", "draw2"] as const).map((type) => ({ id: `uno-${type}-${tone}-${crypto.randomUUID()}`, type, tone, color: unoColorForTone(tone) })));
   const wildCards = Array.from({ length: 4 }, (_, index) => ({ id: `uno-wild-${index}-${crypto.randomUUID()}`, type: "wild" as const })).concat(Array.from({ length: 4 }, (_, index) => ({ id: `uno-wild4-${index}-${crypto.randomUUID()}`, type: "wild4" as const })));
   return shuffleBeatItems([...pinyinCards, ...actionCards, ...wildCards]);
@@ -6093,8 +6125,9 @@ function unoTake(deck: PinyinUnoCard[], discard: PinyinUnoCard[], count: number)
 function unoNext(player: number, direction: 1 | -1, total: number, steps = 1) { return (player + direction * steps + total * 4) % total; }
 
 function PinyinUnoCardView({ card, copy, selected, legal, hidden, onClick }: { card: PinyinUnoCard; copy: Record<string, string | string[]>; selected?: boolean; legal?: boolean; hidden?: boolean; onClick?: () => void }) {
-  const color = card.color ?? "wild";
-  return <button className={`uno-card uno-card-${color} ${selected ? "selected" : ""} ${legal === false ? "illegal" : ""} ${hidden ? "hidden" : ""}`} disabled={!onClick || legal === false} onClick={onClick} aria-label={hidden ? "card" : unoCardLabel(card, copy)}><span className="uno-card-corner">{card.tone ?? "★"}</span>{hidden ? <span className="uno-card-back">UNO</span> : <span className="uno-card-face">{card.type === "pinyin" ? <SafePinyinText text={card.pinyin ?? ""} maxFontSize={48} minFontSize={18} /> : unoCardLabel(card, copy)}</span>}<span className="uno-card-corner bottom">{card.tone ?? "★"}</span></button>;
+  if (hidden) return <PinyinUnoCardBack />;
+  const color = unoCardColor(card);
+  return <button className={`uno-card uno-card-${color} ${selected ? "selected" : ""} ${legal === false ? "illegal" : ""}`} disabled={!onClick || legal === false} onClick={onClick} aria-label={unoCardLabel(card, copy)}><span className="uno-card-corner">{card.tone ?? "★"}</span><span className="uno-card-face">{card.type === "pinyin" ? <SafePinyinText text={card.pinyin ?? ""} maxFontSize={48} minFontSize={18} /> : unoCardLabel(card, copy)}</span><span className="uno-card-corner bottom">{card.tone ?? "★"}</span></button>;
 }
 
 function PinyinUnoCardBack({ compact = false }: { compact?: boolean }) {
@@ -6144,6 +6177,7 @@ function PinyinUnoOnlineRoom({ copy, online, difficulty, playerCount, publicPres
   const top = snapshot?.room.public_state.top_card as PinyinUnoCard | undefined;
   const currentPlayerId = snapshot?.room.public_state.current_player_id;
   const currentColor = snapshot?.room.public_state.current_color ?? top?.color ?? "blue";
+  const activeTone = unoActiveTone(top, currentColor);
   const isMyTurn = Boolean(snapshot && snapshot.room.status === "playing" && snapshot.self.player_id === currentPlayerId);
   const myHand = (snapshot?.self.hand ?? []) as PinyinUnoCard[];
   const selected = myHand.find((card) => card.id === selectedId) ?? null;
@@ -6171,8 +6205,8 @@ function PinyinUnoOnlineRoom({ copy, online, difficulty, playerCount, publicPres
   };
   const isLegal = (card: PinyinUnoCard) => {
     if (card.type === "wild") return true;
-    if (card.type === "wild4") return !myHand.some((item) => item.type === "pinyin" && item.color === currentColor);
-    if (card.color === currentColor) return true;
+    if (card.type === "wild4") return !myHand.some((item) => item.type === "pinyin" && item.tone === activeTone);
+    if (card.tone === activeTone) return true;
     if (card.type !== "pinyin" && top?.type === card.type) return true;
     return card.type === "pinyin" && top?.type === "pinyin" && card.baseSyllable === top.baseSyllable;
   };
@@ -6223,8 +6257,8 @@ function PinyinUnoOnlineRoom({ copy, online, difficulty, playerCount, publicPres
 
   return <div className="uno-play uno-online-play">
     <div className="uno-opponents">{snapshot.players.map((player) => <PinyinUnoOnlinePlayerSummary key={player.id} player={player} current={player.id === currentPlayerId} hostLabel={online.host} />)}</div>
-    <div className="uno-status"><strong>{isMyTurn ? online.onlineTurn : online.waitingTurn}</strong><span>{publicPresentationMode ? online.publicScreen : copy.choose}</span><i className={`uno-tone ${currentColor}`}>{copy.currentTone} · {top?.tone ?? "★"}</i></div>
-    <div className="uno-table"><button className="uno-draw-pile" disabled={!isMyTurn || loading} onClick={() => request(() => unoRoomService.drawCard(sessionToken, snapshot.room.public_state.version))}><b>UNO</b><small>{copy.draw}</small></button>{top && <div className="uno-discard"><PinyinUnoCardView card={top} copy={copy} /><small>{copy.discard}</small></div>}{wildCardId && <div className="uno-wild-picker"><strong>{copy.chooseTone}</strong>{([1, 2, 3, 4] as UnoTone[]).map((tone) => <button className={unoColorForTone(tone)} key={tone} onClick={() => { const card = myHand.find((item) => item.id === wildCardId); if (card) playCard(card, unoColorForTone(tone)); }}>{tone}</button>)}</div>}</div>
+    <div className="uno-status"><strong>{isMyTurn ? online.onlineTurn : online.waitingTurn}</strong><span>{publicPresentationMode ? online.publicScreen : copy.choose}</span><i className={`uno-tone ${unoColorForTone(activeTone)}`}>{copy.currentTone} · {activeTone}</i></div>
+    <div className="uno-table"><button className="uno-draw-pile" disabled={!isMyTurn || loading} onClick={() => request(() => unoRoomService.drawCard(sessionToken, snapshot.room.public_state.version))}><PinyinUnoCardBack /><small>{copy.draw}</small></button>{top && <div className="uno-discard"><PinyinUnoCardView card={top} copy={copy} /><small>{copy.discard}</small></div>}{wildCardId && <div className="uno-wild-picker"><strong>{copy.chooseTone}</strong>{([1, 2, 3, 4] as UnoTone[]).map((tone) => <button className={unoColorForTone(tone)} key={tone} onClick={() => { const card = myHand.find((item) => item.id === wildCardId); if (card) playCard(card, unoColorForTone(tone)); }}>{tone}</button>)}</div>}</div>
     {!publicPresentationMode && selected && isMyTurn && <div className="uno-read-panel"><strong>{selected.type === "pinyin" ? <SafePinyinText text={selected.pinyin ?? ""} maxFontSize={52} minFontSize={24} /> : unoCardLabel(selected, copy)}</strong>{selected.type === "pinyin" && <button onClick={() => onPlayAudio(selected.pinyin ?? "")}>🔊 {copy.listen}</button>}<button className="uno-start" disabled={loading} onClick={() => playCard(selected)}>{copy.play}</button></div>}
     {!publicPresentationMode && <div className="uno-hand" aria-label={online.online}>{myHand.map((card) => <PinyinUnoCardView key={card.id} card={card} copy={copy} selected={selectedId === card.id} legal={isMyTurn ? isLegal(card) : undefined} onClick={isMyTurn && isLegal(card) ? () => setSelectedId(card.id) : undefined} />)}</div>}
     <footer className="uno-online-footer"><button onClick={() => request(() => unoRoomService.viewRoom(sessionToken))}>{online.refresh}</button><button onClick={leaveRoom}>{online.leave}</button></footer>{error && <p className="uno-online-error" role="alert">{error}</p>}
@@ -6236,7 +6270,7 @@ function PinyinUnoRulesModal({ copy, onClose, onStart }: { copy: Record<string, 
   useEffect(() => { const timer = window.setInterval(() => setStep((value) => (value + 1) % 7), 720); return () => window.clearInterval(timer); }, []);
   const titles = copy.stepTitles as string[];
   const details = copy.stepDetails as string[];
-  return <div className="game-rules-overlay" role="dialog" aria-modal="true"><section className="game-rules-card game-rules-standard uno-rules-card"><header className="game-rules-header"><div><h3>{copy.title}</h3><p>{copy.subtitle}</p></div><button className="game-rules-close" onClick={onClose} aria-label={copy.close as string}>×</button></header><main className="game-rules-main"><section className="game-rules-steps">{titles.map((title, index) => <article className={`game-rules-step ${step === index + 1 ? "active" : ""}`} key={title}><i>{index + 1}</i><span><strong>{title}</strong><small>{details[index]}</small></span></article>)}</section><section className="game-rules-preview uno-rules-preview"><div className="game-rules-preview-heading"><h4>{copy.demo}</h4><button onClick={() => setStep(0)}>↻</button></div><div className={`uno-rules-demo phase-${step}`}><div className="uno-demo-deck">UNO</div><div className="uno-demo-hand"><i /><i /><i /><i /><i /><i /><i /></div><PinyinUnoCardView card={{ id: "demo", type: step >= 4 ? "wild" : "pinyin", tone: 3, color: "yellow", baseSyllable: "ma", pinyin: "mǎ" }} copy={copy} /><strong>{step === 6 ? `🏆 ${copy.winner}` : step === 5 ? copy.uno : step === 4 ? copy.wild : step === 3 ? copy.drawTwo : step === 2 ? copy.play : step === 1 ? copy.dealing : copy.shuffle}</strong></div></section></main><footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{copy.start}</button><button className="game-rules-cancel" onClick={onClose}>{copy.close}</button></footer></section></div>;
+  return <div className="game-rules-overlay" role="dialog" aria-modal="true"><section className="game-rules-card game-rules-standard uno-rules-card"><header className="game-rules-header"><div><h3>{copy.title}</h3><p>{copy.subtitle}</p></div><button className="game-rules-close" onClick={onClose} aria-label={copy.close as string}>×</button></header><main className="game-rules-main"><section className="game-rules-steps">{titles.map((title, index) => <article className={`game-rules-step ${step === index + 1 ? "active" : ""}`} key={title}><i>{index + 1}</i><span><strong>{title}</strong><small>{details[index]}</small></span></article>)}</section><section className="game-rules-preview uno-rules-preview"><div className="game-rules-preview-heading"><h4>{copy.demo}</h4><button onClick={() => setStep(0)}>↻</button></div><div className={`uno-rules-demo phase-${step}`}><PinyinUnoCardBack /><div className="uno-demo-hand">{Array.from({ length: 7 }, (_, index) => <PinyinUnoCardBack compact key={index} />)}</div><PinyinUnoCardView card={{ id: "demo", type: step >= 4 ? "wild" : "pinyin", tone: 3, color: "yellow", baseSyllable: "ma", pinyin: "mǎ" }} copy={copy} /><strong>{step === 6 ? `🏆 ${copy.winner}` : step === 5 ? copy.uno : step === 4 ? copy.wild : step === 3 ? copy.drawTwo : step === 2 ? copy.play : step === 1 ? copy.dealing : copy.shuffle}</strong></div></section></main><footer className="game-rules-footer"><button className="game-rules-start" onClick={onStart}>{copy.start}</button><button className="game-rules-cancel" onClick={onClose}>{copy.close}</button></footer></section></div>;
 }
 
 function PinyinUno({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete, publicPresentationMode }: { uiLocale: UiLocale; onExit: () => void; onPlayAudio: (value: string) => void; onCorrect: (id: string) => void; onComplete: (result: { winner: number; readCount: number }) => void; publicPresentationMode: boolean }) {
@@ -6264,6 +6298,7 @@ function PinyinUno({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete, publi
   const [handVisible, setHandVisible] = useState(false);
   const total = playerCount;
   const top = discard.at(-1);
+  const activeTone = unoActiveTone(top, currentColor);
   const hand = hands[currentPlayer] ?? [];
   const isAi = mode === "solo" && currentPlayer > 0;
   const canRevealHand = !publicPresentationMode && (mode === "solo" ? currentPlayer === 0 : handVisible);
@@ -6272,8 +6307,8 @@ function PinyinUno({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete, publi
 
   const isLegal = (card: PinyinUnoCard, sourceHand = hand) => {
     if (card.type === "wild") return true;
-    if (card.type === "wild4") return !sourceHand.some((item) => item.type === "pinyin" && item.color === currentColor);
-    if (card.color === currentColor) return true;
+    if (card.type === "wild4") return !sourceHand.some((item) => item.type === "pinyin" && item.tone === activeTone);
+    if (card.tone === activeTone) return true;
     if (card.type !== "pinyin" && top?.type === card.type) return true;
     return card.type === "pinyin" && top?.type === "pinyin" && card.baseSyllable === top.baseSyllable;
   };
@@ -6291,7 +6326,7 @@ function PinyinUno({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete, publi
       const localDeck = [...nextDeck];
       const dealt = Array.from({ length: total }, () => Array.from({ length: 7 }, () => localDeck.shift()!));
       const initial = localDeck.splice(Math.max(0, localDeck.findIndex((card) => card.type === "pinyin")), 1)[0] ?? localDeck.shift()!;
-      setHands(dealt); setDeck(localDeck); setDiscard([initial]); setCurrentColor(initial.color ?? "blue"); setPhase("dealing");
+      setHands(dealt); setDeck(localDeck); setDiscard([initial]); setCurrentColor(unoColorForTone(initial.tone ?? 1)); setPhase("dealing");
       window.setTimeout(() => setPhase(mode === "classroom" ? "handoff" : "playing"), 1280);
     }, 520);
   };
@@ -6378,10 +6413,10 @@ function PinyinUno({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete, publi
       </div>}
       {(phase === "shuffling" || phase === "dealing") && <div className={`uno-dealing ${phase}`}><PinyinUnoCardBack /><strong>{phase === "shuffling" ? copy.shuffle : copy.dealing}</strong><div className="uno-deal-targets">{Array.from({ length: total }, (_, index) => <span key={index}>{playerTitle(index)} · 7</span>)}</div><button onClick={() => setPhase(mode === "classroom" ? "handoff" : "playing")}>{copy.skipAnimation}</button></div>}
       {isBoardPhase && top && <div className="uno-play">
-        <div className="uno-opponents">{Array.from({ length: total }, (_, index) => <div className={index === currentPlayer ? "current" : ""} key={index}><b>{playerTitle(index)}</b><span>🂠 × {hands[index]?.length ?? 0}</span></div>)}</div>
-        <div className="uno-status"><strong>{isAi ? `${playerTitle(currentPlayer)} · AI` : playerTitle(currentPlayer)}</strong><span>{phase === "handoff" ? privacy.handoff : phase === "unoWindow" ? copy.unoHint : isAi ? "…" : copy.choose}</span><i className={`uno-tone ${currentColor}`}>{copy.currentTone} · {top.tone ?? "★"}</i><i className={direction === 1 ? "forward" : "reverse"}>{copy.direction} {direction === 1 ? "→" : "←"}</i></div>
+        <div className="uno-opponents">{Array.from({ length: total }, (_, index) => <div className={index === currentPlayer ? "current" : ""} key={index}><b>{playerTitle(index)}</b><span className="uno-private-hand-count"><PinyinUnoCardBack compact /><em>× {hands[index]?.length ?? 0}</em></span></div>)}</div>
+        <div className="uno-status"><strong>{isAi ? `${playerTitle(currentPlayer)} · AI` : playerTitle(currentPlayer)}</strong><span>{phase === "handoff" ? privacy.handoff : phase === "unoWindow" ? copy.unoHint : isAi ? "…" : copy.choose}</span><i className={`uno-tone ${unoColorForTone(activeTone)}`}>{copy.currentTone} · {activeTone}</i><i className={direction === 1 ? "forward" : "reverse"}>{copy.direction} {direction === 1 ? "→" : "←"}</i></div>
         {phase === "handoff" && <div className="uno-handoff"><strong>{privacy.handoff} {playerTitle(currentPlayer)}</strong><span>{publicPresentationMode ? privacy.publicNotice : privacy.privateNotice}</span>{!publicPresentationMode && <button className="uno-start" onClick={() => { setHandVisible(true); setPhase("playing"); }}>{privacy.viewHand}</button>}</div>}
-        <div className="uno-table"><button className="uno-draw-pile" disabled={!humanCanAct} onClick={drawOne}><b>UNO</b><small>{copy.draw}</small><i>{deck.length}</i></button><div className="uno-discard"><PinyinUnoCardView card={top} copy={copy} /><small>{copy.discard}</small></div>{phase === "choosingWild" && <div className="uno-wild-picker"><strong>{copy.chooseTone}</strong>{([1, 2, 3, 4] as UnoTone[]).map((tone) => <button className={unoColorForTone(tone)} key={tone} onClick={() => { const card = pendingWild; setPendingWild(null); setPhase("playing"); if (card) playCard(card, unoColorForTone(tone)); }}>{tone}</button>)}</div>}</div>
+        <div className="uno-table"><button className="uno-draw-pile" disabled={!humanCanAct} onClick={drawOne}><PinyinUnoCardBack /><small>{copy.draw}</small><i>{deck.length}</i></button><div className="uno-discard"><PinyinUnoCardView card={top} copy={copy} /><small>{copy.discard}</small></div>{phase === "choosingWild" && <div className="uno-wild-picker"><strong>{copy.chooseTone}</strong>{([1, 2, 3, 4] as UnoTone[]).map((tone) => <button className={unoColorForTone(tone)} key={tone} onClick={() => { const card = pendingWild; setPendingWild(null); setPhase("playing"); if (card) playCard(card, unoColorForTone(tone)); }}>{tone}</button>)}</div>}</div>
         {phase === "unoWindow" && canRevealHand && <button className="uno-call" onClick={() => resolveUno(true)}>{copy.uno}</button>}
         {canRevealHand && selected && phase === "playing" && <div className="uno-read-panel"><strong>{selected.type === "pinyin" ? <SafePinyinText text={selected.pinyin ?? ""} maxFontSize={52} minFontSize={24} /> : unoCardLabel(selected, copy)}</strong><span>{copy.readFirst}</span>{selected.type === "pinyin" && <button onClick={() => onPlayAudio(selected.pinyin ?? "")}>🔊 {copy.listen}</button>}<button className="uno-start" onClick={() => playCard(selected)}>{copy.play}</button></div>}
         {canRevealHand && drawnCardId && <div className="uno-drawn-panel"><span>{copy.draw}</span><button className="uno-start" onClick={() => { const card = hand.find((item) => item.id === drawnCardId); if (card) playCard(card); }}>{copy.playNow}</button><button onClick={advanceToNextPlayer}>{copy.endTurn}</button></div>}
@@ -8527,6 +8562,8 @@ export default function Home() {
   const typingExercises = typingPracticeType === "word" ? typingRound.words : typingRound.sentences;
   const typingExerciseIndex = typingPracticeType === "word" ? typingWordIndex : typingSentenceIndex;
   const typingExercise = typingExercises[typingExerciseIndex % typingExercises.length] ?? typingPool[0];
+  const typingBeginnerComplete = typingMode !== "beginner" || typingExercise.syllables.every((_, index) => Number.isInteger(typingToneSelections[typingExercise.id]?.[index]));
+  const typingWordsComplete = typingWordIndex >= typingRound.words.length - 1 && typingResult === "correct";
 
   function resetTypingAttempt(mode = typingMode) {
     setTypingInput("");
@@ -8537,8 +8574,14 @@ export default function Home() {
   }
 
   function nextTypingExercise() {
+    if (typingResult !== "correct") return;
     if (typingPracticeType === "word") {
-      setTypingWordIndex((index) => (index + 1) % typingRound.words.length);
+      if (typingWordIndex + 1 < typingRound.words.length) {
+        setTypingWordIndex((index) => index + 1);
+      } else {
+        setTypingPracticeType("sentence");
+        setTypingSentenceIndex(0);
+      }
     } else {
       setTypingSentenceIndex((index) => (index + 1) % typingRound.sentences.length);
     }
@@ -8546,6 +8589,7 @@ export default function Home() {
   }
 
   function chooseTypingPracticeType(type: TypingPracticeType) {
+    if (type === "sentence" && !typingWordsComplete) return;
     setTypingPracticeType(type);
     resetTypingAttempt();
   }
@@ -8604,6 +8648,7 @@ export default function Home() {
   }
 
   function submitTypingExercise() {
+    if (typingMode === "beginner" && !typingBeginnerComplete) return;
     const correct = typingMode === "beginner"
       ? typingExercise.syllables.every((syllable, index) => typingToneSelections[typingExercise.id]?.[index] === syllable.tone)
       : normalizeTypingInput(typingInput) === typingNumericAnswer(typingExercise);
@@ -9558,7 +9603,7 @@ export default function Home() {
             <div className="typing-stage-progress" aria-label={runtimeCopy.practiceProgress}>
               <button className={isWordStage ? "active" : ""} onClick={() => chooseTypingPracticeType("word")} aria-pressed={isWordStage}>{stageLabels.words} {wordProgress}/{typingRound.words.length}</button>
               <i>→</i>
-              <button className={!isWordStage ? "active" : ""} onClick={() => chooseTypingPracticeType("sentence")} aria-pressed={!isWordStage}>{stageLabels.sentences} {sentenceProgress}/{typingRound.sentences.length}</button>
+              <button className={!isWordStage ? "active" : ""} onClick={() => chooseTypingPracticeType("sentence")} aria-pressed={!isWordStage} disabled={isWordStage && !typingWordsComplete}>{stageLabels.sentences} {sentenceProgress}/{typingRound.sentences.length}</button>
             </div>
             <div className={`typing-workspace ${typingMode === "advanced" ? "advanced" : ""}`}>
               <aside className="typing-media-rail">
@@ -9640,8 +9685,8 @@ export default function Home() {
             </div>
 
             <div className="typing-action-row">
-              <button className="typing-icon-action" onClick={submitTypingExercise} aria-label={t.checkAnswer} title={t.checkAnswer}>✓</button>
-              <CartoonArrowButton direction="next" label={ui.next} onClick={nextTypingExercise} disabled={!showResult} className="typing-next-action" />
+              <button className="typing-icon-action" onClick={submitTypingExercise} disabled={!typingBeginnerComplete} aria-label={t.checkAnswer} title={t.checkAnswer}>✓</button>
+              <CartoonArrowButton direction="next" label={ui.next} onClick={nextTypingExercise} disabled={!isCorrect} className="typing-next-action" />
             </div>
             <div className={`typing-result-bar ${showResult ? (isCorrect ? "correct" : "wrong") : ""}`} aria-live="polite">
               {showResult && <>
