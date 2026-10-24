@@ -1597,6 +1597,14 @@ function ruleExampleSpeech(example: string): string {
   return sound === "nǐ hǎo" || sound === "ní hǎo" ? "你好" : sound;
 }
 
+function ruleExampleAudio(example: string): string | undefined {
+  const source = example.includes("→") ? example.split("→")[0]?.trim() : undefined;
+  if (source === "ie") return finalRecordingPath(source);
+
+  const speech = ruleExampleSpeech(example);
+  return manualRecordingPath(speech) ?? pinyinRecordingPath(ruleExampleSound(example));
+}
+
 function speakingItem(
   word: string,
   pinyin: string,
@@ -11156,7 +11164,7 @@ export default function Home() {
                     key={example}
                     data-pinyin-zoom={ruleExampleSound(example)}
                     data-pinyin-speech={ruleExampleSpeech(example)}
-                    data-pinyin-audio={manualRecordingPath(ruleExampleSpeech(example))}
+                    data-pinyin-audio={ruleExampleAudio(example)}
                     data-pinyin-interaction="play"
                   >
                     {example}
