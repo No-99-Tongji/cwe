@@ -12822,6 +12822,8 @@ img.course-image.transparent-asset {
   text-wrap: balance;
 }
 .custom-main-card .uno-card-face--action { font-family: inherit; }
+.custom-main-card .uno-card-face--wild,
+.custom-main-card .uno-card-face--wild4 { inset: 24% 22%; }
 .student-uno-card-face--action { font-size: clamp(13px, 2.2vw, 20px); line-height: 1.18; word-break: keep-all; overflow-wrap: normal; hyphens: none; }
 .custom-main-card .uno-card-corner,
 .student-uno-card-corner { z-index: 2; }

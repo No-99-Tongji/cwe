@@ -6243,7 +6243,7 @@ function PinyinUnoCardView({ card, copy, selected, legal, hidden, onClick }: { c
   const color = unoCardColor(card);
   const label = unoCardLabel(card, copy);
   const faceKind = card.type === "pinyin" ? "pinyin" : "action";
-  const actionMaxSize = card.type === "wild" ? 28 : card.type === "wild4" ? 24 : 30;
+  const actionMaxSize = card.type === "wild" ? 24 : card.type === "wild4" ? 20 : 30;
   return <button className={`uno-card uno-card-${color} ${selected ? "selected" : ""} ${legal === false ? "illegal" : ""}`} disabled={!onClick || legal === false} onClick={onClick} aria-label={label}>
     <span className="uno-card-corner">{card.tone ?? "★"}</span>
     <span className={`uno-card-face uno-card-face--${faceKind} uno-card-face--${card.type}`}>
