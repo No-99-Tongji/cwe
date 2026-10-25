@@ -56,19 +56,19 @@ const uiTextOverrides: Record<"ja" | "es" | "fr", Record<string, string>> = {
   ja: {
     "Previous": "前へ", "Next": "次へ", "Progress": "進捗", "Present": "授業表示", "Exit presentation": "表示を終了", "Zoom in": "拡大", "Zoom out": "縮小", "Presentation controls": "授業表示コントロール",
     "Vocabulary": "語彙", "Pattern": "文型", "Say it": "話してみよう", "Speak Out": "話してみよう", "Everyday topics": "日常のテーマ", "View all": "すべて見る", "Single card": "カード表示", "Back to topics": "テーマへ戻る", "Completed": "完了", "Mark complete": "完了にする", "My recording": "自分の録音", "Stop recording": "録音を停止", "Hear word": "単語を聞く", "Hear sentence": "文を聞く", "Say word": "単語を言う", "Say sentence": "文を言う", "Pronunciation score": "発音スコア", "Clarity": "明瞭さ", "Tones": "声調", "Fluency": "流暢さ",
-    "Listen": "聞く", "Choose an answer": "答えを選ぶ", "Next": "次へ", "Focus sounds": "注目する音", "Meaning": "意味", "Practice phrase": "練習文", "Type pinyin": "ピンインを入力", "Hint": "ヒント", "Game in progress": "ゲーム準備中", "Choose a game to begin.": "ゲームを選んで始めましょう。", "Read each highlighted pinyin tile on the beat.": "ハイライトされたピンインを拍に合わせて読みます。", "Read the pinyin and take turns avoiding hidden poison.": "ピンインを読み、交代で隠された毒薬を避けます。", "Pinyin Road Trip": "ピンイン・ロードレース", "Listen or look, choose the correct lane, and race to the finish.": "聞くか見て正しいレーンを選び、ゴールを目指します。",
+    "Listen": "聞く", "Choose an answer": "答えを選ぶ", "Next": "次へ", "Focus sounds": "注目する音", "Meaning": "意味", "Practice phrase": "練習文", "Type pinyin": "ピンインを入力", "Hint": "ヒント", "Game in progress": "ゲーム準備中", "Choose a game to begin.": "ゲームを選んで始めましょう。", "Read each highlighted pinyin tile on the beat.": "ハイライトされたピンインを拍に合わせて読みます。", "Read the pinyin and take turns avoiding hidden poison.": "ピンインを読み、交代で隠された毒薬を避けます。", "Pinyin Road Trip": "ピンイン・ロードレース", "Follow the car, read the pinyin where it stops, and race to the finish.": "車を追い、止まったマスのピンインを読んでゴールを目指します。",
     "Kids": "子ども", "Adults": "大人", "Level Challenge": "レベルチャレンジ", "All 12": "12語すべて", "Easy": "初級", "Medium": "中級", "Hard": "上級", "Listen, then choose the pinyin": "聞いてからピンインを選びます", "Play audio": "音声を再生", "Pause audio": "音声を一時停止", "Listen again": "もう一度聞く", "Playing": "再生中", "Shuffle again": "もう一度シャッフル", "Question": "問題", "Correct": "正解", "You found it! Now read it aloud": "見つけました。声に出して読みましょう", "Listen again and take another look": "もう一度聞いて選び直しましょう", "Hear the Mandarin name and repeat": "標準発音を聞いて繰り返しましょう", "Answer": "答え",
   },
   es: {
     "Previous": "Anterior", "Next": "Siguiente", "Progress": "Progreso", "Present": "Presentar", "Exit presentation": "Salir de la presentación", "Zoom in": "Acercar", "Zoom out": "Alejar", "Presentation controls": "Controles de presentación",
     "Vocabulary": "Vocabulario", "Pattern": "Estructura", "Say it": "Dilo", "Speak Out": "Habla", "Everyday topics": "Temas cotidianos", "View all": "Ver todo", "Single card": "Tarjeta individual", "Back to topics": "Volver a los temas", "Completed": "Completado", "Mark complete": "Marcar como completado", "My recording": "Mi grabación", "Stop recording": "Detener grabación", "Hear word": "Escuchar palabra", "Hear sentence": "Escuchar frase", "Say word": "Decir palabra", "Say sentence": "Decir frase", "Pronunciation score": "Puntuación de pronunciación", "Clarity": "Claridad", "Tones": "Tonos", "Fluency": "Fluidez",
-    "Listen": "Escuchar", "Choose an answer": "Elegir una respuesta", "Focus sounds": "Sonidos clave", "Meaning": "Significado", "Practice phrase": "Frase de práctica", "Type pinyin": "Escribir pinyin", "Hint": "Pista", "Game in progress": "Juego en preparación", "Choose a game to begin.": "Elige un juego para empezar.", "Read each highlighted pinyin tile on the beat.": "Lee cada ficha de pinyin resaltada al ritmo.", "Read the pinyin and take turns avoiding hidden poison.": "Lee el pinyin y evita por turnos el veneno oculto.", "Pinyin Road Trip": "Carrera de pinyin", "Listen or look, choose the correct lane, and race to the finish.": "Escucha o mira, elige el carril correcto y corre hasta la meta.",
+    "Listen": "Escuchar", "Choose an answer": "Elegir una respuesta", "Focus sounds": "Sonidos clave", "Meaning": "Significado", "Practice phrase": "Frase de práctica", "Type pinyin": "Escribir pinyin", "Hint": "Pista", "Game in progress": "Juego en preparación", "Choose a game to begin.": "Elige un juego para empezar.", "Read each highlighted pinyin tile on the beat.": "Lee cada ficha de pinyin resaltada al ritmo.", "Read the pinyin and take turns avoiding hidden poison.": "Lee el pinyin y evita por turnos el veneno oculto.", "Pinyin Road Trip": "Carrera de pinyin", "Follow the car, read the pinyin where it stops, and race to the finish.": "Sigue el coche, lee el pinyin donde se detenga y llega a la meta.",
     "Kids": "Niños", "Adults": "Adultos", "Level Challenge": "Reto por niveles", "All 12": "Los 12", "Easy": "Fácil", "Medium": "Medio", "Hard": "Difícil", "Listen, then choose the pinyin": "Escucha y elige el pinyin", "Play audio": "Reproducir audio", "Pause audio": "Pausar audio", "Listen again": "Escuchar de nuevo", "Playing": "Reproduciendo", "Shuffle again": "Mezclar de nuevo", "Question": "Pregunta", "Correct": "Correcto", "You found it! Now read it aloud": "¡Lo encontraste! Léelo en voz alta", "Listen again and take another look": "Escucha otra vez y vuelve a intentarlo", "Hear the Mandarin name and repeat": "Escucha el nombre en mandarín y repite", "Answer": "Respuesta",
   },
   fr: {
     "Previous": "Précédent", "Next": "Suivant", "Progress": "Progression", "Present": "Présenter", "Exit presentation": "Quitter la présentation", "Zoom in": "Agrandir", "Zoom out": "Réduire", "Presentation controls": "Commandes de présentation",
     "Vocabulary": "Vocabulaire", "Pattern": "Structure", "Say it": "Dites-le", "Speak Out": "Parler", "Everyday topics": "Thèmes du quotidien", "View all": "Tout voir", "Single card": "Carte unique", "Back to topics": "Retour aux thèmes", "Completed": "Terminé", "Mark complete": "Marquer comme terminé", "My recording": "Mon enregistrement", "Stop recording": "Arrêter l'enregistrement", "Hear word": "Écouter le mot", "Hear sentence": "Écouter la phrase", "Say word": "Dire le mot", "Say sentence": "Dire la phrase", "Pronunciation score": "Score de prononciation", "Clarity": "Clarté", "Tones": "Tons", "Fluency": "Fluidité",
-    "Listen": "Écouter", "Choose an answer": "Choisir une réponse", "Focus sounds": "Sons clés", "Meaning": "Sens", "Practice phrase": "Phrase d'exercice", "Type pinyin": "Saisir le pinyin", "Hint": "Indice", "Game in progress": "Jeu en préparation", "Choose a game to begin.": "Choisissez un jeu pour commencer.", "Read each highlighted pinyin tile on the beat.": "Lisez chaque carte de pinyin mise en évidence en rythme.", "Read the pinyin and take turns avoiding hidden poison.": "Lisez le pinyin et évitez le poison caché à tour de rôle.", "Pinyin Road Trip": "Course de pinyin", "Listen or look, choose the correct lane, and race to the finish.": "Écoutez ou regardez, choisissez la bonne voie et foncez jusqu'à l'arrivée.",
+    "Listen": "Écouter", "Choose an answer": "Choisir une réponse", "Focus sounds": "Sons clés", "Meaning": "Sens", "Practice phrase": "Phrase d'exercice", "Type pinyin": "Saisir le pinyin", "Hint": "Indice", "Game in progress": "Jeu en préparation", "Choose a game to begin.": "Choisissez un jeu pour commencer.", "Read each highlighted pinyin tile on the beat.": "Lisez chaque carte de pinyin mise en évidence en rythme.", "Read the pinyin and take turns avoiding hidden poison.": "Lisez le pinyin et évitez le poison caché à tour de rôle.", "Pinyin Road Trip": "Course de pinyin", "Follow the car, read the pinyin where it stops, and race to the finish.": "Suivez la voiture, lisez le pinyin où elle s'arrête et atteignez l'arrivée.",
     "Kids": "Enfants", "Adults": "Adultes", "Level Challenge": "Défi par niveaux", "All 12": "Les 12", "Easy": "Facile", "Medium": "Moyen", "Hard": "Difficile", "Listen, then choose the pinyin": "Écoutez puis choisissez le pinyin", "Play audio": "Lire l'audio", "Pause audio": "Mettre l'audio en pause", "Listen again": "Réécouter", "Playing": "Lecture en cours", "Shuffle again": "Mélanger à nouveau", "Question": "Question", "Correct": "Correct", "You found it! Now read it aloud": "Vous l'avez trouvé. Lisez-le à voix haute", "Listen again and take another look": "Réécoutez et recommencez", "Hear the Mandarin name and repeat": "Écoutez le nom en mandarin et répétez", "Answer": "Réponse",
   },
 };
@@ -256,19 +256,12 @@ type BeatMode = "classroom" | "solo";
 type BeatGameStatus = "setup" | "ready" | "running" | "paused" | "done";
 type BeatDeckBucket = "initials" | "simpleFinals" | "compoundFinals" | "nasalFinals" | "tripleFinals" | "overall" | "tones";
 type RoadTripMode = "solo" | "classroom";
-type RoadTripPlayStyle = "readAlong" | "listening";
 type RoadTripCategory = "initials" | "finals" | "tonedSyllables" | "mixed";
 type RoadTripDifficulty = "easy" | "normal" | "hard";
-type RoadTripQuestionType = "audioToPinyin" | "imageToPinyin" | "hanziToPinyin";
 type RoadTripReadPhase = "ready" | "driving" | "slowing" | "landed";
 type RoadTripQuestion = {
   id: string;
-  type: RoadTripQuestionType;
-  audioSrc?: string;
-  imageSrc?: string;
-  hanzi?: string;
   correct: string;
-  options: [string, string, string];
   category: RoadTripCategory;
 };
 type RoadTripReadRound = {
@@ -3502,7 +3495,7 @@ const practiceUi: Record<Language, {
       playGameList: "选择一个游戏开始。",
       playComingSoon: "读出拼音，轮流避开对方藏起来的毒药。",
       playBeatChallenge: "跟着节拍读出高亮的拼音格。",
-      playRoadTrip: "听题或看题，选择正确车道，冲向终点。",
+      playRoadTrip: "跟着小车读出停靠格的拼音，冲向终点。",
       playBingo: "自己选格，先读出来，再连成一线。",
       playUno: "按声调颜色或基础音节接牌，先读出来再出牌。",
     },
@@ -3540,7 +3533,7 @@ const practiceUi: Record<Language, {
       playGameList: "게임을 선택하세요.",
       playComingSoon: "병음을 읽고 번갈아 독약을 피해 보세요.",
       playBeatChallenge: "박자에 맞춰 강조된 병음을 읽어 보세요.",
-      playRoadTrip: "듣거나 보고 올바른 차선을 골라 결승선까지 달려가요.",
+      playRoadTrip: "작은 차를 따라 멈춘 칸의 병음을 읽고 결승선까지 달려가요.",
       playBingo: "칸을 고르고 먼저 읽은 뒤 한 줄을 만드세요.",
       playUno: "성조 색 또는 기본 음절을 맞춰 먼저 읽고 카드를 내세요.",
     },
@@ -3578,7 +3571,7 @@ const practiceUi: Record<Language, {
       playGameList: "Choose a game to begin.",
       playComingSoon: "Read the pinyin and take turns avoiding hidden poison.",
       playBeatChallenge: "Read each highlighted pinyin tile on the beat.",
-      playRoadTrip: "Listen or look, choose the correct lane, and race to the finish.",
+      playRoadTrip: "Follow the car, read the pinyin where it stops, and race to the finish.",
       playBingo: "Choose a tile, read it first, then make a line.",
       playUno: "Match tone colors or base syllables, then read before you play.",
     },
@@ -5524,37 +5517,14 @@ function roadTripBasePool(category: RoadTripCategory, difficulty: RoadTripDiffic
   return [...selectedInitials, ...selectedFinals, ...syllables];
 }
 
-function roadTripOptions(correct: string, pool: readonly string[]) {
-  const { plain, tone } = pinyinAudioKey(correct);
-  const candidates = tone
-    ? pool.filter((item) => pinyinAudioKey(item).plain === plain && item !== correct)
-    : pool.filter((item) => item !== correct && (item[0] === correct[0] || Math.abs(item.length - correct.length) <= 1));
-  const fallback = pool.filter((item) => item !== correct);
-  const distractors = shuffleBeatItems([...new Set([...candidates, ...fallback])]).slice(0, 2);
-  while (distractors.length < 2) distractors.push(correct === "a" ? "o" : "a");
-  return shuffleBeatItems([correct, ...distractors]) as [string, string, string];
-}
-
 function createRoadTripQuestions(category: RoadTripCategory, difficulty: RoadTripDifficulty, count = 12): RoadTripQuestion[] {
   const pool = [...new Set(roadTripBasePool(category, difficulty))];
   const deck = shuffleBeatItems(pool);
   return Array.from({ length: count }, (_, index) => {
     const correct = deck[index % Math.max(deck.length, 1)] ?? "ma";
-    const base = pinyinAudioKey(correct).plain;
-    const initialImage = initials.includes(correct) ? initialExamples[correct]?.image : undefined;
-    const type: RoadTripQuestionType = index % 3 === 1 && initialImage
-      ? "imageToPinyin"
-      : index % 3 === 2 && roadTripHanziPrompts[base]
-        ? "hanziToPinyin"
-        : "audioToPinyin";
     return {
       id: `road-trip-${category}-${difficulty}-${index}-${correct}`,
-      type,
-      audioSrc: correct,
-      imageSrc: type === "imageToPinyin" ? initialImage : undefined,
-      hanzi: type === "hanziToPinyin" ? roadTripHanziPrompts[base] : undefined,
       correct,
-      options: roadTripOptions(correct, pool),
       category,
     };
   });
@@ -5649,10 +5619,7 @@ function createRoadTripGridRound(question: RoadTripQuestion, pool: readonly stri
 function createRoadTripDemoRound() {
   const question: RoadTripQuestion = {
     id: "road-trip-demo-ma3",
-    type: "audioToPinyin",
-    audioSrc: "mǎ",
     correct: "mǎ",
-    options: ["mā", "mǎ", "mà"],
     category: "tonedSyllables",
   };
   return createRoadTripGridRound(question, ["mā", "má", "mǎ", "mà", "bā", "pā", "fā", "nǐ", "hǎo"], "easy");
@@ -5660,21 +5627,21 @@ function createRoadTripDemoRound() {
 
 type RoadTripCopy = {
   title: string; subtitle: string; solo: string; classroom: string; mode: string; content: string; difficulty: string;
-  playStyle: string; readAlong: string; listening: string; readHint: string; listeningHint: string; readNow: string; nextStop: string;
+  readHint: string; readNow: string; nextStop: string;
   initials: string; finals: string; toned: string; mixed: string; easy: string; normal: string; hard: string;
-  players: string; rules: string; start: string; close: string; back: string; progress: string; score: string; combo: string;
-  player: string; replayAudio: string; pause: string; resume: string; correct: string; wrong: string; finish: string;
-  correctCount: string; accuracy: string; maxCombo: string; again: string; setup: string; champion: string;
-  gold: string; silver: string; bronze: string; steps: [string, string, string]; demo: string; yourTurn: string;
+  rules: string; start: string; close: string; back: string; progress: string;
+  replayAudio: string; pause: string; resume: string; correct: string; finish: string;
+  correctCount: string; again: string; setup: string;
+  steps: [string, string, string]; demo: string; yourTurn: string;
 };
 
 const roadTripCopy: Record<UiLocale, RoadTripCopy> = {
-  zh: { title: "拼音飙车赛", subtitle: "Pinyin Road Trip", solo: "单人模式", classroom: "课堂模式", mode: "参与方式", playStyle: "玩法", readAlong: "跟车读", listening: "听力选路", readHint: "汽车停到哪里，就读出哪里的拼音。", listeningHint: "汽车停下后，听完整音节并选择对应拼音。", readNow: "读一读", nextStop: "下一站", content: "内容", difficulty: "难度", initials: "声母", finals: "韵母", toned: "带声调音节", mixed: "综合", easy: "Easy", normal: "Normal", hard: "Hard", players: "玩家人数", rules: "规则", start: "开始", close: "关闭", back: "返回游戏列表", progress: "进度", score: "分数", combo: "连击", player: "玩家", replayAudio: "重播音频", pause: "暂停", resume: "继续", correct: "Correct!", wrong: "减速！", finish: "到达终点", correctCount: "正确题数", accuracy: "正确率", maxCombo: "最大连击", again: "再玩一次", setup: "返回设置", champion: "冠军", gold: "金奖杯", silver: "银奖杯", bronze: "铜奖杯", steps: ["选择跟车读或听力选路。", "汽车会在随机道路棋盘中上下左右行驶。", "停车后读出或选出对应拼音。"], demo: "自动演示", yourTurn: "你的回合" },
-  en: { title: "Pinyin Road Trip", subtitle: "Pinyin Road Trip", solo: "Solo", classroom: "Classroom", mode: "Players", playStyle: "Game type", readAlong: "Read along", listening: "Listening lanes", readHint: "Read the pinyin where the car stops.", listeningHint: "When the car stops, hear the whole syllable and choose its pinyin.", readNow: "Read now", nextStop: "Next stop", content: "Content", difficulty: "Difficulty", initials: "Initials", finals: "Finals", toned: "Toned syllables", mixed: "Mixed", easy: "Easy", normal: "Normal", hard: "Hard", players: "Players", rules: "Rules", start: "Start", close: "Close", back: "Back to games", progress: "Progress", score: "Score", combo: "Combo", player: "Player", replayAudio: "Replay audio", pause: "Pause", resume: "Resume", correct: "Correct!", wrong: "Slow down!", finish: "Finish line", correctCount: "Correct", accuracy: "Accuracy", maxCombo: "Best combo", again: "Play again", setup: "Back to setup", champion: "Champion", gold: "Gold trophy", silver: "Silver trophy", bronze: "Bronze trophy", steps: ["Choose Read along or Listening lanes.", "The car turns through a random pinyin road grid.", "After it stops, read or choose the matching pinyin."], demo: "Live demo", yourTurn: "Your turn" },
-  ko: { title: "병음 레이싱", subtitle: "Pinyin Road Trip", solo: "개인 모드", classroom: "수업 모드", mode: "참여 방식", playStyle: "게임 방식", readAlong: "차 따라 읽기", listening: "듣고 차선 고르기", readHint: "차가 멈춘 곳의 병음을 읽어요.", listeningHint: "차가 멈춘 뒤 전체 음절을 듣고 해당 병음을 골라요.", readNow: "읽어 보세요", nextStop: "다음 정류장", content: "내용", difficulty: "난이도", initials: "성모", finals: "운모", toned: "성조 음절", mixed: "종합", easy: "Easy", normal: "Normal", hard: "Hard", players: "플레이어 수", rules: "규칙", start: "시작", close: "닫기", back: "게임 목록으로", progress: "진행", score: "점수", combo: "연속", player: "플레이어", replayAudio: "음원 다시 듣기", pause: "일시정지", resume: "계속", correct: "정답!", wrong: "감속!", finish: "결승선", correctCount: "정답 수", accuracy: "정답률", maxCombo: "최대 연속", again: "다시 하기", setup: "설정으로", champion: "우승", gold: "금 트로피", silver: "은 트로피", bronze: "동 트로피", steps: ["차 따라 읽기 또는 듣고 고르기를 선택해요.", "차가 무작위 병음 도로판을 상하좌우로 달려요.", "멈춘 뒤 병음을 읽거나 고르세요."], demo: "자동 데모", yourTurn: "당신의 차례" },
-  ja: { title: "ピンイン・ロードレース", subtitle: "Pinyin Road Trip", solo: "ひとり", classroom: "教室", mode: "参加方法", playStyle: "遊び方", readAlong: "車と読む", listening: "聞いて車線選択", readHint: "車が止まったピンインを読みます。", listeningHint: "車が止まった後、音節全体を聞いて対応するピンインを選びます。", readNow: "読んでみよう", nextStop: "次の地点", content: "内容", difficulty: "難易度", initials: "声母", finals: "韻母", toned: "声調つき音節", mixed: "総合", easy: "Easy", normal: "Normal", hard: "Hard", players: "プレイヤー数", rules: "ルール", start: "開始", close: "閉じる", back: "ゲーム一覧へ", progress: "進行", score: "得点", combo: "連続正解", player: "プレイヤー", replayAudio: "音声をもう一度聞く", pause: "一時停止", resume: "続ける", correct: "正解！", wrong: "減速！", finish: "ゴール", correctCount: "正解数", accuracy: "正答率", maxCombo: "最高連続", again: "もう一度", setup: "設定へ", champion: "優勝", gold: "金のトロフィー", silver: "銀のトロフィー", bronze: "銅のトロフィー", steps: ["車と読む、または聞いて選ぶモードを選びます。", "車はランダムなピンイン道路盤を上下左右に進みます。", "止まった後に、読んだり対応するピンインを選んだりします。"], demo: "自動デモ", yourTurn: "あなたの番" },
-  es: { title: "Carrera de pinyin", subtitle: "Pinyin Road Trip", solo: "Individual", classroom: "Clase", mode: "Participantes", playStyle: "Tipo de juego", readAlong: "Leer con el coche", listening: "Escuchar y elegir carril", readHint: "Lee el pinyin donde se detenga el coche.", listeningHint: "Cuando el coche se detenga, escucha la sílaba y elige su pinyin.", readNow: "Lee ahora", nextStop: "Siguiente parada", content: "Contenido", difficulty: "Dificultad", initials: "Iniciales", finals: "Finales", toned: "Sílabas con tono", mixed: "Mixto", easy: "Easy", normal: "Normal", hard: "Hard", players: "Jugadores", rules: "Reglas", start: "Empezar", close: "Cerrar", back: "Volver a juegos", progress: "Progreso", score: "Puntos", combo: "Racha", player: "Jugador", replayAudio: "Repetir audio", pause: "Pausa", resume: "Continuar", correct: "¡Correcto!", wrong: "¡Frena!", finish: "Meta", correctCount: "Correctas", accuracy: "Precisión", maxCombo: "Mejor racha", again: "Jugar de nuevo", setup: "Volver a ajustes", champion: "Campeón", gold: "Trofeo de oro", silver: "Trofeo de plata", bronze: "Trofeo de bronce", steps: ["Elige leer con el coche o escuchar y elegir.", "El coche gira por una cuadrícula aleatoria de pinyin.", "Cuando se detenga, lee o elige el pinyin correspondiente."], demo: "Demo automática", yourTurn: "Tu turno" },
-  fr: { title: "Course de pinyin", subtitle: "Pinyin Road Trip", solo: "Solo", classroom: "Classe", mode: "Participants", playStyle: "Type de jeu", readAlong: "Lire avec la voiture", listening: "Écouter et choisir", readHint: "Lisez le pinyin où la voiture s'arrête.", listeningHint: "Quand la voiture s'arrête, écoutez la syllabe puis choisissez son pinyin.", readNow: "À lire", nextStop: "Prochaine étape", content: "Contenu", difficulty: "Difficulté", initials: "Initiales", finals: "Finales", toned: "Syllabes tonées", mixed: "Mixte", easy: "Easy", normal: "Normal", hard: "Hard", players: "Joueurs", rules: "Règles", start: "Commencer", close: "Fermer", back: "Retour aux jeux", progress: "Progression", score: "Score", combo: "Série", player: "Joueur", replayAudio: "Réécouter", pause: "Pause", resume: "Reprendre", correct: "Correct !", wrong: "Ralentissez !", finish: "Arrivée", correctCount: "Bonnes réponses", accuracy: "Précision", maxCombo: "Meilleure série", again: "Rejouer", setup: "Retour aux réglages", champion: "Champion", gold: "Trophée d'or", silver: "Trophée d'argent", bronze: "Trophée de bronze", steps: ["Choisissez Lire avec la voiture ou Écouter et choisir.", "La voiture tourne dans une grille de pinyin aléatoire.", "Après l'arrêt, lisez ou choisissez le pinyin correspondant."], demo: "Démo automatique", yourTurn: "Votre tour" },
+  zh: { title: "拼音飙车赛", subtitle: "Pinyin Road Trip", solo: "单人模式", classroom: "课堂模式", mode: "参与方式", readHint: "汽车停到哪里，就读出哪里的拼音。", readNow: "读一读", nextStop: "下一站", content: "内容", difficulty: "难度", initials: "声母", finals: "韵母", toned: "带声调音节", mixed: "综合", easy: "Easy", normal: "Normal", hard: "Hard", rules: "规则", start: "开始", close: "关闭", back: "返回游戏列表", progress: "进度", replayAudio: "重播音频", pause: "暂停", resume: "继续", correct: "完成！", finish: "到达终点", correctCount: "完成站数", again: "再玩一次", setup: "返回设置", steps: ["看好小车的行驶路线。", "汽车停下时，读出所在格的拼音。", "完成 12 站，冲向终点。"], demo: "自动演示", yourTurn: "你的回合" },
+  en: { title: "Pinyin Road Trip", subtitle: "Pinyin Road Trip", solo: "Solo", classroom: "Classroom", mode: "Players", readHint: "Read the pinyin where the car stops.", readNow: "Read now", nextStop: "Next stop", content: "Content", difficulty: "Difficulty", initials: "Initials", finals: "Finals", toned: "Toned syllables", mixed: "Mixed", easy: "Easy", normal: "Normal", hard: "Hard", rules: "Rules", start: "Start", close: "Close", back: "Back to games", progress: "Progress", replayAudio: "Replay audio", pause: "Pause", resume: "Resume", correct: "Complete!", finish: "Finish line", correctCount: "Stops completed", again: "Play again", setup: "Back to setup", steps: ["Watch the car's route.", "When it stops, read the pinyin in that tile.", "Complete 12 stops and reach the finish line."], demo: "Live demo", yourTurn: "Your turn" },
+  ko: { title: "병음 레이싱", subtitle: "Pinyin Road Trip", solo: "개인 모드", classroom: "수업 모드", mode: "참여 방식", readHint: "차가 멈춘 곳의 병음을 읽어요.", readNow: "읽어 보세요", nextStop: "다음 정류장", content: "내용", difficulty: "난이도", initials: "성모", finals: "운모", toned: "성조 음절", mixed: "종합", easy: "Easy", normal: "Normal", hard: "Hard", rules: "규칙", start: "시작", close: "닫기", back: "게임 목록으로", progress: "진행", replayAudio: "음원 다시 듣기", pause: "일시정지", resume: "계속", correct: "완료!", finish: "결승선", correctCount: "완료한 정류장", again: "다시 하기", setup: "설정으로", steps: ["차의 이동 경로를 따라가요.", "차가 멈춘 칸의 병음을 읽어요.", "12개 정류장을 지나 결승선에 도착해요."], demo: "자동 데모", yourTurn: "당신의 차례" },
+  ja: { title: "ピンイン・ロードレース", subtitle: "Pinyin Road Trip", solo: "ひとり", classroom: "教室", mode: "参加方法", readHint: "車が止まったピンインを読みます。", readNow: "読んでみよう", nextStop: "次の地点", content: "内容", difficulty: "難易度", initials: "声母", finals: "韻母", toned: "声調つき音節", mixed: "総合", easy: "Easy", normal: "Normal", hard: "Hard", rules: "ルール", start: "開始", close: "閉じる", back: "ゲーム一覧へ", progress: "進行", replayAudio: "音声をもう一度聞く", pause: "一時停止", resume: "続ける", correct: "完了！", finish: "ゴール", correctCount: "完了した地点", again: "もう一度", setup: "設定へ", steps: ["車の進路を見ます。", "車が止まったマスのピンインを読みます。", "12か所を通ってゴールを目指します。"], demo: "自動デモ", yourTurn: "あなたの番" },
+  es: { title: "Carrera de pinyin", subtitle: "Pinyin Road Trip", solo: "Individual", classroom: "Clase", mode: "Participantes", readHint: "Lee el pinyin donde se detenga el coche.", readNow: "Lee ahora", nextStop: "Siguiente parada", content: "Contenido", difficulty: "Dificultad", initials: "Iniciales", finals: "Finales", toned: "Sílabas con tono", mixed: "Mixto", easy: "Easy", normal: "Normal", hard: "Hard", rules: "Reglas", start: "Empezar", close: "Cerrar", back: "Volver a juegos", progress: "Progreso", replayAudio: "Repetir audio", pause: "Pausa", resume: "Continuar", correct: "¡Completado!", finish: "Meta", correctCount: "Paradas completadas", again: "Jugar de nuevo", setup: "Volver a ajustes", steps: ["Sigue la ruta del coche.", "Cuando se detenga, lee el pinyin de esa casilla.", "Completa 12 paradas y llega a la meta."], demo: "Demo automática", yourTurn: "Tu turno" },
+  fr: { title: "Course de pinyin", subtitle: "Pinyin Road Trip", solo: "Solo", classroom: "Classe", mode: "Participants", readHint: "Lisez le pinyin où la voiture s'arrête.", readNow: "À lire", nextStop: "Prochaine étape", content: "Contenu", difficulty: "Difficulté", initials: "Initiales", finals: "Finales", toned: "Syllabes tonées", mixed: "Mixte", easy: "Easy", normal: "Normal", hard: "Hard", rules: "Règles", start: "Commencer", close: "Fermer", back: "Retour aux jeux", progress: "Progression", replayAudio: "Réécouter", pause: "Pause", resume: "Reprendre", correct: "Terminé !", finish: "Arrivée", correctCount: "Arrêts terminés", again: "Rejouer", setup: "Retour aux réglages", steps: ["Suivez le trajet de la voiture.", "Lorsqu'elle s'arrête, lisez le pinyin de cette case.", "Terminez 12 arrêts et atteignez l'arrivée."], demo: "Démo automatique", yourTurn: "Votre tour" },
 };
 
 const roadTripReadPhaseCopy: Record<UiLocale, {
@@ -5744,33 +5711,21 @@ function PinyinRoadTrip({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }
   const copy = roadTripCopy[uiLocale];
   const readPhaseCopy = roadTripReadPhaseCopy[uiLocale];
   const [mode, setMode] = useState<RoadTripMode>("solo");
-  const [playStyle, setPlayStyle] = useState<RoadTripPlayStyle>("readAlong");
   const [category, setCategory] = useState<RoadTripCategory>("initials");
   const [difficulty, setDifficulty] = useState<RoadTripDifficulty>("easy");
-  const [playerCount, setPlayerCount] = useState(2);
   const [questions, setQuestions] = useState<RoadTripQuestion[]>(() => createRoadTripQuestions("initials", "easy"));
   const [readRounds, setReadRounds] = useState<RoadTripReadRound[]>(() => createRoadTripReadRounds("initials", "easy"));
   const [readPhase, setReadPhase] = useState<RoadTripReadPhase>("ready");
   const [status, setStatus] = useState<"setup" | "playing" | "paused" | "result">("setup");
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [scores, setScores] = useState<number[]>([0]);
-  const [combos, setCombos] = useState<number[]>([0]);
-  const [bestCombo, setBestCombo] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [routeStep, setRouteStep] = useState(0);
-  const [feedback, setFeedback] = useState<"" | "correct" | "wrong">("");
   const [rulesOpen, setRulesOpen] = useState(false);
-  const advanceTimer = useRef<number | null>(null);
   const readAlongTimer = useRef<number | null>(null);
-  const effectAudioContext = useRef<AudioContext | null>(null);
   const currentReadRound = readRounds[questionIndex];
   const currentQuestion = currentReadRound?.question ?? questions[questionIndex];
-  const currentPlayer = mode === "classroom" ? questionIndex % playerCount : 0;
-  const activeScores = mode === "classroom" ? scores : [correctCount];
-  const activeCombos = combos;
 
   useEffect(() => () => {
-    if (advanceTimer.current !== null) window.clearTimeout(advanceTimer.current);
     if (readAlongTimer.current !== null) window.clearTimeout(readAlongTimer.current);
   }, []);
 
@@ -5781,12 +5736,8 @@ function PinyinRoadTrip({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }
     setReadRounds(nextReadRounds);
     setReadPhase("ready");
     setQuestionIndex(0);
-    setScores(Array.from({ length: mode === "classroom" ? playerCount : 1 }, () => 0));
-    setCombos(Array.from({ length: mode === "classroom" ? playerCount : 1 }, () => 0));
-    setBestCombo(0);
     setCorrectCount(0);
     setRouteStep(0);
-    setFeedback("");
     setStatus("playing");
   };
 
@@ -5804,7 +5755,6 @@ function PinyinRoadTrip({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }
         setReadPhase("driving");
       } else if (isAtStop) {
         setReadPhase("landed");
-        if (playStyle === "listening") onPlayAudio(currentReadRound.cells[currentReadRound.stoppedCell].audioKey);
       } else {
         setRouteStep((value) => value + 1);
       }
@@ -5812,7 +5762,7 @@ function PinyinRoadTrip({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }
     return () => {
       if (readAlongTimer.current !== null) window.clearTimeout(readAlongTimer.current);
     };
-  }, [currentReadRound, playStyle, readPhase, routeStep, status, onPlayAudio]);
+  }, [currentReadRound, readPhase, routeStep, status]);
 
   const advanceReadAlong = () => {
     if (status !== "playing" || readPhase !== "landed" || !currentReadRound) return;
@@ -5830,64 +5780,6 @@ function PinyinRoadTrip({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }
     setReadPhase("ready");
   };
 
-  const playRaceEffect = (correct: boolean) => {
-    if (typeof window === "undefined") return;
-    const browserWindow = window as Window & typeof globalThis & { webkitAudioContext?: typeof AudioContext };
-    const AudioContextConstructor = window.AudioContext ?? browserWindow.webkitAudioContext;
-    if (!AudioContextConstructor) return;
-    const context = effectAudioContext.current ?? new AudioContextConstructor();
-    effectAudioContext.current = context;
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    oscillator.type = correct ? "triangle" : "sawtooth";
-    oscillator.frequency.setValueAtTime(correct ? 540 : 190, context.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(correct ? 880 : 115, context.currentTime + .18);
-    gain.gain.setValueAtTime(.0001, context.currentTime);
-    gain.gain.exponentialRampToValueAtTime(.11, context.currentTime + .015);
-    gain.gain.exponentialRampToValueAtTime(.0001, context.currentTime + .22);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start();
-    oscillator.stop(context.currentTime + .23);
-  };
-
-  const selectRoadCell = (value: string) => {
-    if (!currentQuestion || !currentReadRound || readPhase !== "landed" || feedback || status !== "playing") return;
-    const correct = value === currentQuestion.correct;
-    const nextIndex = questionIndex + 1;
-    setFeedback(correct ? "correct" : "wrong");
-    playRaceEffect(correct);
-    if (correct) {
-      onCorrect(currentQuestion.id);
-      setCorrectCount((value) => value + 1);
-      setScores((values) => values.map((value, index) => index === currentPlayer ? value + 1 : value));
-      setCombos((values) => values.map((value, index) => {
-        if (index !== currentPlayer) return value;
-        const next = value + 1;
-        setBestCombo((best) => Math.max(best, next));
-        return next;
-      }));
-    } else {
-      setCombos((values) => values.map((value, index) => index === currentPlayer ? 0 : value));
-    }
-    advanceTimer.current = window.setTimeout(() => {
-      setFeedback("");
-      if (nextIndex >= questions.length) {
-        const finalCorrect = correctCount + (correct ? 1 : 0);
-        const rate = finalCorrect / Math.max(questions.length, 1);
-        const trophy: RoadTripTrophy = rate >= .9 ? "gold" : rate >= .75 ? "silver" : rate >= .6 ? "bronze" : "none";
-        setStatus("result");
-        onComplete({ correctCount: finalCorrect, trophy });
-        return;
-      }
-      setQuestionIndex(nextIndex);
-      setRouteStep(0);
-      setReadPhase("ready");
-    }, 720);
-  };
-
-  const accuracy = correctCount / Math.max(questions.length, 1);
-  const trophy: RoadTripTrophy = accuracy >= .9 ? "gold" : accuracy >= .75 ? "silver" : accuracy >= .6 ? "bronze" : "none";
-  const ranking = activeScores.map((score, index) => ({ score, index })).sort((left, right) => right.score - left.score || left.index - right.index);
   const currentRoadCell = currentReadRound?.cells[currentReadRound.route[Math.min(routeStep, currentReadRound.route.length - 1)]];
 
   return <section className="pinyin-road-trip">
@@ -5895,42 +5787,33 @@ function PinyinRoadTrip({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }
     {rulesOpen && <RoadTripRulesModal copy={copy} onClose={() => setRulesOpen(false)} onStart={() => { setRulesOpen(false); startGame(); }} onPlayAudio={onPlayAudio} />}
     {status === "setup" && <div className="road-trip-setup">
       <section><strong>{copy.mode}</strong><div className="road-trip-segment"><button className={mode === "solo" ? "active" : ""} onClick={() => setMode("solo")}>{copy.solo}</button><button className={mode === "classroom" ? "active" : ""} onClick={() => setMode("classroom")}>{copy.classroom}</button></div></section>
-      {mode === "classroom" && <section><strong>{copy.players}</strong><div className="road-trip-segment">{[2, 3, 4].map((count) => <button key={count} className={playerCount === count ? "active" : ""} onClick={() => setPlayerCount(count)}>{count}</button>)}</div></section>}
-      <section><strong>{copy.playStyle}</strong><div className="road-trip-play-style"><button className={playStyle === "readAlong" ? "active" : ""} onClick={() => setPlayStyle("readAlong")}><b>{copy.readAlong}</b><small>{copy.readHint}</small></button><button className={playStyle === "listening" ? "active" : ""} onClick={() => setPlayStyle("listening")}><b>{copy.listening}</b><small>{copy.listeningHint}</small></button></div></section>
       <section><strong>{copy.content}</strong><div className="road-trip-choice-grid">{(["initials", "finals", "tonedSyllables", "mixed"] as RoadTripCategory[]).map((item) => <button key={item} className={category === item ? "active" : ""} onClick={() => setCategory(item)}>{copy[item === "tonedSyllables" ? "toned" : item]}</button>)}</div></section>
       <section><strong>{copy.difficulty}</strong><div className="road-trip-segment">{(["easy", "normal", "hard"] as RoadTripDifficulty[]).map((item) => <button key={item} className={difficulty === item ? "active" : ""} onClick={() => setDifficulty(item)}>{copy[item]}</button>)}</div></section>
       <button className="road-trip-start" onClick={startGame}>{copy.start}</button>
     </div>}
     {(status === "playing" || status === "paused") && currentQuestion && <div className="road-trip-play">
-      <div className={`road-trip-scorebar ${playStyle === "readAlong" ? "read-along" : ""}`}>
-        <div className="road-trip-progress"><span>{copy.progress} {questionIndex + 1} / {playStyle === "readAlong" ? readRounds.length : questions.length}</span><i><b style={{ width: `${((questionIndex + (readPhase === "landed" ? 1 : 0)) / Math.max(playStyle === "readAlong" ? readRounds.length : questions.length, 1)) * 100}%` }} /></i></div>
-        {playStyle === "listening" && <><span>{copy.score} {activeScores[currentPlayer] ?? 0}</span><span>{copy.combo} {activeCombos[currentPlayer] ?? 0}</span></>}
+      <div className="road-trip-scorebar">
+        <div className="road-trip-progress"><span>{copy.progress} {questionIndex + 1} / {readRounds.length}</span><i><b style={{ width: `${((questionIndex + (readPhase === "landed" ? 1 : 0)) / Math.max(readRounds.length, 1)) * 100}%` }} /></i></div>
       </div>
-      {mode === "classroom" && <div className="road-trip-players">{Array.from({ length: playerCount }, (_, index) => <b key={index} className={currentPlayer === index ? "current" : ""}>{copy.player} {index + 1}<small>{scores[index]}</small></b>)}</div>}
-      {currentReadRound && <div className={`road-trip-stage ${feedback} ${playStyle} phase-${readPhase}`}>
+      {currentReadRound && <div className={`road-trip-stage phase-${readPhase}`}>
         <div className="road-trip-grid" style={{ gridTemplateColumns: `repeat(${currentReadRound.columns}, minmax(0, 1fr))` }}>
           {currentReadRound.cells.map((cell, index) => {
             const isTarget = index === currentReadRound.stoppedCell;
-            const showTarget = readPhase === "landed" && (playStyle === "readAlong" || Boolean(feedback));
-            return <button key={cell.id} type="button" disabled={playStyle !== "listening" || readPhase !== "landed" || Boolean(feedback) || status === "paused"} onClick={() => selectRoadCell(cell.value)} className={`${showTarget && isTarget ? "landed" : ""} ${readPhase === "landed" && !isTarget ? "dimmed" : ""} ${feedback === "wrong" && cell.value !== currentQuestion.correct ? "wrong" : ""}`}><SafePinyinText text={cell.value} maxFontSize={42} minFontSize={16} /></button>;
+            return <button key={cell.id} type="button" disabled className={`${readPhase === "landed" && isTarget ? "landed" : ""} ${readPhase === "landed" && !isTarget ? "dimmed" : ""}`}><SafePinyinText text={cell.value} maxFontSize={42} minFontSize={16} /></button>;
           })}
           {currentRoadCell && <span className="road-trip-grid-car" style={{ left: `${((currentRoadCell.column + .68) / currentReadRound.columns) * 100}%`, top: `${((currentRoadCell.row + .68) / currentReadRound.rows) * 100}%`, transitionDuration: `${currentReadRound.stepDurations[Math.min(routeStep, currentReadRound.stepDurations.length - 1)] ?? 180}ms` }}><CourseImage className="transparent-asset" src={assetManifest.roadTripCar} alt="" /></span>}
         </div>
       </div>}
-      {playStyle === "readAlong" ? <div className={`road-trip-read-callout ${readPhase}`}>
-        {readPhase === "landed" ? <><small>{copy.readNow}</small><strong><SafePinyinText text={currentQuestion.correct} maxFontSize={72} minFontSize={34} /></strong><span>{mode === "classroom" ? readPhaseCopy.classroomRead : copy.readHint}</span></> : <><small>{readPhase === "ready" ? readPhaseCopy.ready : readPhase === "slowing" ? readPhaseCopy.slowing : copy.yourTurn}</small><p>{readPhaseCopy.watchCar}</p><span>{mode === "classroom" ? `${copy.player} ${currentPlayer + 1} · ${copy.yourTurn}` : copy.readHint}</span></>}
-      </div> : <>
-        <div className="road-trip-prompt">{readPhase === "landed" && <button className="road-trip-listen" onClick={() => onPlayAudio(currentReadRound?.cells[currentReadRound.stoppedCell].audioKey ?? currentQuestion.audioSrc ?? currentQuestion.correct)}>🔊</button>}<small>{readPhase === "landed" ? (mode === "classroom" ? `${copy.player} ${currentPlayer + 1} · ${copy.yourTurn}` : copy.listeningHint) : readPhaseCopy.watchCar}</small></div>
-        <div className={`road-trip-feedback ${feedback}`} aria-live="polite">{feedback === "correct" ? `✓ ${copy.correct}` : feedback === "wrong" ? `× ${copy.wrong}` : ""}</div>
-      </>}
+      <div className={`road-trip-read-callout ${readPhase}`}>
+        {readPhase === "landed" ? <><small>{copy.readNow}</small><strong><SafePinyinText text={currentQuestion.correct} maxFontSize={72} minFontSize={34} /></strong><span>{mode === "classroom" ? readPhaseCopy.classroomRead : copy.readHint}</span></> : <><small>{readPhase === "ready" ? readPhaseCopy.ready : readPhase === "slowing" ? readPhaseCopy.slowing : copy.yourTurn}</small><p>{readPhaseCopy.watchCar}</p><span>{mode === "classroom" ? readPhaseCopy.classroomRead : copy.readHint}</span></>}
+      </div>
       <footer className="road-trip-controls">
-        {playStyle === "listening" && readPhase === "landed" && <button onClick={() => onPlayAudio(currentReadRound?.cells[currentReadRound.stoppedCell].audioKey ?? currentQuestion.audioSrc ?? currentQuestion.correct)}>🔊 {copy.replayAudio}</button>}
-        {playStyle === "readAlong" && readPhase === "landed" && <button onClick={() => onPlayAudio(currentQuestion.audioSrc ?? currentQuestion.correct)}>🔊 {copy.replayAudio}</button>}
-        {playStyle === "readAlong" && readPhase === "landed" && <button className="road-trip-next" onClick={advanceReadAlong}>✓ {mode === "classroom" ? copy.nextStop : readPhaseCopy.readDone}</button>}
-        {!(playStyle === "readAlong" && readPhase === "landed") && <button onClick={() => setStatus(status === "playing" ? "paused" : "playing")}>{status === "playing" ? copy.pause : copy.resume}</button>}
+        {readPhase === "landed" && <button onClick={() => onPlayAudio(currentReadRound?.cells[currentReadRound.stoppedCell].audioKey ?? currentQuestion.correct)}>🔊 {copy.replayAudio}</button>}
+        {readPhase === "landed" && <button className="road-trip-next" onClick={advanceReadAlong}>✓ {mode === "classroom" ? copy.nextStop : readPhaseCopy.readDone}</button>}
+        {readPhase !== "landed" && <button onClick={() => setStatus(status === "playing" ? "paused" : "playing")}>{status === "playing" ? copy.pause : copy.resume}</button>}
       </footer>
     </div>}
-    {status === "result" && <div className="road-trip-result">{playStyle === "readAlong" ? <CourseImage className="road-trip-result-car transparent-asset" src={assetManifest.roadTripCar} alt="" priority /> : trophy !== "none" && <CourseImage className={`road-trip-trophy road-trip-trophy-${trophy} transparent-asset`} src={assetManifest.trophy} alt="" priority />}<h3>{playStyle === "listening" && mode === "classroom" ? `${copy.champion}: ${copy.player} ${(ranking[0]?.index ?? 0) + 1}` : copy.finish}</h3>{playStyle === "listening" && (mode === "classroom" ? <ol>{ranking.map((entry) => <li key={entry.index}>{copy.player} {entry.index + 1}<b>{entry.score}</b></li>)}</ol> : <div className="road-trip-result-stats"><span><b>{correctCount}</b>{copy.correctCount}</span><span><b>{Math.round(accuracy * 100)}%</b>{copy.accuracy}</span><span><b>{bestCombo}</b>{copy.maxCombo}</span></div>)}{playStyle === "listening" && trophy !== "none" && <strong className={`road-trip-award ${trophy}`}>{copy[trophy]}</strong>}<div><button className="road-trip-start" onClick={startGame}>{copy.again}</button><button onClick={() => setStatus("setup")}>{copy.setup}</button></div></div>}
+    {status === "result" && <div className="road-trip-result"><CourseImage className="road-trip-result-car transparent-asset" src={assetManifest.roadTripCar} alt="" priority /><h3>{copy.finish}</h3><div className="road-trip-result-stats single"><span><b>{correctCount}</b>{copy.correctCount}</span></div><div><button className="road-trip-start" onClick={startGame}>{copy.again}</button><button onClick={() => setStatus("setup")}>{copy.setup}</button></div></div>}
   </section>;
 }
 
