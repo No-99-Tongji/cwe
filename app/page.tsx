@@ -9890,23 +9890,23 @@ export default function Home() {
           <div className="game-list-grid">
             <button className="game-list-card" onClick={() => setPracticeLesson("playComingSoon")}>
               <CourseImage src="/assets/games/pinyin-poison/witch-pig.png" alt="" priority />
-              <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playComingSoon}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playComingSoon}</small></span>
+              <span className="game-list-copy"><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playComingSoon}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playComingSoon}</small></span>
             </button>
             <button className="game-list-card beat-game-list-card" onClick={() => setPracticeLesson("playBeatChallenge")}>
               <span className="beat-game-list-icon" aria-hidden="true">♫</span>
-              <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playBeatChallenge}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playBeatChallenge}</small></span>
+              <span className="game-list-copy"><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playBeatChallenge}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playBeatChallenge}</small></span>
             </button>
             <button className="game-list-card road-trip-game-list-card" onClick={() => setPracticeLesson("playRoadTrip")}>
               <CourseImage className="road-trip-game-list-image transparent-asset" src={assetManifest.roadTripCar} alt="" priority />
-              <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playRoadTrip}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playRoadTrip}</small></span>
+              <span className="game-list-copy"><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playRoadTrip}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playRoadTrip}</small></span>
             </button>
             <button className="game-list-card bingo-game-list-card" onClick={() => setPracticeLesson("playBingo")}>
               <BingoNinja mood="ready" />
-              <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playBingo}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playBingo}</small></span>
+              <span className="game-list-copy"><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playBingo}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playBingo}</small></span>
             </button>
             <button className="game-list-card uno-game-list-card" onClick={() => setPracticeLesson("playUno")}>
               <span className="uno-game-list-icon" aria-hidden="true">UNO</span>
-              <span><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playUno}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playUno}</small></span>
+              <span className="game-list-copy"><strong>{uiTable(practiceUi, uiLocale, "practice").labels.playUno}</strong><small>{uiTable(practiceUi, uiLocale, "practice").subtitles.playUno}</small></span>
             </button>
           </div>
         </>

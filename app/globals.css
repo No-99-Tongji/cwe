@@ -3686,18 +3686,21 @@ img.course-image.transparent-asset {
 }
 .course-image-fallback { background: #eef5f8; object-fit: contain; padding: 18%; cursor: pointer; }
 .custom-main-card .media-retry-banner { position: absolute; z-index: 20; top: 12px; left: 50%; transform: translateX(-50%); min-height: 34px; padding: 7px 12px; border: 1px solid #edb4b4; border-radius: 7px; background: #fff6f6; color: #a34a4a; font-size: 13px; font-weight: 800; }
-.custom-main-card .game-list-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); width: min(100%, 1120px); margin: 26px auto 0; gap: 18px; }
-.custom-main-card .game-list-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 18px; align-items: center; min-height: 156px; padding: 22px; border: 2px solid #dbe8f7; border-radius: 8px; background: #fbfdff; color: #314b62; text-align: left; box-shadow: 0 6px 0 #e5eef5; }
+.custom-main-card .game-list-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); width: min(100%, 1120px); margin: 26px auto 0; gap: 18px; }
+.custom-main-card .game-list-card { display: grid; grid-template-columns: 92px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 16px; row-gap: 10px; align-items: center; min-height: 164px; padding: 20px; border: 2px solid #dbe8f7; border-radius: 8px; background: #fbfdff; color: #314b62; text-align: left; box-shadow: 0 6px 0 #e5eef5; }
 .custom-main-card .game-list-card:hover { border-color: #83c9e8; background: #f2fbff; }
-.custom-main-card .game-list-card > img { width: 112px; height: 112px; object-fit: contain; }
-.custom-main-card .game-list-card > span { display: grid; gap: 7px; }
-.custom-main-card .game-list-card > span { min-width: 0; }
-.custom-main-card .game-list-card strong { min-width: 0; overflow: hidden; font-size: clamp(16px, 1.55vw, 22px); line-height: 1.15; text-overflow: clip; white-space: nowrap; }
-.custom-main-card .game-list-card small { color: #718196; font-size: 14px; font-weight: 700; line-height: 1.5; }
+.custom-main-card .game-list-card > img,
+.custom-main-card .game-list-card > .beat-game-list-icon,
+.custom-main-card .game-list-card > .uno-game-list-icon,
+.custom-main-card .game-list-card > .bingo-ninja { grid-row: 2; grid-column: 1; justify-self: center; }
+.custom-main-card .game-list-card > img { width: 92px; height: 82px; object-fit: contain; }
+.custom-main-card .game-list-copy { display: contents; }
+.custom-main-card .game-list-card strong { grid-row: 1; grid-column: 1 / -1; min-width: 0; color: #314b62; font-size: clamp(17px, 1.55vw, 20px); line-height: 1.2; white-space: nowrap; }
+.custom-main-card .game-list-card small { grid-row: 2; grid-column: 2; min-width: 0; align-self: center; color: #718196; font-size: 14px; font-weight: 700; line-height: 1.5; }
 .custom-main-card .beat-game-list-card { border-color: #c7e9d1; background: #fbfffc; }
-.custom-main-card .beat-game-list-icon { display: grid; width: 112px; height: 112px; place-items: center; border: 2px solid #bce8cf; border-radius: 50%; background: #e7f9ef; color: #43a66a; font-size: 62px; font-weight: 900; line-height: 1; }
+.custom-main-card .beat-game-list-icon { display: grid; width: 82px; height: 82px; place-items: center; border: 2px solid #bce8cf; border-radius: 50%; background: #e7f9ef; color: #43a66a; font-size: 52px; font-weight: 900; line-height: 1; }
 .custom-main-card .road-trip-game-list-card { border-color: #f3d9a0; background: #fffdfa; }
-.custom-main-card .road-trip-game-list-image { width: 112px; height: 104px; padding: 0; border: 0; background: transparent; box-shadow: none; object-fit: contain; }
+.custom-main-card .road-trip-game-list-image { width: 92px; height: 82px; padding: 0; border: 0; background: transparent; box-shadow: none; object-fit: contain; }
 
 .custom-main-card .pinyin-beat-game { position: relative; width: min(100%, 980px); min-height: 560px; margin: 0 auto; padding: 20px 28px 26px; border: 1.5px solid #d9e8f3; border-radius: 24px; background: #fff; box-shadow: 0 12px 30px rgba(190, 211, 228, .22); }
 .custom-main-card .beat-game-toolbar { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; min-height: 62px; padding-bottom: 14px; border-bottom: 1px solid #dce8f2; }
@@ -3953,10 +3956,17 @@ img.course-image.transparent-asset {
 @keyframes road-trip-grid-stop { 0% { transform: translate(-50%, -50%) scale(1); } 55% { transform: translate(-50%, -56%) scale(1.12); } 100% { transform: translate(-50%, -50%) scale(1); } }
 
 @media (max-width: 900px) {
-  .custom-main-card .game-list-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 420px)); }
+  .custom-main-card .game-list-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .custom-main-card .road-trip-choice-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
+  .custom-main-card .game-list-grid { grid-template-columns: minmax(0, 1fr); width: min(100%, 520px); }
+  .custom-main-card .game-list-card { grid-template-columns: 76px minmax(0, 1fr); column-gap: 14px; min-height: 150px; padding: 16px; }
+  .custom-main-card .game-list-card > img { width: 76px; height: 72px; }
+  .custom-main-card .game-list-card strong { font-size: clamp(15px, 4.6vw, 18px); }
+  .custom-main-card .game-list-card small { font-size: 13px; }
+  .custom-main-card .beat-game-list-icon { width: 72px; height: 72px; font-size: 46px; }
+  .custom-main-card .road-trip-game-list-image { width: 76px; height: 72px; }
   .custom-main-card .pinyin-road-trip { min-height: 0; padding: 16px; }
   .custom-main-card .road-trip-toolbar { grid-template-columns: 44px minmax(0, 1fr); }
   .custom-main-card .road-trip-toolbar .game-rules-trigger { grid-column: 2; justify-self: start; }
