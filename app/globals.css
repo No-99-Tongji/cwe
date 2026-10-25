@@ -3841,7 +3841,11 @@ img.course-image.transparent-asset {
 .custom-main-card .road-trip-scorebar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .custom-main-card .road-trip-scorebar > span { min-width: 0; padding: 9px 12px; overflow: hidden; border: 0; border-radius: 10px; background: #f2f8fc; color: #527087; font-size: 14px; font-weight: 850; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .custom-main-card .road-trip-progress { display: grid; min-width: 0; gap: 6px; color: #527087; font-size: 14px; font-weight: 850; text-align: center; }
-.custom-main-card .road-trip-progress > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.custom-main-card .road-trip-progress-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; min-width: 0; }
+.custom-main-card .road-trip-progress-label > b { overflow-wrap: anywhere; }
+.custom-main-card .road-trip-progress-label > em { flex: 0 1 auto; max-width: 100%; padding: 3px 8px; border-radius: 999px; background: #e8f3fc; color: #3d769d; font-size: 12px; font-style: normal; line-height: 1.2; overflow-wrap: anywhere; }
+.custom-main-card .road-trip-progress-label > em[data-stage="challenge"] { background: #fff0c6; color: #946600; }
+.custom-main-card .road-trip-progress-label > em[data-stage="sprint"] { background: #fbe1df; color: #aa584e; }
 .custom-main-card .road-trip-progress > i { display: block; width: 100%; height: 8px; overflow: hidden; border-radius: 999px; background: #e5eef5; }
 .custom-main-card .road-trip-progress > i > b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f3c94c, #75c889); transition: width .35s ease; }
 .custom-main-card .road-trip-stage { position: relative; display: grid; min-height: 174px; align-items: end; gap: 16px; overflow: hidden; padding: 20px; border: 0; border-radius: 20px; background: linear-gradient(180deg, #eaf8ff 0 52%, #f8fcff 52%); box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
@@ -3856,6 +3860,8 @@ img.course-image.transparent-asset {
 .custom-main-card .road-trip-controls button,
 .custom-main-card .road-trip-result > div > button { min-height: 42px; padding: 8px 14px; border: 1px solid #d4e3ed; border-radius: 10px; background: #fff; color: #4f6c82; box-shadow: 0 3px 0 #e2ebf1; font-size: 14px; font-weight: 850; }
 .custom-main-card .road-trip-controls .road-trip-next { border-color: #e7c34d; background: #fff2b7; color: #815f00; box-shadow: 0 3px 0 #e5cb72; }
+.custom-main-card .road-trip-controls .road-trip-review-toggle { border-color: #a9d2b8; background: #f2fbf5; color: #377554; }
+.custom-main-card .road-trip-controls .road-trip-review-toggle.marked { border-color: #d9a843; background: #fff6d9; color: #8c6500; }
 .custom-main-card .road-trip-result { display: grid; justify-items: center; gap: 15px; margin: 28px auto 4px; padding: 24px; border: 1px solid #d7e8f2; border-radius: 18px; background: #fbfdff; color: #3d5a71; text-align: center; }
 .custom-main-card .road-trip-result h3 { margin: 0; font-size: clamp(24px, 3vw, 34px); }
 .custom-main-card .road-trip-trophy { width: clamp(104px, 14vw, 150px); height: clamp(104px, 14vw, 150px); object-fit: contain; }
@@ -3866,27 +3872,30 @@ img.course-image.transparent-asset {
 .custom-main-card .road-trip-result li { display: flex; justify-content: space-between; padding: 10px 12px; border: 1px solid #dbe8f0; border-radius: 8px; background: #fff; }
 .custom-main-card .road-trip-result-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 560px); gap: 9px; }
 .custom-main-card .road-trip-result-stats.single { grid-template-columns: minmax(0, 180px); justify-content: center; }
+.custom-main-card .road-trip-result-stats-two { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 360px); }
 .custom-main-card .road-trip-result-stats span { display: grid; gap: 4px; min-width: 0; padding: 10px; border: 1px solid #dce8f0; border-radius: 10px; background: #fff; color: #73889a; font-size: 12px; font-weight: 850; }
 .custom-main-card .road-trip-result-stats b { color: #406079; font-size: 24px; }
 .custom-main-card .road-trip-award { color: #977000; font-size: 16px; }
 .custom-main-card .road-trip-result > div:last-child { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.custom-main-card .road-trip-review-list { display: grid; width: min(100%, 560px); gap: 9px; padding: 13px; border: 1px solid #dce8f0; border-radius: 12px; background: #f7fbfe; }
+.custom-main-card .road-trip-review-list h4 { margin: 0; color: #4e6d82; font-size: 14px; }
+.custom-main-card .road-trip-review-list > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.custom-main-card .road-trip-review-list button { display: grid; min-width: 70px; min-height: 42px; padding: 5px 10px; place-items: center; border: 1px solid #b7d7e9; border-radius: 8px; background: #fff; color: #3c6f91; box-shadow: 0 2px 0 #dcebf4; }
+.custom-main-card .road-trip-review-list .safe-pinyin-text { font-family: var(--font-hand); font-weight: 900; }
+.custom-main-card .road-trip-no-review { margin: 0; color: #71869a; font-size: 14px; line-height: 1.5; }
+.custom-main-card .road-trip-result .road-trip-review-start:disabled { cursor: not-allowed; opacity: .55; }
 .custom-main-card .road-trip-rules-card .road-trip-demo { display: grid; min-height: 245px; gap: 13px; align-content: center; justify-items: center; }
 .custom-main-card .road-trip-demo-car { width: 118px; height: 80px; padding: 0; border: 0; background: transparent; box-shadow: none; object-fit: contain; transform: translateX(-82px); transition: transform .55s ease; }
 .custom-main-card .road-trip-demo[data-phase="3"] .road-trip-demo-car,
 .custom-main-card .road-trip-demo[data-phase="4"] .road-trip-demo-car { transform: translateX(82px); }
-.custom-main-card .road-trip-demo-road { display: grid; width: min(100%, 320px); grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px; border-radius: 10px; background: #647586; }
-.custom-main-card .road-trip-demo-road i { height: 30px; border-inline: 1px dashed rgba(255,255,255,.7); }
-.custom-main-card .road-trip-demo-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 320px); gap: 7px; }
-.custom-main-card .road-trip-demo-lanes b { display: grid; min-width: 0; min-height: 42px; place-items: center; border: 1px solid #d8e6ef; border-radius: 8px; background: #fff; color: #526e83; font-family: var(--font-hand); font-size: 20px; }
-.custom-main-card .road-trip-demo-lanes b.selected { border-color: #76c991; background: #effbf1; color: #298150; box-shadow: 0 0 0 3px rgba(80, 180, 104, .12); }
-/* The road grid intentionally randomizes routes; only the stopped tile is revealed. */
+/* The road grid intentionally randomizes routes while the stopped tile is highlighted. */
 .custom-main-card .road-trip-stage { display: grid; min-height: clamp(292px, 42vw, 440px); place-items: center; padding: clamp(14px, 3vw, 26px); overflow: visible; background: linear-gradient(180deg, #eaf8ff 0%, #f7fbfe 100%); }
 .custom-main-card .road-trip-grid { position: relative; display: grid; width: min(100%, 760px); gap: 7px; padding: 8px; border: 8px solid #5e7583; border-radius: 20px; background: #657d8b; box-shadow: inset 0 0 0 2px rgba(255,255,255,.16), 0 8px 16px rgba(65, 91, 109, .15); }
 .custom-main-card .road-trip-grid > button { display: grid; min-width: 0; min-height: clamp(62px, 10vw, 104px); place-items: center; overflow: hidden; border: 1.5px solid #cbdfe9; border-radius: 12px; background: rgba(255,255,255,.97); color: #3b5870; box-shadow: 0 3px 0 rgba(42, 73, 89, .16); font-family: var(--font-hand); font-weight: 900; transition: transform .18s ease, opacity .22s ease, border-color .22s ease, background .22s ease, color .22s ease; }
 .custom-main-card .road-trip-grid > button:not(:disabled):hover { border-color: #68bddf; background: #effaff; transform: translateY(-2px); }
 .custom-main-card .road-trip-grid > button.landed { position: relative; border-color: #dfb938; background: #fff0aa; color: #805e00; box-shadow: 0 0 0 4px rgba(229, 189, 56, .18), 0 5px 0 #e4c652; transform: none; }
 .custom-main-card .road-trip-grid > button.dimmed { opacity: .52; }
-.custom-main-card .road-trip-grid .safe-pinyin-text { position: relative; z-index: 4; max-height: 58px; font-size: clamp(22px, 4vw, 42px); }
+.custom-main-card .road-trip-grid .safe-pinyin-text { position: relative; z-index: 4; max-height: 58px; font-size: clamp(22px, 4vw, 42px); text-shadow: 0 1px 0 rgba(255,255,255,.7); }
 .custom-main-card .road-trip-grid-car { position: absolute; z-index: 3; display: block; width: clamp(48px, 7vw, 72px); height: clamp(40px, 5.8vw, 60px); pointer-events: none; transform: translate(-50%, -50%); transition-property: left, top; transition-timing-function: cubic-bezier(.22,.72,.24,1); }
 .custom-main-card .road-trip-grid-car img { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; box-shadow: none; object-fit: contain; }
 .custom-main-card .road-trip-stage.phase-driving .road-trip-grid-car { filter: drop-shadow(0 5px 4px rgba(46, 64, 77, .22)); }
