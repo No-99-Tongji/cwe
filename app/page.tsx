@@ -5908,7 +5908,7 @@ function PinyinRoadTrip({ uiLocale, onExit, onPlayAudio, onCorrect, onComplete }
             const showTarget = readPhase === "landed" && (playStyle === "readAlong" || Boolean(feedback));
             return <button key={cell.id} type="button" disabled={playStyle !== "listening" || readPhase !== "landed" || Boolean(feedback) || status === "paused"} onClick={() => selectRoadCell(cell.value)} className={`${showTarget && isTarget ? "landed" : ""} ${readPhase === "landed" && !isTarget ? "dimmed" : ""} ${feedback === "wrong" && cell.value !== currentQuestion.correct ? "wrong" : ""}`}><SafePinyinText text={cell.value} maxFontSize={42} minFontSize={16} /></button>;
           })}
-          {currentRoadCell && <span className="road-trip-grid-car" style={{ left: `${((currentRoadCell.column + .5) / currentReadRound.columns) * 100}%`, top: `${((currentRoadCell.row + .5) / currentReadRound.rows) * 100}%`, transitionDuration: `${currentReadRound.stepDurations[Math.min(routeStep, currentReadRound.stepDurations.length - 1)] ?? 180}ms` }}><CourseImage className="transparent-asset" src={assetManifest.roadTripCar} alt="" /></span>}
+          {currentRoadCell && <span className="road-trip-grid-car" style={{ left: `${((currentRoadCell.column + .68) / currentReadRound.columns) * 100}%`, top: `${((currentRoadCell.row + .68) / currentReadRound.rows) * 100}%`, transitionDuration: `${currentReadRound.stepDurations[Math.min(routeStep, currentReadRound.stepDurations.length - 1)] ?? 180}ms` }}><CourseImage className="transparent-asset" src={assetManifest.roadTripCar} alt="" /></span>}
         </div>
       </div>}
       {playStyle === "readAlong" ? <div className={`road-trip-read-callout ${readPhase}`}>
