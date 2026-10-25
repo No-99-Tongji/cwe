@@ -766,6 +766,7 @@ function AutoFitText({
         : Number.POSITIVE_INFINITY;
 
       let fontSize = maxSize;
+      text.style.width = "max-content";
       text.style.fontSize = `${fontSize}px`;
       text.style.whiteSpace = "nowrap";
       const overflows = () => (widthFit && text.scrollWidth > availableWidth) || (fitHeight && text.scrollHeight > availableHeight);
@@ -773,16 +774,33 @@ function AutoFitText({
         fontSize -= 1;
         text.style.fontSize = `${fontSize}px`;
       }
-      const wraps = widthFit && text.scrollWidth > availableWidth;
-      text.style.whiteSpace = allowWrap ? "" : "nowrap";
+      const wraps = allowWrap && widthFit && text.scrollWidth > availableWidth;
+      if (wraps) {
+        text.style.width = `${availableWidth}px`;
+        text.style.whiteSpace = "normal";
+        // A label which reaches the minimum single-line size may need a natural
+        // second line. Fit the resulting block to the available card-face height.
+        while (fontSize > minSize && fitHeight && text.scrollHeight > availableHeight) {
+          fontSize -= 1;
+          text.style.fontSize = `${fontSize}px`;
+        }
+      } else {
+        text.style.width = "";
+        text.style.whiteSpace = "nowrap";
+      }
       setFit((current) => current.fontSize === fontSize && current.wraps === wraps ? current : { fontSize, wraps });
     };
 
+    let cancelled = false;
     const frame = requestAnimationFrame(measure);
+    void document.fonts?.ready?.then(() => {
+      if (!cancelled) measure();
+    });
     window.addEventListener("resize", measure);
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(container);
     return () => {
+      cancelled = true;
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", measure);
       observer?.disconnect();
@@ -6225,7 +6243,16 @@ function PinyinUnoCardView({ card, copy, selected, legal, hidden, onClick }: { c
   const color = unoCardColor(card);
   const label = unoCardLabel(card, copy);
   const faceKind = card.type === "pinyin" ? "pinyin" : "action";
-  return <button className={`uno-card uno-card-${color} ${selected ? "selected" : ""} ${legal === false ? "illegal" : ""}`} disabled={!onClick || legal === false} onClick={onClick} aria-label={label}><span className="uno-card-corner">{card.tone ?? "★"}</span><span className={`uno-card-face uno-card-face--${faceKind} uno-card-face--${card.type}`}>{card.type === "pinyin" ? <SafePinyinText text={card.pinyin ?? ""} maxFontSize={48} minFontSize={18} /> : label}</span><span className="uno-card-corner bottom">{card.tone ?? "★"}</span></button>;
+  const actionMaxSize = card.type === "wild" ? 28 : card.type === "wild4" ? 24 : 30;
+  return <button className={`uno-card uno-card-${color} ${selected ? "selected" : ""} ${legal === false ? "illegal" : ""}`} disabled={!onClick || legal === false} onClick={onClick} aria-label={label}>
+    <span className="uno-card-corner">{card.tone ?? "★"}</span>
+    <span className={`uno-card-face uno-card-face--${faceKind} uno-card-face--${card.type}`}>
+      {card.type === "pinyin"
+        ? <SafePinyinText text={card.pinyin ?? ""} maxFontSize={48} minFontSize={18} />
+        : <AutoFitText className="uno-card-face-text" contentKey={`${card.type}:${label}`} maxSize={actionMaxSize} minSize={13} fitHeight>{label}</AutoFitText>}
+    </span>
+    <span className="uno-card-corner bottom">{card.tone ?? "★"}</span>
+  </button>;
 }
 
 function PinyinUnoCardBack({ compact = false }: { compact?: boolean }) {

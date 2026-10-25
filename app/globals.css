@@ -12776,27 +12776,82 @@ img.course-image.transparent-asset {
 .custom-main-card .bingo-rules-card .game-rules-step-copy > strong { display: block; color: #36536b; font-size: 15px; font-weight: 850; line-height: 1.35; overflow-wrap: break-word; }
 .custom-main-card .bingo-rules-card .game-rules-step-copy > small { display: block; color: #668096; font-size: 13px; font-weight: 700; line-height: 1.48; overflow-wrap: break-word; }
 
-/* UNO keeps a dedicated, centered white-panel text zone for card faces. */
+/* The live text is anchored to the white ellipse inside every UNO card sprite. */
+.custom-main-card .uno-card,
+.student-uno-card { isolation: isolate; overflow: clip; }
 .custom-main-card .uno-card-face,
-.student-uno-card-face { display: grid; box-sizing: border-box; min-width: 0; min-height: 52%; align-content: center; justify-items: center; padding: 6px 5px; color: #293b50; text-align: center; font-synthesis: none; }
+.student-uno-card-face {
+  position: absolute;
+  z-index: 1;
+  inset: 21% 19%;
+  display: grid;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  padding: 3px;
+  color: #293b50;
+  text-align: center;
+  font-synthesis: none;
+  pointer-events: none;
+}
 .custom-main-card .uno-card-face--pinyin,
-.student-uno-card-face--pinyin { width: 74%; white-space: nowrap; overflow: visible; line-height: 1.2; }
-.custom-main-card .uno-card-face--action,
-.student-uno-card-face--action { width: 72%; max-width: 100%; font-family: inherit; font-size: clamp(13px, 1.75vw, 20px); font-weight: 850; line-height: 1.22; word-break: keep-all; overflow-wrap: normal; hyphens: none; }
-.custom-main-card .uno-card-face--wild,
-.student-uno-card-face--wild { white-space: nowrap; }
-.custom-main-card .uno-card-face--wild4,
-.student-uno-card-face--wild4 { width: 78%; font-size: clamp(12px, 1.45vw, 18px); }
-.student-uno-card .student-uno-card-face { display: grid; box-sizing: border-box; min-width: 0; min-height: 52%; align-content: center; justify-items: center; padding: 6px 5px; color: #293b50; text-align: center; font-synthesis: none; }
-.student-uno-card .student-uno-card-face--pinyin { width: 74%; white-space: nowrap; overflow: visible; line-height: 1.2; }
-.student-uno-card .student-uno-card-face--action { width: 72%; max-width: 100%; font-family: inherit; font-size: clamp(13px, 1.75vw, 20px); font-weight: 850; line-height: 1.22; word-break: keep-all; overflow-wrap: normal; hyphens: none; }
-.student-uno-card .student-uno-card-face--wild { white-space: nowrap; }
-.student-uno-card .student-uno-card-face--wild4 { width: 78%; font-size: clamp(12px, 1.45vw, 18px); }
+.student-uno-card-face--pinyin {
+  font-family: var(--font-hand), "Noto Sans", "Arial Unicode MS", sans-serif;
+  line-height: 1.28;
+  white-space: nowrap;
+}
+.custom-main-card .uno-card-face > .auto-fit-text,
+.custom-main-card .uno-card-face .safe-pinyin-text,
+.student-uno-card-face-text {
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.custom-main-card .uno-card-face-text,
+.student-uno-card-face--action .student-uno-card-face-text {
+  display: block;
+  color: inherit;
+  font-family: inherit;
+  font-weight: 850;
+  line-height: 1.18;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  hyphens: none;
+  text-wrap: balance;
+}
+.custom-main-card .uno-card-face--action { font-family: inherit; }
+.student-uno-card-face--action { font-size: clamp(13px, 2.2vw, 20px); line-height: 1.18; word-break: keep-all; overflow-wrap: normal; hyphens: none; }
+.custom-main-card .uno-card-corner,
+.student-uno-card-corner { z-index: 2; }
+
+/* Hands preserve complete card faces. Narrow viewports scroll the hand instead of stacking cards on text. */
+.custom-main-card .uno-hand,
+.uno-student-hand {
+  gap: clamp(4px, 1vw, 10px);
+  padding-inline: 10px;
+  scroll-snap-type: x proximity;
+  scrollbar-gutter: stable both-edges;
+}
+.custom-main-card .uno-hand .uno-card,
+.uno-student-hand .student-uno-card {
+  margin-left: 0;
+  scroll-snap-align: center;
+}
+.custom-main-card .uno-toolbar > *,
+.custom-main-card .uno-status > *,
+.custom-main-card .uno-opponents > div,
+.uno-student-header > *,
+.uno-student-players > div { min-width: 0; }
+.custom-main-card .uno-toolbar h3,
+.custom-main-card .uno-status > strong,
+.uno-student-header h1 { overflow-wrap: anywhere; }
+.custom-main-card .pinyin-uno-game button,
+.uno-student-game button { white-space: normal; }
 @media (max-width: 720px) {
   .custom-main-card .bingo-rules-card .game-rules-step { padding: 12px; }
-  .custom-main-card .uno-card-face--action,
-  .student-uno-card-face--action,
-  .student-uno-card .student-uno-card-face--action { width: 76%; font-size: clamp(12px, 3.2vw, 17px); }
+  .student-uno-card-face--action { font-size: clamp(13px, 3.6vw, 17px); }
 }
 @keyframes uno-deal-in { from { transform: translateY(-22px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes uno-deck-shuffle { 0%,100% { transform: translateX(0) rotate(0); } 35% { transform: translateX(-10px) rotate(-5deg); } 70% { transform: translateX(10px) rotate(5deg); } } @keyframes uno-reverse { 50% { transform: rotate(180deg); } } @keyframes uno-call { to { transform: translateY(-5px) scale(1.06); } }
 @media (max-width: 720px) { .custom-main-card .uno-toolbar { grid-template-columns: auto minmax(0, 1fr); }.custom-main-card .uno-toolbar .game-rules-trigger { grid-column: 1 / -1; justify-self: end; }.custom-main-card .uno-table { gap: 20px; }.custom-main-card .uno-card { width: 86px; }.custom-main-card .uno-hand { justify-content: flex-start; }.custom-main-card .uno-hand .uno-card { flex-basis: 82px; }.custom-main-card .uno-rules-demo { min-height: 260px; }.custom-main-card .uno-online-setup { grid-template-columns: minmax(0, 1fr); } }
@@ -12823,9 +12878,11 @@ img.course-image.transparent-asset {
 .uno-student-table { position: relative; display: flex; flex-wrap: wrap; min-height: 245px; align-items: center; justify-content: center; gap: clamp(24px, 8vw, 80px); padding: 24px; border: 1.5px solid #d8e8f2; border-radius: 20px; background: linear-gradient(145deg, #f7fcff, #fff); }.uno-student-draw { position: relative; display: grid; width: 112px; height: 158px; place-items: center; border-radius: 16px; background: linear-gradient(135deg, #1e2635, #090d16); box-shadow: 7px 7px 0 #cadbe7, 0 8px 18px rgba(49,78,102,.17); color: #fff; font-size: 27px; font-weight: 1000; }.uno-student-draw small { position: absolute; bottom: 11px; color: #dceeff; font-size: 10px; }
 .uno-student-discard { display: grid; justify-items: center; gap: 8px; color: #637e94; font-size: 12px; font-weight: 850; }
 .student-uno-card { position: relative; display: grid; width: clamp(78px, 12vw, 122px); aspect-ratio: .7; place-items: center; overflow: hidden; border: 0; border-radius: 14px; background-color: #fff; background-image: url('/assets/games/pinyin-uno/card-templates.png'); background-size: 400% 200%; box-shadow: 0 5px 0 rgba(41,65,88,.17), 0 9px 18px rgba(46,76,99,.13); color: #293b50; transition: transform .16s ease, filter .16s ease; }.student-uno-card-blue { background-position: 100% 0; }.student-uno-card-green { background-position: 66.666% 0; }.student-uno-card-yellow { background-position: 33.333% 0; }.student-uno-card-red { background-position: 0 0; }.student-uno-card-wild { background-position: 100% 100%; }.student-uno-card strong { width: 68%; font: 900 clamp(19px, 3vw, 37px) var(--font-hand); line-height: 1; text-align: center; }.student-uno-card-wild strong { font-family: inherit; font-size: clamp(14px, 2vw, 22px); }.student-uno-card-corner { position: absolute; top: 9px; left: 11px; color: #fff; font-size: 12px; font-weight: 1000; text-shadow: 0 1px 1px rgba(0,0,0,.3); }.student-uno-card-corner.bottom { top: auto; right: 11px; bottom: 9px; left: auto; transform: rotate(180deg); }.student-uno-card.selected { transform: translateY(-12px); box-shadow: 0 0 0 4px rgba(247, 208, 74, .34), 0 8px 0 rgba(41,65,88,.17), 0 15px 22px rgba(46,76,99,.16); }.student-uno-card.illegal { opacity: .42; filter: grayscale(.35); }.student-uno-card:disabled { cursor: default; }
+.student-uno-card .student-uno-card-face { width: auto; font: inherit; }
+.student-uno-card .student-uno-card-face--pinyin { font-family: var(--font-hand), "Noto Sans", "Arial Unicode MS", sans-serif; }
 .uno-student-wild { position: absolute; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(90%, 320px); padding: 13px; border: 1.5px solid #d4e4ee; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }.uno-student-wild strong { grid-column: 1 / -1; text-align: center; color: #536e85; }.uno-student-wild button { width: 42px; height: 42px; justify-self: center; border-radius: 50%; color: #fff; }.uno-student-wild .blue { background: #218edc; }.uno-student-wild .green { background: #38ac69; }.uno-student-wild .yellow { background: #e8b51f; }.uno-student-wild .red { background: #e65846; }
 .uno-student-selected { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 13px; border: 1.5px solid #d5e6f0; border-radius: 14px; background: #fbfdff; }.uno-student-selected strong { color: #294c67; font: 900 clamp(25px, 5vw, 48px) var(--font-hand); }.uno-student-selected span { color: #688197; font-weight: 800; }
-.uno-student-hand { display: flex; min-width: 0; max-width: 100%; align-items: end; justify-content: center; gap: 0; padding: 16px 6px 9px; overflow-x: auto; }.uno-student-hand .student-uno-card { flex: 0 0 clamp(74px, 10vw, 116px); margin-left: -8px; }.uno-student-hand .student-uno-card:first-child { margin-left: 0; }.uno-student-game footer { display: flex; justify-content: center; }
+.uno-student-hand { display: flex; min-width: 0; max-width: 100%; align-items: end; justify-content: center; gap: clamp(4px, 1vw, 10px); padding: 16px 10px 9px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-gutter: stable both-edges; }.uno-student-hand .student-uno-card { flex: 0 0 clamp(74px, 10vw, 116px); margin-left: 0; scroll-snap-align: center; }.uno-student-game footer { display: flex; justify-content: center; }
 @media (max-width: 640px) { .uno-student-page { padding: 14px; }.uno-student-game { padding: 15px; }.uno-student-header { align-items: flex-start; }.uno-student-table { min-height: 225px; gap: 32px; }.student-uno-card { width: 82px; }.uno-student-hand { justify-content: flex-start; }.uno-student-hand .student-uno-card { flex-basis: 78px; } }
 
 [data-pinyin-zoom]:focus-visible {
