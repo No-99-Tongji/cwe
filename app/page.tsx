@@ -3327,12 +3327,18 @@ const yiSandhiExamples = [
 
 const wordSandhiPractice = {
   bu: [
-    { id: "bu-dui", word: "不对", written: "bù duì", targetSyllableIndex: 0, choices: ["bù duì", "bú duì"], correct: 1 },
-    { id: "bu-hao", word: "不好", written: "bù hǎo", targetSyllableIndex: 0, choices: ["bú hǎo", "bù hǎo"], correct: 1 },
+    { id: "bu-hao", word: "不好", written: "bù hǎo", spoken: "bù hǎo", audioText: "不好", targetSyllableIndex: 0, choices: ["bù hǎo", "bú hǎo"], correct: 0 },
+    { id: "bu-dui", word: "不对", written: "bù duì", spoken: "bú duì", audioText: "不对", targetSyllableIndex: 0, choices: ["bù duì", "bú duì"], correct: 1 },
+    { id: "bu-gao", word: "不高", written: "bù gāo", spoken: "bù gāo", audioText: "不高", targetSyllableIndex: 0, choices: ["bù gāo", "bú gāo"], correct: 0 },
+    { id: "bu-mang", word: "不忙", written: "bù máng", spoken: "bù máng", audioText: "不忙", targetSyllableIndex: 0, choices: ["bù máng", "bú máng"], correct: 0 },
+    { id: "bu-shi", word: "不是", written: "bù shì", spoken: "bú shì", audioText: "不是", targetSyllableIndex: 0, choices: ["bù shì", "bú shì"], correct: 1 },
   ],
   yi: [
-    { id: "yi-ban", word: "一半", written: "yī bàn", targetSyllableIndex: 0, choices: ["yí bàn", "yì bàn"], correct: 0 },
-    { id: "yi-tian", word: "一天", written: "yī tiān", targetSyllableIndex: 0, choices: ["yí tiān", "yì tiān"], correct: 1 },
+    { id: "yi-ban", word: "一半", written: "yī bàn", spoken: "yí bàn", audioText: "一半", targetSyllableIndex: 0, choices: ["yí bàn", "yì bàn"], correct: 0 },
+    { id: "yi-tian", word: "一天", written: "yī tiān", spoken: "yì tiān", audioText: "一天", targetSyllableIndex: 0, choices: ["yí tiān", "yì tiān"], correct: 1 },
+    { id: "yi-nian", word: "一年", written: "yī nián", spoken: "yì nián", audioText: "一年", targetSyllableIndex: 0, choices: ["yí nián", "yì nián"], correct: 1 },
+    { id: "yi-qi", word: "一起", written: "yī qǐ", spoken: "yì qǐ", audioText: "一起", targetSyllableIndex: 0, choices: ["yí qǐ", "yì qǐ"], correct: 1 },
+    { id: "yi-ge", word: "一个", written: "yī gè", spoken: "yí gè", audioText: "一个", targetSyllableIndex: 0, choices: ["yí gè", "yì gè"], correct: 0 },
   ],
 } as const;
 
@@ -7338,6 +7344,7 @@ function WordSandhiModule({
   onAnswer,
   onSpeak,
   onPlayPinyinSequence,
+  onPlayTextAudio,
 }: {
   type: "bu" | "yi";
   language: Language;
@@ -7351,6 +7358,7 @@ function WordSandhiModule({
   onAnswer: (id: string, answer: number) => void;
   onSpeak: (text: string) => void;
   onPlayPinyinSequence: (pinyin: string) => void;
+  onPlayTextAudio: (text: string) => void;
 }) {
   if (type === "bu" && stage === "learn") {
     return (
@@ -7378,18 +7386,19 @@ function WordSandhiModule({
   const answered = selectedAnswer !== undefined;
   const correct = selectedAnswer === activePractice.correct;
   const writtenSyllables = activePractice.written.split(" ");
+  const practiceAudioPath = manualRecordingPath(activePractice.audioText);
 
   return (
     <section className={`sandhi-word-topic sandhi-${type}-topic`}>
       {stage === "practice" && (
         <section className={`sandhi-word-practice ${answered ? (correct ? "correct" : "wrong") : ""}`}>
-          <span>{String(practiceIndex + 1).padStart(2, "0")}</span>
+          <span>{practiceIndex + 1}/{practiceItems.length}</span>
           <div className="sandhi-practice-word">
             <strong>{activePractice.word}</strong>
-            <span className="sandhi-practice-pinyin" data-pinyin-zoom={activePractice.written} data-pinyin-speech={activePractice.word} role="button" tabIndex={0}>
+            <span className="sandhi-practice-pinyin" data-pinyin-zoom={activePractice.written} data-pinyin-speech={activePractice.word} data-pinyin-audio={practiceAudioPath} role="button" tabIndex={0}>
               {writtenSyllables.map((syllable, index) => <span key={`${activePractice.id}-${syllable}`} className={index === activePractice.targetSyllableIndex ? "tone-to-judge" : ""}>{index === activePractice.targetSyllableIndex ? stripDisplayTone(syllable) : syllable}</span>)}
             </span>
-            <button onClick={() => onSpeak(activePractice.word)} aria-label={`${copy.listen} ${activePractice.word}`}><img src="/icons/listen.png" alt="" /></button>
+            <button onClick={() => onPlayTextAudio(activePractice.audioText)} aria-label={`${copy.listen} ${activePractice.word}`}><img src="/icons/listen.png" alt="" /></button>
           </div>
           <div className="sandhi-word-choice-row">
             {activePractice.choices.map((choice, index) => {
@@ -10458,6 +10467,7 @@ export default function Home() {
               onAnswer={(id, answer) => answerWordSandhi("bu", id, answer)}
               onSpeak={speak}
               onPlayPinyinSequence={playPinyinSequence}
+              onPlayTextAudio={playTextAudio}
             />
           )}
 
@@ -10475,6 +10485,7 @@ export default function Home() {
               onAnswer={(id, answer) => answerWordSandhi("yi", id, answer)}
               onSpeak={speak}
               onPlayPinyinSequence={playPinyinSequence}
+              onPlayTextAudio={playTextAudio}
             />
           )}
         </>
