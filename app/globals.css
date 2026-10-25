@@ -12823,6 +12823,35 @@ img.course-image.transparent-asset {
 .custom-main-card .uno-hand { display: flex; min-width: 0; max-width: 100%; align-items: end; justify-content: center; gap: clamp(-6px, 0vw, 6px); padding: 19px 6px 11px; overflow-x: auto; overscroll-behavior-x: contain; }.custom-main-card .uno-hand .uno-card { flex: 0 0 clamp(78px, 10vw, 122px); margin-left: -8px; }.custom-main-card .uno-hand .uno-card:first-child { margin-left: 0; }
 .custom-main-card .uno-final, .custom-main-card .uno-result { display: grid; justify-items: center; gap: 16px; padding: clamp(28px, 5vw, 52px); border: 1.5px solid #d8e8f1; border-radius: 20px; background: #fffdf4; text-align: center; }.custom-main-card .uno-final h3, .custom-main-card .uno-result h2 { margin: 0; color: #856200; font-size: clamp(30px, 5vw, 48px); }.custom-main-card .uno-final p { margin: 0; color: #668096; }.custom-main-card .uno-final > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }.custom-main-card .uno-trophy { width: 132px; height: 132px; object-fit: contain; }
 .custom-main-card .uno-rules-preview { display: grid; place-items: center; }.custom-main-card .uno-rules-demo { display: grid; min-height: 330px; place-items: center; align-content: center; gap: 14px; }.custom-main-card .uno-demo-deck { display: grid; width: 75px; height: 103px; place-items: center; border-radius: 10px; background: #171d2a; box-shadow: 5px 5px 0 #d1dfeb; color: #fff; font-weight: 1000; }.custom-main-card .uno-demo-hand { display: flex; }.custom-main-card .uno-demo-hand i { display: block; width: 31px; height: 45px; margin-left: -13px; border: 3px solid #f4f7fb; border-radius: 7px; background: #1d2632; transform: rotate(-8deg); }.custom-main-card .uno-rules-demo .uno-card { width: 94px; }.custom-main-card .uno-rules-demo > strong { color: #526e86; }.custom-main-card .uno-rules-demo.phase-1 .uno-demo-deck, .custom-main-card .uno-rules-demo.phase-2 .uno-demo-hand { animation: uno-deck-shuffle .6s ease-in-out; }
+
+/* Bingo rules use a stable title-and-description stack in every locale. */
+.custom-main-card .bingo-rules-card .game-rules-step { align-items: start; padding: 14px 15px; }
+.custom-main-card .bingo-rules-card .game-rules-step-copy { display: grid; min-width: 0; gap: 4px; align-content: start; font-family: inherit; }
+.custom-main-card .bingo-rules-card .game-rules-step-copy > strong { display: block; color: #36536b; font-size: 15px; font-weight: 850; line-height: 1.35; overflow-wrap: break-word; }
+.custom-main-card .bingo-rules-card .game-rules-step-copy > small { display: block; color: #668096; font-size: 13px; font-weight: 700; line-height: 1.48; overflow-wrap: break-word; }
+
+/* UNO keeps a dedicated, centered white-panel text zone for card faces. */
+.custom-main-card .uno-card-face,
+.student-uno-card-face { display: grid; box-sizing: border-box; min-width: 0; min-height: 52%; align-content: center; justify-items: center; padding: 6px 5px; color: #293b50; text-align: center; font-synthesis: none; }
+.custom-main-card .uno-card-face--pinyin,
+.student-uno-card-face--pinyin { width: 74%; white-space: nowrap; overflow: visible; line-height: 1.2; }
+.custom-main-card .uno-card-face--action,
+.student-uno-card-face--action { width: 72%; max-width: 100%; font-family: inherit; font-size: clamp(13px, 1.75vw, 20px); font-weight: 850; line-height: 1.22; word-break: keep-all; overflow-wrap: normal; hyphens: none; }
+.custom-main-card .uno-card-face--wild,
+.student-uno-card-face--wild { white-space: nowrap; }
+.custom-main-card .uno-card-face--wild4,
+.student-uno-card-face--wild4 { width: 78%; font-size: clamp(12px, 1.45vw, 18px); }
+.student-uno-card .student-uno-card-face { display: grid; box-sizing: border-box; min-width: 0; min-height: 52%; align-content: center; justify-items: center; padding: 6px 5px; color: #293b50; text-align: center; font-synthesis: none; }
+.student-uno-card .student-uno-card-face--pinyin { width: 74%; white-space: nowrap; overflow: visible; line-height: 1.2; }
+.student-uno-card .student-uno-card-face--action { width: 72%; max-width: 100%; font-family: inherit; font-size: clamp(13px, 1.75vw, 20px); font-weight: 850; line-height: 1.22; word-break: keep-all; overflow-wrap: normal; hyphens: none; }
+.student-uno-card .student-uno-card-face--wild { white-space: nowrap; }
+.student-uno-card .student-uno-card-face--wild4 { width: 78%; font-size: clamp(12px, 1.45vw, 18px); }
+@media (max-width: 720px) {
+  .custom-main-card .bingo-rules-card .game-rules-step { padding: 12px; }
+  .custom-main-card .uno-card-face--action,
+  .student-uno-card-face--action,
+  .student-uno-card .student-uno-card-face--action { width: 76%; font-size: clamp(12px, 3.2vw, 17px); }
+}
 @keyframes uno-deal-in { from { transform: translateY(-22px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes uno-deck-shuffle { 0%,100% { transform: translateX(0) rotate(0); } 35% { transform: translateX(-10px) rotate(-5deg); } 70% { transform: translateX(10px) rotate(5deg); } } @keyframes uno-reverse { 50% { transform: rotate(180deg); } } @keyframes uno-call { to { transform: translateY(-5px) scale(1.06); } }
 @media (max-width: 720px) { .custom-main-card .uno-toolbar { grid-template-columns: auto minmax(0, 1fr); }.custom-main-card .uno-toolbar .game-rules-trigger { grid-column: 1 / -1; justify-self: end; }.custom-main-card .uno-table { gap: 20px; }.custom-main-card .uno-card { width: 86px; }.custom-main-card .uno-hand { justify-content: flex-start; }.custom-main-card .uno-hand .uno-card { flex-basis: 82px; }.custom-main-card .uno-rules-demo { min-height: 260px; }.custom-main-card .uno-online-setup { grid-template-columns: minmax(0, 1fr); } }
 
