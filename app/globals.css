@@ -10175,7 +10175,9 @@ img.course-image.transparent-asset {
 .custom-main-card .neutral-meaning-card {
   position: relative;
   display: grid;
-  min-height: 278px;
+  min-height: 372px;
+  grid-template-rows: auto auto minmax(100px, 112px) auto auto;
+  row-gap: 4px;
   place-items: center;
   align-content: center;
   padding: 28px 20px 22px;
@@ -10230,6 +10232,12 @@ img.course-image.transparent-asset {
   color: #25364b;
   font-size: clamp(36px, 5.4vw, 58px);
   line-height: 1.1;
+}
+
+.custom-main-card .neutral-meaning-illustration {
+  width: min(100%, 286px);
+  height: 112px;
+  object-fit: contain;
 }
 
 .custom-main-card .neutral-meaning-card small {

@@ -3340,6 +3340,19 @@ function stripDisplayTone(syllable: string) {
   return syllable.normalize("NFD").replace(/[\u0300\u0301\u0304\u030c]/g, "").normalize("NFC");
 }
 
+const neutralDongxiExamples = {
+  fullTone: {
+    audioKey: "neutral:dongxi_full",
+    audioSrc: "/audio/pinyin/dongxi-direction.mp3",
+    imageSrc: "/assets/neutral/dongxi-direction.png",
+  },
+  neutralTone: {
+    audioKey: "neutral:dongxi_neutral",
+    audioSrc: "/audio/pinyin/dongxi-object.mp3",
+    imageSrc: "/assets/neutral/dongxi-object.png",
+  },
+} as const;
+
 const neutralTonePatterns = [
   {
     tone: 1,
@@ -8013,6 +8026,17 @@ export default function Home() {
     console.warn(`[pinyin-audio] Missing recording for ${pinyin}`);
   }
 
+  function neutralDongxiAudioSource(kind: keyof typeof neutralDongxiExamples) {
+    const example = neutralDongxiExamples[kind];
+    return getPinyinAudioUrl(example.audioKey, example.audioSrc);
+  }
+
+  function playNeutralDongxiAudio(kind: keyof typeof neutralDongxiExamples) {
+    const source = neutralDongxiAudioSource(kind);
+    setAudioRetrySource(source ? "" : neutralDongxiExamples[kind].audioKey);
+    if (source) playRecordedAudio(source);
+  }
+
   function playRoadTripAudio(value: string) {
     const source = initials.includes(value)
       ? initialRecordingPath(value)
@@ -10045,6 +10069,8 @@ export default function Home() {
       const selectedNeutralAnswer = neutralPracticeAnswers[neutralPracticeItem.id];
       const neutralQuestionAnswered = selectedNeutralAnswer !== undefined;
       const neutralQuestionCorrect = neutralQuestionAnswered && selectedNeutralAnswer === neutralPracticeItem.neutral;
+      const fullToneDongxiAudio = neutralDongxiAudioSource("fullTone");
+      const neutralToneDongxiAudio = neutralDongxiAudioSource("neutralTone");
       const score = neutralPracticePairs
         .flat()
         .filter((item) => neutralPracticeAnswers[item.id] === item.neutral)
@@ -10087,20 +10113,22 @@ export default function Home() {
               <div className="neutral-meaning-comparison">
                 <article className="neutral-meaning-card full-tone">
                   <span className="neutral-card-tag">{neutralCopy.fullTone}</span>
-                  <p className="neutral-word-pinyin" data-pinyin-zoom="dōngxī" data-pinyin-speech="东西方向" role="button" tabIndex={0}>dōng<span>xī</span></p>
+                  <p className="neutral-word-pinyin" data-pinyin-zoom="dōngxī" data-pinyin-speech="东西方向" data-pinyin-audio={fullToneDongxiAudio} role="button" tabIndex={0}>dōng<span>xī</span></p>
                   <h4>东 西</h4>
+                  <CourseImage className="neutral-meaning-illustration" src={neutralDongxiExamples.fullTone.imageSrc} alt="West and east direction compass" />
                   <small>{neutralCopy.eastWest}</small>
-                  <button onClick={() => playPinyinAudio("dōngxī", "东西方向")} aria-label={`${neutralCopy.listen} dōngxī`}>
+                  <button onClick={() => playNeutralDongxiAudio("fullTone")} aria-label={`${neutralCopy.listen} dōngxī`}>
                     <img src="/icons/listen.png" alt="" />
                   </button>
                 </article>
                 <span className="neutral-not-equal" aria-hidden="true">≠</span>
                 <article className="neutral-meaning-card neutral-reading">
                   <span className="neutral-card-tag">{neutralCopy.neutral}</span>
-                  <p className="neutral-word-pinyin" data-pinyin-zoom="dōngxi" data-pinyin-speech="这个东西" role="button" tabIndex={0}>dōng<span>xi</span></p>
+                  <p className="neutral-word-pinyin" data-pinyin-zoom="dōngxi" data-pinyin-speech="这个东西" data-pinyin-audio={neutralToneDongxiAudio} role="button" tabIndex={0}>dōng<span>xi</span></p>
                   <h4>东 西</h4>
+                  <CourseImage className="neutral-meaning-illustration" src={neutralDongxiExamples.neutralTone.imageSrc} alt="A box, shopping bag, and cup" />
                   <small>{neutralCopy.thing}</small>
-                  <button onClick={() => playPinyinAudio("dōngxi", "这个东西")} aria-label={`${neutralCopy.listen} dōngxi`}>
+                  <button onClick={() => playNeutralDongxiAudio("neutralTone")} aria-label={`${neutralCopy.listen} dōngxi`}>
                     <img src="/icons/listen.png" alt="" />
                   </button>
                 </article>
