@@ -1,0 +1,143 @@
+/* Pinyin Power Cup v3: the board and die are rendered by Three.js. Character
+   art remains 2.5D by design because the supplied source files are PNGs. */
+.custom-main-card .pinyin-power-cup-v3 { display: grid; width: min(100%, 1360px); gap: 16px; margin: 0 auto; color: #243b53; }
+.custom-main-card .power-cup-v3-toolbar { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 58px; padding: 6px 4px; }
+.custom-main-card .power-cup-v3-toolbar h1 { margin: 0; color: #273f66; font-size: clamp(23px, 3vw, 33px); line-height: 1.08; }
+.custom-main-card .power-cup-v3-toolbar p { margin: 3px 0 0; color: #758aa2; font-size: 13px; font-weight: 800; }
+.custom-main-card .power-cup-v3-toolbar > .cartoon-arrow-button.power-cup-v3-back { width: 48px; min-width: 48px; height: 44px; min-height: 44px; }
+.custom-main-card .power-cup-v3-rules,
+.custom-main-card .power-cup-v3-panel footer > button:not(.power-cup-v3-primary),
+.custom-main-card .power-cup-v3-action button:not(.power-cup-v3-primary),
+.custom-main-card .power-cup-v3-skill > button,
+.custom-main-card .power-cup-v3-final footer > button:not(.power-cup-v3-primary) { min-height: 42px; padding: 8px 15px; border: 1px solid #cddfec; border-radius: 11px; background: #fff; color: #4d6d89; font-weight: 850; }
+.custom-main-card .power-cup-v3-panel { display: grid; width: min(100%, 1100px); gap: 18px; margin: 0 auto; padding: clamp(18px, 3vw, 34px); border: 1.5px solid #d5e6f2; border-radius: 20px; background: #fbfdff; box-shadow: 0 12px 30px rgba(52, 102, 135, .1); }
+.custom-main-card .power-cup-v3-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.custom-main-card .power-cup-v3-setting { display: grid; gap: 10px; }
+.custom-main-card .power-cup-v3-setting:nth-of-type(4) { grid-column: 1 / -1; }
+.custom-main-card .power-cup-v3-setting h2,
+.custom-main-card .power-cup-v3-select h2 { margin: 0; color: #385a78; font-size: 17px; }
+.custom-main-card .power-cup-v3-segment { display: flex; flex-wrap: wrap; gap: 7px; }
+.custom-main-card .power-cup-v3-segment button { min-height: 42px; min-width: 78px; padding: 7px 13px; border: 1px solid #d3e1ec; border-radius: 10px; background: #fff; color: #647b92; font-weight: 850; }
+.custom-main-card .power-cup-v3-segment button.selected { border-color: #705cb8; background: #f1edff; color: #59438e; box-shadow: inset 0 -3px 0 #c7b8ee; }
+.custom-main-card .power-cup-v3-module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.custom-main-card .power-cup-v3-module-grid label { display: flex; min-width: 0; align-items: center; gap: 7px; min-height: 41px; padding: 8px 10px; border: 1px solid #dde8f0; border-radius: 10px; background: #fff; color: #536d87; font-size: 13px; font-weight: 800; }
+.custom-main-card .power-cup-v3-module-grid input { accent-color: #7160bf; }
+.custom-main-card .power-cup-v3-text-note { grid-column: 1 / -1; margin: 0; color: #778ca0; font-size: 13px; line-height: 1.45; text-align: center; }
+.custom-main-card .power-cup-v3-primary { justify-self: center; min-width: 180px; min-height: 48px; padding: 10px 20px; border: 0; border-radius: 12px; background: #7456bd; color: #fff; box-shadow: 0 4px 0 #584191; font-weight: 900; }
+.custom-main-card .power-cup-v3-primary:disabled { cursor: not-allowed; opacity: .45; }
+.custom-main-card .power-cup-v3-handoff { display: grid; width: min(100%, 670px); min-height: 310px; place-items: center; align-content: center; gap: 12px; margin: 0 auto; padding: 30px; border: 1.5px solid #d5e8f2; border-radius: 20px; background: #fbfdff; text-align: center; }
+.custom-main-card .power-cup-v3-handoff p { margin: 0; color: #71869e; font-weight: 800; }
+.custom-main-card .power-cup-v3-handoff h2 { margin: 0; color: #5b4790; font-size: clamp(28px, 5vw, 42px); }
+.custom-main-card .power-cup-v3-select { text-align: center; }
+.custom-main-card .power-cup-v3-athletes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.custom-main-card .power-cup-v3-athletes button { display: grid; min-width: 0; min-height: 240px; grid-template-rows: 132px auto auto minmax(40px, 1fr); gap: 5px; padding: 10px; border: 1.5px solid #dbe6ef; border-radius: 14px; background: #fff; color: #506b83; text-align: center; }
+.custom-main-card .power-cup-v3-athletes button:hover:not(:disabled) { border-color: #a98bd4; background: #fbf9ff; }
+.custom-main-card .power-cup-v3-athletes button.selected { border-color: #7557bc; background: #f6f2ff; box-shadow: inset 0 0 0 2px #ded2f6; }
+.custom-main-card .power-cup-v3-athletes button.used { cursor: not-allowed; opacity: .4; }
+.custom-main-card .power-cup-v3-athletes img { width: 100%; height: 132px; object-fit: contain; }
+.custom-main-card .power-cup-v3-athletes strong { color: #4e3d7c; font-size: 15px; }
+.custom-main-card .power-cup-v3-athletes em { color: #74899e; font-size: 12px; font-style: normal; font-weight: 800; line-height: 1.2; }
+.custom-main-card .power-cup-v3-athletes small { overflow-wrap: anywhere; color: #72889c; font-size: 12px; line-height: 1.35; font-weight: 760; }
+.custom-main-card .power-cup-v3-panel footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.custom-main-card .power-cup-v3-game { display: grid; gap: 12px; }
+.custom-main-card .power-cup-v3-scorebar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 13px; border: 1px solid #d6e7f1; border-radius: 13px; background: #fbfdff; }
+.custom-main-card .power-cup-v3-scorebar > strong { color: #5a478a; font-size: 15px; }
+.custom-main-card .power-cup-v3-scorebar > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.custom-main-card .power-cup-v3-turn-status { margin-left: auto; }
+.custom-main-card .power-cup-v3-turn-status span { min-height: 26px; padding: 3px 8px; color: #566f87; font-size: 11px; }
+.custom-main-card .power-cup-v3-turn-status .current { border-color: var(--cup-player); color: #304e6e; }
+.custom-main-card .power-cup-v3-scorebar span { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px 8px; border: 1px solid #e1eaf1; border-radius: 999px; background: #fff; color: #668097; font-size: 12px; font-weight: 850; }
+.custom-main-card .power-cup-v3-scorebar span::before { width: 8px; height: 8px; border-radius: 50%; background: var(--cup-player); content: ""; }
+.custom-main-card .power-cup-v3-scorebar span.active { border-color: var(--cup-player); box-shadow: 0 0 0 2px color-mix(in srgb, var(--cup-player) 18%, white); }
+.custom-main-card .power-cup-v3-scorebar b { color: #4d3c7b; }
+.custom-main-card .power-cup-v3-scorebar em { color: #9a7015; font-style: normal; }
+.custom-main-card .power-cup-v3-board-wrap { position: relative; width: min(100%, 1120px); min-height: clamp(300px, 54vw, 610px); margin: 0 auto; overflow: hidden; border: 1.5px solid #cfe2ef; border-radius: 20px; background: #eaf6ff; box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(55, 102, 138, .09); }
+.custom-main-card .power-cup-three-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.custom-main-card .power-cup-three-stage { position: absolute; inset: 0; touch-action: none; }
+.custom-main-card .power-cup-three-stage canvas { display: block; width: 100%; height: 100%; outline: none; cursor: grab; }
+.custom-main-card .power-cup-three-stage canvas:active { cursor: grabbing; }
+.custom-main-card .power-cup-three-reset { position: absolute; z-index: 3; right: 14px; bottom: 14px; display: grid; width: 34px; height: 34px; place-items: center; padding: 0; border: 1px solid #c9deeb; border-radius: 50%; background: rgba(255,255,255,.94); box-shadow: 0 3px 9px rgba(37,78,110,.16); color: #466f90; font-size: 20px; line-height: 1; }
+.custom-main-card .power-cup-three-reset:hover { border-color: #8eb5d0; background: #fff; }
+.custom-main-card .power-cup-v3-board-notice { position: absolute; z-index: 4; top: 18px; left: 50%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 104px; max-width: min(82%, 410px); padding: 9px 15px; border: 1.5px solid #d4e5ef; border-radius: 999px; background: rgba(255, 255, 255, .94); box-shadow: 0 8px 20px rgba(34, 72, 105, .18); color: #385775; font-weight: 900; line-height: 1.15; text-align: left; transform: translateX(-50%); animation: power-cup-notice-in .22s ease-out both, power-cup-notice-out .25s ease-in .8s both; pointer-events: none; }
+.custom-main-card .power-cup-v3-board-notice > img { width: 42px; height: 38px; flex: 0 0 auto; object-fit: contain; }.custom-main-card .power-cup-v3-board-notice > div { display: grid; min-width: 0; gap: 1px; }.custom-main-card .power-cup-v3-board-notice > div > strong { display: grid; gap: 1px; font-size: 13px; line-height: 1.1; white-space: nowrap; }.custom-main-card .power-cup-v3-board-notice > div > strong em { color: inherit; font-size: 11px; font-style: normal; font-weight: 750; opacity: .8; }.custom-main-card .power-cup-v3-board-notice > div > span { display: block; font-size: 14px; white-space: nowrap; }.custom-main-card .power-cup-v3-board-notice > b { font-size: 23px; line-height: 1; }.custom-main-card .power-cup-v3-board-notice.star { border-color: #efd16f; background: rgba(255, 252, 225, .96); color: #88620a; }.custom-main-card .power-cup-v3-board-notice.trip { border-color: #e29b99; background: rgba(255, 244, 243, .96); color: #a8403a; }.custom-main-card .power-cup-v3-board-notice.shield { border-color: #9fcdea; background: rgba(240, 250, 255, .96); color: #3d719b; }.custom-main-card .power-cup-v3-board-notice.skill { border-color: #bea7e4; background: rgba(250, 247, 255, .96); color: #684aa1; }
+@keyframes power-cup-notice-in { from { opacity: 0; transform: translate(-50%, -10px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes power-cup-notice-out { to { opacity: 0; transform: translate(-50%, -8px) scale(.96); } }
+.custom-main-card .power-cup-v3-board-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; width: min(100%, 680px); margin: 6px auto 0; padding: 6px 8px; border: 1px solid rgba(207, 226, 239, .9); border-radius: 10px; background: rgba(247, 252, 255, .94); box-shadow: 0 2px 8px rgba(28, 72, 105, .1); color: #3f5c77; font-size: 11px; font-weight: 800; line-height: 1.1; pointer-events: none; }
+.custom-main-card .power-cup-v3-board-legend span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.custom-main-card .power-cup-v3-board-legend b { display: inline-grid; min-width: 19px; height: 18px; place-items: center; border-radius: 5px; background: #385f81; color: #fff; font-size: 10px; }
+.custom-main-card .power-cup-v3-board-legend span:first-child b { background: #ad7812; color: #fff4ab; }
+.custom-main-card .power-cup-v3-board-legend span:last-child b { background: #ad3c3a; }
+.custom-main-card .power-cup-v3-board-wrap > p { position: absolute; right: 12px; bottom: 8px; left: 12px; margin: 0; color: #637c94; font-size: 12px; font-weight: 800; text-align: center; }
+.custom-main-card .power-cup-flat-board { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; width: 100%; min-height: 300px; padding: 10px; background: #4f9d76; }
+.custom-main-card .power-cup-flat-tile { position: relative; display: grid; min-height: 50px; place-items: center; border-radius: 8px; box-shadow: inset 0 -3px rgba(0, 0, 0, .14); }
+.custom-main-card .power-cup-flat-tile.blue { background: #4c9ff4; }.custom-main-card .power-cup-flat-tile.yellow { background: #f8d456; }.custom-main-card .power-cup-flat-tile.pink { background: #f29bc6; }.custom-main-card .power-cup-flat-tile.purple { background: #a884de; }.custom-main-card .power-cup-flat-tile.green { background: #6dca88; }.custom-main-card .power-cup-flat-tile.orange { background: #f28857; }
+.custom-main-card .power-cup-flat-marker { color: #fff; font-size: clamp(11px, 2vw, 20px); font-weight: 950; line-height: 1; text-shadow: 0 1px 2px rgba(0,0,0,.36); }
+.custom-main-card .power-cup-flat-token { position: absolute; z-index: 2; bottom: 1px; width: 48%; height: 70%; }
+.custom-main-card .power-cup-flat-token.token-0 { left: 0; }.custom-main-card .power-cup-flat-token.token-1 { right: 0; }.custom-main-card .power-cup-flat-token.token-2 { left: 0; top: 0; }.custom-main-card .power-cup-flat-token.token-3 { right: 0; top: 0; }
+.custom-main-card .power-cup-flat-token img { width: 100%; height: 100%; object-fit: contain; }
+.custom-main-card .power-cup-flat-token b { position: absolute; z-index: 1; top: -5px; left: 50%; min-width: 20px; padding: 1px 3px; border-radius: 5px; background: #253d59; color: #fff; font-size: 9px; text-align: center; transform: translateX(-50%); }
+.custom-main-card .power-cup-v3-activity { min-height: 22px; margin: 0; color: #67518f; font-weight: 900; text-align: center; }
+.custom-main-card .power-cup-v3-challenge,
+.custom-main-card .power-cup-v3-action,
+.custom-main-card .power-cup-v3-skill,
+.custom-main-card .power-cup-v3-feedback,
+.custom-main-card .power-cup-v3-awards { display: grid; width: min(100%, 760px); gap: 12px; margin: 0 auto; padding: 18px; border: 1.5px solid #d7e6ef; border-radius: 16px; background: #fbfdff; text-align: center; }
+.custom-main-card .power-cup-v3-challenge header { display: grid; gap: 3px; color: #607790; }.custom-main-card .power-cup-v3-challenge header span { color: #4d6380; font-weight: 900; }.custom-main-card .power-cup-v3-challenge header small { color: #8193a4; font-weight: 750; }
+.custom-main-card .power-cup-v3-challenge h2,
+.custom-main-card .power-cup-v3-action h2,
+.custom-main-card .power-cup-v3-skill h2,
+.custom-main-card .power-cup-v3-feedback h2,
+.custom-main-card .power-cup-v3-awards h2 { margin: 0; color: #435f7f; font-size: clamp(20px, 3vw, 28px); line-height: 1.32; }
+.custom-main-card .power-cup-v3-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.custom-main-card .power-cup-v3-options button,
+.custom-main-card .power-cup-v3-skill div button { min-width: 0; min-height: 58px; padding: 8px; border: 1.5px solid #d5e4ee; border-radius: 11px; background: #fff; color: #496a88; font-size: clamp(15px, 2vw, 19px); font-weight: 850; overflow-wrap: anywhere; }
+.custom-main-card .power-cup-v3-options button:hover,
+.custom-main-card .power-cup-v3-skill div button:hover { border-color: #9d80c9; background: #fbf8ff; }
+.custom-main-card .power-cup-v3-tone-task { display: grid; justify-items: center; gap: 12px; }
+.custom-main-card .power-cup-v3-tone-word,
+.custom-main-card .power-cup-v3-tone-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+.custom-main-card .power-cup-v3-tone-word button { min-width: 58px; min-height: 64px; border: 1.5px solid #d5e4ee; border-radius: 12px; background: #fff; color: #496a88; font-size: clamp(26px, 5vw, 42px); line-height: 1; font-weight: 850; }
+.custom-main-card .power-cup-v3-tone-choices button { width: 48px; min-height: 44px; border: 1.5px solid #d5e4ee; border-radius: 10px; background: #fff; color: #496a88; font-weight: 900; }
+.custom-main-card .power-cup-v3-tone-word button.selected,
+.custom-main-card .power-cup-v3-tone-choices button.selected { border-color: #7557bc; background: #f1edff; color: #543d86; box-shadow: inset 0 -3px 0 #cfbfe9; }
+.custom-main-card .power-cup-v3-action { justify-items: center; }.custom-main-card .power-cup-v3-action > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.custom-main-card .power-cup-v3-dev-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; color: #6c8196; font-size: 12px; }
+.custom-main-card .power-cup-v3-dev-dice::before { width: 100%; content: "Local test die"; font-weight: 800; }
+.custom-main-card .power-cup-v3-dev-dice button { width: 30px; min-height: 30px; border: 1px solid #cbddea; border-radius: 8px; background: #fff; color: #536f89; font-weight: 850; }
+.custom-main-card .power-cup-v3-skill { justify-items: center; }.custom-main-card .power-cup-v3-skill div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }.custom-main-card .power-cup-v3-skill p { width: 100%; margin: 0; color: #74899f; font-weight: 800; }
+.custom-main-card .power-cup-v3-feedback p { margin: 0; color: #6b8097; }.custom-main-card .power-cup-v3-feedback b { color: #4e3c7b; }
+.custom-main-card .power-cup-v3-teacher-check { min-height: 154px; place-items: center; align-content: center; gap: 20px; }
+.custom-main-card .power-cup-v3-card-prompt { max-width: min(100%, 650px); margin: 0; color: #2e4968; font-size: clamp(24px, 4vw, 42px); font-weight: 850; line-height: 1.3; text-align: center; }
+.custom-main-card .power-cup-v3-card-prompt.reading-card { color: #253f63; font-size: clamp(42px, 7vw, 68px); line-height: 1.18; }
+.custom-main-card .power-cup-v3-teacher-actions { display: flex; justify-content: center; gap: 18px; }
+.custom-main-card .power-cup-v3-icon-action { display: grid; width: 64px; height: 64px; place-items: center; padding: 0; border: 2px solid; border-radius: 50%; box-shadow: 0 4px 0 rgba(54, 77, 105, .16); font-size: 31px; line-height: 1; }
+.custom-main-card .power-cup-v3-icon-action.retry { border-color: #b7cadb; background: #fff; }
+.custom-main-card .power-cup-v3-icon-action.pass { border-color: #7bb87e; background: #f4fff2; }
+.custom-main-card .power-cup-v3-icon-action:hover { transform: translateY(-1px); }
+.custom-main-card .power-cup-v3-icon-action:focus-visible { outline: 3px solid #7557bc; outline-offset: 3px; }
+.custom-main-card .power-cup-v3-awards > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }.custom-main-card .power-cup-v3-awards article { display: grid; min-width: 118px; gap: 4px; color: #617890; font-weight: 850; }.custom-main-card .power-cup-v3-awards article > span { color: #9a7117; }.custom-main-card .power-cup-v3-awards img { width: 112px; height: 90px; object-fit: contain; }.custom-main-card .power-cup-v3-awards small { color: #8e6d1f; }
+.custom-main-card .power-cup-v3-final { justify-items: center; text-align: center; }.custom-main-card .power-cup-v3-final h2 { margin: 0; color: #5b458f; font-size: clamp(26px, 4vw, 42px); }.custom-main-card .power-cup-v3-winners { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }.custom-main-card .power-cup-v3-winners article { display: grid; gap: 3px; min-width: 112px; padding: 12px; border: 1px solid #eadbb1; border-radius: 14px; background: #fffaf0; color: #775a1a; }.custom-main-card .power-cup-v3-winners span { font-size: 31px; }.custom-main-card .power-cup-v3-winners b { color: #54427c; font-size: 22px; }
+.custom-main-card .power-cup-v3-leaderboard { display: grid; width: min(100%, 500px); gap: 6px; }.custom-main-card .power-cup-v3-leaderboard span { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 42px; padding: 7px 10px; border: 1px solid #dbe6ef; border-radius: 9px; background: #fff; color: #5b738c; font-weight: 850; text-align: left; }.custom-main-card .power-cup-v3-leaderboard b { color: #765bb0; text-align: center; }.custom-main-card .power-cup-v3-leaderboard strong { color: #54427b; }
+.custom-main-card .power-cup-modal-backdrop { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(31, 51, 73, .5); }.custom-main-card .power-cup-rules-modal { display: grid; width: min(100%, 760px); max-height: min(86vh, 760px); overflow: auto; gap: 15px; padding: clamp(20px, 4vw, 32px); border: 1px solid #d0e3ef; border-radius: 20px; background: #fff; box-shadow: 0 20px 48px rgba(13, 33, 55, .32); }.custom-main-card .power-cup-rules-modal header { display: flex; align-items: start; justify-content: space-between; gap: 12px; }.custom-main-card .power-cup-rules-modal h2 { margin: 0; color: #564286; font-size: 28px; }.custom-main-card .power-cup-rules-modal header p { margin: 3px 0 0; color: #8092a5; font-weight: 750; }.custom-main-card .power-cup-rules-modal header button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #eef5fa; color: #566f87; font-size: 22px; }.custom-main-card .power-cup-rules-modal ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: cup-rules; }.custom-main-card .power-cup-rules-modal li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 9px; color: #4f6982; line-height: 1.48; font-weight: 750; }.custom-main-card .power-cup-rules-modal li::before { display: grid; width: 27px; height: 27px; place-items: center; border-radius: 50%; background: #eee7ff; color: #684ba3; content: counter(cup-rules); counter-increment: cup-rules; font-weight: 900; }.custom-main-card .power-cup-rules-note { margin: 0; padding-top: 12px; border-top: 1px solid #e3edf4; color: #72879c; font-size: 13px; line-height: 1.45; }
+.presentation-open .custom-main-card .pinyin-power-cup-v3 { width: min(100%, 1500px); gap: 10px; }.presentation-open .custom-main-card .power-cup-v3-game { gap: 8px; }.presentation-open .custom-main-card .power-cup-v3-board-wrap { min-height: clamp(350px, 47vh, 560px); }.presentation-open .custom-main-card .power-cup-v3-challenge,
+.presentation-open .custom-main-card .power-cup-v3-action,
+.presentation-open .custom-main-card .power-cup-v3-skill,
+.presentation-open .custom-main-card .power-cup-v3-feedback { gap: 8px; padding: 12px 18px; }.presentation-open .custom-main-card .power-cup-v3-challenge h2,
+.presentation-open .custom-main-card .power-cup-v3-action h2,
+.presentation-open .custom-main-card .power-cup-v3-skill h2,
+.presentation-open .custom-main-card .power-cup-v3-feedback h2 { font-size: clamp(19px, 2.4vw, 26px); }
+
+@media (max-width: 480px) {
+  .custom-main-card .power-cup-v3-toolbar { grid-template-columns: 44px minmax(0, 1fr); }
+  .custom-main-card .power-cup-v3-rules { grid-column: 2; justify-self: start; }
+  .custom-main-card .power-cup-v3-toolbar h1 { font-size: 23px; }
+  .custom-main-card .power-cup-v3-panel { padding: 16px; border-radius: 15px; }
+  .custom-main-card .power-cup-v3-module-grid { grid-template-columns: 1fr; }
+  .custom-main-card .power-cup-v3-athletes { gap: 8px; }
+  .custom-main-card .power-cup-v3-athletes button { min-height: 186px; grid-template-rows: 92px auto minmax(38px, 1fr); padding: 7px; }
+  .custom-main-card .power-cup-v3-athletes img { height: 92px; }
+  .custom-main-card .power-cup-v3-athletes small { font-size: 11px; }
+  .custom-main-card .power-cup-v3-board-wrap { min-height: 280px; }
+  .custom-main-card .power-cup-v3-options { grid-template-columns: 1fr; }
+  .custom-main-card .power-cup-v3-flat-board { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}

@@ -1,0 +1,3009 @@
+{
+  "version": "CWE-Pinyin-Power-Cup-question-design-v4.0",
+  "status": "design",
+  "description": "教学演示用可审核题库。由明确文本、拼音和独立规则组成；不可标记为已审核正式题库。",
+  "quizPolicy": {
+    "random": "shuffle-bags seeded per match, randomized independently of board cell color and animal",
+    "noAudio": true,
+    "noTTS": true,
+    "noASR": true,
+    "teacherVerifiesOral": true,
+    "weightsPercent": {
+      "read_syllable": 18,
+      "read_word": 22,
+      "read_phrase": 15,
+      "read_third": 15,
+      "apply_tone_placement": 10,
+      "apply_yi_bu": 10,
+      "apply_neutral": 7,
+      "apply_spelling": 3
+    },
+    "filters": [
+      "syllable",
+      "word",
+      "phrase",
+      "third_2",
+      "third_3",
+      "third_4",
+      "tone_placement",
+      "yi_sandhi",
+      "bu_sandhi",
+      "neutral_contrast",
+      "neutral_read",
+      "spelling_application"
+    ]
+  },
+  "notes": [
+    "原有19道题不再作为默认新局题池，本题库为新局候选；旧局不因更换配置自动重抽题或发奖励。",
+    "第三声多连读显示常规本调拼写，但教师依据语义组合理解实际变调；四个上声不得写死单一连读声调串。",
+    "一和不题要求标实际读音；通常正词法可保留原调，教学按实际语流标注有标准允许。",
+    "轻声对比与认读题始终由教师现场确认；自动题只核对字母/声调或指定文本。",
+    "题库中所有卡片状态为design，正式启用前应由用户审题。"
+  ],
+  "summary": {
+    "count": 251,
+    "byKind": {
+      "read": 161,
+      "apply": 90
+    },
+    "bySubtype": {
+      "bu_sandhi": 19,
+      "neutral_contrast": 5,
+      "neutral_read": 10,
+      "phrase": 25,
+      "spelling_application": 10,
+      "syllable": 50,
+      "third_2": 12,
+      "third_3": 10,
+      "third_4": 6,
+      "tone_placement": 27,
+      "word": 58,
+      "yi_sandhi": 19
+    }
+  },
+  "cards": [
+    {
+      "id": "PPC-V4-001",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "bā",
+      "hanzi": "八"
+    },
+    {
+      "id": "PPC-V4-002",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "pǎo",
+      "hanzi": "跑"
+    },
+    {
+      "id": "PPC-V4-003",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "mā",
+      "hanzi": "妈"
+    },
+    {
+      "id": "PPC-V4-004",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "fēi",
+      "hanzi": "飞"
+    },
+    {
+      "id": "PPC-V4-005",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "dà",
+      "hanzi": "大"
+    },
+    {
+      "id": "PPC-V4-006",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "tā",
+      "hanzi": "他"
+    },
+    {
+      "id": "PPC-V4-007",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "nǐ",
+      "hanzi": "你"
+    },
+    {
+      "id": "PPC-V4-008",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "lǜ",
+      "hanzi": "绿"
+    },
+    {
+      "id": "PPC-V4-009",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "gē",
+      "hanzi": "歌"
+    },
+    {
+      "id": "PPC-V4-010",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "kě",
+      "hanzi": "可"
+    },
+    {
+      "id": "PPC-V4-011",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "hē",
+      "hanzi": "喝"
+    },
+    {
+      "id": "PPC-V4-012",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "jī",
+      "hanzi": "鸡"
+    },
+    {
+      "id": "PPC-V4-013",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "qī",
+      "hanzi": "七"
+    },
+    {
+      "id": "PPC-V4-014",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "xué",
+      "hanzi": "学"
+    },
+    {
+      "id": "PPC-V4-015",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "zhī",
+      "hanzi": "知"
+    },
+    {
+      "id": "PPC-V4-016",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "chī",
+      "hanzi": "吃"
+    },
+    {
+      "id": "PPC-V4-017",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "shí",
+      "hanzi": "十"
+    },
+    {
+      "id": "PPC-V4-018",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "rè",
+      "hanzi": "热"
+    },
+    {
+      "id": "PPC-V4-019",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "zì",
+      "hanzi": "字"
+    },
+    {
+      "id": "PPC-V4-020",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "cì",
+      "hanzi": "次"
+    },
+    {
+      "id": "PPC-V4-021",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "sān",
+      "hanzi": "三"
+    },
+    {
+      "id": "PPC-V4-022",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "yǔ",
+      "hanzi": "雨"
+    },
+    {
+      "id": "PPC-V4-023",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "wǔ",
+      "hanzi": "五"
+    },
+    {
+      "id": "PPC-V4-024",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "huā",
+      "hanzi": "花"
+    },
+    {
+      "id": "PPC-V4-025",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "huǒ",
+      "hanzi": "火"
+    },
+    {
+      "id": "PPC-V4-026",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "shuǐ",
+      "hanzi": "水"
+    },
+    {
+      "id": "PPC-V4-027",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "qiú",
+      "hanzi": "球"
+    },
+    {
+      "id": "PPC-V4-028",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "xiào",
+      "hanzi": "笑"
+    },
+    {
+      "id": "PPC-V4-029",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "liù",
+      "hanzi": "六"
+    },
+    {
+      "id": "PPC-V4-030",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "guì",
+      "hanzi": "贵"
+    },
+    {
+      "id": "PPC-V4-031",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "mǎ",
+      "hanzi": "马"
+    },
+    {
+      "id": "PPC-V4-032",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "niú",
+      "hanzi": "牛"
+    },
+    {
+      "id": "PPC-V4-033",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "gǒu",
+      "hanzi": "狗"
+    },
+    {
+      "id": "PPC-V4-034",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "māo",
+      "hanzi": "猫"
+    },
+    {
+      "id": "PPC-V4-035",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "tiān",
+      "hanzi": "天"
+    },
+    {
+      "id": "PPC-V4-036",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "lǎo",
+      "hanzi": "老"
+    },
+    {
+      "id": "PPC-V4-037",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "xuě",
+      "hanzi": "雪"
+    },
+    {
+      "id": "PPC-V4-038",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "xià",
+      "hanzi": "下"
+    },
+    {
+      "id": "PPC-V4-039",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "yuè",
+      "hanzi": "月"
+    },
+    {
+      "id": "PPC-V4-040",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "yún",
+      "hanzi": "云"
+    },
+    {
+      "id": "PPC-V4-041",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "yǎn",
+      "hanzi": "眼"
+    },
+    {
+      "id": "PPC-V4-042",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "hóng",
+      "hanzi": "红"
+    },
+    {
+      "id": "PPC-V4-043",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "fēng",
+      "hanzi": "风"
+    },
+    {
+      "id": "PPC-V4-044",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "chūn",
+      "hanzi": "春"
+    },
+    {
+      "id": "PPC-V4-045",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "jiā",
+      "hanzi": "家"
+    },
+    {
+      "id": "PPC-V4-046",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "cài",
+      "hanzi": "菜"
+    },
+    {
+      "id": "PPC-V4-047",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "shàng",
+      "hanzi": "上"
+    },
+    {
+      "id": "PPC-V4-048",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "yī",
+      "hanzi": "一（单念）"
+    },
+    {
+      "id": "PPC-V4-049",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "bù",
+      "hanzi": "不（单念）"
+    },
+    {
+      "id": "PPC-V4-050",
+      "kind": "read",
+      "subtype": "syllable",
+      "status": "design",
+      "level": "basic",
+      "display": "yé",
+      "hanzi": "爷"
+    },
+    {
+      "id": "PPC-V4-051",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "māma",
+      "hanzi": "妈妈"
+    },
+    {
+      "id": "PPC-V4-052",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "bàba",
+      "hanzi": "爸爸"
+    },
+    {
+      "id": "PPC-V4-053",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "gēge",
+      "hanzi": "哥哥"
+    },
+    {
+      "id": "PPC-V4-054",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "jiějie",
+      "hanzi": "姐姐"
+    },
+    {
+      "id": "PPC-V4-055",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "dìdi",
+      "hanzi": "弟弟"
+    },
+    {
+      "id": "PPC-V4-056",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "mèimei",
+      "hanzi": "妹妹"
+    },
+    {
+      "id": "PPC-V4-057",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "yéye",
+      "hanzi": "爷爷"
+    },
+    {
+      "id": "PPC-V4-058",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "nǎinai",
+      "hanzi": "奶奶"
+    },
+    {
+      "id": "PPC-V4-059",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "lǎoshī",
+      "hanzi": "老师"
+    },
+    {
+      "id": "PPC-V4-060",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "xuésheng",
+      "hanzi": "学生"
+    },
+    {
+      "id": "PPC-V4-061",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "xuéxiào",
+      "hanzi": "学校"
+    },
+    {
+      "id": "PPC-V4-062",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shūbāo",
+      "hanzi": "书包"
+    },
+    {
+      "id": "PPC-V4-063",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "diànhuà",
+      "hanzi": "电话"
+    },
+    {
+      "id": "PPC-V4-064",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "huǒchē",
+      "hanzi": "火车"
+    },
+    {
+      "id": "PPC-V4-065",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "qìchē",
+      "hanzi": "汽车"
+    },
+    {
+      "id": "PPC-V4-066",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "jīntiān",
+      "hanzi": "今天"
+    },
+    {
+      "id": "PPC-V4-067",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "míngtiān",
+      "hanzi": "明天"
+    },
+    {
+      "id": "PPC-V4-068",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "zuótiān",
+      "hanzi": "昨天"
+    },
+    {
+      "id": "PPC-V4-069",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shíjiān",
+      "hanzi": "时间"
+    },
+    {
+      "id": "PPC-V4-070",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "péngyou",
+      "hanzi": "朋友"
+    },
+    {
+      "id": "PPC-V4-071",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "xǐhuan",
+      "hanzi": "喜欢"
+    },
+    {
+      "id": "PPC-V4-072",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "rènshi",
+      "hanzi": "认识"
+    },
+    {
+      "id": "PPC-V4-073",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "kànjiàn",
+      "hanzi": "看见"
+    },
+    {
+      "id": "PPC-V4-074",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "xiàwǔ",
+      "hanzi": "下午"
+    },
+    {
+      "id": "PPC-V4-075",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shàngwǔ",
+      "hanzi": "上午"
+    },
+    {
+      "id": "PPC-V4-076",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "zhuōzi",
+      "hanzi": "桌子"
+    },
+    {
+      "id": "PPC-V4-077",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "yǐzi",
+      "hanzi": "椅子"
+    },
+    {
+      "id": "PPC-V4-078",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "màozi",
+      "hanzi": "帽子"
+    },
+    {
+      "id": "PPC-V4-079",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "chēzi",
+      "hanzi": "车子"
+    },
+    {
+      "id": "PPC-V4-080",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shīzi",
+      "hanzi": "狮子"
+    },
+    {
+      "id": "PPC-V4-081",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shízì",
+      "hanzi": "识字"
+    },
+    {
+      "id": "PPC-V4-082",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "intermediate",
+      "display": "dōngxi",
+      "hanzi": "东西（物品）"
+    },
+    {
+      "id": "PPC-V4-083",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "intermediate",
+      "display": "dōngxī",
+      "hanzi": "东西（方向）"
+    },
+    {
+      "id": "PPC-V4-084",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "jiǎozi",
+      "hanzi": "饺子"
+    },
+    {
+      "id": "PPC-V4-085",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "miànbāo",
+      "hanzi": "面包"
+    },
+    {
+      "id": "PPC-V4-086",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "niúnǎi",
+      "hanzi": "牛奶"
+    },
+    {
+      "id": "PPC-V4-087",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "píngguǒ",
+      "hanzi": "苹果"
+    },
+    {
+      "id": "PPC-V4-088",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "xīguā",
+      "hanzi": "西瓜"
+    },
+    {
+      "id": "PPC-V4-089",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "huāyuán",
+      "hanzi": "花园"
+    },
+    {
+      "id": "PPC-V4-090",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shēngrì",
+      "hanzi": "生日"
+    },
+    {
+      "id": "PPC-V4-091",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "gōngzuò",
+      "hanzi": "工作"
+    },
+    {
+      "id": "PPC-V4-092",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "jiéguǒ",
+      "hanzi": "结果"
+    },
+    {
+      "id": "PPC-V4-093",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "yīyuàn",
+      "hanzi": "医院"
+    },
+    {
+      "id": "PPC-V4-094",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "qǐchuáng",
+      "hanzi": "起床"
+    },
+    {
+      "id": "PPC-V4-095",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shuìjiào",
+      "hanzi": "睡觉"
+    },
+    {
+      "id": "PPC-V4-096",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "guānxīn",
+      "hanzi": "关心"
+    },
+    {
+      "id": "PPC-V4-097",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "cháyè",
+      "hanzi": "茶叶"
+    },
+    {
+      "id": "PPC-V4-098",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shuǐbēi",
+      "hanzi": "水杯"
+    },
+    {
+      "id": "PPC-V4-099",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "yǎnjing",
+      "hanzi": "眼睛"
+    },
+    {
+      "id": "PPC-V4-100",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "yǎnjìng",
+      "hanzi": "眼镜"
+    },
+    {
+      "id": "PPC-V4-101",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "míngzi",
+      "hanzi": "名字"
+    },
+    {
+      "id": "PPC-V4-102",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "gāoxìng",
+      "hanzi": "高兴"
+    },
+    {
+      "id": "PPC-V4-103",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "zhōngguó",
+      "hanzi": "中国"
+    },
+    {
+      "id": "PPC-V4-104",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "hànyǔ",
+      "hanzi": "汉语"
+    },
+    {
+      "id": "PPC-V4-105",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "xiǎohái",
+      "hanzi": "小孩"
+    },
+    {
+      "id": "PPC-V4-106",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "lǎoshi",
+      "hanzi": "老实"
+    },
+    {
+      "id": "PPC-V4-107",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shíhou",
+      "hanzi": "时候"
+    },
+    {
+      "id": "PPC-V4-108",
+      "kind": "read",
+      "subtype": "word",
+      "status": "design",
+      "level": "basic",
+      "display": "shìhòu",
+      "hanzi": "事后"
+    },
+    {
+      "id": "PPC-V4-109",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ xǐhuan nǐ",
+      "hanzi": "我喜欢你",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-110",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "nǐ shì shéi",
+      "hanzi": "你是谁",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-111",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ bù zhīdào",
+      "hanzi": "我不知道",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-112",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ bú huì",
+      "hanzi": "我不会",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-113",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "jīntiān hěn rè",
+      "hanzi": "今天很热",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-114",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ yào hē shuǐ",
+      "hanzi": "我要喝水",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-115",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "nǐ hē shénme",
+      "hanzi": "你喝什么",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-116",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ shì lǎoshī",
+      "hanzi": "我是老师",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-117",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ shì xuésheng",
+      "hanzi": "我是学生",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-118",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "nǐ jiào shénme",
+      "hanzi": "你叫什么",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-119",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "bú yào zhèyàng",
+      "hanzi": "不要这样",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-120",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒmen yìqǐ",
+      "hanzi": "我们一起",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-121",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ yǒu liǎng zhī māo",
+      "hanzi": "我有两只猫",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-122",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "jīntiān xià yǔ",
+      "hanzi": "今天下雨",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-123",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ xǐhuan chī miànbāo",
+      "hanzi": "我喜欢吃面包",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-124",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "tā zài xuéxí",
+      "hanzi": "他在学习",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-125",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒmen qù xuéxiào",
+      "hanzi": "我们去学校",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-126",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "qǐng zài shuō yí biàn",
+      "hanzi": "请再说一遍",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-127",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "nǐ chīfàn le ma",
+      "hanzi": "你吃饭了吗",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-128",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ zài jiālǐ",
+      "hanzi": "我在家里",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-129",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "zhè ge hěn hǎo",
+      "hanzi": "这个很好",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-130",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "míngtiān jiàn",
+      "hanzi": "明天见",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-131",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "nǐ yào hē chá ma",
+      "hanzi": "你要喝茶吗",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-132",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wǒ shì zhōngguórén",
+      "hanzi": "我是中国人",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-133",
+      "kind": "read",
+      "subtype": "phrase",
+      "status": "design",
+      "level": "intermediate",
+      "display": "zǎoshang hǎo",
+      "hanzi": "早上好",
+      "teacherNote": "自然连读；注意词语轻声与上下文中的实际变调，允许正常语速和停顿"
+    },
+    {
+      "id": "PPC-V4-134",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "nǐ hǎo",
+      "hanzi": "你好",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-135",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "hěn hǎo",
+      "hanzi": "很好",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-136",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "shuǐ guǒ",
+      "hanzi": "水果",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-137",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "mǔ yǔ",
+      "hanzi": "母语",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-138",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "lǎo hǔ",
+      "hanzi": "老虎",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-139",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "xiǎo gǒu",
+      "hanzi": "小狗",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-140",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "yǔ sǎn",
+      "hanzi": "雨伞",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-141",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "fěn bǐ",
+      "hanzi": "粉笔",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-142",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "kě yǐ",
+      "hanzi": "可以",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-143",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "jǐ diǎn",
+      "hanzi": "几点",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-144",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "shǒu biǎo",
+      "hanzi": "手表",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-145",
+      "kind": "read",
+      "subtype": "third_2",
+      "status": "design",
+      "level": "basic",
+      "display": "mǎ yǐ",
+      "hanzi": "蚂蚁",
+      "teacherNote": "两个上声相连：前一个上声在自然连读中读得接近二声；不改变常规书面拼音的原调",
+      "prosodicPattern": "3+3"
+    },
+    {
+      "id": "PPC-V4-146",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "wǒ hěn hǎo",
+      "hanzi": "我很好",
+      "teacherNote": "1+2：主要检查后两音节之间的上声变调；首音节按语流结构和重音自然发音",
+      "prosodicPattern": "1+2"
+    },
+    {
+      "id": "PPC-V4-147",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "mǎi shuǐ guǒ",
+      "hanzi": "买水果",
+      "teacherNote": "1+2：主要检查后两音节之间的上声变调；首音节按语流结构和重音自然发音",
+      "prosodicPattern": "1+2"
+    },
+    {
+      "id": "PPC-V4-148",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "xiǎo lǎo hǔ",
+      "hanzi": "小老虎",
+      "teacherNote": "1+2：主要检查后两音节之间的上声变调；首音节按语流结构和重音自然发音",
+      "prosodicPattern": "1+2"
+    },
+    {
+      "id": "PPC-V4-149",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "xiǎo yǔ sǎn",
+      "hanzi": "小雨伞",
+      "teacherNote": "1+2：主要检查后两音节之间的上声变调；首音节按语流结构和重音自然发音",
+      "prosodicPattern": "1+2"
+    },
+    {
+      "id": "PPC-V4-150",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "hěn yǒng gǎn",
+      "hanzi": "很勇敢",
+      "teacherNote": "1+2：主要检查后两音节之间的上声变调；首音节按语流结构和重音自然发音",
+      "prosodicPattern": "1+2"
+    },
+    {
+      "id": "PPC-V4-151",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "zhǎn lǎn guǎn",
+      "hanzi": "展览馆",
+      "teacherNote": "2+1：前两个上声在正常连读中通常变为近似二声，末音节保持上声",
+      "prosodicPattern": "2+1"
+    },
+    {
+      "id": "PPC-V4-152",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "shuǐ cǎi bǐ",
+      "hanzi": "水彩笔",
+      "teacherNote": "2+1：前两个上声在正常连读中通常变为近似二声，末音节保持上声",
+      "prosodicPattern": "2+1"
+    },
+    {
+      "id": "PPC-V4-153",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "xǐ liǎn shuǐ",
+      "hanzi": "洗脸水",
+      "teacherNote": "2+1：前两个上声在正常连读中通常变为近似二声，末音节保持上声",
+      "prosodicPattern": "2+1"
+    },
+    {
+      "id": "PPC-V4-154",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "guǎn lǐ zǔ",
+      "hanzi": "管理组",
+      "teacherNote": "2+1：前两个上声在正常连读中通常变为近似二声，末音节保持上声",
+      "prosodicPattern": "2+1"
+    },
+    {
+      "id": "PPC-V4-155",
+      "kind": "read",
+      "subtype": "third_3",
+      "status": "design",
+      "level": "advanced",
+      "display": "shǒu xiě tǐ",
+      "hanzi": "手写体",
+      "teacherNote": "2+1：前两个上声在正常连读中通常变为近似二声，末音节保持上声",
+      "prosodicPattern": "2+1"
+    },
+    {
+      "id": "PPC-V4-156",
+      "kind": "read",
+      "subtype": "third_4",
+      "status": "design",
+      "level": "advanced",
+      "display": "wǒ yě hěn hǎo",
+      "hanzi": "我也很好",
+      "teacherNote": "四个上声相连：按词义、语法结构与自然意群连读；允许合理停顿，不设唯一变调序列，不用逐字机械二声替代",
+      "prosodicPattern": "semantic_grouping"
+    },
+    {
+      "id": "PPC-V4-157",
+      "kind": "read",
+      "subtype": "third_4",
+      "status": "design",
+      "level": "advanced",
+      "display": "wǒ xiǎng mǎi sǎn",
+      "hanzi": "我想买伞",
+      "teacherNote": "四个上声相连：按词义、语法结构与自然意群连读；允许合理停顿，不设唯一变调序列，不用逐字机械二声替代",
+      "prosodicPattern": "semantic_grouping"
+    },
+    {
+      "id": "PPC-V4-158",
+      "kind": "read",
+      "subtype": "third_4",
+      "status": "design",
+      "level": "advanced",
+      "display": "wǒ hěn xiǎng nǐ",
+      "hanzi": "我很想你",
+      "teacherNote": "四个上声相连：按词义、语法结构与自然意群连读；允许合理停顿，不设唯一变调序列，不用逐字机械二声替代",
+      "prosodicPattern": "semantic_grouping"
+    },
+    {
+      "id": "PPC-V4-159",
+      "kind": "read",
+      "subtype": "third_4",
+      "status": "design",
+      "level": "advanced",
+      "display": "gǔ pǔ diǎn yǎ",
+      "hanzi": "古朴典雅",
+      "teacherNote": "四个上声相连：按词义、语法结构与自然意群连读；允许合理停顿，不设唯一变调序列，不用逐字机械二声替代",
+      "prosodicPattern": "semantic_grouping"
+    },
+    {
+      "id": "PPC-V4-160",
+      "kind": "read",
+      "subtype": "third_4",
+      "status": "design",
+      "level": "advanced",
+      "display": "yǒu bǎn yǒu yǎn",
+      "hanzi": "有板有眼",
+      "teacherNote": "四个上声相连：按词义、语法结构与自然意群连读；允许合理停顿，不设唯一变调序列，不用逐字机械二声替代",
+      "prosodicPattern": "semantic_grouping"
+    },
+    {
+      "id": "PPC-V4-161",
+      "kind": "read",
+      "subtype": "third_4",
+      "status": "design",
+      "level": "advanced",
+      "display": "wǒ yǒu yǔ sǎn",
+      "hanzi": "我有雨伞",
+      "teacherNote": "四个上声相连：按词义、语法结构与自然意群连读；允许合理停顿，不设唯一变调序列，不用逐字机械二声替代",
+      "prosodicPattern": "semantic_grouping"
+    },
+    {
+      "id": "PPC-V4-162",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "liu + 第2声",
+      "answer": {
+        "vowel": "u",
+        "tone": 2,
+        "result": "liú"
+      },
+      "hanzi": "流",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "liu"
+    },
+    {
+      "id": "PPC-V4-163",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "gui + 第4声",
+      "answer": {
+        "vowel": "i",
+        "tone": 4,
+        "result": "guì"
+      },
+      "hanzi": "贵",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "gui"
+    },
+    {
+      "id": "PPC-V4-164",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "shui + 第3声",
+      "answer": {
+        "vowel": "i",
+        "tone": 3,
+        "result": "shuǐ"
+      },
+      "hanzi": "水",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "shui"
+    },
+    {
+      "id": "PPC-V4-165",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "jiao + 第3声",
+      "answer": {
+        "vowel": "a",
+        "tone": 3,
+        "result": "jiǎo"
+      },
+      "hanzi": "脚",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "jiao"
+    },
+    {
+      "id": "PPC-V4-166",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "xiao + 第4声",
+      "answer": {
+        "vowel": "a",
+        "tone": 4,
+        "result": "xiào"
+      },
+      "hanzi": "笑",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "xiao"
+    },
+    {
+      "id": "PPC-V4-167",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "hua + 第4声",
+      "answer": {
+        "vowel": "a",
+        "tone": 4,
+        "result": "huà"
+      },
+      "hanzi": "画",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "hua"
+    },
+    {
+      "id": "PPC-V4-168",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "xue + 第2声",
+      "answer": {
+        "vowel": "e",
+        "tone": 2,
+        "result": "xué"
+      },
+      "hanzi": "学",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "xue"
+    },
+    {
+      "id": "PPC-V4-169",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "advanced",
+      "display": "lüe + 第4声",
+      "answer": {
+        "vowel": "e",
+        "tone": 4,
+        "result": "lüè"
+      },
+      "hanzi": "略",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "lüe"
+    },
+    {
+      "id": "PPC-V4-170",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "qiu + 第2声",
+      "answer": {
+        "vowel": "u",
+        "tone": 2,
+        "result": "qiú"
+      },
+      "hanzi": "球",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "qiu"
+    },
+    {
+      "id": "PPC-V4-171",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "dui + 第4声",
+      "answer": {
+        "vowel": "i",
+        "tone": 4,
+        "result": "duì"
+      },
+      "hanzi": "对",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "dui"
+    },
+    {
+      "id": "PPC-V4-172",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "guo + 第2声",
+      "answer": {
+        "vowel": "o",
+        "tone": 2,
+        "result": "guó"
+      },
+      "hanzi": "国",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "guo"
+    },
+    {
+      "id": "PPC-V4-173",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "fei + 第1声",
+      "answer": {
+        "vowel": "e",
+        "tone": 1,
+        "result": "fēi"
+      },
+      "hanzi": "飞",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "fei"
+    },
+    {
+      "id": "PPC-V4-174",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "tao + 第2声",
+      "answer": {
+        "vowel": "a",
+        "tone": 2,
+        "result": "táo"
+      },
+      "hanzi": "桃",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "tao"
+    },
+    {
+      "id": "PPC-V4-175",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "bao + 第3声",
+      "answer": {
+        "vowel": "a",
+        "tone": 3,
+        "result": "bǎo"
+      },
+      "hanzi": "宝",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "bao"
+    },
+    {
+      "id": "PPC-V4-176",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "jue + 第2声",
+      "answer": {
+        "vowel": "e",
+        "tone": 2,
+        "result": "jué"
+      },
+      "hanzi": "觉",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "jue"
+    },
+    {
+      "id": "PPC-V4-177",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "yue + 第4声",
+      "answer": {
+        "vowel": "e",
+        "tone": 4,
+        "result": "yuè"
+      },
+      "hanzi": "月",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "yue"
+    },
+    {
+      "id": "PPC-V4-178",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "shao + 第3声",
+      "answer": {
+        "vowel": "a",
+        "tone": 3,
+        "result": "shǎo"
+      },
+      "hanzi": "少",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "shao"
+    },
+    {
+      "id": "PPC-V4-179",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "piao + 第4声",
+      "answer": {
+        "vowel": "a",
+        "tone": 4,
+        "result": "piào"
+      },
+      "hanzi": "票",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "piao"
+    },
+    {
+      "id": "PPC-V4-180",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "lian + 第3声",
+      "answer": {
+        "vowel": "a",
+        "tone": 3,
+        "result": "liǎn"
+      },
+      "hanzi": "脸",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "lian"
+    },
+    {
+      "id": "PPC-V4-181",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "nu + 第3声",
+      "answer": {
+        "vowel": "u",
+        "tone": 3,
+        "result": "nǔ"
+      },
+      "hanzi": "努",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "nu"
+    },
+    {
+      "id": "PPC-V4-182",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "nü + 第3声",
+      "answer": {
+        "vowel": "ü",
+        "tone": 3,
+        "result": "nǚ"
+      },
+      "hanzi": "女",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "nü"
+    },
+    {
+      "id": "PPC-V4-183",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "sui + 第4声",
+      "answer": {
+        "vowel": "i",
+        "tone": 4,
+        "result": "suì"
+      },
+      "hanzi": "岁",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "sui"
+    },
+    {
+      "id": "PPC-V4-184",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "yuan + 第2声",
+      "answer": {
+        "vowel": "a",
+        "tone": 2,
+        "result": "yuán"
+      },
+      "hanzi": "元",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "yuan"
+    },
+    {
+      "id": "PPC-V4-185",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "wei + 第4声",
+      "answer": {
+        "vowel": "e",
+        "tone": 4,
+        "result": "wèi"
+      },
+      "hanzi": "位",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "wei"
+    },
+    {
+      "id": "PPC-V4-186",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "you + 第3声",
+      "answer": {
+        "vowel": "o",
+        "tone": 3,
+        "result": "yǒu"
+      },
+      "hanzi": "有",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "you"
+    },
+    {
+      "id": "PPC-V4-187",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "intermediate",
+      "display": "gao + 第1声",
+      "answer": {
+        "vowel": "a",
+        "tone": 1,
+        "result": "gāo"
+      },
+      "hanzi": "高",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "gao"
+    },
+    {
+      "id": "PPC-V4-188",
+      "kind": "apply",
+      "subtype": "tone_placement",
+      "status": "design",
+      "level": "advanced",
+      "display": "nüe + 第4声",
+      "answer": {
+        "vowel": "e",
+        "tone": 4,
+        "result": "nüè"
+      },
+      "hanzi": "虐",
+      "teacherNote": "点击应该标调的字母位置、选择声调，然后完整读出音节；不能只检查声调编号",
+      "untonedPinyin": "nüe"
+    },
+    {
+      "id": "PPC-V4-189",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一半”里的 yi 标调并连读：yi + bàn",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "yí bàn",
+        "toneOn": "i"
+      },
+      "hanzi": "一半",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-190",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一天”里的 yi 标调并连读：yi + tiān",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì tiān",
+        "toneOn": "i"
+      },
+      "hanzi": "一天",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-191",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一年”里的 yi 标调并连读：yi + nián",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì nián",
+        "toneOn": "i"
+      },
+      "hanzi": "一年",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-192",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一本”里的 yi 标调并连读：yi + běn",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì běn",
+        "toneOn": "i"
+      },
+      "hanzi": "一本",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-193",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一起”里的 yi 标调并连读：yi + qǐ",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì qǐ",
+        "toneOn": "i"
+      },
+      "hanzi": "一起",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-194",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一杯”里的 yi 标调并连读：yi + bēi",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì bēi",
+        "toneOn": "i"
+      },
+      "hanzi": "一杯",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-195",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一张”里的 yi 标调并连读：yi + zhāng",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì zhāng",
+        "toneOn": "i"
+      },
+      "hanzi": "一张",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-196",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一条”里的 yi 标调并连读：yi + tiáo",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì tiáo",
+        "toneOn": "i"
+      },
+      "hanzi": "一条",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-197",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一碗”里的 yi 标调并连读：yi + wǎn",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì wǎn",
+        "toneOn": "i"
+      },
+      "hanzi": "一碗",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-198",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一只”里的 yi 标调并连读：yi + zhī",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "yì zhī",
+        "toneOn": "i"
+      },
+      "hanzi": "一只",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-199",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一片”里的 yi 标调并连读：yi + piàn",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "yí piàn",
+        "toneOn": "i"
+      },
+      "hanzi": "一片",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-200",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一份”里的 yi 标调并连读：yi + fèn",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "yí fèn",
+        "toneOn": "i"
+      },
+      "hanzi": "一份",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-201",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一块”里的 yi 标调并连读：yi + kuài",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "yí kuài",
+        "toneOn": "i"
+      },
+      "hanzi": "一块",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-202",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一件”里的 yi 标调并连读：yi + jiàn",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "yí jiàn",
+        "toneOn": "i"
+      },
+      "hanzi": "一件",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-203",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一次”里的 yi 标调并连读：yi + cì",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "yí cì",
+        "toneOn": "i"
+      },
+      "hanzi": "一次",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-204",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一共”里的 yi 标调并连读：yi + gòng",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "yí gòng",
+        "toneOn": "i"
+      },
+      "hanzi": "一共",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-205",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“一样”里的 yi 标调并连读：yi + yàng",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "yí yàng",
+        "toneOn": "i"
+      },
+      "hanzi": "一样",
+      "teacherNote": "下一音节若是第四声，读yí；若是一、二、三声，通常读yì；这是教学用实际读音标注",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-206",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "读一读：第一（dì + yi），这里的“一”读什么声调？",
+      "answer": {
+        "tone": 1,
+        "pronouncedPhrase": "dì yī",
+        "toneOn": "i"
+      },
+      "hanzi": "第一",
+      "teacherNote": "单念、序数及数目中的“一”一般保留本调第一声；不按后字机械套用一的变调",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-207",
+      "kind": "apply",
+      "subtype": "yi_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "读一读：十一（shí + yi），这里的“一”读什么声调？",
+      "answer": {
+        "tone": 1,
+        "pronouncedPhrase": "shí yī",
+        "toneOn": "i"
+      },
+      "hanzi": "十一",
+      "teacherNote": "单念、序数及数目中的“一”一般保留本调第一声；不按后字机械套用一的变调",
+      "underlying": "yī",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-208",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不对”里的 bu 标调并连读：bu + duì",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú duì",
+        "toneOn": "u"
+      },
+      "hanzi": "不对",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-209",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不是”里的 bu 标调并连读：bu + shì",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú shì",
+        "toneOn": "u"
+      },
+      "hanzi": "不是",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-210",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不会”里的 bu 标调并连读：bu + huì",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú huì",
+        "toneOn": "u"
+      },
+      "hanzi": "不会",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-211",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不去”里的 bu 标调并连读：bu + qù",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú qù",
+        "toneOn": "u"
+      },
+      "hanzi": "不去",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-212",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不大”里的 bu 标调并连读：bu + dà",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú dà",
+        "toneOn": "u"
+      },
+      "hanzi": "不大",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-213",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不贵”里的 bu 标调并连读：bu + guì",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú guì",
+        "toneOn": "u"
+      },
+      "hanzi": "不贵",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-214",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不累”里的 bu 标调并连读：bu + lèi",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú lèi",
+        "toneOn": "u"
+      },
+      "hanzi": "不累",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-215",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不饿”里的 bu 标调并连读：bu + è",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú è",
+        "toneOn": "u"
+      },
+      "hanzi": "不饿",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-216",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不要”里的 bu 标调并连读：bu + yào",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú yào",
+        "toneOn": "u"
+      },
+      "hanzi": "不要",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-217",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不用”里的 bu 标调并连读：bu + yòng",
+      "answer": {
+        "tone": 2,
+        "pronouncedPhrase": "bú yòng",
+        "toneOn": "u"
+      },
+      "hanzi": "不用",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-218",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不忙”里的 bu 标调并连读：bu + máng",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù máng",
+        "toneOn": "u"
+      },
+      "hanzi": "不忙",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-219",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不好”里的 bu 标调并连读：bu + hǎo",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù hǎo",
+        "toneOn": "u"
+      },
+      "hanzi": "不好",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-220",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不高”里的 bu 标调并连读：bu + gāo",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù gāo",
+        "toneOn": "u"
+      },
+      "hanzi": "不高",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-221",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不想”里的 bu 标调并连读：bu + xiǎng",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù xiǎng",
+        "toneOn": "u"
+      },
+      "hanzi": "不想",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-222",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不冷”里的 bu 标调并连读：bu + lěng",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù lěng",
+        "toneOn": "u"
+      },
+      "hanzi": "不冷",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-223",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不喜欢”里的 bu 标调并连读：bu + xǐhuan",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù xǐhuan",
+        "toneOn": "u"
+      },
+      "hanzi": "不喜欢",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-224",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不知道”里的 bu 标调并连读：bu + zhīdào",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù zhīdào",
+        "toneOn": "u"
+      },
+      "hanzi": "不知道",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-225",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不生气”里的 bu 标调并连读：bu + shēngqì",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù shēngqì",
+        "toneOn": "u"
+      },
+      "hanzi": "不生气",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-226",
+      "kind": "apply",
+      "subtype": "bu_sandhi",
+      "status": "design",
+      "level": "intermediate",
+      "display": "给“不高兴”里的 bu 标调并连读：bu + gāoxìng",
+      "answer": {
+        "tone": 4,
+        "pronouncedPhrase": "bù gāoxìng",
+        "toneOn": "u"
+      },
+      "hanzi": "不高兴",
+      "teacherNote": "“不”在第四声音节前读bú；在第一、二、三声之前仍读bù。只看紧随其后的音节，不看全词最后一个音节。",
+      "underlying": "bù",
+      "rendering": "pronunciation_annotation"
+    },
+    {
+      "id": "PPC-V4-227",
+      "kind": "apply",
+      "subtype": "neutral_contrast",
+      "status": "design",
+      "level": "intermediate",
+      "display": "读一读，比较：shīzi  /  shízì",
+      "answer": {
+        "left": "shīzi",
+        "right": "shízì"
+      },
+      "hanzi": "狮子 / 识字",
+      "teacherNote": "第二个音节zi：狮子读轻声，识字的“字”读第四声；两个词的第一个音节也不同",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-228",
+      "kind": "apply",
+      "subtype": "neutral_contrast",
+      "status": "design",
+      "level": "intermediate",
+      "display": "读一读，比较：dōngxi  /  dōngxī",
+      "answer": {
+        "left": "dōngxi",
+        "right": "dōngxī"
+      },
+      "hanzi": "东西（物品） / 东西（方向）",
+      "teacherNote": "物品意义的“西”读轻声，方向对举的“西”读第一声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-229",
+      "kind": "apply",
+      "subtype": "neutral_contrast",
+      "status": "design",
+      "level": "intermediate",
+      "display": "读一读，比较：lǎoshī  /  lǎoshi",
+      "answer": {
+        "left": "lǎoshī",
+        "right": "lǎoshi"
+      },
+      "hanzi": "老师 / 老实",
+      "teacherNote": "老师的“师”读第一声，老实的“实”读轻声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-230",
+      "kind": "apply",
+      "subtype": "neutral_contrast",
+      "status": "design",
+      "level": "intermediate",
+      "display": "读一读，比较：yǎnjing  /  yǎnjìng",
+      "answer": {
+        "left": "yǎnjing",
+        "right": "yǎnjìng"
+      },
+      "hanzi": "眼睛 / 眼镜",
+      "teacherNote": "眼睛的“睛”读轻声，眼镜的“镜”读第四声；同时注意jing的韵尾",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-231",
+      "kind": "apply",
+      "subtype": "neutral_contrast",
+      "status": "design",
+      "level": "intermediate",
+      "display": "读一读，比较：shíhou  /  shìhòu",
+      "answer": {
+        "left": "shíhou",
+        "right": "shìhòu"
+      },
+      "hanzi": "时候 / 事后",
+      "teacherNote": "时候的“候”读轻声，事后的“后”读第四声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-232",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：shīzi",
+      "answer": {
+        "pinyin": "shīzi",
+        "neutralSyllable": "zi"
+      },
+      "hanzi": "狮子",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-233",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：zhuōzi",
+      "answer": {
+        "pinyin": "zhuōzi",
+        "neutralSyllable": "zi"
+      },
+      "hanzi": "桌子",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-234",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：yǐzi",
+      "answer": {
+        "pinyin": "yǐzi",
+        "neutralSyllable": "zi"
+      },
+      "hanzi": "椅子",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-235",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：bàba",
+      "answer": {
+        "pinyin": "bàba",
+        "neutralSyllable": "ba"
+      },
+      "hanzi": "爸爸",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-236",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：māma",
+      "answer": {
+        "pinyin": "māma",
+        "neutralSyllable": "ma"
+      },
+      "hanzi": "妈妈",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-237",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：yéye",
+      "answer": {
+        "pinyin": "yéye",
+        "neutralSyllable": "ye"
+      },
+      "hanzi": "爷爷",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-238",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：xièxie",
+      "answer": {
+        "pinyin": "xièxie",
+        "neutralSyllable": "xie"
+      },
+      "hanzi": "谢谢",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-239",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：péngyou",
+      "answer": {
+        "pinyin": "péngyou",
+        "neutralSyllable": "you"
+      },
+      "hanzi": "朋友",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-240",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：xǐhuan",
+      "answer": {
+        "pinyin": "xǐhuan",
+        "neutralSyllable": "huan"
+      },
+      "hanzi": "喜欢",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-241",
+      "kind": "apply",
+      "subtype": "neutral_read",
+      "status": "design",
+      "level": "basic",
+      "display": "读一读，注意轻声：rènshi",
+      "answer": {
+        "pinyin": "rènshi",
+        "neutralSyllable": "shi"
+      },
+      "hanzi": "认识",
+      "teacherNote": "第二音节短而轻，具体音高受前一个音节影响；不把轻声读成固定第五声",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-242",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：j + ü + 1",
+      "answer": "jū",
+      "teacherNote": "j后ü省两点，但仍读ü",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-243",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：q + ü + 4",
+      "answer": "qù",
+      "teacherNote": "q后ü省两点，但仍读ü",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-244",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：x + üe + 2",
+      "answer": "xué",
+      "teacherNote": "x后üe省两点，但仍读ü类韵母",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-245",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：n + ü + 3",
+      "answer": "nǚ",
+      "teacherNote": "n后ü保留两点",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-246",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：l + ü + 4",
+      "answer": "lǜ",
+      "teacherNote": "l后ü保留两点",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-247",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：l + iou + 2",
+      "answer": "liú",
+      "teacherNote": "iou与声母相拼省写为iu；调号标在u上",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-248",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：d + uei + 4",
+      "answer": "duì",
+      "teacherNote": "uei与声母相拼省写为ui；调号标在i上",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-249",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：ch + uen + 1",
+      "answer": "chūn",
+      "teacherNote": "uen与声母相拼省写为un",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-250",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：üe（无声母）+ 4",
+      "answer": "yuè",
+      "teacherNote": "ü单独成音节时按规则用y写法，ü省两点",
+      "requiresTeacher": true
+    },
+    {
+      "id": "PPC-V4-251",
+      "kind": "apply",
+      "subtype": "spelling_application",
+      "status": "design",
+      "level": "intermediate",
+      "display": "把它拼成正确音节并读出来：üan（无声母）+ 2",
+      "answer": "yuán",
+      "teacherNote": "üan独立成音节写yuan",
+      "requiresTeacher": true
+    }
+  ]
+}
