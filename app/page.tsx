@@ -16,7 +16,7 @@ import { PinyinPowerCupV3 } from "./games/power-cup/PinyinPowerCupV3";
 import { MandarinPronunciationChallenge } from "./MandarinPronunciationChallenge";
 import { ClassroomToolsOverlay } from "./ClassroomToolsOverlay";
 import { CartoonArrowButton } from "./components/CartoonArrowButton";
-import { BetaInviteGate, BetaSessionControl } from "./BetaInviteGate";
+import { TeacherSessionControl, TeacherSessionOnly, TeacherSessionProvider } from "./TeacherSession";
 import { TeacherFeedback } from "./TeacherFeedback";
 
 // Course content is authored in these three languages.  The interface can be
@@ -12143,7 +12143,7 @@ export default function Home() {
   );
 
   return (
-    <BetaInviteGate locale={uiLocale}>
+    <TeacherSessionProvider>
     <main
       className="app-shell custom-shell"
       onClickCapture={handlePinyinClick}
@@ -12177,7 +12177,7 @@ export default function Home() {
               <strong>{presentationLabels.enter}</strong>
             </button>
           )}
-          <BetaSessionControl label={t.signOut} />
+          <TeacherSessionControl label={t.signOut} />
         </div>
       </header>
 
@@ -12420,7 +12420,9 @@ export default function Home() {
       )}
 
       <ClassroomToolsOverlay locale={uiLocale} presentationActive={isPresenting} />
-      <TeacherFeedback locale={uiLocale} />
+      <TeacherSessionOnly>
+        <TeacherFeedback locale={uiLocale} />
+      </TeacherSessionOnly>
 
       {showDailyQuest && (
         <div className="daily-quest-backdrop" role="presentation" onMouseDown={() => setShowDailyQuest(false)}>
@@ -12524,6 +12526,6 @@ export default function Home() {
         </div>
       )}
     </main>
-    </BetaInviteGate>
+    </TeacherSessionProvider>
   );
 }
