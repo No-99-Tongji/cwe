@@ -41,19 +41,13 @@ jobs:
           test -f dist/standalone/server.js
           tar -czf cwe-standalone.tar.gz -C dist/standalone .
 
-      - name: Upload release to server
+      - name: Check server reachability
         env:
-          SSH_KEY: ${{ secrets.CWE_SSH_KEY }}
           HOST: ${{ secrets.CWE_HOST }}
-          USER: ${{ secrets.CWE_USER }}
         run: |
-          set -euo pipefail
-          KEY="$RUNNER_TEMP/deploy_key"
-          printf '%s\n' "$SSH_KEY" > "$KEY"
-          chmod 600 "$KEY"
-          mkdir -p ~/.ssh
-          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
-          scp -i "$KEY" -o StrictHostKeyChecking=yes cwe-standalone.tar.gz "$USER@$HOST:/tmp/cwe-standalone.tar.gz"
+          set -uo pipefail
+          nc -vz -w 15 "$HOST" 22
+          echo "tcp ok"
 
       - name: Activate release
         env:
@@ -66,7 +60,10 @@ jobs:
           KEY="$RUNNER_TEMP/deploy_key"
           printf '%s\n' "$SSH_KEY" > "$KEY"
           chmod 600 "$KEY"
-          ssh -i "$KEY" -o StrictHostKeyChecking=yes "$USER@$HOST" "SHA=$SHA bash -s" <<'REMOTE'
+          scp -v -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+            cwe-standalone.tar.gz "$USER@$HOST:/tmp/cwe-standalone.tar.gz"
+          ssh -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=10 \
+            "$USER@$HOST" "SHA=$SHA bash -s" <<'REMOTE'
           set -euo pipefail
           APP_DIR=/opt/cwe-app
           RELEASE_DIR="$APP_DIR/releases/$SHA"
