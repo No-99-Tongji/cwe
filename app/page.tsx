@@ -2870,6 +2870,7 @@ const uiNavText: Record<UiLocale, typeof navText.en> = {
 };
 
 const localeNativeNames: Record<UiLocale, string> = { zh: "中文", en: "English", ko: "한국어", ja: "日本語", es: "Español", fr: "Français" };
+const curriculumLabels: Record<UiLocale, string> = { zh: "目录", en: "Contents", ko: "목차", ja: "目次", es: "Índice", fr: "Sommaire" };
 const presentationLocaleShortNames: Record<UiLocale, string> = { zh: "中", en: "EN", ko: "한", ja: "日", es: "ES", fr: "FR" };
 
 const presentationUi: Record<Language, {
@@ -8083,6 +8084,8 @@ export default function Home() {
   const language = uiLocaleToContentLanguage(uiLocale);
   const runtimeCopy = runtimeUiCopy[uiLocale];
   const [section, setSection] = useState<Section>("learn");
+  const [tabletCurriculumOpen, setTabletCurriculumOpen] = useState(false);
+  const tabletCurriculumToggleRef = useRef<HTMLButtonElement | null>(null);
   const [pinyinZoom, setPinyinZoom] = useState<PinyinZoomState | null>(null);
   const [selectedRuleId, setSelectedRuleId] = useState<RuleDetail["id"]>("i-y");
   const [ruleQuestionIndexes, setRuleQuestionIndexes] = useState<Partial<Record<RuleId, number>>>({});
@@ -8985,6 +8988,12 @@ export default function Home() {
     setExpanded((value) => ({ ...value, [key]: !value[key] }));
   }
 
+  function closeTabletCurriculum() {
+    if (!tabletCurriculumOpen) return;
+    setTabletCurriculumOpen(false);
+    tabletCurriculumToggleRef.current?.focus({ preventScroll: true });
+  }
+
   function chooseGameOverview(category: GameCategoryId | "all" = "all") {
     setGameCategoryFilter(category);
     setPracticeLesson("playGameList");
@@ -9249,6 +9258,7 @@ export default function Home() {
   }
 
   function choosePractice(nextPractice: PracticeKind) {
+    closeTabletCurriculum();
     setPracticeLesson(nextPractice);
     setTypingResult("");
     if (nextPractice === "dailySpeaking") {
@@ -9791,6 +9801,7 @@ export default function Home() {
   }
 
   function chooseLesson(nextLesson: LessonKind) {
+    closeTabletCurriculum();
     stopToneSequence();
     stopSpeakingRecording();
     preloadLessonImages(nextLesson);
@@ -12158,13 +12169,23 @@ export default function Home() {
           </div>
         </button>
         <nav className="header-tabs" aria-label="Primary">
-          <button className={section === "learn" ? "active" : ""} onClick={() => setSection("learn")}>
+          <button className={section === "learn" ? "active" : ""} onClick={() => { setSection("learn"); setTabletCurriculumOpen(false); }}>
             <img src="/icons/book.png" alt="" />
             <span>{n.learn}</span>
           </button>
-          <button className={section === "practice" ? "active" : ""} onClick={() => setSection("practice")}>
+          <button className={section === "practice" ? "active" : ""} onClick={() => { setSection("practice"); setTabletCurriculumOpen(false); }}>
             <img src="/icons/trophy.png" alt="" />
             <span>{n.practice}</span>
+          </button>
+          <button
+            ref={tabletCurriculumToggleRef}
+            className="tablet-curriculum-toggle"
+            type="button"
+            aria-controls="course-sidebar"
+            aria-expanded={tabletCurriculumOpen}
+            onClick={() => setTabletCurriculumOpen((open) => !open)}
+          >
+            {curriculumLabels[uiLocale]}
           </button>
         </nav>
         <div className="top-actions">
@@ -12182,7 +12203,11 @@ export default function Home() {
       </header>
 
       <section className="custom-layout">
-        <aside className="custom-sidebar">
+        <aside
+          id="course-sidebar"
+          className={`custom-sidebar${tabletCurriculumOpen ? " is-open" : ""}`}
+          onKeyDown={(event) => { if (event.key === "Escape") closeTabletCurriculum(); }}
+        >
           <nav className="ppt-menu side-curriculum" aria-label="Curriculum">
             {section === "learn" && learnMenu.map((group) => (
               <div key={group.key} className="menu-block">

@@ -2750,6 +2750,10 @@ body {
   box-shadow: 0 5px 0 #0f8dcc;
 }
 
+.custom-header .tablet-curriculum-toggle {
+  display: none;
+}
+
 .custom-header .top-actions {
   justify-content: flex-end;
 }
@@ -19538,7 +19542,7 @@ body.presentation-open {
   height: 100dvh;
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   box-sizing: border-box;
   overflow: hidden;
   background: #f7fbff;
@@ -20239,5 +20243,100 @@ body.presentation-open {
 .admin-header { align-items: center; display: flex; justify-content: space-between; margin: 0 auto 22px; max-width: 1120px; }
 .admin-header div { display: grid; gap: 3px; }.admin-header span { color: #5e7690; font-size: 13px; }.admin-overview { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 auto 18px; max-width: 1120px; }.admin-overview article { background: #fff; border: 1px solid #cbdcec; border-radius: 10px; display: grid; gap: 4px; padding: 16px; }.admin-overview strong { color: #246cae; font-size: 28px; }.admin-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: auto; max-width: 1120px; }.admin-grid > article { padding: 18px; }.admin-grid h2 { font-size: 20px; margin: 0 0 12px; }.admin-grid ul { display: grid; gap: 7px; list-style: none; margin: 16px 0 0; padding: 0; }.admin-grid li { display: grid; gap: 5px; grid-template-columns: 1fr auto auto; padding: 7px 0; }.admin-grid time { color: #5e7690; font-size: 12px; }.admin-codes { background: #fff8da; border: 1px solid #efcf60; display: grid; gap: 6px; margin-top: 14px; padding: 10px; }.admin-codes code { user-select: all; }.admin-mfa-secret { text-align: left; word-break: break-all; }.admin-error { color: #ad3340; font-weight: 700; text-align: center; }
 @media (max-width: 700px) { .admin-shell { padding: 16px; }.admin-overview, .admin-grid { grid-template-columns: 1fr; }.admin-grid li { grid-template-columns: 1fr; } }
+
+/* Tablet layouts keep the course canvas ahead of auxiliary navigation. */
+@media (min-width: 721px) and (max-width: 1366px) {
+  .custom-shell {
+    padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+      max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
+
+  .custom-header {
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 24px;
+  }
+
+  .custom-header .header-tabs { gap: 8px; }
+  .custom-header .header-tabs button { min-width: 44px; padding-inline: 12px; }
+  .custom-header .top-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .custom-header .top-actions select { font-size: 16px; }
+  .custom-layout { gap: 16px; }
+  .custom-sidebar { gap: 12px; }
+  .custom-sidebar .side-curriculum { min-height: 0; max-height: calc(100dvh - 132px); padding: 14px 10px; }
+  .custom-layout > .custom-main-card {
+    container: tablet-lesson / inline-size;
+    padding: 28px clamp(16px, 2.5vw, 34px);
+  }
+
+  .custom-header .brand-home-button,
+  .custom-header .header-tabs button,
+  .custom-header .top-actions :is(button, select),
+  .custom-sidebar .side-curriculum :is(.menu-group, .menu-item),
+  .side-progress-card .rail-card-title button,
+  .classroom-presentation-toolbar :is(button, select),
+  .classroom-presentation-page-switch .cartoon-arrow-button {
+    min-width: 44px;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+
+@container tablet-lesson (max-width: 800px) {
+  .custom-main-card .pronunciation-panel { min-width: 0; }
+  .custom-main-card .initial-card-bottom {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+    gap: 16px;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1100px) and (orientation: landscape) {
+  .custom-header {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .custom-header .header-tabs {
+    display: flex;
+  }
+
+  .custom-layout {
+    grid-template-columns: clamp(176px, 18vw, 205px) minmax(0, 1fr);
+  }
+
+  .custom-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1100px) and (orientation: portrait) {
+  .custom-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand actions" "tabs tabs";
+  }
+
+  .custom-header .brand-home-button { grid-area: brand; }
+  .custom-header .top-actions { grid-area: actions; }
+  .custom-header .header-tabs {
+    grid-area: tabs;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .custom-header .tablet-curriculum-toggle { display: inline-flex; }
+  .custom-header .tablet-curriculum-toggle[aria-expanded="true"] {
+    border-color: #13aee9;
+    background: #e5f6ff;
+    color: #146791;
+  }
+
+  .custom-sidebar:not(.is-open) { display: none; }
+  .custom-sidebar {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 0.5fr);
+    align-items: start;
+  }
+
+  .custom-sidebar .side-curriculum { max-height: min(48dvh, 30rem); }
+}
 
 .teacher-feedback-open { background: #fff; border: 1px solid #a9c9e6; border-radius: 999px; bottom: 18px; box-shadow: 0 4px 14px rgba(30, 74, 118, .16); color: #1f609c; cursor: pointer; font: inherit; font-weight: 700; padding: 10px 14px; position: fixed; right: 18px; z-index: 210; }.teacher-feedback-backdrop { align-items: center; background: rgba(16, 42, 68, .4); display: flex; inset: 0; justify-content: center; padding: 18px; position: fixed; z-index: 220; }.teacher-feedback-dialog { background: #fff; border-radius: 14px; box-shadow: 0 18px 42px rgba(0,0,0,.2); max-height: min(88vh, 760px); overflow: auto; padding: 24px; position: relative; width: min(100%, 560px); }.teacher-feedback-dialog h2 { color: #1d568d; margin: 0 0 16px; }.teacher-feedback-dialog form { display: grid; gap: 12px; }.teacher-feedback-dialog label { color: #355675; display: grid; font-weight: 700; gap: 5px; }.teacher-feedback-dialog textarea { border: 1px solid #adc6df; border-radius: 7px; font: inherit; min-height: 64px; padding: 8px; resize: vertical; }.teacher-feedback-dialog input { font: inherit; }.teacher-feedback-dialog form > button { background: #2873b8; border: 0; border-radius: 7px; color: #fff; font: inherit; font-weight: 700; min-height: 42px; }.teacher-feedback-close { background: transparent; border: 0; color: #456780; cursor: pointer; font-size: 24px; position: absolute; right: 12px; top: 8px; }
