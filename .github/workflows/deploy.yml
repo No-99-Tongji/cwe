@@ -35,6 +35,38 @@ jobs:
       - name: Build standalone output
         run: pnpm build
 
+      # vinext's standalone tracer misses React's runtime packages.
+      - name: Complete runtime dependencies
+        run: |
+          set -euo pipefail
+          DEST=dist/standalone/node_modules
+          for pkg in react react-dom; do
+            src=$(node -e "console.log(require.resolve('$pkg/package.json'))")
+            cp -RL "$(dirname "$src")" "$DEST/"
+          done
+          rd=$(node -e "console.log(require.resolve('react-dom/package.json'))")
+          cp -RL "$(dirname "$(dirname "$rd")")/scheduler" "$DEST/"
+          ls "$DEST" | grep -E '^(react|react-dom|scheduler)$'
+
+      - name: Smoke test isolated bundle
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/standalone-test
+          cp -a dist/standalone /tmp/standalone-test
+          cd /tmp/standalone-test
+          PORT=8099 HOST=127.0.0.1 node server.js > /tmp/standalone.log 2>&1 &
+          PID=$!
+          trap 'kill $PID 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8099/; then break; fi
+            sleep 1
+          done
+          for path in / /uno/join /api/audio/manifest; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8099$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || { cat /tmp/standalone.log; exit 1; }
+          done
+
       - name: Package release
         run: |
           set -euo pipefail
@@ -60,7 +92,7 @@ jobs:
           KEY="$RUNNER_TEMP/deploy_key"
           printf '%s\n' "$SSH_KEY" > "$KEY"
           chmod 600 "$KEY"
-          scp -v -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
+          scp -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 \
             cwe-standalone.tar.gz "$USER@$HOST:/tmp/cwe-standalone.tar.gz"
           ssh -i "$KEY" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=10 \
             "$USER@$HOST" "SHA=$SHA bash -s" <<'REMOTE'
@@ -70,7 +102,8 @@ jobs:
 
           mkdir -p "$RELEASE_DIR"
           rm -rf "${RELEASE_DIR:?}"/*
-          tar -xzf /tmp/cwe-standalone.tar.gz -C "$RELEASE_DIR"
+          tar -xzf /tmp/cwe-standalone.tar.gz -C "$RELEASE_DIR" --no-same-owner
+          chown -R root:root "$RELEASE_DIR"
           ln -sfn "$RELEASE_DIR" "$APP_DIR/current"
 
           cat > /etc/systemd/system/cwe.service <<UNIT
@@ -97,10 +130,16 @@ jobs:
           systemctl enable cwe >/dev/null 2>&1
           systemctl restart cwe
 
+          ok=0
           for _ in $(seq 1 30); do
-            if curl -fsS -o /dev/null "http://127.0.0.1:8000/"; then break; fi
+            if curl -fsS -o /dev/null "http://127.0.0.1:8000/"; then ok=1; break; fi
             sleep 1
           done
+          if [ "$ok" != "1" ]; then
+            echo "service failed to become healthy"
+            journalctl -u cwe -n 30 --no-pager
+            exit 1
+          fi
           curl -fsS -o /dev/null -w "local health: %{http_code}\n" "http://127.0.0.1:8000/"
 
           cd "$APP_DIR/releases" && ls -1dt */ | tail -n +4 | xargs -r rm -rf
