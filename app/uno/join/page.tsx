@@ -49,9 +49,7 @@ function StudentUnoCard({ card, selected, legal, onClick }: { card: UnoOnlineCar
     aria-label={cardLabel(card)}
   >
     <span className="student-uno-card-corner">{card.tone ?? "★"}</span>
-    <strong className={`student-uno-card-face student-uno-card-face--${card.type === "pinyin" ? "pinyin" : "action"} student-uno-card-face--${card.type}`}>
-      <span className="student-uno-card-face-text">{cardLabel(card)}</span>
-    </strong>
+    <strong>{cardLabel(card)}</strong>
     <span className="student-uno-card-corner bottom">{card.tone ?? "★"}</span>
   </button>;
 }
@@ -163,7 +161,7 @@ export default function UnoStudentJoinPage() {
   return <main className="uno-student-page"><section className="uno-student-game">
     <header className="uno-student-header"><div><span className="uno-student-kicker">CWE · 拼音UNO</span><h1>{isMyTurn ? copy.turn : copy.otherTurn}</h1></div><button onClick={() => request(() => roomService.viewRoom(sessionToken))}>{copy.refresh}</button></header>
     <div className="uno-student-players">{snapshot.players.map((player) => <StudentUnoPlayerSummary key={player.id} player={player} current={player.id === currentPlayerId} />)}</div>
-    <div className="uno-student-table"><button className="uno-student-draw" disabled={!isMyTurn || loading} onClick={() => request(() => roomService.drawCard(sessionToken, snapshot.room.public_state.version))}>UNO<small>{copy.draw}</small></button>{top && <div className="uno-student-discard"><StudentUnoCard card={top} /><small>弃牌堆</small></div>}{wildCardId && <div className="uno-student-wild"><strong>{copy.chooseTone}</strong>{(["blue", "green", "yellow", "red"] as UnoOnlineColor[]).map((color, index) => <button className={color} key={color} onClick={() => { const card = hand.find((item) => item.id === wildCardId); if (card) playCard(card, color); }}>{index + 1}</button>)}</div>}</div>
+    <div className="uno-student-table"><button className="uno-student-draw" disabled={!isMyTurn || loading} onClick={() => request(() => roomService.drawCard(sessionToken, snapshot.room.public_state.version))}><StudentUnoCardBack /><small>{copy.draw}</small></button>{top && <div className="uno-student-discard"><StudentUnoCard card={top} /><small>弃牌堆</small></div>}{wildCardId && <div className="uno-student-wild"><strong>{copy.chooseTone}</strong>{(["blue", "green", "yellow", "red"] as UnoOnlineColor[]).map((color, index) => <button className={color} key={color} onClick={() => { const card = hand.find((item) => item.id === wildCardId); if (card) playCard(card, color); }}>{index + 1}</button>)}</div>}</div>
     {selected && isMyTurn && <div className="uno-student-selected"><strong>{cardLabel(selected)}</strong><span>{copy.select}</span><button className="uno-student-primary" disabled={loading} onClick={() => playCard(selected)}>{copy.play}</button></div>}
     <div className="uno-student-hand" aria-label="我的手牌">{hand.map((card) => <StudentUnoCard key={card.id} card={card} selected={selectedId === card.id} legal={isMyTurn ? isLegal(card) : undefined} onClick={isMyTurn && isLegal(card) ? () => setSelectedId(card.id) : undefined} />)}</div>
     <footer><button onClick={leave}>{copy.leave}</button></footer>{error && <p role="alert" className="uno-student-error">{error}</p>}
