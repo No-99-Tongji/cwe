@@ -34,13 +34,7 @@ GitHub Actions 会自动完成：构建 → 补齐 React 运行时依赖 → 隔
 - 跟踪某次运行：`gh run watch <run-id> -R No-99-Tongji/cwe`
 - 手动触发：Actions 页面点 **Run workflow**，或 `gh workflow run deploy.yml -R No-99-Tongji/cwe --ref main`
 
-注意：目前任何推送到 `main` 都会触发一次完整部署（包括只改文档）。如果不想让文档改动触发部署，可以在 workflow 的 `push` 下加：
-
-```yaml
-paths-ignore:
-  - "docs/**"
-  - "**/*.md"
-```
+只改文档不会触发部署：workflow 的 `push` 配置了 `paths-ignore: ["docs/**", "**/*.md"]`。注意 `paths-ignore` 只在**全部**改动文件都被忽略时才跳过——代码和文档混合推送仍然会部署。
 
 ## 回滚
 
