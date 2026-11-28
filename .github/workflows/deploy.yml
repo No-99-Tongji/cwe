@@ -115,7 +115,7 @@ jobs:
           Type=simple
           WorkingDirectory=$APP_DIR/current
           Environment=NODE_ENV=production
-          Environment=PORT=8000
+          Environment=PORT=80
           Environment=HOST=0.0.0.0
           EnvironmentFile=-$APP_DIR/.env
           ExecStart=/usr/bin/node $APP_DIR/current/server.js
@@ -132,7 +132,7 @@ jobs:
 
           ok=0
           for _ in $(seq 1 30); do
-            if curl -fsS -o /dev/null "http://127.0.0.1:8000/"; then ok=1; break; fi
+            if curl -fsS -o /dev/null "http://127.0.0.1:80/"; then ok=1; break; fi
             sleep 1
           done
           if [ "$ok" != "1" ]; then
@@ -140,7 +140,7 @@ jobs:
             journalctl -u cwe -n 30 --no-pager
             exit 1
           fi
-          curl -fsS -o /dev/null -w "local health: %{http_code}\n" "http://127.0.0.1:8000/"
+          curl -fsS -o /dev/null -w "local health: %{http_code}\n" "http://127.0.0.1:80/"
 
           cd "$APP_DIR/releases" && ls -1dt */ | tail -n +4 | xargs -r rm -rf
           REMOTE
