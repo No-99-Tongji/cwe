@@ -1,5 +1,12 @@
 @import "tailwindcss";
-@import url("https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.css");
+
+@font-face {
+  font-family: "Chalkboard SE";
+  src: url("./fonts/ChalkboardSE-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
 
 :root {
   --background: #f6f9ff;
