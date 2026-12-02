@@ -4680,7 +4680,9 @@ img.course-image.transparent-asset {
   font-family: var(--font-hand);
   font-size: clamp(150px, 15vw, 220px);
   font-weight: 400;
-  line-height: 0.88;
+  line-height: 1.18;
+  /* Keep the ink centered and leave a full line box above the controls. */
+  transform: translateY(-.15em);
 }
 
 .custom-main-card .detail-actions {
@@ -4837,6 +4839,9 @@ img.course-image.transparent-asset {
   font-family: var(--font-hand);
   font-weight: 400;
   text-align: center;
+}
+
+.custom-main-card .example-word {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: clip;
@@ -4878,8 +4883,7 @@ img.course-image.transparent-asset {
 }
 
 @media (max-width: 560px) {
-  .custom-main-card .reference-row,
-  .custom-main-card .initial-card-bottom {
+  .custom-main-card .reference-row {
     grid-template-columns: 1fr;
   }
 
@@ -4915,15 +4919,6 @@ img.course-image.transparent-asset {
 .custom-main-card .initial-letter-panel .initial-letter-g,
 .custom-main-card .initial-letter-panel .initial-letter-q {
   font-size: clamp(142px, 14vw, 204px);
-  transform: translateY(-15px);
-}
-
-.custom-main-card .initial-letter-panel .initial-letter-g {
-  transform: translateY(-18px);
-}
-
-.custom-main-card .initial-letter-panel .initial-letter-q {
-  transform: translateY(-17px);
 }
 
 .custom-main-card .detail-actions .icon-action {
@@ -5007,7 +5002,6 @@ img.course-image.transparent-asset {
 
 .custom-main-card .initial-letter-panel .initial-letter-y {
   font-size: clamp(142px, 14vw, 204px);
-  transform: translateY(-16px);
 }
 
 .custom-main-card .initial-row .pinyin-card.selected,
@@ -5041,6 +5035,12 @@ img.course-image.transparent-asset {
   .custom-main-card .initial-card-bottom {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     gap: 16px;
+  }
+}
+
+@media (max-width: 560px) {
+  .custom-main-card .initial-card-bottom {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -5083,14 +5083,21 @@ img.course-image.transparent-asset {
 .custom-main-card .hanzi-word-card {
   width: 100%;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .custom-main-card .example-pinyin {
+  width: 100%;
   font-size: clamp(36px, 3.8vw, 56px);
+  font-size: min(clamp(36px, 3.8vw, 56px), 22cqi);
+  line-height: 1.4;
+  white-space: normal;
+  overflow: visible;
 }
 
 .custom-main-card .example-pinyin.long {
   font-size: clamp(30px, 3vw, 44px);
+  font-size: min(clamp(30px, 3vw, 44px), 20cqi);
 }
 
 .custom-main-card .example-word.long {

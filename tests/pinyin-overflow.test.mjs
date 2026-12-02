@@ -23,3 +23,15 @@ test("final overview rows can wrap between complete finals and scale to the card
   assert.match(row, /white-space: nowrap/);
   assert.match(tripleRow, /font-size:.*cqi/);
 });
+
+test("initial study cards reserve room for descenders and keep example pinyin visible", async () => {
+  const css = await readFile(new URL("app/globals.css", root), "utf8");
+  const heroRules = [...css.matchAll(/\.custom-main-card \.initial-letter-panel h3\s*\{([^}]+)\}/g)];
+  const exampleRules = [...css.matchAll(/\.custom-main-card \.example-pinyin\s*\{([^}]+)\}/g)];
+
+  assert.match(heroRules.map((rule) => rule[1]).filter((rule) => rule.includes("line-height")).at(-1) ?? "", /line-height:\s*1\.18/);
+  assert.doesNotMatch(css, /\.initial-letter-panel \.initial-letter-[pgqy]\s*\{[^}]*translateY/);
+  assert.match(exampleRules.at(-1)?.[1] ?? "", /line-height:\s*1\.4/);
+  assert.match(exampleRules.at(-1)?.[1] ?? "", /overflow:\s*visible/);
+  assert.match(exampleRules.at(-1)?.[1] ?? "", /font-size:\s*min\(.*cqi/);
+});
