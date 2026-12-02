@@ -5203,10 +5203,13 @@ img.course-image.transparent-asset {
 .custom-main-card .final-category-card .final-items {
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
+  min-width: 0;
   max-width: 100%;
   align-content: center;
   gap: 4px;
+  container-type: inline-size;
   font-family: var(--font-hand);
   font-size: clamp(30px, 3.3vw, 42px);
   font-weight: 400;
@@ -5215,8 +5218,9 @@ img.course-image.transparent-asset {
 
 .custom-main-card .final-category-card .final-items-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 2px 8px;
   white-space: nowrap;
 }
 
@@ -5265,6 +5269,7 @@ img.course-image.transparent-asset {
 .custom-main-card .final-category-card .final-items-triple .final-items-row {
   justify-content: space-between;
   gap: 4px;
+  font-size: clamp(17px, 11cqi, 1em);
 }
 
 .custom-main-card .final-category-card .final-items-triple .final-items-row:last-child {
@@ -8689,6 +8694,7 @@ img.course-image.transparent-asset {
 
 .custom-main-card .twister-reading-copy {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: 10px;
   min-width: 0;
@@ -8709,13 +8715,16 @@ img.course-image.transparent-asset {
   white-space: normal;
 }
 
-.custom-main-card .pinyin-phrase-group {
+.custom-main-card .twister-reading-copy .pinyin-phrase-group {
   display: inline-block;
-  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
 }
 
 .custom-main-card .twister-reading-copy p.twister-pinyin-lines {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: 0;
   width: 100%;
@@ -16320,10 +16329,6 @@ img.course-image.transparent-asset {
 
   .custom-main-card .typing-home-modes button {
     min-height: 84px;
-  }
-
-  .custom-main-card .twister-reading-copy .pinyin-line {
-    white-space: normal;
   }
 
   .custom-main-card .twister-reading-copy p.twister-pinyin-lines {
