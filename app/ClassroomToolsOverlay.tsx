@@ -348,6 +348,7 @@ export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: 
     const object: PinyinObject = { id: uid("pinyin"), kind: "pinyin", text: normalized, value: normalized, cardType, tone, x, y, ...metrics, fontSize: cardType === "toneCard" ? 60 : 54, fontFamily: "var(--font-hand)", color: pinyinCardVisual(cardType).color, zIndex: page.objects.length + 1 };
     updatePage([...page.objects, object]);
     setSelectedId(object.id);
+    activateTool("select");
   };
   const activateTool = (next: Tool) => {
     setTool(next);

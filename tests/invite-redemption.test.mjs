@@ -78,7 +78,7 @@ test("restores a valid browser session from HttpOnly cookies without localStorag
   const request = new Request("https://www.chinesewitheasepinyin.com/api/auth/session", {
     headers: { cookie: "__Host-cwe-access=access-token; __Host-cwe-refresh=refresh-token" },
   });
-  const restored = await invite.restoreTesterSession(request, { env, fetchImpl });
+  const restored = await invite.restoreTesterSession(request, { env, fetchImpl, now: () => new Date("2026-11-05T00:00:00.000Z") });
   assert.equal(restored.session.userId, "tester-1");
   assert.equal(restored.refreshed, false);
 });

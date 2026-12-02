@@ -48,9 +48,11 @@ function StudentUnoCard({ card, selected, legal, onClick }: { card: UnoOnlineCar
     onClick={onClick}
     aria-label={cardLabel(card)}
   >
-    <span className="student-uno-card-corner">{card.tone ?? "★"}</span>
-    <strong>{cardLabel(card)}</strong>
-    <span className="student-uno-card-corner bottom">{card.tone ?? "★"}</span>
+    <span className="student-uno-card-corner uno-card-tone-badge">{card.tone ?? "★"}</span>
+    <strong className={`student-uno-card-face student-uno-card-face--${card.type === "pinyin" ? "pinyin" : "action"} student-uno-card-face--${card.type}`}>
+      <span className="student-uno-card-face-text">{cardLabel(card)}</span>
+    </strong>
+    <span className="student-uno-card-corner uno-card-tone-badge bottom">{card.tone ?? "★"}</span>
   </button>;
 }
 

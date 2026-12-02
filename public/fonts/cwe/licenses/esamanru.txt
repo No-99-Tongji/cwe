@@ -1,0 +1,4 @@
+Copyright (c) 2020 GONGGAMES. All rights reserved. Font designed by FONTRIX Inc.
+The vendor permits free use of esamanru, including commercial use. Selling modified versions is prohibited.
+Source and original Korean license: https://www.gonggames.com/
+esamanru OTF Medium is included here in WOFF2 format for web embedding.

@@ -1,0 +1,78 @@
+/* Shared CWE teaching fonts. Script ranges preserve legibility of mixed-language lessons. */
+@font-face {
+  font-family: "CWE Chinese Body";
+  src: url("/fonts/cwe/cwe-kai-body-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF;
+}
+@font-face {
+  font-family: "CWE Chinese Body";
+  src: url("/fonts/cwe/cwe-kai-body-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF;
+}
+@font-face {
+  font-family: "CWE Chinese Heading";
+  src: url("/fonts/cwe/cwe-serif-heading-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF01-FF60, U+FFE0-FFE6, U+20000-323AF;
+}
+@font-face {
+  font-family: "CWE Pinyin";
+  src: url("/fonts/cwe/cwe-pinyin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+20-24F, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+2190, U+2192, U+21D2;
+}
+@font-face {
+  font-family: "CWE English Body";
+  src: url("/fonts/cwe/sunghyun-sans-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+20-24F, U+1E00-1EFF, U+2000-206F;
+}
+@font-face {
+  font-family: "CWE English Body";
+  src: url("/fonts/cwe/sunghyun-sans-semibold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+20-24F, U+1E00-1EFF, U+2000-206F;
+}
+@font-face {
+  font-family: "CWE English Heading";
+  src: url("/fonts/cwe/sunghyun-sans-extrabold.woff2") format("woff2");
+  font-weight: 800;
+  font-display: swap;
+  unicode-range: U+20-24F, U+1E00-1EFF, U+2000-206F;
+}
+@font-face {
+  font-family: "CWE Korean Body";
+  src: url("/fonts/cwe/nanum-square-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF, U+FFA0-FFDC;
+}
+@font-face {
+  font-family: "CWE Korean Body";
+  src: url("/fonts/cwe/nanum-square-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF, U+FFA0-FFDC;
+}
+@font-face {
+  font-family: "CWE Korean Heading";
+  src: url("/fonts/cwe/gmarket-sans-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF, U+FFA0-FFDC;
+}
+@font-face {
+  font-family: "CWE Korean Scene";
+  src: url("/fonts/cwe/esamanru-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7FF, U+FFA0-FFDC;
+}

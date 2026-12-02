@@ -74,7 +74,7 @@ test("queries the protected CWE schema explicitly when checking tester access", 
     }
     return new Response("not found", { status: 404 });
   };
-  await auth.requireTester(request("/api/feedback", { cookie: "__Host-cwe-access=valid-access-token" }), { env: configuredEnv, fetchImpl });
+  await auth.requireTester(request("/api/feedback", { cookie: "__Host-cwe-access=valid-access-token" }), { env: configuredEnv, fetchImpl, now: () => new Date("2026-11-05T00:00:00.000Z") });
   assert.equal(testerAccessHeaders.get("Accept-Profile"), "cwe");
 });
 

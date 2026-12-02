@@ -4,6 +4,7 @@ import "@fontsource-variable/noto-sans-kr";
 import "lxgw-wenkai-webfont/lxgwwenkai-light.css";
 import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
 import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
+import "./cwe-fonts.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
