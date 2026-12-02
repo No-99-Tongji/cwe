@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/noto-sans-kr";
 import "lxgw-wenkai-webfont/lxgwwenkai-light.css";
 import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
 import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";

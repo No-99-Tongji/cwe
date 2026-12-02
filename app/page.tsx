@@ -12157,6 +12157,7 @@ export default function Home() {
     <TeacherSessionProvider>
     <main
       className="app-shell custom-shell"
+      lang={uiLocale}
       onClickCapture={handlePinyinClick}
       onKeyDownCapture={handlePinyinKeyDown}
     >
@@ -12165,7 +12166,7 @@ export default function Home() {
           <img className="logo-image" src="/cwe-logo.jpeg" alt="CWE logo" />
           <div>
             <strong>{t.appName}</strong>
-            <span>{t.brand}</span>
+            <span lang="en">{t.brand}</span>
           </div>
         </button>
         <nav className="header-tabs" aria-label="Primary">
@@ -12378,7 +12379,7 @@ export default function Home() {
       </section>
 
       {isPresenting && createPortal(
-        <section id="classroom-presentation-root" ref={presentationRootRef} className="classroom-presentation-root">
+        <section id="classroom-presentation-root" ref={presentationRootRef} className="classroom-presentation-root" lang={uiLocale}>
           <div className="classroom-presentation-toolbar" role="toolbar" aria-label={presentationLabels.toolbar}>
             <div className="classroom-presentation-page-switch">
               <CartoonArrowButton direction="back" label={runtimeCopy.previousPage} onClick={() => changePresentationContent(-1)} />
