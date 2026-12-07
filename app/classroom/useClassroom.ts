@@ -27,7 +27,6 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
   const [pending, setPending] = useState(false);
   const [ready, setReady] = useState(false);
   const [connected, setConnected] = useState(false);
-  const [adjustment, setAdjustment] = useState(0);
   const inFlight = useRef(false);
 
   useEffect(() => {
@@ -49,9 +48,8 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
     setSession(next);
   }, [key]);
 
-  const apply = useCallback((snapshot: RoomSnapshot | null, sentAt: number) => {
+  const apply = useCallback((snapshot: RoomSnapshot | null) => {
     if (snapshot) {
-      setAdjustment(snapshot.serverAt - (sentAt + Date.now()) / 2);
       setRoom((current) => {
         if (current?.code === snapshot.code && (current.revision > snapshot.revision ||
           (current.revision === snapshot.revision && current.serverAt > snapshot.serverAt))) return current;
@@ -66,6 +64,7 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
     const abort = new AbortController();
     let reading = false;
     let again = false;
+    let lastPresence = 0;
     let nextConnection: ReturnType<typeof setTimeout> | undefined;
     let fallback: ReturnType<typeof setInterval> | undefined;
 
@@ -75,9 +74,11 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
       reading = true;
       const at = Date.now();
       try {
-        const result = await callRoom({ ...session, action: 'view' }, abort.signal);
+        const action = at - lastPresence >= 20_000 ? 'presence' : 'view';
+        const result = await callRoom({ ...session, action }, abort.signal);
         if (!abort.signal.aborted) {
-          apply(result.room, at);
+          if (action === 'presence') lastPresence = at;
+          apply(result.room);
           setConnected(true);
         }
       } catch (error) {
@@ -86,7 +87,7 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
         setConnected(false);
         if (terminalErrors.has(issue)) {
           setError(issue);
-          apply(null, at);
+          apply(null);
           remember(null);
         }
       } finally {
@@ -126,7 +127,12 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
     void refresh();
     void listen();
     fallback = setInterval(() => void refresh(), 3000);
+    const resume = () => { if (!document.hidden) void refresh(); };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('online', resume);
     return () => {
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('online', resume);
       abort.abort();
       clearInterval(fallback);
       clearTimeout(nextConnection);
@@ -138,10 +144,9 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
     inFlight.current = true;
     setPending(true);
     setError('');
-    const at = Date.now();
     try {
       const result = await callRoom(input);
-      apply(result.room, at);
+      apply(result.room);
       if (result.session) remember(result.session);
       if (input.action === 'leave' && !result.room) remember(null);
       return true;
@@ -149,7 +154,7 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
       const issue = errorCode(error);
       setError(issue);
       if ('token' in input && terminalErrors.has(issue)) {
-        apply(null, at);
+        apply(null);
         remember(null);
       }
       return false;
@@ -169,7 +174,7 @@ export function useClassroom(kind: 'teacher' | 'student', code = '') {
     setError('');
   }, [remember]);
 
-  return { room, error, pending, ready, connected, adjustment, perform, command, reset, restoring: !!session && !room };
+  return { room, error, pending, ready, connected, perform, command, reset, restoring: !!session && !room };
 }
 
 export type ClassroomConnection = ReturnType<typeof useClassroom>;

@@ -1,31 +1,28 @@
-import {
-  classroomResults, normalizeRaceAnswer,
-  type ChatMessage, type RoomMember, type RoomRound, type RoomSnapshot, type RoundOptions, type ScoreAward,
-} from './protocol.ts';
+import type { ChatMessage, MessageMark, RoomMember, RoomSnapshot } from './protocol.ts';
 
-export type StoredMember = RoomMember & { tokenHash: string };
-type StoredRound = Omit<RoomRound, 'solution'> & {
-  answers: string[]; linkScore: boolean; timing?: { countdown: number; duration: number };
-};
+export type StoredMember = Omit<RoomMember, 'online'> & { tokenHash: string; lastSeenAt?: number };
+type StoredMessage = Omit<ChatMessage, 'round' | 'role'> & Partial<Pick<ChatMessage, 'round' | 'role'>>;
 export type StoredRoom = {
   code: string;
   revision: number;
   expiresAt: number;
   status: 'open' | 'ended';
   members: StoredMember[];
-  messages: ChatMessage[];
-  round: StoredRound | null;
-  awards: ScoreAward[];
+  messages: StoredMessage[];
+  roundStarts?: number[];
+  clearedAt?: number;
 };
 
 export type Command =
   | { action: 'join'; member: StoredMember }
-  | { action: 'leave' | 'clear' | 'end'; actor: string }
+  | { action: 'presence' | 'leave' | 'clear' | 'end'; actor: string }
   | { action: 'kick'; actor: string; memberId: string }
   | { action: 'chat'; actor: string; id: string; value: string }
-  | { action: 'start'; actor: string; id: string; prepare?: boolean } & RoundOptions
-  | { action: 'closeRound' | 'beginRound' | 'cancelRecording'; actor: string; roundId: string }
-  | { action: 'answer'; actor: string; id: string; roundId: string; value: string };
+  | { action: 'newRound'; actor: string; round: number }
+  | ({ action: 'mark'; actor: string } & MessageMark);
+
+const presenceWindow = 65_000;
+const minimumPresenceWriteInterval = 12_000;
 
 export class RoomFault extends Error {
   readonly code: string;
@@ -42,31 +39,35 @@ function assertActive(room: StoredRoom, at: number) {
   if (room.expiresAt <= at) throw new RoomFault('room_expired', 410);
 }
 
-function getMember(room: StoredRoom, id: string) {
-  const member = room.members.find((item) => item.id === id);
-  if (!member) throw new RoomFault('session_invalid', 401);
-  return member;
+function publicMember({ id, name, role, lastSeenAt }: StoredMember, at: number, open: boolean): RoomMember {
+  return { id, name, role, online: open && lastSeenAt !== undefined && at - lastSeenAt < presenceWindow };
 }
 
-function publicMember({ id, name, role }: StoredMember): RoomMember { return { id, name, role }; }
+function publicMessage(message: StoredMessage, teacherId: string | undefined): ChatMessage {
+  return {
+    ...message,
+    role: message.role ?? (message.memberId === teacherId ? 'teacher' : 'student'),
+    round: message.round ?? 1,
+  };
+}
 
 export function createClassroom(code: string, member: StoredMember, at: number): StoredRoom {
-  return { code, revision: 1, expiresAt: at + 8 * 60 * 60 * 1000, status: 'open', members: [member], messages: [], round: null, awards: [] };
+  return {
+    code, revision: 1, expiresAt: at + 8 * 60 * 60 * 1000, status: 'open',
+    members: [{ ...member, lastSeenAt: at }], messages: [], roundStarts: [],
+  };
 }
 
 export function classroomSnapshot(room: StoredRoom, memberId: string, at: number): RoomSnapshot {
   assertActive(room, at);
-  const self = publicMember(getMember(room, memberId));
-  let round: RoomRound | null = null;
-  if (room.round) {
-    const { answers, linkScore: _, timing: _timing, ...info } = room.round;
-    const closed = info.closed || (!info.listening && info.endsAt <= at);
-    round = { ...info, closed, ...(closed ? { solution: answers[0] } : {}) };
-  }
+  const members = room.members.map((member) => publicMember(member, at, room.status === 'open'));
+  const self = members.find((member) => member.id === memberId);
+  if (!self) throw new RoomFault('session_invalid', 401);
+  const teacher = members.find((member) => member.role === 'teacher');
   return {
-    code: room.code, revision: room.revision, serverAt: at, status: room.status,
-    self, members: room.members.map(publicMember), messages: room.messages,
-    awards: self.role === 'teacher' ? room.awards : [], round,
+    code: room.code, revision: room.revision, serverAt: at, status: room.status, self, members,
+    messages: room.messages.map((message) => publicMessage(message, teacher?.id)),
+    round: (room.roundStarts?.length ?? 0) + 1,
   };
 }
 
@@ -80,41 +81,31 @@ export function classroomCommand(room: StoredRoom, command: Command, at: number)
     if (room.members.some((member) => member.name.localeCompare(command.member.name, undefined, { sensitivity: 'accent' }) === 0)) {
       throw new RoomFault('name_taken', 409);
     }
-    return update({ members: [...room.members, command.member] });
+    return update({ members: [...room.members, { ...command.member, lastSeenAt: at }] });
   }
 
-  const member = getMember(room, command.actor);
+  const member = room.members.find((item) => item.id === command.actor);
+  if (!member) throw new RoomFault('session_invalid', 401);
+  const roundStarts = room.roundStarts ?? [];
+  const round = roundStarts.length + 1;
+  const members = at > (member.lastSeenAt ?? 0)
+    ? room.members.map((item) => item.id === member.id ? { ...item, lastSeenAt: at } : item)
+    : room.members;
+
+  if (command.action === 'presence') {
+    return at - (member.lastSeenAt ?? 0) >= minimumPresenceWriteInterval ? update({ members }) : room;
+  }
+
   if (command.action === 'chat') {
-    if (room.messages.some((message) => message.id === command.id && message.memberId === member.id)) return room;
-    const entry = { id: command.id, memberId: member.id, name: member.name, text: command.value, at };
-    return update({ messages: [...room.messages.slice(-119), entry] });
+    if (at < (room.clearedAt ?? 0) || room.messages.some((message) => message.id === command.id && message.memberId === member.id)) return room;
+    const entry: ChatMessage = {
+      id: command.id, memberId: member.id, name: member.name, role: member.role, text: command.value, at,
+      round: roundStarts.findLastIndex((start) => start <= at) + 2,
+    };
+    const ordered = [...room.messages, entry].sort((left, right) => left.at - right.at);
+    return update({ members, messages: ordered.slice(-120) });
   }
-  if (command.action === 'answer') {
-    if (member.role !== 'student') throw new RoomFault('student_only', 403);
-    const round = room.round;
-    if (!round || command.roundId !== round.id || round.closed || (!round.listening && round.endsAt <= at)) {
-      throw new RoomFault('round_closed', 409);
-    }
-    if (round.listening || at < round.startedAt) throw new RoomFault('not_started', 409);
-    if (round.ranking.some((rank) => rank.memberId === member.id) ||
-        round.submissions.some((answer) => answer.id === command.id && answer.memberId === member.id)) return room;
-    if (round.submissions.filter((answer) => answer.memberId === member.id).length >= 12) {
-      throw new RoomFault('attempt_limit', 429);
-    }
-    const correct = classroomResults(round.mode, round.answers, command.value);
-    const previousElapsed = round.ranking.at(-1)?.elapsed ?? 0;
-    const rank = { memberId: member.id, name: member.name, elapsed: Math.max(previousElapsed, at - round.startedAt) };
-    const submission = { id: command.id, memberId: member.id, name: member.name, at, text: command.value, correct };
-    return update({
-      round: {
-        ...round,
-        submissions: [...round.submissions, submission],
-        ranking: correct ? [...round.ranking, rank] : round.ranking,
-      },
-      awards: correct && round.linkScore && round.ranking.length === 0
-        ? [...room.awards, { ...rank, roundId: round.id }] : room.awards,
-    });
-  }
+
   if (command.action === 'leave' && member.role === 'student') {
     return update({ members: room.members.filter((item) => item.id !== member.id) });
   }
@@ -125,43 +116,30 @@ export function classroomCommand(room: StoredRoom, command: Command, at: number)
       if (!room.members.some((item) => item.id === command.memberId && item.role === 'student')) {
         throw new RoomFault('student_missing', 404);
       }
-      return update({ members: room.members.filter((item) => item.id !== command.memberId) });
+      return update({ members: members.filter((item) => item.id !== command.memberId) });
     case 'clear':
-      return update({ messages: [] });
+      return update({ members, clearedAt: Math.max(room.clearedAt ?? 0, at), messages: room.messages.filter((message) => message.at > at) });
     case 'end':
     case 'leave':
-      return update({ status: 'ended', round: room.round ? { ...room.round, listening: false, closed: true } : null });
-    case 'closeRound':
-    case 'beginRound':
-    case 'cancelRecording': {
-      if (!room.round || room.round.id !== command.roundId) throw new RoomFault('round_closed', 409);
-      const { round } = room;
-      if (command.action === 'closeRound') {
-        return update({ round: { ...round, listening: false, closed: true } });
-      }
-      if (!round.listening || round.closed || !round.timing) return room;
-      if (command.action === 'cancelRecording') return update({ round: null });
-      const startedAt = at + round.timing.countdown * 1000;
-      return update({
-        round: { ...round, startedAt, endsAt: startedAt + round.timing.duration * 1000, listening: false, timing: undefined },
+      return update({ status: 'ended' });
+    case 'newRound':
+      return command.round === round ? update({ members, roundStarts: [...roundStarts, Math.max(at, roundStarts.at(-1) ?? 0)] }) : room;
+    case 'mark': {
+      const target = room.messages.find((message) => message.id === command.id && message.memberId === command.memberId);
+      if (!target || target.memberId === member.id) throw new RoomFault('message_missing', 404);
+      if ((target.round ?? 1) !== round) throw new RoomFault('round_changed', 409);
+
+      const messages = room.messages.map((message) => {
+        if (message !== target) {
+          return command.kind === 'first' && command.enabled && message.first && (message.round ?? 1) === round
+            ? { ...message, first: false } : message;
+        }
+        if (command.kind === 'first') {
+          return { ...message, first: command.enabled, correct: command.enabled || !!message.correct };
+        }
+        return { ...message, correct: command.enabled, first: command.enabled && !!message.first };
       });
-    }
-    case 'start': {
-      if (room.round?.id === command.id) return room;
-      if (room.round && !room.round.closed && (room.round.listening || room.round.endsAt > at)) throw new RoomFault('round_active', 409);
-      if (!command.answers.some((answer) => normalizeRaceAnswer(command.mode, answer))) {
-        throw new RoomFault('answer_required', 400);
-      }
-      const listening = Boolean(command.prepare && command.audio);
-      const startedAt = listening ? 0 : at + command.countdown * 1000;
-      return update({
-        round: {
-          id: command.id, mode: command.mode, difficulty: command.difficulty, prompt: command.prompt,
-          audio: command.audio, answers: command.answers, startedAt, endsAt: listening ? 0 : startedAt + command.duration * 1000,
-          listening, timing: listening ? { countdown: command.countdown, duration: command.duration } : undefined,
-          closed: false, linkScore: command.linkScore, submissions: [], ranking: [],
-        },
-      });
+      return update({ members, messages });
     }
   }
 }

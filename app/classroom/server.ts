@@ -1,5 +1,5 @@
 import { classroomCommand, classroomSnapshot, createClassroom, RoomFault, type Command, type StoredMember, type StoredRoom } from './engine.ts';
-import { normalizeRoomCode, type RoomSession, type RoundOptions } from './protocol.ts';
+import { normalizeRoomCode, type RoomSession } from './protocol.ts';
 
 type Row = { code: string; revision: number; expires_at: string; state: StoredRoom };
 type Input = Record<string, unknown>;
@@ -44,11 +44,11 @@ function where(code: string, revision?: number) {
   return query;
 }
 
-function value(input: Input, field: string, max: number, allowEmpty = false) {
+function value(input: Input, field: string, max: number) {
   const raw = input[field];
   if (typeof raw !== 'string') throw new RoomFault('invalid_request', 400);
   const text = raw.trim();
-  if ((!allowEmpty && !text) || text.length > max) throw new RoomFault('invalid_request', 400);
+  if (!text || text.length > max) throw new RoomFault('invalid_request', 400);
   return text;
 }
 
@@ -68,27 +68,6 @@ function name(input: Input) {
   const name = value(input, 'name', 40).normalize('NFC');
   if (/[\p{Cc}\p{Cf}]/u.test(name)) throw new RoomFault('invalid_request', 400);
   return name;
-}
-
-function integer(input: Input, field: string, min: number, max: number) {
-  const result = input[field];
-  if (typeof result !== 'number' || !Number.isInteger(result) || result < min || result > max) {
-    throw new RoomFault('invalid_request', 400);
-  }
-  return result;
-}
-
-function roundOptions(input: Input): RoundOptions {
-  const { mode, difficulty, answers, audio } = input;
-  if ((mode !== 'hanzi' && mode !== 'pinyin') ||
-      (difficulty !== 'beginner' && difficulty !== 'intermediate' && difficulty !== 'advanced') ||
-      !Array.isArray(answers) || answers.length < 1 || answers.length > 8 ||
-      answers.some((answer) => typeof answer !== 'string' || !answer.trim() || answer.length > 200) ||
-      (audio !== undefined && (typeof audio !== 'string' || audio.length > 300 || !/^\/audio\/[a-zA-Z0-9_%./-]+\.(mp3|wav|m4a|ogg)$/i.test(audio) || audio.includes('..')))) {
-    throw new RoomFault('invalid_request', 400);
-  }
-  return { mode, difficulty, answers, audio, prompt: value(input, 'prompt', 200, true),
-    countdown: integer(input, 'countdown', 0, 15), duration: integer(input, 'duration', 5, 300), linkScore: input.linkScore === true };
 }
 
 async function hash(token: string) {
@@ -137,12 +116,13 @@ async function mutate(code: string, getCommand: (room: StoredRoom) => Command, r
   for (let attempt = 0; attempt < 20; attempt++) {
     const current = await findRoom(code);
     const command = getCommand(current);
-    // An answer cannot apply to a later round. The first committed correct answer
-    // keeps first place, including when concurrent requests share a timestamp.
-    const next = classroomCommand(current, command, command.action === 'answer' ? receivedAt : Date.now());
+    // Preserve receipt time across database retries so a slow write cannot reorder chat.
+    const timed = command.action === 'chat' || command.action === 'newRound' || command.action === 'clear';
+    const next = command.action === 'presence' && current.status === 'ended'
+      ? current : classroomCommand(current, command, timed ? receivedAt : Date.now());
     if (next === current) return next;
     if ((await rows(where(code, current.revision), 'PATCH', next))?.length) {
-      publish(code);
+      if (command.action !== 'presence') publish(code);
       return next;
     }
   }
@@ -181,12 +161,17 @@ export async function respond(input: Input) {
     actor = findActor(current, tokenHash);
     switch (input.action) {
       case 'chat': return { action: 'chat', actor, id: identifier(input, 'id'), value: value(input, 'value', 500) };
-      case 'answer': return { action: 'answer', actor, id: identifier(input, 'id'), roundId: identifier(input, 'roundId'), value: value(input, 'value', 200) };
       case 'kick': return { action: 'kick', actor, memberId: identifier(input, 'memberId') };
-      case 'start': return { action: 'start', actor, id: identifier(input, 'id'), prepare: input.prepare === true, ...roundOptions(input) };
-      case 'closeRound':
-      case 'beginRound':
-      case 'cancelRecording': return { action: input.action, actor, roundId: identifier(input, 'roundId') };
+      case 'newRound':
+        if (!Number.isSafeInteger(input.round) || Number(input.round) < 1) throw new RoomFault('invalid_request', 400);
+        return { action: 'newRound', actor, round: Number(input.round) };
+      case 'mark': {
+        if ((input.kind !== 'correct' && input.kind !== 'first') || typeof input.enabled !== 'boolean') {
+          throw new RoomFault('invalid_request', 400);
+        }
+        return { action: 'mark', actor, id: identifier(input, 'id'), memberId: identifier(input, 'memberId'), kind: input.kind, enabled: input.enabled };
+      }
+      case 'presence':
       case 'clear':
       case 'end':
       case 'leave': return { action: input.action, actor };

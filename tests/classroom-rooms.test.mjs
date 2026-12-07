@@ -15,7 +15,7 @@ async function command(body, status = 200) {
   return json;
 }
 
-test('persists one champion across concurrent requests and broadcasts new classroom data', { timeout: 20000 }, async () => {
+test('broadcasts messages and persists teacher moderation across concurrent requests', { timeout: 20000 }, async () => {
   const database = await startClassroomDatabase();
   process.env.CWE_CLASSROOM_LOCAL_DB_URL = database.url;
   const signal = new AbortController();
@@ -31,24 +31,27 @@ test('persists one champion across concurrent requests and broadcasts new classr
     await command({ ...teacher, action: 'chat', id: 't1', value: 'Nǐ hǎo!' });
     assert.match(decoder.decode((await reader.read()).value), /update/);
     assert.equal((await command({ ...student, action: 'view' })).room.messages[0].text, 'Nǐ hǎo!');
+    assert.equal((await command({ ...student, action: 'presence' })).room.self.online, true);
     await command({ ...student, action: 'clear' }, 403);
+    await command({ ...student, action: 'newRound', round: 1 }, 403);
+    await command({ ...teacher, action: 'start' }, 400);
+    const [studentRoom, secondRoom] = await Promise.all([student, other].map(async (session, index) => (await command({
+      ...session, action: 'chat', id: `answer-${index}`, value: index ? 'ni3hao3' : '你好',
+    })).room));
+    const choose = (index, memberId, session = teacher) => command({
+      ...session, action: 'mark', id: `answer-${index}`, memberId, kind: 'first', enabled: true,
+    }, session === teacher ? 200 : 403);
+    await choose(0, studentRoom.self.id, student);
+    await Promise.all([choose(0, studentRoom.self.id), choose(1, secondRoom.self.id)]);
+    const moderated = (await command({ ...other, action: 'view' })).room;
+    assert.equal(moderated.messages.filter((message) => message.first).length, 1);
+    assert.equal(moderated.messages.filter((message) => message.correct).length, 2);
+    assert.doesNotMatch(JSON.stringify(moderated), /tokenHash|ranking|awards/);
+    const next = (await command({ ...teacher, action: 'newRound', round: 1 })).room;
+    assert.equal(next.round, 2);
+    assert.equal(next.messages.length, 3);
     await command({ ...teacher, action: 'clear' });
     assert.deepEqual((await command({ ...other, action: 'view' })).room.messages, []);
-    await command({
-      ...teacher, action: 'start', id: 'r1', mode: 'pinyin', difficulty: 'beginner',
-      prompt: 'Listen', answers: ['nǐ hǎo', 'ni3 hao3'], countdown: 0, duration: 20, linkScore: true,
-    });
-    await Promise.all([student, other].map((session, index) => command({
-      ...session, action: 'answer', id: `correct-${index}`, roundId: 'r1', value: 'ni3hao3',
-    })));
-    const teacherRoom = (await command({ ...teacher, action: 'view' })).room;
-    assert.equal(teacherRoom.round.ranking.length, 2);
-    assert.equal(teacherRoom.awards.length, 1);
-    assert.equal(teacherRoom.awards[0].memberId, teacherRoom.round.ranking[0].memberId);
-    const studentRoom = (await command({ ...student, action: 'view' })).room;
-    assert.equal(studentRoom.round.solution, undefined);
-    assert.deepEqual(studentRoom.awards, []);
-    assert.doesNotMatch(JSON.stringify(studentRoom), /tokenHash|ni3 hao3/);
     await command({ ...teacher, action: 'kick', memberId: studentRoom.self.id });
     await command({ ...student, action: 'view' }, 401);
     await command({ ...teacher, action: 'end' });

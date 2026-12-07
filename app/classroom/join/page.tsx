@@ -1,18 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ClassroomCelebration, ClassroomRoom, useClassroomChampion } from '../ClassroomRoom';
+import { ClassroomRoom } from '../ClassroomRoom';
 import { classroomCopy, classroomLanguages } from '../copy';
 import { normalizeRoomCode, type ClassroomLocale } from '../protocol';
 import { useClassroom } from '../useClassroom';
 
 function Student({ code, locale }: { code: string; locale: ClassroomLocale }) {
   const connection = useClassroom('student', code);
-  const event = useClassroomChampion(connection, 'student');
-  return <>
-    <ClassroomRoom code={code} locale={locale} connection={connection} role="student" />
-    <ClassroomCelebration locale={locale} event={event} />
-  </>;
+  return <ClassroomRoom code={code} locale={locale} connection={connection} role="student" />;
 }
 
 export default function JoinClassroom() {

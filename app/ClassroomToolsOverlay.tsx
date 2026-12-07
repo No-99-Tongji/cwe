@@ -5,10 +5,10 @@ import { createPortal } from "react-dom";
 import { addToneMark } from "./lib/pinyin-tone";
 import { courseFinalGroups, resolveCourseSyllable, syllableInitials } from "./lib/pinyin-syllables";
 
-import { ClassroomCelebration, ClassroomRoom, useClassroomChampion, type RaceSettings } from "./classroom/ClassroomRoom";
+import { ClassroomRoom } from "./classroom/ClassroomRoom";
 import { classroomCopy } from "./classroom/copy";
 import { useClassroom } from "./classroom/useClassroom";
-import type { ClassroomLocale, RaceBankItem } from "./classroom/protocol";
+import type { ClassroomLocale } from "./classroom/protocol";
 
 export type { ClassroomLocale } from "./classroom/protocol";
 
@@ -45,7 +45,6 @@ type PersistedState = {
   diceCount: number;
   diceValues: number[];
   scoreboard: ScoreboardState;
-  raceAwards?: string[];
 };
 
 const STORAGE_KEY = "cwe-classroom-whiteboard-v1";
@@ -148,13 +147,11 @@ function DicePips({ value }: { value: number }) {
   return <span className="dice-pips" aria-label={String(value)}>{Array.from({ length: 9 }, (_, index) => <i key={index} className={active.has(index + 1) ? "on" : ""} />)}</span>;
 }
 
-export function ClassroomToolsOverlay({ locale, presentationActive, raceBank, raceSettings }: {
-  locale: ClassroomLocale; presentationActive: boolean; raceBank: RaceBankItem[]; raceSettings?: RaceSettings;
-}) {
+export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: ClassroomLocale; presentationActive: boolean }) {
   const t = copy[locale];
   const liveCopy = classroomCopy[locale];
   const connection = useClassroom("teacher");
-  const champion = useClassroomChampion(connection, "teacher");
+  const [projectedRoom, setProjectedRoom] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(true);
   const [paletteTab, setPaletteTab] = useState<"initials" | "finals" | "tone">("initials");
   const [moreOpen, setMoreOpen] = useState(false);
@@ -322,33 +319,7 @@ export function ClassroomToolsOverlay({ locale, presentationActive, raceBank, ra
     return () => observer.disconnect();
   }, [state.mode, portalTarget]);
 
-  useEffect(() => {
-    if (raceSettings && hydrated) {
-      setState((current) => ({ ...current, activeTab: "live", mode: current.mode === "collapsed" ? "floating" : current.mode }));
-    }
-  }, [raceSettings, hydrated]);
-
-  const room = connection.room;
-  useEffect(() => {
-    if (!hydrated || !room?.awards.length) return;
-    setState((current) => {
-      const claimed = new Set(current.raceAwards);
-      const awards = room.awards.filter((award) => !claimed.has(`${room.code}:${award.roundId}`));
-      if (!awards.length) return current;
-      const entries = [...current.scoreboard.entries];
-      for (const award of awards) {
-        const id = `race-${award.memberId}`;
-        const index = entries.findIndex((entry) => entry.id === id);
-        if (index < 0) entries.push({ id, name: award.name, score: 1, color: colors[entries.length % colors.length] });
-        else entries[index] = { ...entries[index], score: entries[index].score + 1 };
-      }
-      return {
-        ...current,
-        raceAwards: [...claimed, ...awards.map((award) => `${room.code}:${award.roundId}`)],
-        scoreboard: { ...current.scoreboard, entries, history: [...current.scoreboard.history.slice(-39), { entries: current.scoreboard.entries }] },
-      };
-    });
-  }, [hydrated, room?.code, room?.awards]);
+  const projectingChat = state.activeTab === "live" && connection.room?.status === "open" && connection.room.code === projectedRoom;
 
   const page = state.pages.find((item) => item.id === state.activePageId) || state.pages[0];
   const timerRemaining = state.timer.running && state.timer.endAt ? Math.max(0, state.timer.endAt - now) : state.timer.remaining * 1000;
@@ -726,7 +697,7 @@ export function ClassroomToolsOverlay({ locale, presentationActive, raceBank, ra
   if (!hydrated || !mounted || !portalTarget) return null;
   const overlay = <div className={`classroom-tools-root mode-${state.mode}`} data-classroom-tools onPointerMove={movePanel} onPointerUp={() => setPanelDrag(null)}>
     {state.mode === "collapsed" && <button type="button" className="classroom-launcher" onClick={() => setState((current) => ({ ...current, mode: "floating" }))} aria-label={t.launcher} title={t.launcher}><span aria-hidden="true">🗒️</span><strong>{t.launcher}</strong></button>}
-    {state.mode !== "collapsed" && <section ref={panelRef} className="classroom-panel" aria-label={t.title} lang={locale} style={state.mode === "floating" ? {
+    {state.mode !== "collapsed" && <section ref={panelRef} className="classroom-panel" data-chat-projecting={projectingChat} aria-label={projectingChat ? liveCopy.live : t.title} lang={locale} style={state.mode === "floating" ? {
       "--board-left": `${state.rect.x}px`, "--board-top": `${state.rect.y}px`,
       "--board-stored-width": `${state.rect.width}px`, "--board-stored-height": `${state.rect.height}px`,
       width: state.rect.width, height: state.rect.height,
@@ -895,13 +866,13 @@ export function ClassroomToolsOverlay({ locale, presentationActive, raceBank, ra
           </section>}
         </div>}
         <div className="classroom-live-pane" hidden={state.activeTab !== "live"}>
-          <ClassroomRoom connection={connection} locale={locale} role="teacher" bank={raceBank} settings={raceSettings} />
+          <ClassroomRoom connection={connection} locale={locale} role="teacher" projected={projectingChat}
+            onProject={(active) => setProjectedRoom(active ? connection.room?.code ?? null : null)} />
         </div>
         {state.activeTab === "score" && <div className="classroom-scoreboard"><div className="scoreboard-toolbar"><div><button type="button" className={state.scoreboard.kind === "groups" ? "active" : ""} onClick={() => setScoreKind("groups")}>{t.groups}</button><button type="button" className={state.scoreboard.kind === "students" ? "active" : ""} onClick={() => setScoreKind("students")}>{t.students}</button></div><label>{t.step}<select value={state.scoreboard.step} onChange={(event) => setState((current) => ({ ...current, scoreboard: { ...current.scoreboard, step: Number(event.target.value) } }))}>{[1, 2, 5].map((step) => <option key={step} value={step}>{step}</option>)}</select><input type="number" min="1" max="999" value={state.scoreboard.step} onChange={(event) => setState((current) => ({ ...current, scoreboard: { ...current.scoreboard, step: Math.max(1, Math.floor(Number(event.target.value || 1))) } }))} aria-label={t.custom} /></label><label className="score-negative"><input type="checkbox" checked={allowNegative} onChange={(event) => setAllowNegative(event.target.checked)} />{t.allowNegative}</label><button type="button" onClick={() => setState((current) => { const snapshot = current.scoreboard.history.at(-1); return snapshot ? { ...current, scoreboard: { ...current.scoreboard, entries: snapshot.entries, history: current.scoreboard.history.slice(0, -1) } } : current; })} disabled={!state.scoreboard.history.length}>{t.undoScore}</button><button type="button" onClick={() => setConfirmAction("resetScore")}>{t.resetRound}</button></div><div className="score-counts">{[1, 2, 3, 4, 5, 6, 7, 8].map((count) => <button type="button" className={state.scoreboard.entries.length === count ? "active" : ""} key={count} onClick={() => setScoreCount(count)}>{count}</button>)}</div><div className="score-entry-grid">{state.scoreboard.entries.map((entry) => <article key={entry.id} className="score-entry" style={{ "--team-color": entry.color } as CSSProperties}><input className="score-name" value={entry.name} onChange={(event) => updateScores(state.scoreboard.entries.map((item) => item.id === entry.id ? { ...item, name: event.target.value } : item), false)} aria-label={entry.name} /><button type="button" className="score-remove" onClick={() => setConfirmAction({ remove: entry.id })} aria-label={t.removeGroup}>×</button><div className="score-main"><button type="button" onClick={() => score(entry.id, -state.scoreboard.step)} disabled={!allowNegative && entry.score === 0}>−{state.scoreboard.step}</button><input type="number" value={entry.score} onChange={(event) => updateScores(state.scoreboard.entries.map((item) => item.id === entry.id ? { ...item, score: allowNegative ? Number(event.target.value || 0) : Math.max(0, Number(event.target.value || 0)) } : item))} aria-label={`${entry.name} ${t.points}`} /><button type="button" onClick={() => score(entry.id, state.scoreboard.step)}>+{state.scoreboard.step}</button></div><div className="score-quick"><button type="button" onClick={() => score(entry.id, -1)} disabled={!allowNegative && entry.score === 0}>−1</button><button type="button" onClick={() => score(entry.id, 1)}>+1</button><button type="button" onClick={() => score(entry.id, 2)}>+2</button><button type="button" onClick={() => score(entry.id, 5)}>+5</button></div></article>)}</div><section className="score-results"><strong>{t.ranking}</strong>{[...state.scoreboard.entries].sort((a, b) => b.score - a.score).map((entry, index) => <span key={entry.id}><b>{index + 1}</b>{entry.name}<em>{entry.score} {t.points}</em></span>)}</section></div>}
       </div>
       {confirmAction && <div className="classroom-confirm" role="dialog" aria-modal="true"><div><strong>{confirmAction === "clear" ? t.clear : confirmAction === "deletePage" ? `${t.delete} ${t.page.replace("{n}", String(state.pages.findIndex((item) => item.id === page.id) + 1))}?` : confirmAction === "resetScore" ? t.resetConfirm : t.removeConfirm}</strong><footer><button type="button" onClick={() => setConfirmAction(null)}>{t.cancel}</button><button type="button" onClick={doConfirm}>{t.confirm}</button></footer></div></div>}
     </section>}
-    <ClassroomCelebration locale={locale} event={champion} />
   </div>;
   return createPortal(overlay, portalTarget);
 }
