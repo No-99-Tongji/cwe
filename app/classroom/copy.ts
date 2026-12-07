@@ -1,0 +1,167 @@
+import type { ClassroomLocale } from './protocol';
+
+export const classroomLanguages: Record<ClassroomLocale, string> = {
+  zh: '简体中文', en: 'English', ko: '한국어', ja: '日本語', es: 'Español', fr: 'Français',
+};
+
+// Each row follows the locale order below.
+const phrases = {
+  live: ["Live Classroom", "课堂互动室", "실시간 교실", "ライブ教室", "Aula en directo", "Classe en direct"],
+  race: ["Classroom Race", "课堂竞速", "교실 타자 경주", "教室タイピングレース", "Carrera de escritura", "Course de saisie"],
+  nickname: ["Nickname", "昵称", "닉네임", "ニックネーム", "Apodo", "Pseudo"],
+  create: ["Create room", "创建房间", "교실 만들기", "教室を作成", "Crear aula", "Créer une salle"],
+  join: ["Join room", "加入房间", "교실 참가", "教室に参加", "Entrar al aula", "Rejoindre la salle"],
+  members: ["Members", "成员", "참가자", "参加者", "Participantes", "Participants"],
+  copy: ["Copy student link", "复制学生链接", "학생 링크 복사", "生徒用リンクをコピー", "Copiar enlace para alumnos", "Copier le lien élève"],
+  copied: ["Link copied", "链接已复制", "링크 복사됨", "リンクをコピーしました", "Enlace copiado", "Lien copié"],
+  qr: ["Join QR code", "入室二维码", "참가 QR 코드", "参加用 QR コード", "Código QR de acceso", "Code QR de la salle"],
+  clear: ["Clear chat", "清空聊天", "채팅 지우기", "チャットを消去", "Borrar chat", "Effacer le chat"],
+  remove: ["Remove", "移出", "내보내기", "退出させる", "Expulsar", "Exclure"],
+  end: ["End classroom", "结束课堂", "수업 종료", "授業を終了", "Terminar clase", "Terminer le cours"],
+  leave: ["Leave room", "离开房间", "나가기", "退出", "Salir del aula", "Quitter la salle"],
+  confirm: ["Confirm", "确认", "확인", "確定", "Confirmar", "Confirmer"],
+  cancel: ["Cancel", "取消", "취소", "キャンセル", "Cancelar", "Annuler"],
+  chat: ["Chat", "聊天", "채팅", "チャット", "Chat", "Chat"],
+  message: ["Chinese or pinyin message", "输入汉字或拼音消息", "한자 또는 병음 메시지", "漢字またはピンインのメッセージ", "Mensaje en chino o pinyin", "Message en chinois ou en pinyin"],
+  send: ["Send", "发送", "보내기", "送信", "Enviar", "Envoyer"],
+  setup: ["Race setup", "竞速设置", "경주 설정", "レース設定", "Configurar carrera", "Réglages de la course"],
+  questionSource: ["Question source", "题目来源", "문제 출처", "出題元", "Origen de las preguntas", "Source des questions"],
+  bank: ["Typing question bank", "打字练习题库", "타자 연습 문제 은행", "タイピング練習の問題集", "Banco de ejercicios de escritura", "Banque d’exercices de saisie"],
+  custom: ["Custom / spoken question", "临时出题／教师口述", "직접 출제 / 받아쓰기", "自由出題／口頭出題", "Pregunta propia / dictado", "Question libre / dictée"],
+  prompt: ["Clue for students", "给学生的提示", "학생에게 보여 줄 힌트", "生徒へのヒント", "Pista para los alumnos", "Indice pour les élèves"],
+  solution: [
+    "Accepted answers (separate with |)",
+    "正确答案（用 | 分隔多个答案）",
+    "정답 (여러 답은 |로 구분)",
+    "正解（複数の場合は | で区切る）",
+    "Respuestas válidas (separadas con |)",
+    "Réponses acceptées (séparées par |)",
+  ],
+  hanzi: ["Chinese characters", "汉字", "한자", "漢字", "Caracteres chinos", "Caractères chinois"],
+  pinyin: ["Pinyin", "拼音", "병음", "ピンイン", "Pinyin", "Pinyin"],
+  difficulty: ["Difficulty", "难度", "난이도", "難易度", "Dificultad", "Difficulté"],
+  beginner: ["Beginner", "入门", "초급", "初級", "Inicial", "Débutant"],
+  intermediate: ["Intermediate", "进阶", "중급", "中級", "Intermedio", "Intermédiaire"],
+  advanced: ["Advanced", "挑战", "고급", "上級", "Avanzado", "Avancé"],
+  countdown: ["Countdown (seconds)", "开始倒计时（秒）", "시작 전 카운트다운 (초)", "開始までの秒数", "Cuenta atrás (segundos)", "Compte à rebours (secondes)"],
+  duration: ["Answer time (seconds)", "答题时限（秒）", "제한 시간 (초)", "回答時間（秒）", "Tiempo para responder (segundos)", "Temps de réponse (secondes)"],
+  score: [
+    "Give the winner 1 scoreboard point",
+    "冠军在计分板加 1 分",
+    "우승자에게 점수판 1점 주기",
+    "優勝者にスコアを1点加算",
+    "Dar 1 punto al ganador en el marcador",
+    "Donner 1 point au gagnant dans les scores",
+  ],
+  playStart: ["Play recording and start", "播放录音并开题", "녹음 재생 후 시작", "録音を再生して開始", "Reproducir y empezar", "Écouter et lancer"],
+  start: ["Start after dictation", "口述后开题", "읽어 준 후 시작", "読み上げてから開始", "Empezar tras el dictado", "Lancer après la dictée"],
+  next: ["Next question", "下一题", "다음 문제", "次の問題", "Siguiente pregunta", "Question suivante"],
+  close: ["End this round", "结束本题", "이번 문제 종료", "この問題を終了", "Terminar esta ronda", "Terminer cette manche"],
+  listen: ["Play recording", "播放录音", "녹음 재생", "録音を再生", "Reproducir grabación", "Écouter l’enregistrement"],
+  answer: ["Your answer", "你的答案", "내 답안", "あなたの答え", "Tu respuesta", "Votre réponse"],
+  submit: ["Submit", "提交", "제출", "提出", "Enviar", "Valider"],
+  ranking: ["Ranking", "排名", "순위", "順位", "Clasificación", "Classement"],
+  submissions: ["Submitted answers", "已提交答案", "제출한 답안", "提出された答え", "Respuestas enviadas", "Réponses envoyées"],
+  winner: ["Winner", "冠军", "우승자", "優勝者", "Ganador", "Gagnant"],
+  ready: ["Get ready", "准备答题", "준비하세요", "準備してください", "Prepárate", "Préparez-vous"],
+  waiting: ["Waiting for the teacher", "等待老师出题", "선생님의 출제를 기다리는 중", "先生の出題を待っています", "Esperando al docente", "En attente de l’enseignant"],
+  ended: ["Classroom ended", "课堂已结束", "수업이 끝났습니다", "授業が終了しました", "La clase terminó", "Le cours est terminé"],
+  connecting: ["Reconnecting…", "正在重新连接…", "다시 연결 중…", "再接続中…", "Reconectando…", "Reconnexion…"],
+  retry: ["Try again", "重试", "다시 시도", "再試行", "Reintentar", "Réessayer"],
+  nameTaken: [
+    "That nickname is already in use.",
+    "这个昵称已有人使用。",
+    "이미 사용 중인 닉네임입니다.",
+    "このニックネームは使用中です。",
+    "Ese apodo ya está en uso.",
+    "Ce pseudo est déjà pris.",
+  ],
+  roomMissing: [
+    "This room is unavailable or has expired.",
+    "房间不存在或已过期。",
+    "교실이 없거나 만료되었습니다.",
+    "教室が見つからないか、期限が切れています。",
+    "El aula no existe o ha caducado.",
+    "La salle est introuvable ou a expiré.",
+  ],
+  sessionInvalid: [
+    "Your classroom session has ended.",
+    "你的课堂连接已结束。",
+    "교실 연결이 종료되었습니다.",
+    "教室への接続が終了しました。",
+    "Tu sesión en el aula ha terminado.",
+    "Votre session de classe est terminée.",
+  ],
+  roundClosed: [
+    "This round is closed or has not started.",
+    "本题尚未开始或已经结束。",
+    "문제가 아직 시작되지 않았거나 끝났습니다.",
+    "問題は開始前か終了済みです。",
+    "La ronda aún no ha empezado o ya terminó.",
+    "La manche n’a pas commencé ou est terminée.",
+  ],
+  noAudio: [
+    "Recording unavailable. You can read the question aloud and start.",
+    "暂时无法播放录音。可以口述题目后开题。",
+    "녹음을 재생할 수 없습니다. 문제를 읽어 준 다음 시작하세요.",
+    "録音を再生できません。問題を読み上げてから開始できます。",
+    "No se pudo reproducir. Puedes dictar la pregunta y empezar.",
+    "Enregistrement indisponible. Vous pouvez dicter la question puis lancer.",
+  ],
+  more: ["More", "更多", "더 보기", "その他", "Más", "Plus"],
+  pinyinTools: ["Pinyin tools", "拼音工具", "병음 도구", "ピンインツール", "Herramientas de pinyin", "Outils de pinyin"],
+  move: ["Move", "移动", "이동", "移動", "Mover", "Déplacer"],
+  correct: ["Correct", "正确", "정답", "正解", "Correcta", "Correct"],
+  incorrect: ["Try again", "再试一次", "다시 시도", "もう一度", "Inténtalo otra vez", "Réessayez"],
+  invalidRequest: [
+    "Check the fields and try again.",
+    "请检查填写的内容。",
+    "입력 내용을 확인해 주세요.",
+    "入力内容を確認してください。",
+    "Revisa los campos e inténtalo de nuevo.",
+    "Vérifiez les champs et réessayez.",
+  ],
+  roomFull: ["This classroom is full.", "房间人数已满。", "교실이 가득 찼습니다.", "教室の定員に達しました。", "El aula está llena.", "La salle est complète."],
+  attemptLimit: [
+    "You’ve used all attempts for this round.",
+    "本题答题次数已用完。",
+    "이번 문제의 제출 횟수를 모두 사용했습니다.",
+    "この問題の提出回数の上限に達しました。",
+    "Has agotado los intentos de esta ronda.",
+    "Vous avez utilisé tous vos essais pour cette manche.",
+  ],
+  keepGoing: ["You can still answer.", "你仍可继续答题。", "계속 답안을 제출할 수 있습니다.", "引き続き回答できます。", "Aún puedes responder.", "Vous pouvez encore répondre."],
+  dismiss: ["Dismiss", "关闭提示", "닫기", "閉じる", "Cerrar aviso", "Fermer l’avis"],
+  language: ["Language", "语言", "언어", "言語", "Idioma", "Langue"],
+  word: ["Words", "词语", "단어", "単語", "Palabras", "Mots"],
+  sentence: ["Sentences", "句子", "문장", "文", "Frases", "Phrases"],
+  listening: ["Listen to the question", "听题", "문제를 들으세요", "問題を聞いてください", "Escucha la pregunta", "Écoutez la question"],
+  tapAudio: [
+    "Tap Play recording if sound did not start.",
+    "如果没有听到声音，请点「播放录音」。",
+    "소리가 들리지 않으면 녹음 재생을 눌러 주세요.",
+    "音が出ない場合は録音の再生を押してください。",
+    "Si no se oye, pulsa Reproducir grabación.",
+    "Si aucun son ne démarre, lancez l’enregistrement.",
+  ],
+} satisfies Record<string, Translation>;
+
+const locales = ["en", "zh", "ko", "ja", "es", "fr"] as const;
+type Translation = readonly [en: string, zh: string, ko: string, ja: string, es: string, fr: string];
+type Key = keyof typeof phrases;
+type Copy = Record<Key, string>;
+
+export const classroomCopy = Object.fromEntries(locales.map((locale, index) => [
+  locale,
+  Object.fromEntries(Object.entries(phrases).map(([key, values]) => [key, values[index]])),
+])) as Record<ClassroomLocale, Copy>;
+
+export function classroomError(error: string, locale: ClassroomLocale) {
+  const key: Key = ({
+    name_taken: 'nameTaken', room_missing: 'roomMissing', room_expired: 'roomMissing',
+    session_invalid: 'sessionInvalid', student_missing: 'sessionInvalid', room_ended: 'ended',
+    invalid_request: 'invalidRequest', answer_required: 'invalidRequest', room_full: 'roomFull',
+    attempt_limit: 'attemptLimit', not_started: 'roundClosed', round_closed: 'roundClosed',
+  } satisfies Record<string, Key> as Record<string, Key>)[error] ?? 'retry';
+  return classroomCopy[locale][key];
+}

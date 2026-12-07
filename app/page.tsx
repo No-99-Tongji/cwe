@@ -15,6 +15,9 @@ import { UnoRoomService, type UnoRoomSnapshot } from "./lib/uno-room-service";
 import { PinyinPowerCupV3 } from "./games/power-cup/PinyinPowerCupV3";
 import { MandarinPronunciationChallenge } from "./MandarinPronunciationChallenge";
 import { ClassroomToolsOverlay } from "./ClassroomToolsOverlay";
+import { classroomCopy } from "./classroom/copy";
+import type { RaceSettings } from "./classroom/ClassroomRoom";
+import type { RaceBankItem } from "./classroom/protocol";
 import { CartoonArrowButton } from "./components/CartoonArrowButton";
 import { TeacherSessionControl, TeacherSessionOnly, TeacherSessionProvider } from "./TeacherSession";
 import { TeacherFeedback } from "./TeacherFeedback";
@@ -4168,6 +4171,15 @@ function typingNumericAnswer(exercise: TypingExercise) {
   return exercise.syllables.map((syllable) => `${syllable.base}${syllable.tone === 5 ? 0 : syllable.tone}`).join("");
 }
 
+const classroomRaceBank: RaceBankItem[] = typingPool.map((exercise) => ({
+  id: exercise.id,
+  hanzi: exercise.zh,
+  pinyin: typingAnswer(exercise),
+  numeric: typingNumericAnswer(exercise),
+  source: exercise.source,
+  audio: manualAudioEntryForText(exercise.zh)?.path,
+}));
+
 function normalizeTypingInput(value: string) {
   return value.toLowerCase().replace(/[\s'’]/g, "");
 }
@@ -8288,6 +8300,15 @@ export default function Home() {
   const [typingWordIndex, setTypingWordIndex] = useState(0);
   const [typingSentenceIndex, setTypingSentenceIndex] = useState(0);
   const [typingMode, setTypingMode] = useState<TypingMode>("beginner");
+  const [raceSettings, setRaceSettings] = useState<RaceSettings>();
+  function openClassroomRace() {
+    setRaceSettings((current) => ({
+      nonce: (current?.nonce ?? 0) + 1,
+      difficulty: typingMode,
+      duration: typingTimerSeconds[typingTimerLevel],
+      source: typingPracticeType,
+    }));
+  }
   const [typingStarted, setTypingStarted] = useState(false);
   const [typingRoundSize, setTypingRoundSize] = useState<TypingRoundSize>(10);
   const [typingRoundSeed, setTypingRoundSeed] = useState(0);
@@ -10543,7 +10564,10 @@ export default function Home() {
                   <button key={size} className={typingRoundSize === size ? "active" : ""} onClick={() => setTypingRoundSize(size)}>{size === "all" ? (uiLocale === "zh" ? "全部" : uiLocale === "ko" ? "전체" : uiLocale === "ja" ? "すべて" : uiLocale === "es" ? "Todo" : uiLocale === "fr" ? "Tout" : "All") : size}</button>
                 ))}
               </div>
-              <button className="typing-start-button" onClick={() => startTypingPractice()}>{typingCopy.start}</button>
+              <div className="typing-home-actions">
+                <button className="typing-start-button" onClick={() => startTypingPractice()}>{typingCopy.start}</button>
+                <button className="typing-classroom-button" type="button" onClick={openClassroomRace}>🏁 {classroomCopy[uiLocale].race}</button>
+              </div>
             </article>
             {typingRulesModal}
           </>
@@ -12662,7 +12686,7 @@ export default function Home() {
         document.body,
       )}
 
-      <ClassroomToolsOverlay locale={uiLocale} presentationActive={isPresenting} />
+      <ClassroomToolsOverlay locale={uiLocale} presentationActive={isPresenting} raceBank={classroomRaceBank} raceSettings={raceSettings} />
       <TeacherSessionOnly>
         <TeacherFeedback locale={uiLocale} />
       </TeacherSessionOnly>

@@ -6,6 +6,7 @@ import "lxgw-wenkai-webfont/lxgwwenkai-regular.css";
 import "lxgw-wenkai-webfont/lxgwwenkai-bold.css";
 import "./cwe-fonts.css";
 import "./globals.css";
+import "./classroom/classroom.css";
 
 export const metadata: Metadata = {
   title: "Chinesewithease | 汉语拼音在线学习",

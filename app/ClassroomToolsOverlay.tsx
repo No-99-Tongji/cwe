@@ -5,7 +5,12 @@ import { createPortal } from "react-dom";
 import { addToneMark } from "./lib/pinyin-tone";
 import { courseFinalGroups, resolveCourseSyllable, syllableInitials } from "./lib/pinyin-syllables";
 
-export type ClassroomLocale = "zh" | "en" | "ko" | "ja" | "es" | "fr";
+import { ClassroomCelebration, ClassroomRoom, useClassroomChampion, type RaceSettings } from "./classroom/ClassroomRoom";
+import { classroomCopy } from "./classroom/copy";
+import { useClassroom } from "./classroom/useClassroom";
+import type { ClassroomLocale, RaceBankItem } from "./classroom/protocol";
+
+export type { ClassroomLocale } from "./classroom/protocol";
 
 type Point = { x: number; y: number };
 type StrokeObject = { id: string; kind: "stroke"; points: Point[]; color: string; width: number; highlighter?: boolean; x: number; y: number };
@@ -16,7 +21,7 @@ type ShapeObject = { id: string; kind: "shape"; shape: "line" | "arrow" | "rect"
 type BoardObject = StrokeObject | TextObject | PinyinObject | ShapeObject;
 type BoardPage = { id: string; name: string; background: "blank" | "four" | "five"; objects: BoardObject[] };
 type Tool = "pan" | "select" | "pen" | "highlighter" | "eraser" | "text" | "shape";
-type Tab = "board" | "tools" | "score";
+type Tab = "board" | "tools" | "score" | "live";
 type ToolView = "home" | "timer" | "stopwatch" | "dice";
 type FloatingMode = "collapsed" | "floating" | "expanded";
 type TimerState = { duration: number; remaining: number; endAt: number | null; running: boolean; completed: boolean };
@@ -40,12 +45,16 @@ type PersistedState = {
   diceCount: number;
   diceValues: number[];
   scoreboard: ScoreboardState;
+  raceAwards?: string[];
 };
 
 const STORAGE_KEY = "cwe-classroom-whiteboard-v1";
 const CANVAS = { width: 1280, height: 720 };
 const colors = ["#326ed0", "#ef6c69", "#27a777", "#8b5bd6", "#f2a23a", "#253b5f"];
-const initials = syllableInitials;
+const initialRows = [
+  syllableInitials.slice(0, 4), syllableInitials.slice(4, 8), syllableInitials.slice(8, 11),
+  syllableInitials.slice(11, 14), syllableInitials.slice(14, 18), syllableInitials.slice(18), [""],
+];
 const finalGroups = courseFinalGroups;
 const toneSymbols: Record<number, string> = { 0: "·", 1: "¯", 2: "ˊ", 3: "ˇ", 4: "ˋ" };
 const eraserRadii = [8, 16, 28] as const;
@@ -61,7 +70,7 @@ const toolUi: Record<ClassroomLocale, { home: string; back: string; zoom: string
 
 const copy = {
   zh: { launcher: "白板", title: "课堂白板", saved: "已保存", saving: "保存中", local: "本机草稿", board: "白板", tools: "课堂工具", score: "计分板", collapse: "收起", expand: "放大", restore: "还原", select: "选择", pen: "画笔", highlighter: "荧光笔", eraser: "橡皮", text: "文字", shape: "图形", undo: "撤销", redo: "重做", clear: "清空", newPage: "新建页", page: "第 {n} 页", previous: "上一页", next: "下一页", background: "背景", blank: "空白", four: "四线三格", five: "五度声调图", initials: "声母", finals: "韵母", tone: "声调", combine: "拼读组合", add: "加入白板", invalid: "这个组合不在当前教学音节表中", zero: "零声母", timer: "倒计时", stopwatch: "秒表", dice: "骰子", start: "开始", pause: "暂停", resume: "继续", reset: "重置", minutes: "分钟", seconds: "秒", custom: "自定义", roll: "掷骰", total: "总和", groups: "分组", students: "学生", group: "第 {n} 组", student: "学生 {n}", addGroup: "添加", removeGroup: "删除", points: "分", step: "步长", undoScore: "撤销计分", resetRound: "本轮清零", ranking: "结算", allowNegative: "允许负分", confirm: "确定", cancel: "取消", resetConfirm: "清零本轮分数？", removeConfirm: "删除这个分组？", close: "关闭", copied: "已复制", delete: "删除", fit: "适应画面", small: "缩小" },
-  en: { launcher: "Whiteboard", title: "Classroom Whiteboard", saved: "Saved", saving: "Saving", local: "Local draft", board: "Whiteboard", tools: "Class tools", score: "Scoreboard", collapse: "Collapse", expand: "Expand", restore: "Restore", select: "Select", pen: "Pen", highlighter: "Highlight", eraser: "Eraser", text: "Text", shape: "Shape", undo: "Undo", redo: "Redo", clear: "Clear", newPage: "New page", page: "Page {n}", previous: "Previous", next: "Next", background: "Background", blank: "Blank", four: "Four-line grid", five: "Tone grid", initials: "Initials", finals: "Finals", tone: "Tone", combine: "Build a syllable", add: "Add to board", invalid: "This combination is not in the current syllable table", zero: "No initial", timer: "Timer", stopwatch: "Stopwatch", dice: "Dice", start: "Start", pause: "Pause", resume: "Resume", reset: "Reset", minutes: "minutes", seconds: "seconds", custom: "Custom", roll: "Roll", total: "Total", groups: "Groups", students: "Students", group: "Group {n}", student: "Student {n}", addGroup: "Add", removeGroup: "Remove", points: "pts", step: "Step", undoScore: "Undo score", resetRound: "Reset round", ranking: "Results", allowNegative: "Allow negative scores", confirm: "Confirm", cancel: "Cancel", resetConfirm: "Reset scores for this round?", removeConfirm: "Remove this group?", close: "Close", copied: "Copied", delete: "Delete", fit: "Fit canvas", small: "Minimize" },
+  en: { launcher: "Whiteboard", title: "Classroom Whiteboard", saved: "Saved", saving: "Saving", local: "Local draft", board: "Whiteboard", tools: "Class tools", score: "Scoreboard", collapse: "Collapse", expand: "Expand", restore: "Restore", select: "Select", pen: "Pen", highlighter: "Highlight", eraser: "Eraser", text: "Text", shape: "Shape", undo: "Undo", redo: "Redo", clear: "Clear", newPage: "New page", page: "Page {n}", previous: "Previous", next: "Next", background: "Background", blank: "Blank", four: "Four-line grid", five: "Tone grid", initials: "Initials", finals: "Finals", tone: "Tones", combine: "Build a syllable", add: "Add to board", invalid: "This combination is not in the current syllable table", zero: "No initial", timer: "Timer", stopwatch: "Stopwatch", dice: "Dice", start: "Start", pause: "Pause", resume: "Resume", reset: "Reset", minutes: "minutes", seconds: "seconds", custom: "Custom", roll: "Roll", total: "Total", groups: "Groups", students: "Students", group: "Group {n}", student: "Student {n}", addGroup: "Add", removeGroup: "Remove", points: "pts", step: "Step", undoScore: "Undo score", resetRound: "Reset round", ranking: "Results", allowNegative: "Allow negative scores", confirm: "Confirm", cancel: "Cancel", resetConfirm: "Reset scores for this round?", removeConfirm: "Remove this group?", close: "Close", copied: "Copied", delete: "Delete", fit: "Fit canvas", small: "Minimize" },
   ko: { launcher: "화이트보드", title: "수업 화이트보드", saved: "저장됨", saving: "저장 중", local: "로컬 초안", board: "화이트보드", tools: "수업 도구", score: "점수판", collapse: "접기", expand: "확대", restore: "복원", select: "선택", pen: "펜", highlighter: "형광펜", eraser: "지우개", text: "텍스트", shape: "도형", undo: "실행 취소", redo: "다시 실행", clear: "지우기", newPage: "새 페이지", page: "{n}쪽", previous: "이전", next: "다음", background: "배경", blank: "빈 화면", four: "사선 삼격", five: "성조선", initials: "성모", finals: "운모", tone: "성조", combine: "음절 조합", add: "화이트보드에 추가", invalid: "현재 음절표에 없는 조합입니다", zero: "무성모", timer: "타이머", stopwatch: "스톱워치", dice: "주사위", start: "시작", pause: "일시정지", resume: "계속", reset: "초기화", minutes: "분", seconds: "초", custom: "직접 설정", roll: "굴리기", total: "합계", groups: "모둠", students: "학생", group: "{n}모둠", student: "학생 {n}", addGroup: "추가", removeGroup: "삭제", points: "점", step: "단계", undoScore: "점수 취소", resetRound: "이번 라운드 초기화", ranking: "결과", allowNegative: "음수 허용", confirm: "확인", cancel: "취소", resetConfirm: "이번 라운드 점수를 초기화할까요?", removeConfirm: "이 모둠을 삭제할까요?", close: "닫기", copied: "복사됨", delete: "삭제", fit: "화면 맞춤", small: "최소화" },
   ja: { launcher: "ホワイトボード", title: "授業ホワイトボード", saved: "保存済み", saving: "保存中", local: "ローカル下書き", board: "ホワイトボード", tools: "授業ツール", score: "スコア", collapse: "閉じる", expand: "拡大", restore: "戻す", select: "選択", pen: "ペン", highlighter: "蛍光ペン", eraser: "消しゴム", text: "文字", shape: "図形", undo: "元に戻す", redo: "やり直す", clear: "消去", newPage: "新しいページ", page: "{n}ページ", previous: "前へ", next: "次へ", background: "背景", blank: "白紙", four: "四線三格", five: "声調線", initials: "声母", finals: "韻母", tone: "声調", combine: "音節を作る", add: "ボードに追加", invalid: "現在の音節表にない組み合わせです", zero: "ゼロ声母", timer: "タイマー", stopwatch: "ストップウォッチ", dice: "サイコロ", start: "開始", pause: "一時停止", resume: "再開", reset: "リセット", minutes: "分", seconds: "秒", custom: "カスタム", roll: "振る", total: "合計", groups: "グループ", students: "生徒", group: "グループ {n}", student: "生徒 {n}", addGroup: "追加", removeGroup: "削除", points: "点", step: "刻み", undoScore: "得点を戻す", resetRound: "今回をリセット", ranking: "結果", allowNegative: "マイナスを許可", confirm: "確認", cancel: "キャンセル", resetConfirm: "今回の点数をリセットしますか？", removeConfirm: "このグループを削除しますか？", close: "閉じる", copied: "コピー済み", delete: "削除", fit: "全体表示", small: "最小化" },
   es: { launcher: "Pizarra", title: "Pizarra de clase", saved: "Guardado", saving: "Guardando", local: "Borrador local", board: "Pizarra", tools: "Herramientas", score: "Marcador", collapse: "Contraer", expand: "Ampliar", restore: "Restaurar", select: "Seleccionar", pen: "Lápiz", highlighter: "Resaltar", eraser: "Borrador", text: "Texto", shape: "Forma", undo: "Deshacer", redo: "Rehacer", clear: "Limpiar", newPage: "Nueva página", page: "Página {n}", previous: "Anterior", next: "Siguiente", background: "Fondo", blank: "Blanco", four: "Cuadrícula", five: "Líneas de tono", initials: "Iniciales", finals: "Finales", tone: "Tono", combine: "Crear sílaba", add: "Añadir", invalid: "Esta combinación no está en la tabla actual", zero: "Sin inicial", timer: "Temporizador", stopwatch: "Cronómetro", dice: "Dados", start: "Iniciar", pause: "Pausa", resume: "Continuar", reset: "Reiniciar", minutes: "minutos", seconds: "segundos", custom: "Personalizado", roll: "Tirar", total: "Total", groups: "Grupos", students: "Estudiantes", group: "Grupo {n}", student: "Estudiante {n}", addGroup: "Añadir", removeGroup: "Eliminar", points: "pts", step: "Paso", undoScore: "Deshacer puntos", resetRound: "Reiniciar ronda", ranking: "Resultados", allowNegative: "Permitir negativos", confirm: "Confirmar", cancel: "Cancelar", resetConfirm: "¿Reiniciar las puntuaciones?", removeConfirm: "¿Eliminar este grupo?", close: "Cerrar", copied: "Copiado", delete: "Eliminar", fit: "Ajustar", small: "Minimizar" },
@@ -75,7 +84,7 @@ function defaultEntries(kind: "groups" | "students", count = 2): ScoreEntry[] {
 }
 function initialState(): PersistedState {
   const page = newPage(1);
-  return { version: 3, pages: [page], activePageId: page.id, mode: "collapsed", activeTab: "board", rect: { x: 70, y: 70, width: 880, height: 640 }, canvasViewport: { x: 0, y: 0 }, timer: { duration: 60, remaining: 60, endAt: null, running: false, completed: false }, stopwatch: { elapsed: 0, startedAt: null, running: false }, diceCount: 1, diceValues: [1], scoreboard: { kind: "groups", entries: defaultEntries("groups"), step: 1, history: [] } };
+  return { version: 3, pages: [page], activePageId: page.id, mode: "collapsed", activeTab: "board", rect: { x: 110, y: 90, width: 1320, height: 780 }, canvasViewport: { x: 0, y: 0 }, timer: { duration: 60, remaining: 60, endAt: null, running: false, completed: false }, stopwatch: { elapsed: 0, startedAt: null, running: false }, diceCount: 1, diceValues: [1], scoreboard: { kind: "groups", entries: defaultEntries("groups"), step: 1, history: [] } };
 }
 function cloneObjects(objects: BoardObject[]) { return objects.map((object) => ({ ...object, ...(object.kind === "stroke" ? { points: object.points.map((point) => ({ ...point })) } : {}) })); }
 function formatTime(milliseconds: number) { const seconds = Math.max(0, Math.ceil(milliseconds / 1000)); return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`; }
@@ -128,8 +137,10 @@ function normalizeBoardPages(pages: BoardPage[]): BoardPage[] {
   });
 }
 
-function ToolButton({ active, label, icon, onClick }: { active?: boolean; label: string; icon: string; onClick: () => void }) {
-  return <button type="button" className={`classroom-tool-button ${active ? "active" : ""}`} onClick={onClick} aria-label={label} title={label}><span aria-hidden="true">{icon}</span></button>;
+function ToolButton({ active, label, icon, tone, onClick }: { active?: boolean; label: string; icon: string; tone?: string; onClick: () => void }) {
+  return <button type="button" className={`classroom-tool-button ${active ? "active" : ""}`} onClick={onClick} aria-label={label} title={label} aria-pressed={active}>
+    <span className={`classroom-tool-glyph ${tone ?? ""}`} aria-hidden="true">{icon}</span><small>{label}</small>
+  </button>;
 }
 
 function DicePips({ value }: { value: number }) {
@@ -137,8 +148,16 @@ function DicePips({ value }: { value: number }) {
   return <span className="dice-pips" aria-label={String(value)}>{Array.from({ length: 9 }, (_, index) => <i key={index} className={active.has(index + 1) ? "on" : ""} />)}</span>;
 }
 
-export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: ClassroomLocale; presentationActive: boolean }) {
+export function ClassroomToolsOverlay({ locale, presentationActive, raceBank, raceSettings }: {
+  locale: ClassroomLocale; presentationActive: boolean; raceBank: RaceBankItem[]; raceSettings?: RaceSettings;
+}) {
   const t = copy[locale];
+  const liveCopy = classroomCopy[locale];
+  const connection = useClassroom("teacher");
+  const champion = useClassroomChampion(connection, "teacher");
+  const [paletteOpen, setPaletteOpen] = useState(true);
+  const [paletteTab, setPaletteTab] = useState<"initials" | "finals" | "tone">("initials");
+  const [moreOpen, setMoreOpen] = useState(false);
   const [state, setState] = useState<PersistedState>(initialState);
   const [hydrated, setHydrated] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -213,14 +232,19 @@ export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: 
   useEffect(() => {
     if (!hydrated) return;
     setSaveState("saving");
-    const timerId = window.setTimeout(() => {
+    const persist = () => {
       try {
         const { scoreboard, ...rest } = latestState.current;
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...rest, scoreboard: { ...scoreboard, history: scoreboard.history.slice(-30) } }));
         setSaveState("saved");
       } catch { setSaveState("error"); }
-    }, 350);
-    return () => window.clearTimeout(timerId);
+    };
+    const timerId = window.setTimeout(persist, 350);
+    window.addEventListener("pagehide", persist);
+    return () => {
+      window.clearTimeout(timerId);
+      window.removeEventListener("pagehide", persist);
+    };
   }, [state, hydrated]);
 
   useEffect(() => {
@@ -282,14 +306,49 @@ export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: 
 
   useEffect(() => {
     if (!panelRef.current || typeof ResizeObserver === "undefined") return;
+    const panel = panelRef.current;
     const observer = new ResizeObserver(([entry]) => {
-      if (state.mode !== "floating") return;
-      const { width: nextWidth, height: nextHeight } = entry.contentRect;
-      setState((current) => Math.abs(current.rect.width - nextWidth) < 3 && Math.abs(current.rect.height - nextHeight) < 3 ? current : { ...current, rect: { ...current.rect, width: Math.round(nextWidth), height: Math.round(nextHeight) } });
+      if (state.mode !== "floating" || window.innerWidth <= 760) return;
+      const size = entry.borderBoxSize?.[0];
+      if (!size) return;
+      const { inlineSize, blockSize } = size;
+      const inlineStyle = panel.style;
+      // CSS fits the floating panel to the window without overwriting its saved size.
+      if (inlineSize < parseFloat(inlineStyle.width) || blockSize < parseFloat(inlineStyle.height)) return;
+      setState((current) => Math.abs(current.rect.width - inlineSize) < 3 && Math.abs(current.rect.height - blockSize) < 3
+        ? current : { ...current, rect: { ...current.rect, width: Math.round(inlineSize), height: Math.round(blockSize) } });
     });
-    observer.observe(panelRef.current);
+    observer.observe(panel);
     return () => observer.disconnect();
-  }, [state.mode]);
+  }, [state.mode, portalTarget]);
+
+  useEffect(() => {
+    if (raceSettings && hydrated) {
+      setState((current) => ({ ...current, activeTab: "live", mode: current.mode === "collapsed" ? "floating" : current.mode }));
+    }
+  }, [raceSettings, hydrated]);
+
+  const room = connection.room;
+  useEffect(() => {
+    if (!hydrated || !room?.awards.length) return;
+    setState((current) => {
+      const claimed = new Set(current.raceAwards);
+      const awards = room.awards.filter((award) => !claimed.has(`${room.code}:${award.roundId}`));
+      if (!awards.length) return current;
+      const entries = [...current.scoreboard.entries];
+      for (const award of awards) {
+        const id = `race-${award.memberId}`;
+        const index = entries.findIndex((entry) => entry.id === id);
+        if (index < 0) entries.push({ id, name: award.name, score: 1, color: colors[entries.length % colors.length] });
+        else entries[index] = { ...entries[index], score: entries[index].score + 1 };
+      }
+      return {
+        ...current,
+        raceAwards: [...claimed, ...awards.map((award) => `${room.code}:${award.roundId}`)],
+        scoreboard: { ...current.scoreboard, entries, history: [...current.scoreboard.history.slice(-39), { entries: current.scoreboard.entries }] },
+      };
+    });
+  }, [hydrated, room?.code, room?.awards]);
 
   const page = state.pages.find((item) => item.id === state.activePageId) || state.pages[0];
   const timerRemaining = state.timer.running && state.timer.endAt ? Math.max(0, state.timer.endAt - now) : state.timer.remaining * 1000;
@@ -658,7 +717,7 @@ export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: 
     if (confirmAction && typeof confirmAction === "object") { const keep = confirmAction.remove === "__count__" ? state.scoreboard.entries.slice(0, Math.max(1, confirmAction.count || 1)) : state.scoreboard.entries.filter((entry) => entry.id !== confirmAction.remove); updateScores(keep); }
     setConfirmAction(null);
   };
-  const startPanelDrag = (event: ReactPointerEvent<HTMLElement>) => { if (state.mode !== "floating" || (event.target as HTMLElement).closest("button")) return; event.currentTarget.setPointerCapture(event.pointerId); setPanelDrag({ startX: event.clientX, startY: event.clientY, x: state.rect.x, y: state.rect.y }); };
+  const startPanelDrag = (event: ReactPointerEvent<HTMLElement>) => { if (state.mode !== "floating" || (event.target as HTMLElement).closest("button")) return; event.currentTarget.setPointerCapture(event.pointerId); setPanelDrag({ startX: event.clientX, startY: event.clientY, x: panelRef.current?.offsetLeft ?? state.rect.x, y: panelRef.current?.offsetTop ?? state.rect.y }); };
   const movePanel = (event: ReactPointerEvent<HTMLElement>) => { if (!panelDrag) return; const maxX = Math.max(12, window.innerWidth - state.rect.width - 12); const maxY = Math.max(12, window.innerHeight - 120); setState((current) => ({ ...current, rect: { ...current.rect, x: Math.max(12, Math.min(maxX, panelDrag.x + event.clientX - panelDrag.startX)), y: Math.max(12, Math.min(maxY, panelDrag.y + event.clientY - panelDrag.startY)) } })); };
 
   const path = (points: Point[]) => points.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
@@ -666,31 +725,57 @@ export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: 
 
   if (!hydrated || !mounted || !portalTarget) return null;
   const overlay = <div className={`classroom-tools-root mode-${state.mode}`} data-classroom-tools onPointerMove={movePanel} onPointerUp={() => setPanelDrag(null)}>
-    {state.mode === "collapsed" && <button type="button" className="classroom-launcher" onClick={() => setState((current) => ({ ...current, mode: "floating" }))} aria-label={t.launcher} title={t.launcher}><span aria-hidden="true">▱</span><strong>{t.launcher}</strong></button>}
-    {state.mode !== "collapsed" && <section ref={panelRef} className="classroom-panel" style={state.mode === "floating" ? { left: state.rect.x, top: state.rect.y, width: state.rect.width, height: state.rect.height } : undefined}>
+    {state.mode === "collapsed" && <button type="button" className="classroom-launcher" onClick={() => setState((current) => ({ ...current, mode: "floating" }))} aria-label={t.launcher} title={t.launcher}><span aria-hidden="true">🗒️</span><strong>{t.launcher}</strong></button>}
+    {state.mode !== "collapsed" && <section ref={panelRef} className="classroom-panel" aria-label={t.title} lang={locale} style={state.mode === "floating" ? {
+      "--board-left": `${state.rect.x}px`, "--board-top": `${state.rect.y}px`,
+      "--board-stored-width": `${state.rect.width}px`, "--board-stored-height": `${state.rect.height}px`,
+      width: state.rect.width, height: state.rect.height,
+    } as CSSProperties : undefined}>
       <header className="classroom-panel-header" onPointerDown={startPanelDrag}>
-        <div><span className="classroom-panel-icon" aria-hidden="true">▱</span><strong>{t.title}</strong><small className={saveState}>{saveState === "saving" ? t.saving : saveState === "error" ? t.local : t.saved}</small></div>
-        <div className="classroom-panel-actions"><button type="button" onClick={() => setState((current) => ({ ...current, mode: state.mode === "expanded" ? "floating" : "expanded" }))} aria-label={state.mode === "expanded" ? t.restore : t.expand} title={state.mode === "expanded" ? t.restore : t.expand}>{state.mode === "expanded" ? "↙" : "↗"}</button><button type="button" onClick={() => setState((current) => ({ ...current, mode: "collapsed" }))} aria-label={t.collapse} title={t.collapse}>−</button></div>
+        <div><span className="classroom-panel-icon" aria-hidden="true">ᴗ</span><strong>{t.title}</strong><small className={saveState}>{saveState === "saving" ? t.saving : saveState === "error" ? t.local : t.saved}</small></div>
+        <div className="classroom-panel-actions">
+          <button type="button" onClick={() => setState((current) => ({ ...current, mode: "collapsed" }))} aria-label={t.collapse} title={t.collapse}>−</button>
+          <button type="button" onClick={() => setState((current) => ({ ...current, mode: state.mode === "expanded" ? "floating" : "expanded" }))} aria-label={state.mode === "expanded" ? t.restore : t.expand} title={state.mode === "expanded" ? t.restore : t.expand}>{state.mode === "expanded" ? "↙" : "⤢"}</button>
+        </div>
       </header>
-      <nav className="classroom-panel-tabs" role="tablist"><button className={state.activeTab === "board" ? "active" : ""} onClick={() => setState((current) => ({ ...current, activeTab: "board" }))}>{t.board}</button><button className={state.activeTab === "tools" ? "active" : ""} onClick={() => setState((current) => ({ ...current, activeTab: "tools" }))}>{t.tools}</button><button className={state.activeTab === "score" ? "active" : ""} onClick={() => setState((current) => ({ ...current, activeTab: "score" }))}>{t.score}</button></nav>
+      <nav className="classroom-panel-tabs" aria-label={t.title}>{([
+        ["board", "🗓️", t.board], ["tools", "⏰", t.tools], ["score", "🏆", t.score], ["live", "💬", liveCopy.live],
+      ] as const).map(([tab, icon, label]) => <button type="button" key={tab} className={state.activeTab === tab ? "active" : ""} aria-pressed={state.activeTab === tab} onClick={() => setState((current) => ({ ...current, activeTab: tab }))}>
+        <span aria-hidden="true">{icon}</span><strong>{label}</strong>
+      </button>)}</nav>
       <div className="classroom-panel-content">
         {state.activeTab === "board" && <div className="classroom-board-view">
-          <div className="classroom-board-toolbar">
-            <div className="classroom-board-core-tools"><ToolButton active={tool === "pan"} label={toolUi[locale].pan} icon="✋" onClick={() => activateTool("pan")} /><ToolButton active={tool === "select"} label={t.select} icon="↖" onClick={() => activateTool("select")} /><ToolButton active={tool === "pen"} label={t.pen} icon="✎" onClick={() => activateTool("pen")} /><ToolButton active={tool === "highlighter"} label={t.highlighter} icon="▰" onClick={() => activateTool("highlighter")} /><ToolButton active={tool === "eraser"} label={t.eraser} icon="⌫" onClick={() => activateTool("eraser")} /><ToolButton active={tool === "text"} label={t.text} icon="T" onClick={activateTextTool} /><ToolButton active={tool === "shape"} label={t.shape} icon="□" onClick={() => activateTool("shape")} /></div>
-            <div className="classroom-board-tools"><ToolButton label={t.undo} icon="↶" onClick={undo} /><ToolButton label={t.redo} icon="↷" onClick={redo} /><ToolButton label={t.delete} icon="⌫" onClick={deleteSelected} /><ToolButton label={t.clear} icon="×" onClick={() => setConfirmAction("clear")} /><ToolButton label={t.collapse} icon="−" onClick={() => setState((current) => ({ ...current, mode: "collapsed" }))} /></div>
-          </div>
-          <div className="classroom-board-options">
+          <div className="classroom-board-workspace" data-palette-open={paletteOpen}>
+            <div className="classroom-board-surface" data-background={page.background}>
+              <div className="classroom-floating-controls">
+                <div className="classroom-board-toolbar">
+                  <div className="classroom-board-core-tools">
+                    <ToolButton active={tool === "pan"} label={liveCopy.move} icon="🖐️" onClick={() => activateTool("pan")} />
+                    <ToolButton active={tool === "select"} label={t.select} icon="➤" tone="purple classroom-cursor-glyph" onClick={() => activateTool("select")} />
+                    <ToolButton active={tool === "pen"} label={t.pen} icon="🖊️" tone="classroom-pen-glyph" onClick={() => activateTool("pen")} />
+                    <ToolButton active={tool === "highlighter"} label={t.highlighter} icon="🖍️" tone="classroom-marker-glyph" onClick={() => activateTool("highlighter")} />
+                    <ToolButton active={tool === "eraser"} label={t.eraser} icon="▰" tone="pink classroom-eraser-glyph" onClick={() => activateTool("eraser")} />
+                    <ToolButton active={tool === "text"} label={t.text} icon="Aa" tone="purple classroom-text-glyph" onClick={activateTextTool} />
+                    <ToolButton active={tool === "shape"} label={t.shape} icon="🔶" onClick={() => activateTool("shape")} />
+                  </div>
+                  <div className="classroom-board-tools">
+                    <ToolButton label={t.undo} icon="↶" tone="neutral" onClick={undo} />
+                    <ToolButton label={t.redo} icon="↷" tone="neutral" onClick={redo} />
+                    <ToolButton active={moreOpen} label={liveCopy.more} icon="•••" tone="neutral classroom-more-glyph" onClick={() => setMoreOpen((open) => !open)} />
+                  </div>
+                </div>
+                {(moreOpen || tool === "shape" || tool === "eraser" || page.objects.find((item) => item.id === selectedId)?.kind === "text") &&
+                  <div className="classroom-board-options">
             <span className="classroom-colors">{colors.map((color) => <button type="button" key={color} aria-label={color} className={ink === color ? "active" : ""} style={{ "--ink": color } as CSSProperties} onClick={() => chooseInk(color)}><span /></button>)}</span>
             <button type="button" className={`classroom-eraser-option ${tool === "eraser" ? "active" : ""}`} onClick={() => activateTool("eraser")} aria-label={t.eraser} title={t.eraser}>⌫</button>
             {tool === "eraser" && <div className="classroom-eraser-sizes" role="group" aria-label={toolUi[locale].eraserSize}><span>{toolUi[locale].eraserSize}</span>{eraserRadii.map((radius, index) => <button type="button" key={radius} className={eraserSize === radius ? "active" : ""} onClick={() => setEraserSize(radius)} aria-pressed={eraserSize === radius}>{[toolUi[locale].eraserSmall, toolUi[locale].eraserMedium, toolUi[locale].eraserLarge][index]}</button>)}</div>}
             {page.objects.find((item) => item.id === selectedId)?.kind === "text" && <label>{toolUi[locale].textSize}<select value={(page.objects.find((item) => item.id === selectedId) as TextObject).size} onChange={(event) => updateSelectedText({ size: Number(event.target.value) })} aria-label={toolUi[locale].textSize}><option value="28">28</option><option value="40">40</option><option value="56">56</option></select></label>}
             <label>{toolUi[locale].stroke}<select value={width} onChange={(event) => setWidth(Number(event.target.value))} aria-label={toolUi[locale].stroke}><option value="4">{toolUi[locale].thin}</option><option value="7">{toolUi[locale].medium}</option><option value="12">{toolUi[locale].thick}</option></select></label>
             {tool === "shape" && <select value={shape} onChange={(event) => setShape(event.target.value as ShapeObject["shape"])} aria-label={t.shape}><option value="line">／</option><option value="arrow">→</option><option value="rect">□</option><option value="ellipse">○</option></select>}
-            <label>{toolUi[locale].zoom}<select value={canvasZoom} onChange={(event) => setCanvasZoom(Number(event.target.value))}>{[75, 100, 125, 150].map((zoom) => <option key={zoom} value={zoom}>{zoom}%</option>)}</select></label>
-            <button type="button" className="classroom-reset-canvas" onClick={() => setState((current) => ({ ...current, canvasViewport: { x: 0, y: 0 } }))} aria-label={toolUi[locale].resetCanvas} title={toolUi[locale].resetCanvas}>⌖</button>
-            <label>{t.background}<select value={page.background} onChange={(event) => changeBackground(event.target.value as BoardPage["background"])}><option value="blank">{t.blank}</option><option value="four">{t.four}</option><option value="five">{t.five}</option></select></label>
-          </div>
-          <div className="classroom-board-workspace">
+                    <button type="button" onClick={deleteSelected} disabled={!selectedId}>{t.delete}</button>
+                    <button type="button" onClick={() => setConfirmAction("clear")}>{t.clear}</button>
+                  </div>}
+              </div>
             <div ref={canvasWrapRef} className={`classroom-board-canvas-wrap ${tool === "pan" ? "tool-pan" : ""} ${tool === "eraser" ? "tool-eraser" : ""} ${canvasPan ? "is-panning" : ""}`}>
               <div className="classroom-board-canvas-stage" style={{ transform: `translate(calc(-50% + ${state.canvasViewport.x}px), calc(-50% + ${state.canvasViewport.y}px)) scale(${canvasZoom / 100})` }}>
               <svg ref={svgRef} viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`} className={`classroom-board-canvas background-${page.background}`} onPointerDown={onCanvasDown} onPointerMove={onCanvasMove} onPointerUp={onCanvasUp} onPointerCancel={onCanvasUp} onLostPointerCapture={onCanvasUp}>
@@ -743,45 +828,59 @@ export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: 
               })()}
               </div>
             </div>
-            <aside className="classroom-pinyin-palette">
-              <p className="pinyin-panel-hint">{toolUi[locale].panelHint}</p>
-              <strong>{t.initials}</strong>
-              <div className="pinyin-chip-grid">
-                {["", ...initials].map((item) => {
-                  const selection = { cardType: "initialCard" as const, value: item };
-                  return <button type="button" className={combo.initial === item ? "active initial" : "initial"} key={item || "zero"} {...paletteHandlers(selection)}>{item || "∅"}</button>;
-                })}
+          <footer className="classroom-page-strip">
+              <div className="classroom-view-options">
+            <label>{toolUi[locale].zoom}<select value={canvasZoom} onChange={(event) => setCanvasZoom(Number(event.target.value))}>{[75, 100, 125, 150].map((zoom) => <option key={zoom} value={zoom}>{zoom}%</option>)}</select></label>
+            <button type="button" className="classroom-reset-canvas" onClick={() => setState((current) => ({ ...current, canvasViewport: { x: 0, y: 0 } }))} aria-label={toolUi[locale].resetCanvas} title={toolUi[locale].resetCanvas}>⌖</button>
+            <label>{t.background}<select value={page.background} onChange={(event) => changeBackground(event.target.value as BoardPage["background"])}><option value="blank">{t.blank}</option><option value="four">{t.four}</option><option value="five">{t.five}</option></select></label>
               </div>
-              <strong>{t.finals}</strong>
-              {Object.values(finalGroups).map((items, index) => <div className="pinyin-chip-grid" key={index}>{items.map((item) => {
+              <div className="classroom-page-actions"><button type="button" onClick={() => setState((current) => ({ ...current, activePageId: current.pages[Math.max(0, current.pages.findIndex((item) => item.id === page.id) - 1)].id }))} disabled={state.pages[0].id === page.id} aria-label={t.previous}>‹</button><strong>{t.page.replace("{n}", String(state.pages.findIndex((item) => item.id === page.id) + 1))} / {state.pages.length}</strong><button type="button" onClick={() => setState((current) => ({ ...current, activePageId: current.pages[Math.min(current.pages.length - 1, current.pages.findIndex((item) => item.id === page.id) + 1)].id }))} disabled={state.pages.at(-1)?.id === page.id} aria-label={t.next}>›</button><button type="button" onClick={makePage}>＋ {t.newPage}</button><button type="button" onClick={() => setConfirmAction("deletePage")} disabled={state.pages.length === 1}>{t.delete}</button></div>
+            </footer>
+            </div>
+            <aside className="classroom-pinyin-palette">
+              <button type="button" className="classroom-palette-toggle" aria-expanded={paletteOpen} onClick={() => setPaletteOpen((open) => !open)} title={liveCopy.pinyinTools}>
+                <span aria-hidden="true">📘</span><strong>{liveCopy.pinyinTools}</strong><span aria-hidden="true">{paletteOpen ? "⌄" : "‹"}</span>
+              </button>
+              {paletteOpen && <div className="classroom-palette-body">
+                <div className="classroom-palette-tabs" aria-label={liveCopy.pinyinTools}>{(["initials", "finals", "tone"] as const).map((part) =>
+                  <button type="button" key={part} className={paletteTab === part ? "active" : ""} aria-pressed={paletteTab === part} onClick={() => setPaletteTab(part)}>{t[part]}</button>
+                )}</div>
+              <div className="classroom-palette-keys">
+              {paletteTab === "initials" && initialRows.map((items) => <div className="pinyin-chip-grid" data-five={items.length === 5} key={items[0] || "zero"}>
+                {items.map((item) => {
+                  const selection = { cardType: "initialCard" as const, value: item };
+                  return <button type="button" aria-label={item || t.zero} className={combo.initial === item ? "active initial" : "initial"} key={item || "zero"} {...paletteHandlers(selection)}>{item || "∅"}</button>;
+                })}
+              </div>)}
+              {paletteTab === "finals" && Object.values(finalGroups).map((items, index) => <div className="pinyin-chip-grid" key={index}>{items.map((item) => {
                 const selection = { cardType: "finalCard" as const, value: item };
                 return <button type="button" className={combo.final === item ? "active final" : "final"} key={item} {...paletteHandlers(selection)}>{item}</button>;
               })}</div>)}
-              <strong>{t.tone}</strong>
-              <div className="pinyin-tone-buttons">{[1, 2, 3, 4, 0].map((tone) => {
+              {paletteTab === "tone" && <div className="pinyin-tone-buttons">{[1, 2, 3, 4, 0].map((tone) => {
                 const selection = { cardType: "toneCard" as const, value: String(tone) };
                 return <button type="button" className={combo.tone === tone ? "active" : ""} key={tone} {...paletteHandlers(selection)}>{tone || "·"}</button>;
-              })}</div>
+              })}</div>}
+              </div>
               <div className="pinyin-combo-preview">
-                <small>{t.combine}</small>
                 <button type="button" className="pinyin-combo-main" disabled={!comboKnown} onDoubleClick={(event) => { event.preventDefault(); if (comboKnown) addPinyin(composed, combo.tone, "syllableCard"); }}><b>{composed || "-"}</b></button>
-                <span>{combo.initial || t.zero} + {combo.final} + {combo.tone || 0}</span>
                 {!comboKnown && <em>{toolUi[locale].invalidCombo}</em>}
-                <button type="button" onClick={() => addPinyin(composed, combo.tone, "syllableCard")} disabled={!comboKnown}>{t.add}</button>
+                <button type="button" onClick={() => addPinyin(composed, combo.tone, "syllableCard")} disabled={!comboKnown}>＋ {t.add}</button>
                 <button type="button" className="pinyin-single-insert" disabled={!lastPanelSelection} onClick={() => lastPanelSelection && insertPanelCard(lastPanelSelection)}>{toolUi[locale].singleInsert}</button>
               </div>
+              <p className="pinyin-panel-hint">{toolUi[locale].panelHint}</p>
+              </div>}
             </aside>
           </div>
-          <footer className="classroom-page-strip"><button type="button" onClick={() => setState((current) => ({ ...current, activePageId: current.pages[Math.max(0, current.pages.findIndex((item) => item.id === page.id) - 1)].id }))} disabled={state.pages[0].id === page.id} aria-label={t.previous}>‹</button><strong>{t.page.replace("{n}", String(state.pages.findIndex((item) => item.id === page.id) + 1))}</strong><button type="button" onClick={() => setState((current) => ({ ...current, activePageId: current.pages[Math.min(current.pages.length - 1, current.pages.findIndex((item) => item.id === page.id) + 1)].id }))} disabled={state.pages.at(-1)?.id === page.id} aria-label={t.next}>›</button><button type="button" onClick={makePage}>＋ {t.newPage}</button><button type="button" onClick={() => setConfirmAction("deletePage")} disabled={state.pages.length === 1}>{t.delete}</button></footer>
+
         </div>}
         {state.activeTab === "tools" && <div className="classroom-tools-view">
           {toolView === "home" && <div className="classroom-tools-grid">
             <button type="button" className="classroom-tool-card" onClick={() => setToolView("timer")}><span aria-hidden="true">⏳</span><strong>{t.timer}</strong></button>
             <button type="button" className="classroom-tool-card" onClick={() => setToolView("stopwatch")}><span aria-hidden="true">⏱</span><strong>{t.stopwatch}</strong></button>
-            <button type="button" className="classroom-tool-card" onClick={() => setToolView("dice")}><span aria-hidden="true">⚄</span><strong>{t.dice}</strong></button>
+            <button type="button" className="classroom-tool-card" onClick={() => setToolView("dice")}><span aria-hidden="true">🎲</span><strong>{t.dice}</strong></button>
           </div>}
           {toolView !== "home" && <section className={`classroom-widget classroom-widget-${toolView}`}>
-            <header><button type="button" className="classroom-tool-back" onClick={() => setToolView("home")} aria-label={toolUi[locale].back} title={toolUi[locale].back}>←</button><span aria-hidden="true">{toolView === "timer" ? "⏳" : toolView === "stopwatch" ? "⏱" : "⚄"}</span><strong>{toolView === "timer" ? t.timer : toolView === "stopwatch" ? t.stopwatch : t.dice}</strong></header>
+            <header><button type="button" className="classroom-tool-back" onClick={() => setToolView("home")} aria-label={toolUi[locale].back} title={toolUi[locale].back}>←</button><span aria-hidden="true">{toolView === "timer" ? "⏳" : toolView === "stopwatch" ? "⏱️" : "🎲"}</span><strong>{toolView === "timer" ? t.timer : toolView === "stopwatch" ? t.stopwatch : t.dice}</strong></header>
             {toolView === "timer" && <><output>{formatTime(timerRemaining)}</output><div className="classroom-preset-row">{[30, 60, 120, 180, 300].map((seconds) => <button type="button" key={seconds} onClick={() => setTimerDuration(seconds)}>{seconds < 60 ? `${seconds}s` : `${seconds / 60}m`}</button>)}</div><div className="classroom-custom-timer"><input type="number" min="0" max="60" value={Math.floor(state.timer.duration / 60)} onChange={(event) => setTimerDuration(Math.max(1, Number(event.target.value || 0) * 60 + state.timer.duration % 60))} aria-label={t.minutes} /><span>{t.minutes}</span><input type="number" min="0" max="59" value={state.timer.duration % 60} onChange={(event) => setTimerDuration(Math.max(1, Math.floor(state.timer.duration / 60) * 60 + Number(event.target.value || 0)))} aria-label={t.seconds} /><span>{t.seconds}</span></div><div className="classroom-widget-actions"><button type="button" onClick={toggleTimer}>{state.timer.running ? t.pause : state.timer.remaining !== state.timer.duration ? t.resume : t.start}</button><button type="button" onClick={() => setTimerDuration(state.timer.duration)}>{t.reset}</button></div></>}
             {toolView === "stopwatch" && <><output>{formatTime(stopwatchElapsed)}</output><div className="classroom-widget-actions"><button type="button" onClick={toggleStopwatch}>{state.stopwatch.running ? t.pause : state.stopwatch.elapsed ? t.resume : t.start}</button><button type="button" onClick={() => setState((current) => ({ ...current, stopwatch: { elapsed: 0, startedAt: null, running: false } }))}>{t.reset}</button></div></>}
             {toolView === "dice" && <>
@@ -795,10 +894,14 @@ export function ClassroomToolsOverlay({ locale, presentationActive }: { locale: 
             </>}
           </section>}
         </div>}
+        <div className="classroom-live-pane" hidden={state.activeTab !== "live"}>
+          <ClassroomRoom connection={connection} locale={locale} role="teacher" bank={raceBank} settings={raceSettings} />
+        </div>
         {state.activeTab === "score" && <div className="classroom-scoreboard"><div className="scoreboard-toolbar"><div><button type="button" className={state.scoreboard.kind === "groups" ? "active" : ""} onClick={() => setScoreKind("groups")}>{t.groups}</button><button type="button" className={state.scoreboard.kind === "students" ? "active" : ""} onClick={() => setScoreKind("students")}>{t.students}</button></div><label>{t.step}<select value={state.scoreboard.step} onChange={(event) => setState((current) => ({ ...current, scoreboard: { ...current.scoreboard, step: Number(event.target.value) } }))}>{[1, 2, 5].map((step) => <option key={step} value={step}>{step}</option>)}</select><input type="number" min="1" max="999" value={state.scoreboard.step} onChange={(event) => setState((current) => ({ ...current, scoreboard: { ...current.scoreboard, step: Math.max(1, Math.floor(Number(event.target.value || 1))) } }))} aria-label={t.custom} /></label><label className="score-negative"><input type="checkbox" checked={allowNegative} onChange={(event) => setAllowNegative(event.target.checked)} />{t.allowNegative}</label><button type="button" onClick={() => setState((current) => { const snapshot = current.scoreboard.history.at(-1); return snapshot ? { ...current, scoreboard: { ...current.scoreboard, entries: snapshot.entries, history: current.scoreboard.history.slice(0, -1) } } : current; })} disabled={!state.scoreboard.history.length}>{t.undoScore}</button><button type="button" onClick={() => setConfirmAction("resetScore")}>{t.resetRound}</button></div><div className="score-counts">{[1, 2, 3, 4, 5, 6, 7, 8].map((count) => <button type="button" className={state.scoreboard.entries.length === count ? "active" : ""} key={count} onClick={() => setScoreCount(count)}>{count}</button>)}</div><div className="score-entry-grid">{state.scoreboard.entries.map((entry) => <article key={entry.id} className="score-entry" style={{ "--team-color": entry.color } as CSSProperties}><input className="score-name" value={entry.name} onChange={(event) => updateScores(state.scoreboard.entries.map((item) => item.id === entry.id ? { ...item, name: event.target.value } : item), false)} aria-label={entry.name} /><button type="button" className="score-remove" onClick={() => setConfirmAction({ remove: entry.id })} aria-label={t.removeGroup}>×</button><div className="score-main"><button type="button" onClick={() => score(entry.id, -state.scoreboard.step)} disabled={!allowNegative && entry.score === 0}>−{state.scoreboard.step}</button><input type="number" value={entry.score} onChange={(event) => updateScores(state.scoreboard.entries.map((item) => item.id === entry.id ? { ...item, score: allowNegative ? Number(event.target.value || 0) : Math.max(0, Number(event.target.value || 0)) } : item))} aria-label={`${entry.name} ${t.points}`} /><button type="button" onClick={() => score(entry.id, state.scoreboard.step)}>+{state.scoreboard.step}</button></div><div className="score-quick"><button type="button" onClick={() => score(entry.id, -1)} disabled={!allowNegative && entry.score === 0}>−1</button><button type="button" onClick={() => score(entry.id, 1)}>+1</button><button type="button" onClick={() => score(entry.id, 2)}>+2</button><button type="button" onClick={() => score(entry.id, 5)}>+5</button></div></article>)}</div><section className="score-results"><strong>{t.ranking}</strong>{[...state.scoreboard.entries].sort((a, b) => b.score - a.score).map((entry, index) => <span key={entry.id}><b>{index + 1}</b>{entry.name}<em>{entry.score} {t.points}</em></span>)}</section></div>}
       </div>
       {confirmAction && <div className="classroom-confirm" role="dialog" aria-modal="true"><div><strong>{confirmAction === "clear" ? t.clear : confirmAction === "deletePage" ? `${t.delete} ${t.page.replace("{n}", String(state.pages.findIndex((item) => item.id === page.id) + 1))}?` : confirmAction === "resetScore" ? t.resetConfirm : t.removeConfirm}</strong><footer><button type="button" onClick={() => setConfirmAction(null)}>{t.cancel}</button><button type="button" onClick={doConfirm}>{t.confirm}</button></footer></div></div>}
     </section>}
+    <ClassroomCelebration locale={locale} event={champion} />
   </div>;
   return createPortal(overlay, portalTarget);
 }
