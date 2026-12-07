@@ -1,5 +1,6 @@
 import { classroomCommand, classroomSnapshot, createClassroom, RoomFault, type Command, type StoredMember, type StoredRoom } from './engine.ts';
 import { classroomReactionEmojis, normalizeRoomCode, type RoomSession } from './protocol.ts';
+import { sqliteClassroomStore, type ClassroomStore } from './sqlite-store.ts';
 
 type Row = { code: string; revision: number; expires_at: string; state: StoredRoom };
 type Input = Record<string, unknown>;
@@ -19,40 +20,59 @@ function roundNumber(input: Input) {
   return input.round;
 }
 
-function database() {
+function httpStore(url: string, key = ''): ClassroomStore {
+  async function rows(query: URLSearchParams, method = 'GET', state?: StoredRoom): Promise<Row[] | null> {
+    const body: Row | undefined = state && {
+      code: state.code, revision: state.revision, expires_at: new Date(state.expiresAt).toISOString(), state,
+    };
+    const response = await fetch(`${url}/rest/v1/classroom_rooms?${query}`, {
+      method,
+      headers: {
+        ...(key ? { apikey: key, Authorization: `Bearer ${key}` } : {}),
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        Prefer: method === 'DELETE' ? 'return=minimal' : 'return=representation',
+      },
+      body: body && JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.status === 409 && method === 'POST') return null;
+    if (!response.ok) throw new RoomFault('unavailable', 503);
+    return response.status === 204 ? [] : await response.json();
+  }
+
+  return {
+    async find(code) {
+      return (await rows(new URLSearchParams({ code: `eq.${code}` })))?.[0]?.state;
+    },
+    async create(room) {
+      return Boolean((await rows(new URLSearchParams(), 'POST', room))?.length);
+    },
+    async update(room, revision) {
+      const where = new URLSearchParams({ code: `eq.${room.code}`, revision: `eq.${revision}` });
+      return Boolean((await rows(where, 'PATCH', room))?.length);
+    },
+    async prune(expiredBefore) {
+      await rows(new URLSearchParams({ expires_at: `lt.${new Date(expiredBefore).toISOString()}` }), 'DELETE');
+    },
+  };
+}
+
+async function database(): Promise<ClassroomStore> {
   const local = process.env.CWE_CLASSROOM_LOCAL_DB_URL;
   if (local) {
     const url = new URL(local);
     if (url.protocol !== 'http:' || !['127.0.0.1', '[::1]'].includes(url.hostname)) {
       throw new RoomFault('unavailable', 503);
     }
-    return { url: url.origin, key: '' };
+    return httpStore(url.origin);
   }
+  const filename = process.env.CWE_CLASSROOM_DB_PATH;
+  if (filename) return sqliteClassroomStore(filename);
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new RoomFault('unavailable', 503);
-  return { url: url.replace(/\/$/, ''), key };
-}
-
-async function rows(query: URLSearchParams, method = 'GET', state?: StoredRoom): Promise<Row[] | null> {
-  const { url, key } = database();
-  const body: Row | undefined = state && { code: state.code, revision: state.revision, expires_at: new Date(state.expiresAt).toISOString(), state };
-  const response = await fetch(`${url}/rest/v1/classroom_rooms?${query}`, {
-    method,
-    headers: { ...(key ? { apikey: key, Authorization: `Bearer ${key}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), Prefer: method === 'DELETE' ? 'return=minimal' : 'return=representation' },
-    body: body && JSON.stringify(body),
-    cache: 'no-store',
-    signal: AbortSignal.timeout(5000),
-  });
-  if (response.status === 409 && method === 'POST') return null;
-  if (!response.ok) throw new RoomFault('unavailable', 503);
-  return response.status === 204 ? [] : await response.json();
-}
-
-function where(code: string, revision?: number) {
-  const query = new URLSearchParams({ code: `eq.${code}` });
-  if (revision !== undefined) query.set('revision', `eq.${revision}`);
-  return query;
+  return httpStore(url.replace(/\/$/, ''), key);
 }
 
 function value(input: Input, field: string, max: number) {
@@ -97,10 +117,10 @@ function findActor(room: StoredRoom, tokenHash: string) {
   return actor.id;
 }
 
-async function findRoom(code: string) {
-  const row = (await rows(where(code)))?.[0];
-  if (!row) throw new RoomFault('room_missing', 404);
-  return row.state;
+async function findRoom(store: ClassroomStore, code: string) {
+  const room = await store.find(code);
+  if (!room) throw new RoomFault('room_missing', 404);
+  return room;
 }
 
 const channelKey = Symbol.for('cwe.classroom.notifications');
@@ -123,16 +143,16 @@ export async function inputFrom(request: Request): Promise<Input> {
   throw new RoomFault('invalid_request', 400);
 }
 
-async function mutate(code: string, getCommand: (room: StoredRoom) => Command, receivedAt: number) {
+async function mutate(store: ClassroomStore, code: string, getCommand: (room: StoredRoom) => Command, receivedAt: number) {
   for (let attempt = 0; attempt < 20; attempt++) {
-    const current = await findRoom(code);
+    const current = await findRoom(store, code);
     const command = getCommand(current);
     // Preserve receipt time across database retries so a slow write cannot reorder chat.
     const timed = command.action === 'chat' || command.action === 'newRound' || command.action === 'clear';
     const next = command.action === 'presence' && current.status === 'ended'
       ? current : classroomCommand(current, command, timed ? receivedAt : serverTime());
     if (next === current) return next;
-    if ((await rows(where(code, current.revision), 'PATCH', next))?.length) {
+    if (await store.update(next, current.revision)) {
       if (command.action !== 'presence') publish(code);
       return next;
     }
@@ -142,13 +162,14 @@ async function mutate(code: string, getCommand: (room: StoredRoom) => Command, r
 
 export async function respond(input: Input) {
   const receivedAt = serverTime();
+  const store = await database();
   if (input.action === 'create') {
     const { token, member } = await identity(name(input), 'teacher');
     for (let attempt = 0; attempt < 5; attempt++) {
       const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => roomAlphabet[byte & 31]).join('');
       const room = createClassroom(code, member, receivedAt);
-      if ((await rows(new URLSearchParams(), 'POST', room))?.length) {
-        void rows(new URLSearchParams({ expires_at: `lt.${new Date(receivedAt).toISOString()}` }), 'DELETE').catch(() => undefined);
+      if (await store.create(room)) {
+        void store.prune(receivedAt).catch(() => undefined);
         return { session: { code, token }, room: classroomSnapshot(room, member.id, Date.now()) };
       }
     }
@@ -158,17 +179,17 @@ export async function respond(input: Input) {
   const code = roomCode(input);
   if (input.action === 'join') {
     const { token, member } = await identity(name(input), 'student');
-    const room = await mutate(code, () => ({ action: 'join', member }), receivedAt);
+    const room = await mutate(store, code, () => ({ action: 'join', member }), receivedAt);
     return { session: { code, token }, room: classroomSnapshot(room, member.id, Date.now()) };
   }
 
   const tokenHash = await hash(value(input, 'token', 80));
   let actor = '';
   if (input.action === 'view') {
-    const room = await findRoom(code);
+    const room = await findRoom(store, code);
     return { room: classroomSnapshot(room, findActor(room, tokenHash), Date.now()) };
   }
-  const room = await mutate(code, (current) => {
+  const room = await mutate(store, code, (current) => {
     actor = findActor(current, tokenHash);
     switch (input.action) {
       case 'chat': return {

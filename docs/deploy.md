@@ -58,6 +58,8 @@ curl -fsSk -o /dev/null -w '%{http_code}\n' https://127.0.0.1/
 | `/opt/cwe-app/current` | 指向当前 release 的软链 |
 | `/opt/cwe-app/tls-proxy.mjs` | TLS 终结器，每次部署由 CI 重写 |
 | `/opt/cwe-app/.env` | 可选，运行时变量（Supabase 等），不在 git 里 |
+| `/opt/cwe-app/data/classroom/rooms.sqlite` | 课堂互动室专用存储，通过 `CWE_CLASSROOM_DB_PATH` 指定，随应用重启和版本切换保留 |
+| `/etc/systemd/system/cwe.service.d/90-classroom-storage.conf` | 为课堂互动室设置 `CWE_CLASSROOM_DB_PATH=/opt/cwe-app/data/classroom/rooms.sqlite`，由应用服务加载 |
 | `/etc/systemd/system/cwe.service` | 应用服务，每次部署由 CI 重写 |
 | `/etc/systemd/system/cwe-tls.service` | TLS 终结器服务，每次部署由 CI 重写 |
 | `/etc/letsencrypt/live/chinesewitheasepinyin.com/` | 证书 |
@@ -110,7 +112,7 @@ systemctl start cwe-tls
 2. 安装 Node 22（NodeSource），`corepack enable`
 3. **加 swap**（894MB 内存的机器必须加，否则任何依赖操作都会把机器拖死）
 4. 把公钥写入 `/root/.ssh/authorized_keys`，并更新 `CWE_SSH_KEY`
-5. 推一次 `main`：CI 会自动创建目录、写入两个 unit、启动服务
+5. 为应用服务配置上述课堂存储路径，再推一次 `main`：CI 会自动创建目录、写入两个 unit、启动服务
 6. 签证书（见上一节），然后 `systemctl start cwe-tls`
 7. Cloudflare DNS 指向新 IP，SSL 模式设为 Full (strict)
 

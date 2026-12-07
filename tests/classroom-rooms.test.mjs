@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { POST } from '../app/api/classroom/route.ts';
 import { POST as events } from '../app/api/classroom/events/route.ts';
 import { startClassroomDatabase } from '../scripts/classroom-preview.mjs';
@@ -77,4 +81,34 @@ test('broadcasts messages and persists teacher moderation across concurrent requ
     delete process.env.CWE_CLASSROOM_LOCAL_DB_URL;
     await database.close();
   }
+});
+
+
+test('standalone deployment keeps a classroom across process restarts', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'cwe-classroom-data-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const filename = join(directory, 'runtime', 'rooms.sqlite');
+  function separateProcess(body) {
+    const { error, status, stdout, stderr } = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import { readFileSync } from 'node:fs';
+      import { POST } from './app/api/classroom/route.ts';
+      const response = await POST(new Request('http://localhost/api/classroom', {
+        method: 'POST', body: readFileSync(0, 'utf8'),
+      }));
+      console.log(JSON.stringify({ status: response.status, result: await response.json() }));
+    `], {
+      encoding: 'utf8', input: JSON.stringify(body), timeout: 10_000,
+      env: { ...process.env, CWE_CLASSROOM_LOCAL_DB_URL: '', CWE_CLASSROOM_DB_PATH: filename,
+        SUPABASE_URL: '', NEXT_PUBLIC_SUPABASE_URL: '', SUPABASE_SERVICE_ROLE_KEY: '' },
+    });
+    if (error) throw error;
+    assert.equal(status, 0, stderr);
+    const output = JSON.parse(stdout);
+    assert.equal(output.status, 200, output.result.error);
+    return output.result;
+  }
+  const { session } = separateProcess({ action: 'create', name: 'Deployment test' });
+  separateProcess({ ...session, action: 'chat', id: 'durable-message', value: '持久化测试' });
+  const { room } = separateProcess({ ...session, action: 'view' });
+  assert.equal(room.messages[0].text, '持久化测试');
 });
