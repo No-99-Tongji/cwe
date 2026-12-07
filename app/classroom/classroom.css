@@ -597,7 +597,7 @@
   overscroll-behavior: contain;
   padding: clamp(8px, 1.5vw, 18px);
 }
-.classroom-chat-messages ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.classroom-chat-messages > ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .classroom-chat-empty { display: grid; height: 100%; min-height: 45px; place-items: center; margin: 0; text-align: center; color: var(--class-muted); }
 .classroom-round-divider { display: flex; align-items: center; gap: 8px; color: var(--class-muted); font-size: 13px; }
 .classroom-round-divider::before, .classroom-round-divider::after { height: 1px; flex: 1; background: var(--class-line); content: ''; }
@@ -621,10 +621,15 @@
 .classroom-chat-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; color: var(--class-muted); font-size: 12px; overflow-wrap: anywhere; }
 .classroom-chat-meta b { color: var(--class-ink); }
 .classroom-chat-meta time { font-variant-numeric: tabular-nums; }
-.classroom-chat-row.own :is(.classroom-chat-meta, .classroom-chat-marks) { justify-content: flex-end; }
+.classroom-chat-row.own :is(.classroom-chat-meta, .classroom-chat-line) { justify-content: flex-end; }
 .classroom-chat-line { display: flex; align-items: start; flex-wrap: wrap; gap: 4px; min-width: 0; }
-.classroom-chat-bubble {
+.classroom-reaction-scope { display: grid; min-width: 0; max-width: 100%; justify-items: start; gap: 4px; }
+.classroom-chat-row.own .classroom-reaction-scope { justify-items: end; }
+
+.classroom-room-view .classroom-chat-bubble {
+  display: grid;
   width: fit-content;
+  gap: 5px;
   min-width: 0;
   max-width: 100%;
   margin: 0;
@@ -634,13 +639,93 @@
   background: #fff;
   font-size: 16px;
   line-height: 1.45;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  text-align: start;
+  touch-action: manipulation;
 }
+.classroom-chat-text { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+button.classroom-chat-bubble { -webkit-touch-callout: none; user-select: none; }
 .classroom-chat-row.own .classroom-chat-bubble { border-color: #bbdaf8; border-radius: 17px 4px 17px 17px; background: #deefff; }
-.classroom-chat-marks { display: flex; flex-wrap: wrap; gap: 4px; }
-.classroom-chat-marks span { padding: 3px 7px; border: 1px solid #c2ecd8; border-radius: 999px; background: #e7f7ee; color: #146340; font-size: 12px; font-weight: 800; }
-.classroom-chat-marks .first { border-color: #f1d897; background: #fff3ce; color: #805305; }
+.classroom-chat-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.classroom-chat-badges > span {
+  display: grid;
+  min-width: 22px;
+  min-height: 22px;
+  place-items: center;
+  padding: 1px 3px;
+  border: 1px solid #c9ecd8;
+  border-radius: 8px;
+  background: #ecf8f0;
+  font-size: .82em;
+  line-height: 1.2;
+}
+.classroom-chat-badges > span:nth-child(2) { border-color: #f2dfa9; background: #fff4d3; }
+
+.classroom-reaction-totals, .classroom-reaction-picker { display: flex; flex-wrap: wrap; gap: 4px; }
+.classroom-room-view .classroom-reaction-totals :is(button, span),
+.classroom-room-view .classroom-reaction-picker button {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border: 1px solid var(--class-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  line-height: 1.15;
+}
+.classroom-room-view .classroom-reaction-totals span { min-height: 28px; }
+.classroom-reaction-totals b { color: #385579; font-size: .86em; font-variant-numeric: tabular-nums; }
+.classroom-reaction-picker {
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid #d7e4f3;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 4px 14px #355a8918;
+}
+.classroom-room-view .classroom-reaction-picker button { border-color: transparent; font-size: 20px; }
+.classroom-room-view :is(.classroom-reaction-picker, .classroom-reaction-totals) button[aria-pressed="true"] {
+  border-color: #97c4ed;
+  background: #e3f0ff;
+}
+
+.classroom-result-card {
+  width: min(100%, 520px);
+  justify-self: center;
+  padding: 12px;
+  border: 1px solid #c9dcf2;
+  border-radius: 18px;
+  background: linear-gradient(150deg, #fff, #eff7ff);
+  box-shadow: 0 2px 10px #3e588511;
+}
+.classroom-result-card h3 { margin: 0 0 7px; font-size: 16px; }
+.classroom-result-card p { margin: 0; color: var(--class-muted); }
+.classroom-result-card ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.classroom-result-card li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 5px;
+  border-top: 1px solid #e1ebf6;
+  overflow-wrap: anywhere;
+}
+.classroom-result-card time { color: var(--class-muted); font-size: .8em; font-variant-numeric: tabular-nums; }
+.classroom-result-rank {
+  display: grid;
+  min-width: 25px;
+  min-height: 25px;
+  place-items: center;
+  border-radius: 8px;
+  background: #e8f3ff;
+  color: #234971;
+  font-weight: 800;
+}
+.classroom-result-card li:first-child .classroom-result-rank { background: #ffecaf; color: #684718; }
+.classroom-round-paused { margin: 0 0 6px; color: var(--class-muted); font-size: 13px; }
 
 .classroom-message-menu { min-width: 0; }
 .classroom-message-menu[open] { flex-basis: 100%; }
@@ -670,8 +755,12 @@
 .classroom-room-view[data-projected="true"] .classroom-chat-entry { max-width: min(90%, 1150px); }
 .classroom-room-view[data-projected="true"] .classroom-chat-bubble { padding: .27em .55em; font-size: clamp(21px, 3vw, 46px); }
 .classroom-room-view[data-projected="true"] .classroom-chat-meta,
-.classroom-room-view[data-projected="true"] .classroom-chat-marks span,
+.classroom-room-view[data-projected="true"] .classroom-reaction-totals span,
 .classroom-room-view[data-projected="true"] .classroom-round-divider { font-size: clamp(14px, 1.6vw, 23px); }
+.classroom-room-view[data-projected="true"] .classroom-result-card { width: min(100%, 820px); padding: clamp(11px, 2vw, 25px); font-size: clamp(17px, 2.1vw, 32px); }
+.classroom-room-view[data-projected="true"] .classroom-result-card h3 { font-size: clamp(19px, 2.5vw, 38px); }
+.classroom-room-view[data-projected="true"] .classroom-result-rank { min-width: 1.4em; min-height: 1.4em; }
+
 
 .classroom-student-page {
   display: flex;

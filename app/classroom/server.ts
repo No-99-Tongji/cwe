@@ -1,5 +1,5 @@
 import { classroomCommand, classroomSnapshot, createClassroom, RoomFault, type Command, type StoredMember, type StoredRoom } from './engine.ts';
-import { normalizeRoomCode, type RoomSession } from './protocol.ts';
+import { classroomReactionEmojis, normalizeRoomCode, type RoomSession } from './protocol.ts';
 
 type Row = { code: string; revision: number; expires_at: string; state: StoredRoom };
 type Input = Record<string, unknown>;
@@ -7,6 +7,17 @@ const roomAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const codePattern = /^[A-Z2-9]{8}$/;
 const identifierPattern = /^[a-zA-Z0-9_-]{1,80}$/;
 const encoder = new TextEncoder();
+
+function serverTime() {
+  return performance.timeOrigin + performance.now();
+}
+
+function roundNumber(input: Input) {
+  if (typeof input.round !== 'number' || !Number.isSafeInteger(input.round) || input.round < 1) {
+    throw new RoomFault('invalid_request', 400);
+  }
+  return input.round;
+}
 
 function database() {
   const local = process.env.CWE_CLASSROOM_LOCAL_DB_URL;
@@ -119,7 +130,7 @@ async function mutate(code: string, getCommand: (room: StoredRoom) => Command, r
     // Preserve receipt time across database retries so a slow write cannot reorder chat.
     const timed = command.action === 'chat' || command.action === 'newRound' || command.action === 'clear';
     const next = command.action === 'presence' && current.status === 'ended'
-      ? current : classroomCommand(current, command, timed ? receivedAt : Date.now());
+      ? current : classroomCommand(current, command, timed ? receivedAt : serverTime());
     if (next === current) return next;
     if ((await rows(where(code, current.revision), 'PATCH', next))?.length) {
       if (command.action !== 'presence') publish(code);
@@ -130,7 +141,7 @@ async function mutate(code: string, getCommand: (room: StoredRoom) => Command, r
 }
 
 export async function respond(input: Input) {
-  const receivedAt = Date.now();
+  const receivedAt = serverTime();
   if (input.action === 'create') {
     const { token, member } = await identity(name(input), 'teacher');
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -160,11 +171,19 @@ export async function respond(input: Input) {
   const room = await mutate(code, (current) => {
     actor = findActor(current, tokenHash);
     switch (input.action) {
-      case 'chat': return { action: 'chat', actor, id: identifier(input, 'id'), value: value(input, 'value', 500) };
+      case 'chat': return {
+        action: 'chat', actor, id: identifier(input, 'id'), value: value(input, 'value', 500),
+        round: input.round === undefined ? undefined : roundNumber(input),
+      };
       case 'kick': return { action: 'kick', actor, memberId: identifier(input, 'memberId') };
       case 'newRound':
-        if (!Number.isSafeInteger(input.round) || Number(input.round) < 1) throw new RoomFault('invalid_request', 400);
-        return { action: 'newRound', actor, round: Number(input.round) };
+      case 'endRound':
+        return { action: input.action, actor, round: roundNumber(input) };
+      case 'react': {
+        const emoji = classroomReactionEmojis.find((choice) => choice === input.emoji);
+        if (!emoji || typeof input.enabled !== 'boolean') throw new RoomFault('invalid_request', 400);
+        return { action: 'react', actor, id: identifier(input, 'id'), memberId: identifier(input, 'memberId'), emoji, enabled: input.enabled };
+      }
       case 'mark': {
         if ((input.kind !== 'correct' && input.kind !== 'first') || typeof input.enabled !== 'boolean') {
           throw new RoomFault('invalid_request', 400);

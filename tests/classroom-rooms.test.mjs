@@ -47,7 +47,23 @@ test('broadcasts messages and persists teacher moderation across concurrent requ
     assert.equal(moderated.messages.filter((message) => message.first).length, 1);
     assert.equal(moderated.messages.filter((message) => message.correct).length, 2);
     assert.doesNotMatch(JSON.stringify(moderated), /tokenHash|ranking|awards/);
+    await command({ ...teacher, action: 'newRound', round: 1 }, 409);
+    const react = (session, enabled, emoji = '👍', status = 200) => command({
+      ...session, action: 'react', id: 'answer-0', memberId: studentRoom.self.id, emoji, enabled,
+    }, status);
+    await Promise.all([react(student, true), react(other, true)]);
+    await react(other, true, '✅', 400);
+    const reactionView = (await command({ ...teacher, action: 'view' })).room;
+    assert.deepEqual(reactionView.messages.find((message) => message.id === 'answer-0').reactions, [{ emoji: '👍', count: 2, mine: false }]);
+    await react(student, false);
+    await command({ ...other, action: 'endRound', round: 1 }, 403);
+    const endedRound = (await command({ ...teacher, action: 'endRound', round: 1 })).room;
+    assert.equal(endedRound.roundClosed, true);
+    assert.equal(endedRound.results[0].placements.length, 2);
+    await command({ ...other, action: 'chat', id: 'paused', value: '你好', round: 1 }, 409);
     const next = (await command({ ...teacher, action: 'newRound', round: 1 })).room;
+    assert.equal(next.roundClosed, false);
+    assert.equal(next.results.length, 1);
     assert.equal(next.round, 2);
     assert.equal(next.messages.length, 3);
     await command({ ...teacher, action: 'clear' });
