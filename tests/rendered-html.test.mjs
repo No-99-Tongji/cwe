@@ -19,6 +19,9 @@ test("server-renders the public CWE course and chapter accounting", async () => 
   assert.match(html, /class="chapter-reward-bar"/);
   assert.match(html, /class="know-pinyin-syllable">Nǐ<\/span>/);
   assert.match(html, /class="know-pinyin-syllable">hǎo<\/span>/);
+  assert.match(html, /class="structure-punctuation"[^>]*>！<\/span>/);
+  assert.match(html, /class="structure-hint-hand"/);
+  assert.doesNotMatch(html, /<em>点击“好”看看拼音怎么组成<\/em>/);
   assert.doesNotMatch(html, /class="daily-quest-summary"|name="codex-preview"/);
 });
 

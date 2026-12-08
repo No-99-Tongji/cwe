@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { pinyin } from "pinyin-pro";
 import { pinyinAudioManifest } from "./pinyin-audio-manifest";
@@ -15,6 +15,7 @@ import { UnoRoomService, type UnoRoomSnapshot } from "./lib/uno-room-service";
 import { PinyinPowerCupV3 } from "./games/power-cup/PinyinPowerCupV3";
 import { MandarinPronunciationChallenge } from "./MandarinPronunciationChallenge";
 import { ClassroomToolsOverlay } from "./ClassroomToolsOverlay";
+import { PinyinStructure, structureCombineMs, type StructurePart, type StructureStep } from "./components/PinyinStructure";
 import { CartoonArrowButton } from "./components/CartoonArrowButton";
 import { TeacherSessionControl, TeacherSessionOnly, TeacherSessionProvider } from "./TeacherSession";
 import { TeacherFeedback } from "./TeacherFeedback";
@@ -27,10 +28,6 @@ type UiLocale = Language | "ja" | "es" | "fr";
 const uiLocaleToContentLanguage = (locale: UiLocale): Language => locale === "zh" || locale === "ko" ? locale : "en";
 const supportedUiLocales: UiLocale[] = ["zh", "en", "ko", "ja", "es", "fr"];
 const isUiLocale = (value: string | null): value is UiLocale => Boolean(value && supportedUiLocales.includes(value as UiLocale));
-
-const pinyinStructureFinal = "ao";
-const pinyinStructureFinalDisplay = addToneMark(pinyinStructureFinal, 3);
-const [pinyinStructureToneLetter, ...pinyinStructureRemainingLetters] = Array.from(pinyinStructureFinalDisplay);
 
 const learnerTranslationOverrides: Record<"ja" | "es" | "fr", Record<string, string>> = {
   ja: {
@@ -299,7 +296,6 @@ type NeutralToneStage = "meaning" | "pattern" | "practice";
 type ToneSandhiTopic = "third" | "bu" | "yi";
 type ToneSandhiStage = "learn" | "practice";
 type FinalCategoryKey = "simple" | "compound" | "special" | "frontNasal" | "backNasal" | "triple";
-type KnowPart = "initial" | "final" | "tone";
 type SpeakTopicKey = "numbers" | "countries" | "family" | "animals" | "fruit" | "drinks" | "hobbies" | "verbs" | "daily";
 type SpeakRecordingTarget = "word" | "sentence";
 type PotionMode = "versus" | "classroom" | "random";
@@ -1019,6 +1015,7 @@ const copy = {
     combineParts: "合起来",
     back: "返回",
     replay: "再看一次",
+    structureStartOver: "再学一遍",
     pinyinWhole: "拼音",
     completePinyin: "声母 + 韵母 + 声调，合在一起才是完整的拼音。",
     spellLab: "拼读实验台",
@@ -1093,6 +1090,7 @@ const copy = {
     combineParts: "합치기",
     back: "돌아가기",
     replay: "다시 보기",
+    structureStartOver: "다시 배우기",
     pinyinWhole: "병음",
     completePinyin: "성모 + 운모 + 성조가 합쳐져야 완전한 병음이 됩니다.",
     spellLab: "병음 조합 연습",
@@ -1167,6 +1165,7 @@ const copy = {
     combineParts: "Combine",
     back: "Back",
     replay: "Replay",
+    structureStartOver: "Start over",
     pinyinWhole: "Pinyin",
     completePinyin: "Initial + final + tone work together to make a complete pinyin syllable.",
     spellLab: "Pinyin Builder",
@@ -2857,9 +2856,9 @@ const uiCopy: Record<UiLocale, typeof copy.en> = {
   zh: copy.zh,
   en: copy.en,
   ko: copy.ko,
-  ja: { ...localeRecord(copy.en, "ja", "common"), appName: "中国語ピンインオンライン学習", learn: "学ぶ", practice: "練習", progress: "学習の進捗", signIn: "ログイン", signOut: "ログアウト", back: "戻る", replay: "もう一度見る", rules: "ルール", knowIntro: "ピンインの構成", toneIntro: "声調", toneMatter: "声調は大切です！", spellLab: "ピンイン組み合わせ練習", syllableTable: "ピンイン音節表", speak: "音声を再生", learned: "学習済みにする", completed: "学習済み", checkAnswer: "答えを確認", correct: "正解", wrong: "もう一度", time: "時間", errors: "間違い", accuracy: "正確さ", mode: "モード", guest: "ゲストモード" },
-  es: { ...localeRecord(copy.en, "es", "common"), appName: "Aprendizaje de pinyin chino", learn: "Aprender", practice: "Practicar", progress: "Progreso general", signIn: "Iniciar sesión", signOut: "Cerrar sesión", back: "Volver", replay: "Repetir", rules: "Reglas", knowIntro: "Estructura del pinyin", toneIntro: "Tonos", toneMatter: "¡Los tonos importan!", spellLab: "Laboratorio de sílabas", syllableTable: "Tabla de sílabas de pinyin", speak: "Reproducir audio", learned: "Marcar como aprendido", completed: "Aprendido", checkAnswer: "Comprobar", correct: "Correcto", wrong: "Inténtalo de nuevo", time: "Tiempo", errors: "Errores", accuracy: "Precisión", mode: "Modo", guest: "Modo invitado" },
-  fr: { ...localeRecord(copy.en, "fr", "common"), appName: "Apprendre le pinyin chinois", learn: "Apprendre", practice: "S'entraîner", progress: "Progression globale", signIn: "Se connecter", signOut: "Se déconnecter", back: "Retour", replay: "Rejouer", rules: "Règles", knowIntro: "Structure du pinyin", toneIntro: "Tons", toneMatter: "Les tons sont importants !", spellLab: "Atelier des syllabes", syllableTable: "Table des syllabes du pinyin", speak: "Lire l'audio", learned: "Marquer comme appris", completed: "Appris", checkAnswer: "Vérifier", correct: "Correct", wrong: "Réessayer", time: "Temps", errors: "Erreurs", accuracy: "Précision", mode: "Mode", guest: "Mode invité" },
+  ja: { ...localeRecord(copy.en, "ja", "common"), helloMeaning: "こんにちは", tapHao: "「好」を押してピンインの構成を見る", chineseSyllables: "漢語の音節", pinyinParts: "ピンインは3つの部分から成ります", initialPart: "声母", finalPart: "韻母", tonePart: "声調", combineParts: "組み合わせる", structureStartOver: "最初から学ぶ", appName: "中国語ピンインオンライン学習", learn: "学ぶ", practice: "練習", progress: "学習の進捗", signIn: "ログイン", signOut: "ログアウト", back: "戻る", replay: "もう一度見る", rules: "ルール", knowIntro: "ピンインの構成", toneIntro: "声調", toneMatter: "声調は大切です！", spellLab: "ピンイン組み合わせ練習", syllableTable: "ピンイン音節表", speak: "音声を再生", learned: "学習済みにする", completed: "学習済み", checkAnswer: "答えを確認", correct: "正解", wrong: "もう一度", time: "時間", errors: "間違い", accuracy: "正確さ", mode: "モード", guest: "ゲストモード" },
+  es: { ...localeRecord(copy.en, "es", "common"), helloMeaning: "Hola", tapHao: "Pulsa «好» para ver cómo se forma el pinyin", chineseSyllables: "Sílabas del chino", pinyinParts: "El pinyin tiene tres partes", initialPart: "Inicial", finalPart: "Final", tonePart: "Tono", combineParts: "Combinar", structureStartOver: "Volver a empezar", appName: "Aprendizaje de pinyin chino", learn: "Aprender", practice: "Practicar", progress: "Progreso general", signIn: "Iniciar sesión", signOut: "Cerrar sesión", back: "Volver", replay: "Repetir", rules: "Reglas", knowIntro: "Estructura del pinyin", toneIntro: "Tonos", toneMatter: "¡Los tonos importan!", spellLab: "Laboratorio de sílabas", syllableTable: "Tabla de sílabas de pinyin", speak: "Reproducir audio", learned: "Marcar como aprendido", completed: "Aprendido", checkAnswer: "Comprobar", correct: "Correcto", wrong: "Inténtalo de nuevo", time: "Tiempo", errors: "Errores", accuracy: "Precisión", mode: "Modo", guest: "Modo invitado" },
+  fr: { ...localeRecord(copy.en, "fr", "common"), helloMeaning: "Bonjour", tapHao: "Appuyez sur « 好 » pour découvrir la structure du pinyin", chineseSyllables: "Syllabes du chinois", pinyinParts: "Le pinyin comporte trois parties", initialPart: "Initiale", finalPart: "Finale", tonePart: "Ton", combineParts: "Assembler", structureStartOver: "Recommencer", appName: "Apprendre le pinyin chinois", learn: "Apprendre", practice: "S'entraîner", progress: "Progression globale", signIn: "Se connecter", signOut: "Se déconnecter", back: "Retour", replay: "Rejouer", rules: "Règles", knowIntro: "Structure du pinyin", toneIntro: "Tons", toneMatter: "Les tons sont importants !", spellLab: "Atelier des syllabes", syllableTable: "Table des syllabes du pinyin", speak: "Lire l'audio", learned: "Marquer comme appris", completed: "Appris", checkAnswer: "Vérifier", correct: "Correct", wrong: "Réessayer", time: "Temps", errors: "Erreurs", accuracy: "Précision", mode: "Mode", guest: "Mode invité" },
 };
 
 const uiNavText: Record<UiLocale, typeof navText.en> = {
@@ -8171,13 +8170,13 @@ export default function Home() {
   const [selectedFinal, setSelectedFinal] = useState("a");
   const [selectedFinalCategory, setSelectedFinalCategory] = useState<FinalCategoryKey | null>(null);
   const [selectedOverall, setSelectedOverall] = useState("zhi");
-  const [knowStep, setKnowStep] = useState<"hello" | "parts" | "combine">("hello");
-  const [revealedKnowParts, setRevealedKnowParts] = useState<KnowPart[]>([]);
-  const [activeKnowPart, setActiveKnowPart] = useState<KnowPart | null>(null);
-  const [activeKnowAudioPart, setActiveKnowAudioPart] = useState<KnowPart | null>(null);
-  const pinyinStructureStageRef = useRef<HTMLDivElement | null>(null);
-  const pinyinStructureToneAnchorRef = useRef<HTMLSpanElement | null>(null);
-  const [pinyinStructureToneAnchorX, setPinyinStructureToneAnchorX] = useState<number | null>(null);
+  const [knowStep, setKnowStep] = useState<StructureStep>("hello");
+  const [heardStructureParts, setHeardStructureParts] = useState<StructurePart[]>([]);
+  const [structureMerging, setStructureMerging] = useState(false);
+  const structureMergeTimer = useRef<number | null>(null);
+  const structureAudio = useRef<HTMLAudioElement | null>(null);
+  const structureRewardCleanup = useRef<(() => void) | null>(null);
+  const structurePlaybackVersion = useRef(0);
   const [toneLesson, setToneLesson] = useState(1);
   const [toneAnimationKey, setToneAnimationKey] = useState(0);
   const [toneSequenceRunning, setToneSequenceRunning] = useState(false);
@@ -8325,42 +8324,6 @@ export default function Home() {
       ? current
       : [activeGame.categoryId]);
   }, [activeGame?.categoryId]);
-
-  useLayoutEffect(() => {
-    if (knowStep !== "parts") {
-      setPinyinStructureToneAnchorX(null);
-      return;
-    }
-
-    const stage = pinyinStructureStageRef.current;
-    const anchor = pinyinStructureToneAnchorRef.current;
-    if (!stage || !anchor) return;
-
-    let frameId = 0;
-    const updateToneAnchor = () => {
-      window.cancelAnimationFrame(frameId);
-      frameId = window.requestAnimationFrame(() => {
-        const stageRect = stage.getBoundingClientRect();
-        const anchorRect = anchor.getBoundingClientRect();
-        if (stageRect.width === 0) return;
-
-        // Use a ratio so the anchor remains correct when Presentation scales the page.
-        const centerRatio = (anchorRect.left - stageRect.left + anchorRect.width / 2) / stageRect.width;
-        setPinyinStructureToneAnchorX(stage.clientWidth * centerRatio);
-      });
-    };
-
-    updateToneAnchor();
-    const observer = new ResizeObserver(updateToneAnchor);
-    observer.observe(stage);
-    observer.observe(anchor);
-    window.addEventListener("resize", updateToneAnchor);
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      observer.disconnect();
-      window.removeEventListener("resize", updateToneAnchor);
-    };
-  }, [knowStep, isPresenting, presentationScale]);
 
   useEffect(() => {
     const profileLocale = window.localStorage.getItem("profile-preferred-locale");
@@ -8626,8 +8589,7 @@ export default function Home() {
 
   function returnPresentationToParent() {
     if (section === "learn" && lesson === "knowIntro" && knowStep !== "hello") {
-      setKnowStep("hello");
-      setRevealedKnowParts([]);
+      resetStructureLesson();
       return;
     }
     if (section === "learn" && lesson === "finals" && selectedFinalCategory) {
@@ -8754,6 +8716,7 @@ export default function Home() {
     initialAudioRef.current = audio;
     audio.currentTime = 0;
     void audio.play().catch(() => undefined);
+    return audio;
   }
 
   function playRecordedSequence(sources: string[]) {
@@ -9037,21 +9000,11 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, [startedAt]);
 
+  const viewingStructure = section === "learn" && lesson === "knowIntro";
   useEffect(() => {
-    if (lesson !== "knowIntro" || knowStep !== "parts") return;
-    setRevealedKnowParts([]);
-    const sequence: Array<[number, KnowPart[]]> = [
-      [320, ["initial"]],
-      [1040, ["initial", "final"]],
-      [1760, ["initial", "final", "tone"]],
-    ];
-    const timers = sequence.map(([delay, parts]) => (
-      window.setTimeout(() => {
-        setRevealedKnowParts(parts);
-      }, delay)
-    ));
-    return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, [lesson, knowStep]);
+    if (!viewingStructure) return;
+    return resetStructureLesson;
+  }, [viewingStructure]);
 
   useEffect(() => () => {
     toneSequenceTimers.current.forEach((timer) => window.clearTimeout(timer));
@@ -9199,7 +9152,7 @@ export default function Home() {
     chapterAudioContext.current ??= openCoinAudioContext();
   }
 
-  function completeChapterItems(chapter: RewardChapter, items: readonly string[]) {
+  function completeChapterItems(chapter: RewardChapter, items: readonly string[], rewardSound?: () => void) {
     prepareChapterSound();
     void updateChapterWallet((wallet) => awardCompletedChapter(wallet, chapter, rewardChapterItems[chapter], items))
       .then(({ wallet, coins }) => {
@@ -9209,7 +9162,8 @@ export default function Home() {
         setChapterAward({ chapter, coins });
         if (chapterAwardTimer.current !== null) window.clearTimeout(chapterAwardTimer.current);
         chapterAwardTimer.current = window.setTimeout(() => setChapterAward(null), 1800);
-        playCoinSound(chapterAudioContext.current);
+        if (rewardSound) rewardSound();
+        else playCoinSound(chapterAudioContext.current);
       })
       .catch(() => setChapterSaveError(true));
   }
@@ -9656,35 +9610,85 @@ export default function Home() {
     setSelectedFinal(finals[0]);
   }
 
-  function revealKnowPart(part: KnowPart) {
-    setRevealedKnowParts((parts) => parts.includes(part) ? parts : [...parts, part]);
+  function cancelStructurePlayback() {
+    structurePlaybackVersion.current += 1;
+    if (structureMergeTimer.current !== null) window.clearTimeout(structureMergeTimer.current);
+    structureMergeTimer.current = null;
+    structureRewardCleanup.current?.();
+    structureRewardCleanup.current = null;
+    if (structureAudio.current && structureAudio.current === initialAudioRef.current) stopRecordedAudio();
+    structureAudio.current = null;
   }
 
-  function playKnowPartAudio(part: KnowPart) {
-    const source = part === "initial"
-      ? initialRecordingPath("h")
-      : part === "final"
-        ? finalRecordingPath(pinyinStructureFinal)
-        : pinyinRecordingPath("hǎo");
+  function resetStructureLesson() {
+    cancelStructurePlayback();
+    setStructureMerging(false);
+    setHeardStructureParts([]);
+    setKnowStep("hello");
+  }
 
+  function playStructureRecording(target: StructurePart | "hello" | "result") {
+    cancelStructurePlayback();
+    const sources: Record<typeof target, string | undefined> = {
+      hello: manualRecordingPath("你好！"),
+      initial: initialRecordingPath("h"),
+      final: finalRecordingPath("ao"),
+      tone: toneRecordingPath("ǎ"),
+      result: manualRecordingPath("好") ?? pinyinRecordingPath("hǎo"),
+    };
+    const source = sources[target];
     if (!source) return;
     setAudioRetrySource("");
-    setActiveKnowAudioPart(part);
-    playRecordedAudio(source);
-
-    const audio = mediaAudioCacheRef.current.get(source);
-    if (!audio) return;
-    const clearActivePart = () => {
-      setActiveKnowAudioPart((current) => current === part ? null : current);
-    };
-    audio.addEventListener("ended", clearActivePart, { once: true });
-    audio.addEventListener("error", clearActivePart, { once: true });
+    const clip = playRecordedAudio(source);
+    structureAudio.current = clip ?? null;
+    return clip;
   }
 
-  function handleKnowPartClick(part: KnowPart) {
-    setActiveKnowPart(part);
-    revealKnowPart(part);
-    playKnowPartAudio(part);
+  function listenToStructure(target: StructurePart | "hello" | "result") {
+    if (structureMerging) return;
+    if (target !== "hello" && target !== "result") {
+      setHeardStructureParts((current) => current.includes(target) ? current : [...current, target]);
+    }
+    playStructureRecording(target);
+  }
+
+  function combineStructure() {
+    if (heardStructureParts.length !== 3 || structureMergeTimer.current !== null) return;
+    cancelStructurePlayback();
+    prepareChapterSound();
+
+    const finish = () => {
+      structureMergeTimer.current = null;
+      setKnowStep("combine");
+      setStructureMerging(false);
+      const clip = playStructureRecording("result");
+      const version = structurePlaybackVersion.current;
+      completeChapterItems("knowIntro", ["structure"], () => {
+        if (version !== structurePlaybackVersion.current) return;
+        const reward = () => {
+          structureRewardCleanup.current?.();
+          structureRewardCleanup.current = null;
+          playCoinSound(chapterAudioContext.current);
+        };
+        if (!clip || clip.ended || clip.paused) {
+          reward();
+        } else {
+          clip.addEventListener("ended", reward, { once: true });
+          clip.addEventListener("error", reward, { once: true });
+          structureRewardCleanup.current = () => {
+            clip.removeEventListener("ended", reward);
+            clip.removeEventListener("error", reward);
+          };
+        }
+      });
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+    } else {
+      setStructureMerging(true);
+      structureMergeTimer.current = window.setTimeout(finish, structureCombineMs);
+    }
   }
 
   function clearSpeakingRecording() {
@@ -9929,10 +9933,8 @@ export default function Home() {
     }
     preloadLessonImages(nextLesson);
     setLesson(nextLesson);
-    if (nextLesson === "knowIntro") {
-      setKnowStep("hello");
-      setRevealedKnowParts([]);
-    }
+    if (nextLesson === "knowIntro") resetStructureLesson();
+    else if (lesson === "knowIntro") cancelStructurePlayback();
     if (nextLesson === "finals") setSelectedFinalCategory(null);
     if (nextLesson === "toneIntro") {
       setToneLesson(1);
@@ -11297,150 +11299,15 @@ export default function Home() {
     }
 
     if (lesson === "knowIntro") {
-      const allPartsRevealed = ["initial", "final", "tone"].every((part) => revealedKnowParts.includes(part as KnowPart));
       return (
         <>
           <div className="section-heading">
             <h2>{t.knowIntro}</h2>
             <span>{knowStep === "hello" ? t.chineseSyllables : t.pinyinParts}</span>
           </div>
-          <article className={`know-stage know-stage-${knowStep}`}>
-            {knowStep === "hello" && (
-              <div className="know-hello">
-                <div className="know-hello-art">
-                  <img className="know-giraffe" src="/examples/nihao.png" alt="" />
-                </div>
-                <div className="know-speech">
-                  <button className="know-hanzi-button" onClick={() => setKnowStep("parts")} aria-label={t.tapHao}>
-                    <span className="know-syllable-pair">
-                      <span className="know-pinyin-syllable">Nǐ</span>
-                      <span className="know-hanzi-char">你</span>
-                    </span>
-                    <span className="know-syllable-pair hao">
-                      <span className="know-pinyin-syllable">hǎo</span>
-                      <strong className="know-hanzi-char">好</strong>
-                    </span>
-                  </button>
-                  {language !== "zh" && <small>{t.helloMeaning}</small>}
-                  <em>{t.tapHao}</em>
-                  <button className="know-listen-button" onClick={() => playTextAudio("你好", "Ní hǎo")} aria-label={t.speak}>
-                    <img src="/icons/listen.png" alt="" />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {knowStep === "parts" && (
-              <div className="know-parts pinyin-compose-stage">
-                <div className="know-core pinyin-compose-canvas" ref={pinyinStructureStageRef}>
-                  <div className="know-composition-row">
-                    <div className="know-side-module initial">
-                      <div className="know-zone-label initial"><strong>{t.initialPart}</strong><small>Initial</small></div>
-                      <button className={`know-part mascot initial ${revealedKnowParts.includes("initial") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("initial")} aria-label={t.initialPart}>
-                        <img src="/know/initial-baby.png" alt="" />
-                      </button>
-                    </div>
-                    <div className="know-syllable-column">
-                      <div className="know-hao">
-                        <button
-                          className={`initial part-${activeKnowPart === "initial" ? "active" : revealedKnowParts.includes("initial") ? "done" : "idle"}${activeKnowAudioPart === "initial" ? " is-playing" : ""}`}
-                          onClick={() => handleKnowPartClick("initial")}
-                          aria-label={`${t.initialPart}: h`}
-                        >
-                          h
-                        </button>
-                        <span className={`final-group pinyin-final-box part-${activeKnowPart === "final" ? "active" : revealedKnowParts.includes("final") ? "done" : "idle"}${activeKnowAudioPart === "final" ? " is-playing" : ""}`}>
-                          <span
-                            className="final-word final-word--ao"
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => handleKnowPartClick("final")}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter" || event.key === " ") {
-                                event.preventDefault();
-                                handleKnowPartClick("final");
-                              }
-                            }}
-                            aria-label={`${t.finalPart}: ${pinyinStructureFinal}`}
-                          >
-                            <span className="final-letter tone-target" ref={pinyinStructureToneAnchorRef} data-tone-anchor>
-                              {pinyinStructureToneLetter}
-                              <button
-                                className={`tone-hit-area${activeKnowAudioPart === "tone" ? " is-playing" : ""}`}
-                                onClick={(event) => {
-                                  event.stopPropagation();
-                                  handleKnowPartClick("tone");
-                                }}
-                                aria-label={`${t.tonePart}: hǎo`}
-                              />
-                            </span>
-                            {pinyinStructureRemainingLetters.map((letter, index) => (
-                              <span className={`final-letter final-letter--${letter}`} key={`${letter}-${index}`}>{letter}</span>
-                            ))}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                    <div className="know-side-module final">
-                      <div className="know-zone-label final"><strong>{t.finalPart}</strong><small>Final</small></div>
-                      <button className={`know-part mascot final ${revealedKnowParts.includes("final") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("final")} aria-label={t.finalPart}>
-                        <img src="/know/final-baby.png" alt="" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="know-tone-group" style={pinyinStructureToneAnchorX === null ? undefined : { left: pinyinStructureToneAnchorX }}>
-                    <div className="know-zone-label tone"><strong>{t.tonePart}</strong><small>Tone</small></div>
-                    <button className={`know-part shell tone ${revealedKnowParts.includes("tone") ? "bumped" : ""}`} onClick={() => handleKnowPartClick("tone")} aria-label={t.tonePart}>
-                      <img src="/know/tone-shell.png" alt="" />
-                    </button>
-                    <span className="know-structure-arrow" aria-hidden="true">↓</span>
-                  </div>
-                </div>
-                <div className="know-parts-actions">
-                  <button className="know-back-button" onClick={() => { setKnowStep("hello"); setRevealedKnowParts([]); setActiveKnowPart(null); }}>
-                    {t.back}
-                  </button>
-                  <button className="know-combine-button" disabled={!allPartsRevealed} onClick={() => { playKnowPartAudio("tone"); setKnowStep("combine"); completeChapterItem("knowIntro", "structure"); }}>
-                    {t.combineParts}
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {knowStep === "combine" && (
-              <div className="know-combine">
-                <div className="know-complete-scene">
-                  <div className="know-complete-syllable" data-pinyin-zoom="hǎo" data-pinyin-speech="好" role="button" tabIndex={0}>
-                    <span className="complete-initial">h</span>
-                    <span className="complete-final complete-vowel-anchor">
-                      <span>a</span>
-                      <span className="complete-tone-shape" aria-label={t.tonePart}>
-                        <svg viewBox="0 0 92 52" aria-hidden="true">
-                          <path d="M12 15 C31 34 40 38 46 38 C52 38 61 34 80 15" />
-                        </svg>
-                      </span>
-                    </span>
-                    <span className="complete-final">o</span>
-                  </div>
-                  <img className="complete-otters" src="/know/initial-final.png" alt="" />
-                  <img className="complete-shell" src="/know/tone-shell.png" alt="" />
-                </div>
-                <div className="know-summary-formula">
-                  <span className="formula-initial">{t.initialPart}</span>
-                  <b>+</b>
-                  <span className="formula-final-tone">
-                    <span className="formula-final">{t.finalPart}</span>
-                    <b>+</b>
-                    <span className="formula-tone">{t.tonePart}</span>
-                  </span>
-                  <b>=</b>
-                  <strong>{t.pinyinWhole}</strong>
-                </div>
-                <p className="know-complete-caption">{t.completePinyin}</p>
-                <button className="know-replay" onClick={() => { setKnowStep("hello"); setRevealedKnowParts([]); }}>{t.replay}</button>
-              </div>
-            )}
-          </article>
+          <PinyinStructure copy={t} step={knowStep} heard={heardStructureParts} merging={structureMerging}
+            onOpen={() => { resetStructureLesson(); setKnowStep("parts"); }}
+            onListen={listenToStructure} onCombine={combineStructure} onReset={resetStructureLesson} />
         </>
       );
     }
